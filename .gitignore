@@ -3,3 +3,6 @@ dist/
 .vercel/
 .env*
 !.env.example
+review-captures/
+playwright-report/
+test-results/

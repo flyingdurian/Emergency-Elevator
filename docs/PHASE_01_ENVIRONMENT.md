@@ -22,3 +22,6 @@ Review front/doors open/rear/emergency/shaft in 1440x900 and 390x844 browser vie
 
 ## Next checkpoint
 Render, capture and critique the scene in a real browser, then iterate. Integrate simulation snapshot (doorProgress, cameraAngle, phase, floor, brownout) without double-easing or a second game clock; lab currently uses standalone animations. Add pre-latch and post-latch runner presentation, passenger identity/art, clue readability and spatial audio. Preserve quality gate and no deployment until full playable slice is reviewed.
+
+## Automated browser review gate
+Added CI build and Chromium interaction smoke tests at desktop and phone dimensions. Captures are retained as short-lived CI artifacts for visual review, not published as a playable build. Passing the smoke test alone is not art signoff; inspect captures and iterate. The CI run has not been observed yet.

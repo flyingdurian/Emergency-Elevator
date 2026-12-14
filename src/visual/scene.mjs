@@ -53,7 +53,8 @@ export function createElevatorScene(canvas){
  plate(cab,label(['DO NOT HOLD','THE DOORS'],{background:'#50472e',ink:'#d9c8a3',size:42}),.56,.28,-1.11,1.73,4.429,Math.PI);
  // Front jamb with a real doorway, side pockets, header and sill.
  for(const sign of [-1,1]){
- box(cab,m.darkSteel,.92,2.52,.24,sign*1.43,1.26,.025);
+ box(cab,m.darkSteel,.92,2.52,.055,sign*1.43,1.26,.144);
+ box(cab,m.darkSteel,.92,2.52,.055,sign*1.43,1.26,-.10);
  box(cab,m.frame,.08,D.height,.24,sign*(D.opening/2+.04),D.height/2,.11);
  box(cab,m.steel,.11,D.height+.03,.07,sign*(D.opening/2+.105),D.height/2,.25);
  }
@@ -139,6 +140,10 @@ export function createElevatorScene(canvas){
  }
  }
  for(const x of [-1.20,1.20])tube(hall,m.rail,[x,2.63,-.55],[x,2.63,-32],.032);
+ for(const sign of [-1,1]){
+ box(hall,m.greenTile,.12,1.07,1.10,sign*H.halfWidth,.535,-32.65);
+ box(hall,m.whiteTile,.12,1.76,1.10,sign*H.halfWidth,1.95,-32.65);
+ }
  box(hall,m.darkSteel,3.23,2.83,.12,0,1.415,-33.2);
  box(hall,m.black,1.48,2.29,.13,0,1.145,-33.10);
  plate(hall,label(['WARD C','ISOLATION'],{size:46}),.72,.28,0,2.46,-33.01);
