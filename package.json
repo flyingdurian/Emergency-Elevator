@@ -1,0 +1,12 @@
+{
+  "name": "emergency-elevator",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/session.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
