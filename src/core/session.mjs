@@ -77,7 +77,7 @@ export function createSession(options={}) {
     if(phase==="encounter"||phase==="closing"){
       const candidates=[];
       if(phase==="closing")candidates.push([latchAt,0,"latch"]);
-      else candidates.push([openedAt+7000,2,"auto-close"]);
+      // Manual closure only. An empty candidate list leaves the doors open.
       if(cursor<encounter.runners.length)candidates.push([openedAt+encounter.runners[cursor].crossingMs,1,"cross"]);
       return candidates.sort((a,b)=>a[0]-b[0]||a[1]-b[1])[0];
     }
@@ -92,7 +92,6 @@ export function createSession(options={}) {
   function resolve(event){
     switch(event){
       case "open":setPhase("encounter");break;
-      case "auto-close":startClosing();break;
       case "latch":seal();break;
       case "cross":board(encounter.runners[cursor++]);break;
       case "return":turn(0);break;

@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "projection": "equirectangular",
+  "panorama": {
+    "width": 4096,
+    "height": 2048,
+    "yawZero": "forward",
+    "pitchZero": "horizon",
+    "seam": "rear-left or rear-right; calibrated before use"
+  },
+  "assets": {
+    "cabin": {
+      "path": "/art/cabin-panorama.webp",
+      "kind": "panorama",
+      "alpha": false
+    },
+    "hall": {
+      "path": "/art/corridor.webp",
+      "kind": "plate",
+      "alpha": false
+    },
+    "leftDoor": {
+      "path": "/art/door-left.png",
+      "kind": "overlay",
+      "alpha": true
+    },
+    "rightDoor": {
+      "path": "/art/door-right.png",
+      "kind": "overlay",
+      "alpha": true
+    },
+    "jamb": {
+      "path": "/art/front-occlusion.png",
+      "kind": "overlay",
+      "alpha": true
+    },
+    "shaft": {
+      "path": "/art/shaft.webp",
+      "kind": "plate",
+      "alpha": false
+    },
+    "emergency": {
+      "path": "/art/emergency-light.png",
+      "kind": "overlay",
+      "alpha": true
+    }
+  },
+  "front": {
+    "planeDepth": 1.63,
+    "doorwayWidth": 1.9,
+    "doorwayHeight": 2.23,
+    "eyeHeight": 1.62,
+    "doorWidth": 0.96,
+    "doorTravel": 0.97
+  },
+  "characters": {
+    "initialRoles": [
+      "doctor",
+      "nurse",
+      "patient",
+      "orderly",
+      "security"
+    ],
+    "requiredClips": [
+      "run",
+      "idle",
+      "breath",
+      "look",
+      "uncanny"
+    ],
+    "clues": [
+      "eyes",
+      "badge",
+      "neck",
+      "hands",
+      "breathing"
+    ],
+    "alpha": true,
+    "cellAlignment": "fixed foot pivot and stable anatomy"
+  },
+  "status": "assets not yet approved or installed"
+}

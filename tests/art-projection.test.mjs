@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {projectDoor,spriteFrame,yawUv,spriteCell} from '../src/art/projection.mjs';
+assert.deepEqual(projectDoor(0),{left:-.48,right:.48});
+assert.equal(projectDoor(1).right,1.45);
+assert.equal(spriteFrame(1000,8,8),0);
+assert.equal(spriteFrame(1000,8,8,false),7);
+assert.equal(yawUv(180),0);
+assert.equal(yawUv(360),.5);
+assert.equal(yawUv(-180),0);
+assert.deepEqual(spriteCell(5,4,2),{x:.25,y:0,w:.25,h:.5});
+console.log('4 image projection and sprite timing test groups passed.');

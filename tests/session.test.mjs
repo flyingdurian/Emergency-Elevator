@@ -29,6 +29,13 @@ function runTests(assert){
     g.input({type:"close"},9450);g.advanceTo(15800);assert(g.snapshot().reason==="uncontained-mimic","escalation");
   });
   test("reject unfair encounter",()=>{let rejected=false;try{validateEncounter({runners:[runner("h","human",1000),runner("x","hostile",1200)]});}catch{rejected=true;}assert(rejected,"validator");});
+  test("manual closure only: safe floor never auto-closes",()=>{
+    const g=scenario([runner("h","human",1000)],{stages:1});
+    g.advanceTo(60000);
+    assert(g.snapshot().phase==="encounter"&&g.snapshot().doorProgress===1,"door auto-closed");
+    assert(g.input({type:"close"},60000),"manual input rejected");
+    g.advanceTo(60350);assert(g.snapshot().phase==="descent","manual latch");
+  });
   return count;
 }
 console.log(`${runTests(assert.ok)} test groups passed; 10,000 generated encounters validated.`);
