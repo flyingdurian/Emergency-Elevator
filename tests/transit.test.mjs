@@ -1,0 +1,18 @@
+import assert from "node:assert/strict";
+import {routeFloor,floorAppearance,passingSight,transitView} from "../src/core/transit.mjs";
+import {createSession} from "../src/core/session.mjs";
+function runTransitTests(assert){
+ let count=0;const test=(n,f)=>{f();count++;};const near=(a,b)=>Math.abs(a-b)<1e-8;
+ test("stage route retains old defaults and supports skipped floors",()=>{assert(routeFloor(10,10,1)===10&&routeFloor(10,10,11)===0,"default");assert(routeFloor(30,10,1)===30&&routeFloor(30,10,2)===27,"three floor leg");});
+ test("route visits distinct descending stops and ends at ground",()=>{for(let n=1;n<=30;n++)for(let start=n;start<=100;start++){let last=start+1;for(let stage=1;stage<=n+1;stage++){const f=routeFloor(start,n,stage);assert(f<last,"nonmonotonic");last=f;}assert(last===0,"ground");}});
+ test("floor openings physically move upward during descent",()=>{const a=transitView({seed:4,fromFloor:10,toFloor:7,elapsedMs:0,durationMs:6000}),b=transitView({seed:4,fromFloor:10,toFloor:7,elapsedMs:1000,durationMs:6000});assert(a.displayFloor===10&&b.portals.find(x=>x.floor===10).offsetY<0,"origin above sign");});
+ test("passing floor moves from below to above",()=>{const f=t=>transitView({seed:9,fromFloor:10,toFloor:7,elapsedMs:t,durationMs:6000}).portals.find(x=>x.floor===9)?.offsetY;assert(f(1000)>0&&f(3000)<0,"portal sign");});
+ test("display tracks physical floor, not stage",()=>{const f=t=>transitView({seed:2,fromFloor:10,toFloor:7,elapsedMs:t,durationMs:6000}).displayFloor;assert(f(0)===10&&f(3000)===9&&f(6000)===7,"display");});
+ test("ascent reverses travel",()=>{const a=transitView({seed:4,fromFloor:7,toFloor:10,elapsedMs:3000,durationMs:6000});assert(a.direction==="up"&&near(a.position,8.5)&&a.displayFloor===8,"ascent");});
+ test("floor art selection is stable and varied",()=>{const a=Array.from({length:50},(_,i)=>floorAppearance(10,i+1).hallId);assert(new Set(a).size===5&&JSON.stringify(a)===JSON.stringify(Array.from({length:50},(_,i)=>floorAppearance(10,i+1).hallId)),"art");});
+ test("sightings only on intermediate floors, deterministic and rare",()=>{let sights=0;for(let seed=0;seed<1000;seed++){if(passingSight(seed,8))sights++;const a=transitView({seed,fromFloor:10,toFloor:7,elapsedMs:3000,durationMs:6000});assert(a.portals.every(p=>p.passing||p.sighting===null),"endpoint");assert(JSON.stringify(a)===JSON.stringify(transitView({seed,fromFloor:10,toFloor:7,elapsedMs:3000,durationMs:6000})),"nondeterminism");}assert(sights>70&&sights<220,"rate");});
+ test("latch preserves blocked hostile in origin view and removes it at arrival",()=>{const runner=(id,nature,crossingMs)=>({id,nature,crossingMs,appearance:"doctor",variant:0,speed:4,lane:0});const g=createSession({stages:2,startFloor:6,encounterFactory:()=>({runners:[runner("human","human",1000),runner("hostile","hostile",2000)],brownout:false})});g.input({type:"close"},1550);g.advanceTo(1900);assert(g.snapshot().blockedRunners[0].id==="hostile"&&g.snapshot().travel.fromFloor===6,"blocked");g.advanceTo(7900);assert(g.snapshot().stage===2&&g.snapshot().floor===3&&g.snapshot().blockedRunners.length===0,"arrival");});
+ test("passing floors never open doors or create gameplay encounters",()=>{const g=createSession({stages:2,startFloor:6,encounterFactory:()=>({runners:[{id:"h",nature:"human",appearance:"doctor",variant:0,speed:4,lane:0,crossingMs:1000}],brownout:false})});g.input({type:"close"},1550);g.advanceTo(4900);const s=g.snapshot();assert(s.phase==="descent"&&s.stage===1&&s.doorProgress===0&&s.travel.portals.some(p=>p.passing),"intermediate");});
+ return count;
+}
+console.log(runTransitTests(assert.ok)+" transit test groups passed.");

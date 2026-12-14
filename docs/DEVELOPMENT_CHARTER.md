@@ -30,3 +30,5 @@ Audio is a primary pillar: slow dread, spatial foley, silence and mechanical ten
 6. Only then create a Vercel preview and provide playable URL.
 
 See [image-first production pipeline](IMAGE_FIRST_PIPELINE.md) for the superseding asset and audio requirements.
+
+The user approved the [separate cabin, door, glass, corridor and passing-floor architecture](TRANSIT_ART_DIRECTION.md). This is the current art reference specification.

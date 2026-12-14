@@ -1,3 +1,5 @@
+import {routeFloor,floorAppearance,transitView} from './transit.mjs';
+
 function rng(seed) {
   let n=seed>>>0;
   return ()=>{n=(n+0x6D2B79F5)>>>0;let t=n;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};
@@ -43,16 +45,18 @@ export function validateEncounter(e,closeMs=350,marginMs=250) {
 
 export function createSession(options={}) {
   const seed=(options.seed??1)>>>0, stages=options.stages??10, capacity=options.capacity??15;
+  const startFloor=options.startFloor??stages;
+  routeFloor(startFloor,stages,1);
   const closeMs=350, openingMs=500, transitMs=6000, turnMs=550, returnMs=650;
   const factory=options.encounterFactory??generateEncounter;
   if(!Number.isInteger(stages)||stages<1||stages>100||!Number.isInteger(capacity)||capacity<1||capacity>15)throw Error("Invalid session options");
   let now=0, stage=1, phase="opening", openedAt=openingMs, closingAt=null, latchAt=null, arrival=null;
   let encounter, cursor=0, cabin=[], selected=null, direction=0, turnFrom=0,turnTo=0,turnStart=0,turnEnd=0;
-  let revealAt=null, revealed=false, events=[], stats={boarded:0,abandoned:0,purgedHumans:0,purgedMimics:0}, reason=null;
+  let blocked=[], revealAt=null, revealed=false, events=[], stats={boarded:0,abandoned:0,purgedHumans:0,purgedMimics:0}, reason=null;
   function log(type,data={}){events.push({at:now,type,...data});}
   function setPhase(p){phase=p;log("phase",{phase:p,stage});}
   function prepare(){
-    encounter=validateEncounter(factory(seed,stage),closeMs);cursor=0;closingAt=null;latchAt=null;arrival=null;selected=null;
+    encounter=validateEncounter(factory(seed,stage),closeMs);blocked=[];cursor=0;closingAt=null;latchAt=null;arrival=null;selected=null;
     revealAt=null;revealed=false;direction=turnFrom=turnTo=0;turnStart=turnEnd=now;openedAt=now+openingMs;setPhase("opening");
   }
   function angle(t=now){if(t>=turnEnd)return turnTo;if(t<=turnStart)return turnFrom;const x=(t-turnStart)/(turnEnd-turnStart);return turnFrom+(turnTo-turnFrom)*x*x*(3-2*x);}
@@ -70,6 +74,7 @@ export function createSession(options={}) {
   function startClosing(){closingAt=now;latchAt=now+closeMs;setPhase("closing");}
   function seal(){
     for(let i=cursor;i<encounter.runners.length;i++)if(encounter.runners[i].nature==="human")stats.abandoned++;
+    blocked=encounter.runners.slice(cursor).map(r=>({...r,thresholdAt:openedAt+r.crossingMs}));
     cursor=encounter.runners.length;arrival=now+transitMs;revealAt=now+1800;revealed=false;setPhase("descent");
   }
   function nextEvent(){
@@ -133,7 +138,12 @@ export function createSession(options={}) {
   }
   function snapshot(debug=false){
     const rear=angle()>=160;
-    return {seed,stage,stages,floor:stages-stage+1,now,phase,reason,doorProgress:phase==="opening"?Math.max(0,Math.min(1,1-(openedAt-now)/openingMs)):phase==="encounter"?1:phase==="closing"?Math.max(0,1-(now-closingAt)/closeMs):0,
+    const floor=routeFloor(startFloor,stages,stage);
+    const travel=phase==="descent"?transitView({seed,fromFloor:floor,toFloor:routeFloor(startFloor,stages,stage+1),elapsedMs:transitMs-(arrival-now),durationMs:transitMs}):null;
+    const originVisible=travel?.portals.some(p=>p.floor===floor);
+    return {seed,stage,stages,floor,displayFloor:travel?.displayFloor??(phase==="extracted"?0:floor),exterior:floorAppearance(seed,floor),travel,
+      blockedRunners:originVisible?blocked.map(r=>({id:r.id,appearance:r.appearance,variant:r.variant,lane:r.lane,speed:r.speed,distance:Math.max(.18,r.speed*(r.thresholdAt-now)/1000),silhouette:r.nature==="hostile"?"distorted":"normal",benign:r.benign})):[],
+      now,phase,reason,doorProgress:phase==="opening"?Math.max(0,Math.min(1,1-(openedAt-now)/openingMs)):phase==="encounter"?1:phase==="closing"?Math.max(0,1-(now-closingAt)/closeMs):0,
       cameraAngle:angle(),inspectionRemainingMs:phase==="descent"?Math.max(0,arrival-returnMs-now):0,
       arrivalRemainingMs:phase==="descent"?Math.max(0,arrival-now):0,selected,
       brownout:phase==="descent"&&encounter.brownout&&now>=revealAt&&now<revealAt+800?(now<revealAt+400?"blackout":"red"):null,
