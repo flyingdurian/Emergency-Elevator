@@ -1,7 +1,7 @@
 # Emergency Elevator
 
-Original psychological horror / threshold-management game. In development; no public playable build yet.
+Original psychological horror / threshold-management game. Internal development; no public playable build.
 
-Read [development charter](docs/DEVELOPMENT_CHARTER.md) and [Milestone 01 checkpoint](docs/MILESTONE_01.md).
+Read [development charter](docs/DEVELOPMENT_CHARTER.md), [Milestone 01 foundation](docs/MILESTONE_01.md), and [Phase 1 environment checkpoint](docs/PHASE_01_ENVIRONMENT.md).
 
-Run simulation tests: `npm test` (Node 20+, no dependencies). The current branch is an internal foundation, not a visual prototype.
+`npm install`, `npm test`, `npm run dev` opens the internal environment lab. It is not a gameplay build or approved art. Do not deploy before browser and visual review.

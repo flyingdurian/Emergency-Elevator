@@ -1,0 +1,17 @@
+import assert from "node:assert/strict";
+import {layout,doorPose,verticalFov,transition,lightingState} from "../src/visual/layout.mjs";
+function testLayout(assert){
+ let count=0;const test=(n,f)=>{f();count++;};const near=(a,b)=>Math.abs(a-b)<1e-8;
+ test("closed panels meet at seam",()=>{const p=doorPose(0);assert(near(p.left+layout.door.panelWidth/2,0)&&near(p.right-layout.door.panelWidth/2,0),"seam");});
+ test("open doors clear doorway",()=>{const p=doorPose(1);assert(p.right-layout.door.panelWidth/2>=layout.door.opening/2,"opening");});
+ test("travel fits wall pockets",()=>{const p=doorPose(1);assert(p.right+layout.door.panelWidth/2<=layout.cabin.halfWidth+.09,"pocket");});
+ test("window cutout fits panel",()=>{const d=layout.door;assert(d.windowWidth<d.panelWidth&&d.windowBottom+d.windowHeight<d.height&&d.windowBottom>0,"cutout");});
+ test("progress clamps",()=>{assert(doorPose(-5).progress===0&&doorPose(5).progress===1,"clamp");});
+ test("symmetric sliding",()=>{for(let i=0;i<=100;i++){let p=doorPose(i/100);assert(near(p.left,-p.right),"symmetry");}});
+ test("portrait horizontal visibility",()=>{const a=390/844,v=verticalFov(a),h=2*Math.atan(Math.tan(v*Math.PI/360)*a)*180/Math.PI;assert(v<=108&&h>55,"portrait");});
+ test("landscape retains base field of view",()=>{assert(verticalFov(16/9)===layout.camera.baseVFov,"desktop");});
+ test("turn smooth and reversible",()=>{assert(transition(0,180,0,550)===0&&transition(0,180,275,550)===90&&transition(0,180,550,550)===180&&transition(180,0,550,550)===0,"turn");});
+ test("reduced flash retains illumination",()=>{assert(lightingState("blackout",true).main>lightingState("blackout").main&&lightingState("red",true).red<1,"accessibility");});
+ return count;
+}
+console.log(testLayout(assert.ok)+" visual geometry/timing test groups passed.");
