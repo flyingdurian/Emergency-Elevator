@@ -7,14 +7,14 @@ export const HALL_DEPTH=Object.freeze({
  'surgical-ward.webp':{x:.50,y:.48,scale:1.07},
  'maintenance.webp':{x:.50,y:.47,scale:.93}
 });
-export function depthVisibility(distance,style='steady',remainingMs=Infinity){
+export function depthVisibility(distance,style='steady',remainingMs=Infinity,enhanced=false){
  const d=Math.max(0,distance),scale=style==='low-light'? .84:style==='swinging-light'?.92:1;
- const outline=ease((7.2*scale-d)/(3.0*scale));
- const detail=ease((4.6*scale-d)/(2.5*scale));
+ const outline=enhanced?ease((8.5*scale-d)/(2.0*scale)):ease((7.2*scale-d)/(3.0*scale));
+ const detail=enhanced?ease((5.0*scale-d)/(2.8*scale)):ease((4.6*scale-d)/(2.5*scale));
  // Do not let the atmosphere consume the final reaction window, including faster approaches.
  const safety=ease((2100-remainingMs)/700);
  const clarity=Math.max(detail,safety),alpha=Math.max(outline,safety);
- return {alpha,detail:clarity,stage:alpha<.035?'hidden':clarity<.32?'silhouette':clarity<.90?'emerging':'lit'};
+ return {alpha,detail:clarity,enhanced,stage:alpha<.035?'hidden':clarity<.32?'silhouette':clarity<.90?'emerging':'lit'};
 }
 export function applyFarShadow(ctx,aperture,portalY,asset,style){
  const [x,,w,h]=aperture,p=HALL_DEPTH[asset]??HALL_DEPTH['patient-ward.webp'];

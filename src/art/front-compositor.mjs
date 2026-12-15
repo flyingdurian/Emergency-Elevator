@@ -4,7 +4,7 @@ import {loadMutationArt} from './mutation-art.mjs';
 import {createCabinYaw} from './cabin-yaw.mjs';
 import {drawPassengers,passengerAt} from './cabin-passengers.mjs';
 import {applyHallLight} from './hall-light.mjs';
-import {loadCharacterAtlases,drawRunner} from './character-atlas.mjs';
+import {loadCharacterAtlases,drawRunner,runnerProjection} from './character-atlas.mjs';
 import {floorDisplay} from './floor-display.mjs';
 // Visible scenery is registered photographic imagery; no drawn environment or character substitutes.
 export function exteriorFrame(s,reg,shaftImageHeight){
@@ -64,7 +64,13 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
      const mask=modular?(r.motion?.mutationMask??0):0;
      const atlas=mask?atlases[r.appearance]:r.silhouette==='distorted'?atlases[r.appearance+'-hostile']:atlases[r.appearance];
      // Distorted poses require identity-matched art; do not pass a normal atlas off as a finished threat.
-     if(atlas&&(playable||r.id.startsWith('cast-'))){const frame=drawRunner(ctx,atlas,r,reg.aperture,p.y,s.now,{parts,mask,dim:p.lighting==='dim'||s.exterior.encounterLighting!=='steady',lighting:s.exterior.encounterLighting});drawn.push({id:r.id,role:r.appearance,atlas:atlas.role,frame,mask,visibility:depthVisibility(r.distance,s.exterior.encounterLighting,r.motion?.remainingMs)});}
+     if(atlas&&(playable||r.id.startsWith('cast-'))){
+      const visibility=depthVisibility(r.distance,s.exterior.encounterLighting,r.motion?.remainingMs,atmosphere);
+      const projection=runnerProjection(r,reg.aperture,p.y);
+      if(atmosphere)haze.wake(ctx,projection,r.distance,visibility,s.now,r.id,false);
+      const frame=drawRunner(ctx,atlas,r,reg.aperture,p.y,s.now,{parts,mask,dim:p.lighting==='dim'||s.exterior.encounterLighting!=='steady',lighting:s.exterior.encounterLighting,enhanced:atmosphere});
+      if(atmosphere)haze.wake(ctx,projection,r.distance,visibility,s.now,r.id,true);
+      drawn.push({id:r.id,role:r.appearance,atlas:atlas.role,frame,mask,visibility});}
     }
    }
    if(s.travel&&p.floor===s.travel.fromFloor){

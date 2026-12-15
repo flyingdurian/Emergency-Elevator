@@ -40,12 +40,12 @@ export async function loadCharacterAtlases(root='/art/characters/'){
  }));
  return atlases;
 }
-export function drawRunner(ctx,atlas,r,aperture,portalY,now,{parts=null,mask=0,dim=false,lighting="steady"}={}){
+export function drawRunner(ctx,atlas,r,aperture,portalY,now,{parts=null,mask=0,dim=false,lighting="steady",enhanced=false}={}){
  const {cx,feet,body}=runnerProjection(r,aperture,portalY);
  const frame=Number.isInteger(r.impactPose)?r.impactPose:atlas.role.endsWith("-hostile")?Math.min(atlas.frames-1,Math.floor((r.motion?.cueProgress??1)*atlas.frames)):(r.motion?.frame??Math.floor(now/90)%atlas.frames);
  const sh=body/atlas.bodyHeightFraction,sw=sh*atlas.cellWidth/atlas.cellHeight;
  const rect={x:cx-sw/2,y:feet-sh*atlas.footAnchor,w:sw,h:sh},progress=r.motion?.cueProgress??1;
- const visibility=depthVisibility(r.distance,lighting,r.motion?.remainingMs);
+ const visibility=depthVisibility(r.distance,lighting,r.motion?.remainingMs,enhanced);
  composeCharacter(ctx,atlas,frame,rect,{parts,mask,progress,dim,visibility});
  return frame;
 }
