@@ -1,4 +1,4 @@
-import {supernaturalOptions,entityReview,NEW_RECIPES} from '../core/supernatural-route.mjs';
+import {supernaturalOptions,supernaturalEncounter,entityReview,ENTITY_ROUTES,ENTITIES,NEW_RECIPES} from '../core/supernatural-route.mjs';
 import {crowdOptions,CROWD_ROLES,recipeEncounter} from '../core/crowd-route.mjs';
 import {trialOptions} from '../core/trial-route.mjs';
 import {holdOptions} from '../core/hold-route.mjs';
@@ -19,6 +19,7 @@ async function initialize(){
  const castMode=new URLSearchParams(location.search).get('cast');
  const extendedMode=castMode==='supernatural';
  const entityPreview=castMode==='entity-preview';
+ const behaviorPreview=castMode==='behavior-preview';
  const mirrorPreview=castMode==='mirror-preview';
  const crowdMode=castMode==='crowd'||extendedMode;
  const crowdPreview=castMode==='crowd-preview';
@@ -115,6 +116,24 @@ async function initialize(){
   state={...state,extendedWorld:true,phase:'encounter',doorProgress:1,runners:[{id:r.id,appearance:r.appearance,lane:0,distance:.55,silhouette:'distorted',motion:{mutationMask:0,cueProgress:1,frame:3,remainingMs:900}}]};
   compositor.render(state,{modular:true,playable:true,atmosphere:true});status.value='SUPERNATURAL BODY REVIEW · '+n;start.disabled=true;
  }
+ if(behaviorPreview){
+  // Deterministic still-frame inspection of the real session and compositor,
+  // not a mock scene. Use the same actor configuration as the authored route.
+  const params=new URLSearchParams(location.search);
+  const role=Object.keys(ENTITIES)[Math.max(0,Math.min(17,(Number(params.get('n'))||1)-1))];
+  const routeIndex=ENTITY_ROUTES.findIndex(r=>Object.values(r).includes(role));
+  const stage=Number(Object.keys(ENTITY_ROUTES[routeIndex]).find(k=>ENTITY_ROUTES[routeIndex][k]===role));
+  const encounter=supernaturalEncounter(routeIndex+1,stage);
+  const actor=encounter.runners.find(r=>r.appearance===role);
+  const r={...actor,crossingMs:5000,visibleFromMs:1600,postReject:'camp'};
+  const review=createSession({seed:routeIndex+1,stages:1,startFloor:10,holdMode:true,extendedWorld:true,
+   encounterFactory:()=>({...encounter,runners:[r],cabinFaultMs:undefined})});
+  const contact=params.get('contact')==='1';
+  if(contact){review.input({type:'close'},4800);state=review.advanceTo(5500+Math.max(0,Math.min(2000,Number(params.get('time'))||0)));}
+  else{state=review.advanceTo(2100+Math.max(0,Math.min(3399,Number(params.get('time'))||0)));}
+  compositor.render(state,{showPassengers:true,modular:true,playable:true,atmosphere:true});
+  status.value='CREATURE BEHAVIOR REVIEW · '+role;start.disabled=true;
+ }
  if(facePreview){
   const n=Math.max(1,Math.min(castMode==='new-face-preview'?NEW_RECIPES.length:20,Number(new URLSearchParams(location.search).get('n'))||2)),r=recipeEncounter(1,n).runners[0];if(castMode==='new-face-preview'){r.profile.mutationMask=NEW_RECIPES[n-1];if(r.profile.mutationMask&16384)r.appearance='businessman';}
   state={...state,crowdMode:true,urgentInspection:true,cabinPower:1,inspectionBeat:'reveal',cameraAngle:180,cabin:[{id:'face-'+n,slot:1,appearance:r.appearance,variant:0,mutationMask:r.profile.mutationMask,clue:'eyes'}]};
@@ -126,7 +145,7 @@ async function initialize(){
   compositor.render(state,{modular:true,playable:true,atmosphere:true});status.value='HOSTILE RECIPE REVIEW · '+n;start.disabled=true;
  }
  // Internal inspection only: allows browser smoke tests to inspect event delivery without modifying simulation.
- if(!crowdPreview&&!recipePreview&&!facePreview&&!entityPreview&&!mirrorPreview)start.disabled=false;
+ if(!crowdPreview&&!recipePreview&&!facePreview&&!entityPreview&&!mirrorPreview&&!behaviorPreview)start.disabled=false;
  globalThis.__eeReview=()=>({state, sound:sound.inspect(),art:compositor.inspect()});
  window.addEventListener('pagehide',()=>{running=false;cancelAnimationFrame(raf);sound.dispose();},{once:true});
 }

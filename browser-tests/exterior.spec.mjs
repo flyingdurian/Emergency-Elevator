@@ -16,6 +16,48 @@ async function captureWhen(page,predicate,name){
  await writeFile('review-captures/'+name+'.png',Buffer.from(shot.data.split(',')[1],'base64'));
  return shot;
 }
+// Run the latest visual checkpoint first: its evidence survives even when a
+// lengthy legacy regression reaches the CI job time limit.
+test('part two review: real ingress, contact, mannequin pauses and corrected mirror',async({page})=>{
+ test.setTimeout(150000);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(r.url());});
+ await mkdir('review-captures',{recursive:true});
+ const samples=[
+  ['crawler-cling',1,450,false,'entity-crawler'],
+  ['crawler-drop',1,1400,false,'entity-crawler'],
+  ['crawler-ground',1,2200,false,'entity-crawler'],
+  ['peek-right',4,500,false,'entity-chorus'],
+  ['peek-left',8,500,false,'entity-shadow'],
+  ['peek-enter',4,1550,false,'entity-chorus'],
+  ['doll-stop-a',14,850,false,'entity-display-doll'],
+  ['doll-stop-b',14,1000,false,'entity-display-doll'],
+  ['headbang-ready',2,100,true,'entity-tall'],
+  ['headbang-strike',2,180,true,'entity-tall'],
+  ['ram-strike',5,180,true,'entity-heavy']
+ ];
+ let stop=null;
+ for(const [name,n,time,contact,role] of samples){
+  await page.goto('http://127.0.0.1:4173/?cast=behavior-preview&n='+n+'&time='+time+'&contact='+Number(contact),{waitUntil:'networkidle'});
+  await expect(page.locator('#status')).toHaveText('CREATURE BEHAVIOR REVIEW · '+role);
+  const q=await page.evaluate(()=>window.__eeReview());
+  const actor=(contact?q.state.heldActors:q.state.runners)[0];
+  expect(actor.appearance).toBe(role);expect(q.art.drawn.some(a=>a.atlas===role)).toBe(true);
+  if(contact){expect(q.state.phase).toBe('sealed');expect(q.state.doorProgress).toBe(0);
+   expect(q.state.doorThreat.id).toBe(actor.id);
+   if(name.endsWith('strike'))expect(q.state.doorThreat.motion.strike).toBe(1);
+  }
+  if(name==='doll-stop-a')stop={distance:actor.distance,frame:actor.motion.frame};
+  if(name==='doll-stop-b'){expect(actor.distance).toBeCloseTo(stop.distance,8);expect(actor.motion.frame).toBe(stop.frame);}
+  const data=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));
+  await writeFile('review-captures/part2-'+name+'.jpg',Buffer.from(data.split(',')[1],'base64'));
+ }
+ await page.goto('http://127.0.0.1:4173/?cast=mirror-preview&count=5',{waitUntil:'networkidle'});
+ await expect(page.locator('#status')).toHaveText('MIRROR REVIEW · 5');
+ expect(await page.evaluate(()=>window.__eeReview().art.mirror.rect)).toEqual([1255,72,160,140]);
+ const data=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));
+ await writeFile('review-captures/part2-corrected-mirror.jpg',Buffer.from(data.split(',')[1],'base64'));
+ expect(errors).toEqual([]);
+});
 for(const [name,viewport] of Object.entries({desktop:{width:1440,height:900},phone:{width:390,height:844}})){
  test(name+' photographic exterior and mechanical audio',async({browser})=>{
   const page=await browser.newPage({viewport,deviceScaleFactor:1,hasTouch:name==='phone'});
