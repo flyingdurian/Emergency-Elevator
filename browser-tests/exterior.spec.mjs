@@ -204,3 +204,34 @@ test('depth review: actual hidden-to-silhouette-to-lit progression and existing 
  await expect(page.locator('#status')).toHaveText('ENCOUNTER · B03',{timeout:10000});
  expect(errors).toEqual([]);
 });
+
+test('randomized technical demo: layered haze, real roster, rear mimic and safe ground delivery',async({page})=>{
+ test.setTimeout(85000);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(r.url());});
+ await page.goto('http://127.0.0.1:4173/?cast=demo&seed=30',{waitUntil:'networkidle'});
+ await expect(page.locator('#demo-seed')).toHaveText('Run 30');
+ await page.getByRole('button',{name:'Start / enable sound'}).click();
+ const poll=(fn,timeout=12000)=>expect.poll(()=>page.evaluate(fn),{timeout,intervals:[75]});
+ await poll(()=>window.__eeReview().art.hazePlanes).toBeGreaterThanOrEqual(3);
+ await poll(()=>window.__eeReview().art.drawn.some(r=>r.id==='S1-0'&&r.visibility.stage==='silhouette')).toBe(true);
+ await page.locator('#view').screenshot({path:'review-captures/demo-haze.png'});
+ await poll(()=>window.__eeReview().state.cabin.length).toBe(1);
+ await poll(()=>window.__eeReview().art.drawn.some(r=>r.id==='S1-1'&&r.mask>0&&r.visibility.detail>.7)).toBe(true);
+ await page.keyboard.press('e');
+ await expect(page.locator('#status')).toHaveText('ENCOUNTER · B06',{timeout:12000});
+ await poll(()=>window.__eeReview().state.cabin.length,18000).toBe(4);
+ await page.keyboard.press('e');
+ await expect(page.locator('#turn')).toBeEnabled();
+ await page.keyboard.press('q');
+ await poll(()=>window.__eeReview().art.passengers.some(p=>p.mask===2),5000).toBe(true);
+ await page.getByRole('button',{name:'doctor · seat 2',exact:true}).click();
+ await page.getByRole('button',{name:'Confirm purge'}).click();
+ await expect(page.locator('#status')).toHaveText('ENCOUNTER · B03',{timeout:12000});
+ expect(await page.evaluate(()=>window.__eeReview().state.cabin.length)).toBe(3);
+ await page.keyboard.press('e');
+ await expect(page.locator('#rescue-result')).toContainText('3/3 delivered',{timeout:12000});
+ await expect(page.locator('#rescue-result')).toContainText('3/3 stars');
+ expect(errors).toEqual([]);
+ await page.getByRole('button',{name:'New randomized run'}).click();
+ await expect(page.locator('#demo-seed')).not.toHaveText('Run 30');
+});
