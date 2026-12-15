@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import {generateEncounter,validateEncounter,createSession} from '../src/core/session.mjs';
+import {approachPresentation} from '../src/core/character-profile.mjs';
+const counts=new Set(),styles=new Set(),reveals=new Set();let empty=0,only=0;
+for(let seed=0;seed<100;seed++)for(let stage=1;stage<=100;stage++){
+ const e=validateEncounter(generateEncounter(seed,stage));const people=e.runners.filter(r=>r.nature!=='hostile'),h=e.runners.find(r=>r.nature==='hostile');
+ counts.add(people.length);styles.add(e.lighting);
+ if(!e.runners.length)empty++;if(h&&!people.length)only++;
+ if(h){reveals.add(h.reveal);assert(h.profile.tellLeadMs>=1450);assert(h.crossingMs-(h.visibleFromMs??0)>=1450);if(people.length)assert(h.crossingMs-people.at(-1).crossingMs>=1800);}
+}
+assert.deepEqual([...counts].sort(),[0,1,2,3]);assert.equal(styles.size,3);assert.equal(reveals.size,3);assert(empty>0&&only>0);
+const g=createSession({stages:1,encounterFactory:()=>({runners:[],brownout:false})});g.advanceTo(60000);assert.equal(g.snapshot().phase,'encounter');g.input({type:'close'},60000);g.advanceTo(66350);assert.equal(g.snapshot().phase,'extracted');
+const e={runners:[{id:'x',nature:'hostile',appearance:'nurse',variant:0,lane:0,speed:1.2,crossingMs:4000,visibleFromMs:1500,profile:{morph:'dark-emergence',tellLeadMs:2500}}],lighting:'low-light',brownout:false};
+const shadow=createSession({stages:1,encounterFactory:()=>e});shadow.advanceTo(1999);assert.equal(shadow.snapshot().runners.length,0);shadow.advanceTo(2000);assert.equal(shadow.snapshot().runners[0].motion.cue,'dark-emergence');shadow.input({type:'close'},3000);shadow.advanceTo(9350);assert.equal(shadow.snapshot().phase,'extracted');
+const r={speed:1.2,profile:{morph:'sudden-rush',tellLeadMs:2500}};const d=t=>approachPresentation(r,t,0).distance;assert(d(100)-d(0)>d(1000)-d(900));assert(d(901)-d(900)<.005);
+console.log('Dread encounters: empty, threat-only, 0–3 civilians, shadow onset, fair windows and continuous rush passed.');
+const {hallLight}=await import('../src/art/hall-light.mjs');
+assert.equal(hallLight('steady',0).ambient,0);
+assert(hallLight('low-light',0).ambient>0);
+assert(hallLight('swinging-light',650).center>hallLight('swinging-light',1950).center);

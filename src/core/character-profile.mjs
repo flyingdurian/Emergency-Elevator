@@ -18,12 +18,15 @@ export function characterProfile(seed,stage,index,nature,clue=null){
  return {appearance,variant,speed,morph,tellLeadMs,cadence,phase,inspection};
 }
 export function approachPresentation(r,remainingMs,elapsedMs){
- const p=r.profile,remaining=Math.max(0,remainingMs),distance=Math.max(0,r.speed*remaining/1000);
- const active=Boolean(p?.morph&&remaining<=p.tellLeadMs);
+ const p=r.profile,remaining=Math.max(0,remainingMs);
+ const rush=p?.morph==="sudden-rush",t=remaining/1000,u=Math.min(t,.9);
+ // Continuous position; velocity increases smoothly toward threshold for rush only.
+ const distance=r.speed*(t+(rush?1.8*(u-u*u/1.8):0));
+ const active=Boolean(p?.morph&&(p.alreadyHostile||remaining<=p.tellLeadMs));
  const cue=active?p.morph:null;
  // Frames are independent of actual rendering frame rate. No animation asset is implied.
  const cycle=((Math.max(0,elapsedMs)/1000*(p?.cadence??1.5)+(p?.phase??0))%1+1)%1;
- return {distance,gait:active&&['backward-gait','crawl','sudden-rush'].includes(cue)?cue:'walk',frame:Math.floor(cycle*8),cue,cueProgress:active?1-remaining/p.tellLeadMs:0};
+ return {distance,gait:active&&['backward-gait','crawl','sudden-rush'].includes(cue)?cue:'walk',frame:Math.floor(cycle*8),cue,cueProgress:active?(p.alreadyHostile?1:Math.max(0,1-remaining/p.tellLeadMs)):0};
 }
 export function inspectionPresentation(profile,revealed,elapsedMs,brownout){
  const i=profile?.inspection;if(!revealed||!i)return null;

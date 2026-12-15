@@ -69,3 +69,19 @@ test('anime front cast actually animates, boards and preserves manual closure',a
  await expect(page.locator('#status')).toContainText('DESCENT');
  expect(errors).toEqual([]);
 });
+
+test('dread review reveals trailing nurse transformation under moving light, manual close protects',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(r.url());});
+ await page.goto('http://127.0.0.1:4173/?cast=dread',{waitUntil:'networkidle'});
+ await page.getByRole('button',{name:'Start / enable sound'}).click();
+ await expect.poll(()=>page.evaluate(()=>window.__eeReview().art.drawn.map(r=>r.role).sort())).toEqual(['doctor','janitor']);
+ await expect.poll(()=>page.evaluate(()=>window.__eeReview().art.drawn.some(r=>r.atlas==='nurse-hostile')),{timeout:9000}).toBe(true);
+ await mkdir('review-captures',{recursive:true});
+ await captureWhen(page,'s=>s.phase==="encounter"&&s.runners.some(r=>r.motion?.cueProgress>.38)','dread-transform');
+ await expect.poll(()=>page.evaluate(()=>window.__eeReview().state.cabin.length)).toBe(2);
+ await page.getByRole('button',{name:'Close doors / E'}).click();
+ await expect(page.locator('#status')).toContainText('DESCENT');
+ await expect(page.locator('#status')).toHaveText('ENCOUNTER · B06',{timeout:10000});
+ await expect.poll(()=>page.evaluate(()=>window.__eeReview().art.drawn.map(r=>r.role).sort())).toEqual(['patient','visitor']);
+ expect(errors).toEqual([]);
+});

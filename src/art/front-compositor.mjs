@@ -1,3 +1,4 @@
+import {applyHallLight} from './hall-light.mjs';
 import {loadCharacterAtlases,drawRunner} from './character-atlas.mjs';
 import {floorDisplay} from './floor-display.mjs';
 // Visible scenery is registered photographic imagery; no drawn environment or character substitutes.
@@ -41,11 +42,12 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
    draw(p.asset,x,p.y,w,h);
    if(!s.travel&&['encounter','closing'].includes(s.phase)){
     for(const r of [...s.runners].sort((a,b)=>b.distance-a.distance)){
-     const atlas=atlases[r.appearance];
+     const atlas=r.silhouette==='distorted'?atlases[r.appearance+'-hostile']:atlases[r.appearance];
      // Distorted poses require identity-matched art; do not pass a normal atlas off as a finished threat.
-     if(atlas&&r.id.startsWith('cast-')&&r.silhouette==='normal'){const frame=drawRunner(ctx,atlas,r,reg.aperture,p.y,s.now);drawn.push({id:r.id,role:r.appearance,frame});}
+     if(atlas&&r.id.startsWith('cast-')){const frame=drawRunner(ctx,atlas,r,reg.aperture,p.y,s.now);drawn.push({id:r.id,role:r.appearance,atlas:atlas.role,frame});}
     }
    }
+   if(!s.travel)applyHallLight(ctx,reg.aperture,p.y,s.exterior.encounterLighting,s.exterior.lightElapsedMs);
    if(p.watcher){const q=p.watcher;ctx.globalAlpha=q.opacity;draw(reg.exterior.watcher,q.x,q.y,q.w,q.h);}
    ctx.restore();
   }

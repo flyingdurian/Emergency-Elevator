@@ -4,9 +4,9 @@ from pathlib import Path
 from PIL import Image
 import numpy as np
 from scipy.ndimage import label, binary_fill_holes, binary_dilation
-p=argparse.ArgumentParser();p.add_argument('source');p.add_argument('role');p.add_argument('task');args=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('source');p.add_argument('role');p.add_argument('task');p.add_argument('--cell-width',type=int,default=112);args=p.parse_args()
 im=Image.open(args.source).convert('RGB');w,h=im.size
-cw,ch=112,280
+cw,ch=args.cell_width,280
 atlas=Image.new('RGBA',(cw*4,ch*2));boxes=[]
 for i in range(8):
  row,col=divmod(i,4);tile=im.crop((col*w//4,row*h//2,(col+1)*w//4,(row+1)*h//2))
@@ -22,7 +22,7 @@ for i in range(8):
  rgba=Image.fromarray(np.dstack([np.clip(a,0,255).astype(np.uint8),alpha]),'RGBA')
  # Use common source tile scale and baseline, not per-frame height normalization.
  factor=ch/tile.height;scaled=rgba.resize((round(tile.width*factor),ch),Image.Resampling.LANCZOS)
- # Original tile is wider than needed; center crop to a stable 160px cell.
+ # Original tile is wider than needed; center crop to a stable registered cell.
  left=(scaled.width-cw)//2;frame=scaled.crop((left,0,left+cw,ch))
  assert frame.getbbox()[0]>0 and frame.getbbox()[2]<cw
  atlas.paste(frame,(col*cw,row*ch))

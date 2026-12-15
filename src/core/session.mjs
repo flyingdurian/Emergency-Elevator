@@ -12,32 +12,46 @@ export function generateEncounter(seed,stage) {
   const int=(a,b)=>a+Math.floor(r()*(b-a+1));
   const tier=Math.floor((stage-1)/10);
   const traits=["eyes","badge","neck","hands","breathing"];
-  const count=stage===1?2:int(1,3);
-  const hostile=stage===1||r()<Math.min(.72,.42+tier*.035);
+  // Passenger count and threat presence are independent. Empty and threat-only landings are intentional.
+  const count=stage===1?1:int(0,3);
+  const hostile=stage===1||r()<Math.min(.76,.40+tier*.04);
   const runners=[];
-  let crossing=int(2700,3300);
-  for(let i=0;i<count;i++){
-    const nature=hostile&&i===count-1&&count>1?"hostile":
-      stage>1&&r()<Math.min(.45,.12+tier*.035)?"mimic":"human";
+  let crossing=int(2700,3500);
+  const layout=pick(["steady","low-light","swinging-light"]);
+  const add=(nature,at,index,extra={})=>{
     const clue=nature==="mimic"?pick(traits):null;
-    const profile=characterProfile(seed,stage,i,nature,clue);
+    const profile=characterProfile(seed,stage,index,nature,clue);
     const {speed,appearance,variant}=profile;
-    runners.push({id:`S${stage}-${i}`,nature,appearance,variant,profile,
-      clue,
+    runners.push({id:`S${stage}-${index}`,nature,appearance,variant,profile,clue,
       benign:nature==="human"&&r()<.28?pick(["limp","tremor","torn-badge"]):null,
-      speed,lane:int(-2,2)*.34, crossingMs:crossing,spawnDistance:speed*crossing/1000});
-    crossing+=int(Math.max(650,1050-tier*45),1450);
+      speed,lane:int(-2,2)*.34,crossingMs:at,spawnDistance:speed*at/1000,...extra});
+    return runners.at(-1);
+  };
+  for(let i=0;i<count;i++){
+    add(stage>1&&r()<Math.min(.36,.10+tier*.025)?"mimic":"human",crossing,i);
+    crossing+=int(900,1500);
   }
-  return {runners, brownout:r()<.30};
+  if(hostile){
+    const reveal=stage===1?"blend":pick(["blend","already-hostile","shadow-emergence"]);
+    const lead=Math.max(1450,2900-tier*145)+int(0,350);
+    const last=runners.at(-1)?.crossingMs??0;
+    const at=Math.max(last+lead+350,int(3400,4700));
+    const visibleFromMs=reveal==="shadow-emergence"?at-lead:0;
+    const threat=add("hostile",at,count,{visibleFromMs,reveal});
+    threat.profile={...threat.profile,tellLeadMs:lead,morph:reveal==="shadow-emergence"?"dark-emergence":reveal==="already-hostile"?"face-warp":threat.profile.morph,alreadyHostile:reveal==="already-hostile"};
+  }
+  return {runners,lighting:stage===1?"steady":layout,brownout:r()<.30};
 }
 
 export function validateEncounter(e,closeMs=350,marginMs=250) {
-  if(!e||!Array.isArray(e.runners)||e.runners.length<1||e.runners.length>3)throw Error("Invalid runner count");
+  if(!e||!Array.isArray(e.runners)||e.runners.length>4)throw Error("Invalid runner count");
   const ids=new Set();
+  if(e.runners.filter(r=>r.nature!=="hostile").length>3||e.runners.filter(r=>r.nature==="hostile").length>1)throw Error("Invalid encounter composition");
   let previous=-1;
   for(const r of e.runners){
-    if(!r.id||ids.has(r.id)||!["human","hostile","mimic"].includes(r.nature)||!Number.isInteger(r.crossingMs)||r.crossingMs<=previous||r.crossingMs>6500)throw Error("Invalid runner order or identity");
+    if(!r.id||ids.has(r.id)||!["human","hostile","mimic"].includes(r.nature)||!Number.isInteger(r.crossingMs)||r.crossingMs<=previous||r.crossingMs>12000)throw Error("Invalid runner order or identity");
     if(r.nature==="mimic"&&!r.clue)throw Error("Mimic requires clue");
+    if(r.visibleFromMs!==undefined&&(!Number.isInteger(r.visibleFromMs)||r.visibleFromMs<0||r.crossingMs-r.visibleFromMs<closeMs+marginMs))throw Error("Unfair emergence window");
     ids.add(r.id);
     if(r.nature==="hostile"&&previous>=0&&r.crossingMs-previous<closeMs+marginMs)throw Error("Unfair closure window");
     previous=r.crossingMs;
@@ -144,13 +158,13 @@ export function createSession(options={}) {
     const floor=routeFloor(startFloor,stages,stage);
     const travel=phase==="descent"?transitView({seed,fromFloor:floor,toFloor:routeFloor(startFloor,stages,stage+1),elapsedMs:transitMs-(arrival-now),durationMs:transitMs}):null;
     const originVisible=travel?.portals.some(p=>p.floor===floor);
-    return {seed,stage,stages,floor,displayFloor:travel?.displayFloor??(phase==="extracted"?0:floor),exterior:floorAppearance(seed,floor),travel,
+    return {seed,stage,stages,floor,displayFloor:travel?.displayFloor??(phase==="extracted"?0:floor),exterior:{...floorAppearance(seed,floor),encounterLighting:encounter.lighting??"steady",lightElapsedMs:Math.max(0,now-openedAt)},travel,
       blockedRunners:originVisible?blocked.map(r=>({id:r.id,appearance:r.appearance,variant:r.variant,lane:r.lane,speed:r.speed,distance:Math.max(.18,r.speed*(r.thresholdAt-now)/1000),silhouette:r.nature==="hostile"?"distorted":"normal",benign:r.benign})):[],
       now,phase,reason,doorProgress:phase==="opening"?Math.max(0,Math.min(1,1-(openedAt-now)/openingMs)):phase==="encounter"?1:phase==="closing"?Math.max(0,1-(now-closingAt)/closeMs):0,
       cameraAngle:angle(),inspectionRemainingMs:phase==="descent"?Math.max(0,arrival-returnMs-now):0,
       arrivalRemainingMs:phase==="descent"?Math.max(0,arrival-now):0,selected,
       brownout:phase==="descent"&&encounter.brownout&&now>=revealAt&&now<revealAt+800?(now<revealAt+400?"blackout":"red"):null,
-      runners:["encounter","closing"].includes(phase)?encounter.runners.slice(cursor).map(r=>({id:r.id,appearance:r.appearance,variant:r.variant,lane:r.lane,speed:r.speed,distance:Math.max(0,r.speed*(openedAt+r.crossingMs-now)/1000),silhouette:r.profile?(approachPresentation(r,openedAt+r.crossingMs-now,now-openedAt).cue?"distorted":"normal"):(r.nature==="hostile"?"distorted":"normal"),motion:approachPresentation(r,openedAt+r.crossingMs-now,now-openedAt),benign:r.benign,...(debug?{nature:r.nature,clue:r.clue,crossingAt:openedAt+r.crossingMs}:{})})):[],
+      runners:["encounter","closing"].includes(phase)?encounter.runners.slice(cursor).filter(r=>now-openedAt>=(r.visibleFromMs??0)).map(r=>({id:r.id,appearance:r.appearance,variant:r.variant,lane:r.lane,speed:r.speed,distance:approachPresentation(r,openedAt+r.crossingMs-now,now-openedAt).distance,silhouette:r.profile?(approachPresentation(r,openedAt+r.crossingMs-now,now-openedAt).cue?"distorted":"normal"):(r.nature==="hostile"?"distorted":"normal"),motion:approachPresentation(r,openedAt+r.crossingMs-now,now-openedAt),benign:r.benign,...(debug?{nature:r.nature,clue:r.clue,crossingAt:openedAt+r.crossingMs}:{})})):[],
       cabin:cabin.map(o=>({id:o.id,slot:o.slot,appearance:o.appearance,variant:o.variant,benign:o.benign,clue:rear&&o.seenReveal?(o.profile?inspectionPresentation(o.profile,true,now-(revealAt??now),encounter.brownout&&now>=revealAt+400&&now<revealAt+800?"red":null)?.cue??null:o.clue):null,...(debug?{nature:o.nature,boardedStage:o.boardedStage}:{})})),
       stats:{...stats},capacity};
   }
