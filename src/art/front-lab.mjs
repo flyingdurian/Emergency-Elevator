@@ -39,6 +39,7 @@ async function initialize(){
  const nativeReactionPreview=castMode==='native-reaction-preview';
  const entrancePreview=castMode==='entrance-preview';
  const bloodPreview=castMode==='blood-preview';
+ const glassBloodPreview=castMode==='glass-blood-preview';
  const distressPreview=castMode==='distress-preview';
  const dualPreview=castMode==='dual-preview';
  const crowdMode=castMode==='crowd'||extendedMode;
@@ -178,6 +179,16 @@ async function initialize(){
   review.input({type:'close'},900);state=review.advanceTo(2900+age);state={...state,exterior:{...state.exterior,floor:1,hallId:'patient-ward'}};
   compositor.render(state,{modular:true,playable:true,atmosphere:true});status.value='DISTRESS REVIEW · '+group+' · '+age;start.disabled=true;
  }
+ if(glassBloodPreview){
+  const mode=new URLSearchParams(location.search).get('mode')==='scratch'?'scratch':'headbang',appearance=mode==='scratch'?'entity-ward':'entity-jaw';
+  const e={lighting:'steady',runners:[{id:'glass-contact',nature:'hostile',appearance,lane:.96,speed:1.2,crossingMs:4000,visibleFromMs:0,impactMode:mode,postReject:'camp',profile:{...characterProfile(6,1,0,'hostile'),appearance,alreadyHostile:true,mutationMask:0}}]};
+  const review=createSession({seed:6,stages:1,startFloor:1,holdMode:true,extendedWorld:true,encounterFactory:()=>e});
+  review.input({type:'close'},3800);
+  const end=new URLSearchParams(location.search).get('expired')==='1'?13500:5500;
+  for(let t=4000;t<=end;t+=50){state=review.advanceTo(t);compositor.sampleGlassBlood(state);}
+  state={...state,exterior:{...state.exterior,floor:1,hallId:'patient-ward'}};
+  compositor.render(state,{modular:true,playable:true,atmosphere:true});status.value='GLASS BLOOD REVIEW';start.disabled=true;
+ }
  if(bloodPreview){
   const e=supernaturalEncounter(3,8),review=createSession({seed:3,stages:1,startFloor:10,holdMode:true,extendedWorld:true,encounterFactory:()=>e});
   for(let t=500;t<=10600;t+=150){state=review.advanceTo(t);state={...state,runners:state.runners.map(r=>({...r,bloodEffects:true}))};compositor.sampleBlood(state);}
@@ -242,7 +253,7 @@ async function initialize(){
   compositor.render(state,{modular:true,playable:true,atmosphere:true});status.value='HOSTILE RECIPE REVIEW · '+n;start.disabled=true;
  }
  // Internal inspection only: allows browser smoke tests to inspect event delivery without modifying simulation.
- if(!crowdPreview&&!recipePreview&&!facePreview&&!entityPreview&&!mirrorPreview&&!behaviorPreview&&!lanePreview&&!floorPreview&&!followerPreview&&!fixturePreview&&!hallPreview&&!survivorPreview&&!dualPreview&&!nativeReactionPreview&&!entrancePreview&&!bloodPreview&&!distressPreview)start.disabled=false;
+ if(!crowdPreview&&!recipePreview&&!facePreview&&!entityPreview&&!mirrorPreview&&!behaviorPreview&&!lanePreview&&!floorPreview&&!followerPreview&&!fixturePreview&&!hallPreview&&!survivorPreview&&!dualPreview&&!nativeReactionPreview&&!entrancePreview&&!bloodPreview&&!distressPreview&&!glassBloodPreview)start.disabled=false;
  globalThis.__eeReview=()=>({state, sound:sound.inspect(),art:compositor.inspect()});
  window.addEventListener('pagehide',()=>{running=false;cancelAnimationFrame(raf);sound.dispose();wheel.dispose();},{once:true});
 }

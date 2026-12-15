@@ -127,3 +127,16 @@ console.log('Every civilian identity has a registered distress source or explici
 
 assert(bloodEligible({appearance:'visitor',motion:{mutationMask:262144}}));
 assert(!bloodEligible({appearance:'visitor',motion:{mutationMask:0}}));
+
+import {impactOnGlass,createGlassBlood,glassBloodAppearance} from '../src/art/glass-blood.mjs';
+const glassReg={aperture:[497,210,678,665],doorWidths:[339,339],windowBoxes:[[67,49,270,503],[73,50,270,500]]};
+const strike={at:1000,index:0,kind:'punch',side:1,strength:.68,coupling:1};
+const good={cx:1000,feet:820,body:480};
+assert(impactOnGlass(glassReg,good,strike));assert.equal(impactOnGlass(glassReg,{...good,cx:836},strike),null);
+assert.equal(impactOnGlass(glassReg,good,{...strike,kind:'stare'}),null);
+const glass=createGlassBlood(glassReg),sample={seed:1,stage:1,floor:1,now:1050,phase:'sealed',doorProgress:0,heldActors:[{id:'x',contact:true}],doorThreats:[{id:'x',hit:strike}]};
+glass.update({...sample,phase:'encounter'},()=>good);assert.equal(glass.inspect().length,0);
+glass.update(sample,()=>good);glass.update({...sample,now:1100},()=>good);assert.equal(glass.inspect().length,1);
+assert(glass.inspect()[0].alpha>0);assert(glassBloodAppearance(strike,4000).drip>0);
+glass.update({...sample,now:7600,doorThreats:[]},()=>good);assert.equal(glass.inspect().length,0);
+console.log('Visible glass impact bounds, no off-window deposits, deduplication and lifetime passed.');

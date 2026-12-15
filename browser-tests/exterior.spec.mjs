@@ -139,6 +139,11 @@ test('part two review: real ingress, contact, mannequin pauses and corrected mir
  await page.goto('http://127.0.0.1:4173/?cast=blood-preview',{waitUntil:'networkidle'});await expect(page.locator('#status')).toHaveText('BLOOD TRAIL REVIEW');
  const blood=await page.evaluate(()=>window.__eeReview());expect(blood.art.blood.some(m=>m.kind==='foot')).toBe(true);expect(blood.art.blood.some(m=>m.kind==='drip')).toBe(true);expect(blood.art.drawn.some(a=>a.modules.includes('axe-blood'))).toBe(true);
  const bs=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-blood-trail.jpg',Buffer.from(bs.split(',')[1],'base64'));
+ for(const [label,expired] of [['fresh',false],['expired',true]]){
+  await page.goto('http://127.0.0.1:4173/?cast=glass-blood-preview&expired='+(expired?1:0),{waitUntil:'networkidle'});await expect(page.locator('#status')).toHaveText('GLASS BLOOD REVIEW');
+  const q=await page.evaluate(()=>window.__eeReview());expect(q.art.glassBlood.length===0).toBe(expired);
+  const data=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-glass-blood-'+label+'.jpg',Buffer.from(data.split(',')[1],'base64'));
+ }
  const civilianExtension=JSON.parse(await readFile('public/art/characters/civilian-expansion.json','utf8'));
  // Sample every installed civilian in real sealed-door encounters. One group
  // per page to keep the actual browser capture and compositor deterministic.
