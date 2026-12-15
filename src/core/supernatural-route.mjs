@@ -35,7 +35,8 @@ export function supernaturalEncounter(seed,stage){
   if(r.nature==='mimic')return {...r,profile:{...r.profile,mutationMask:stage===3?1024:2048|128}};
   if(special){
    const a=ENTITIES[special],late=['ceiling','side-right','side-left'].includes(a.entry);
-   return {...r,appearance:special,speed:a.speed,entry:a.entry,visibleFromMs:late?r.crossingMs-3400:0,profile:{...r.profile,appearance:special,speed:a.speed,cadence:a.cadence,morph:a.morph,alreadyHostile:true,tellLeadMs:3400,mutationMask:0}};
+   const entry=({'ceiling':'ceiling-crawl','side-right':'peek-right','side-left':'peek-left'})[a.entry]??a.entry;
+   return {...r,appearance:special,speed:a.speed,entry,visibleFromMs:late?r.crossingMs-3400:0,profile:{...r.profile,appearance:special,speed:a.speed,cadence:a.cadence,morph:a.morph,alreadyHostile:true,tellLeadMs:3400,mutationMask:0}};
   }
   return {...r,profile:{...r.profile,mutationMask:32768|2048,tellLeadMs:3400,alreadyHostile:false}};
  });

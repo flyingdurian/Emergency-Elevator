@@ -67,3 +67,19 @@ for(const n of [1,5,15,20]){
  assert.equal(direct.length,n);assert.deepEqual(direct.map(p=>[p.id,p.x,p.y]),reflected.map(p=>[p.id,p.x,p.y]));
 }
 console.log('Independent idle timing, all occupants and shared mirror/rear layout verified.');
+
+import {approachPresentation} from '../src/core/character-profile.mjs';
+const ingressKinds=new Set();
+for(let seed=1;seed<=5;seed++)for(let stage=1;stage<=10;stage++){
+ for(const r of supernaturalEncounter(seed,stage).runners){
+  if(!['ceiling-crawl','peek-left','peek-right'].includes(r.entry))continue;
+  ingressKinds.add(r.entry);
+  const project=age=>{const motion=approachPresentation(r,r.crossingMs-r.visibleFromMs-age,r.visibleFromMs+age);return runnerProjection({...r,distance:motion.distance,lane:motion.lane,motion},rect);};
+  assert.equal(project(0).phase,r.entry==='ceiling-crawl'?'ceiling-cling':'peripheral-peek');
+  assert.equal(project(1800).phase,'ground');
+  assert.equal(Math.abs(project(r.crossingMs-r.visibleFromMs).rotation),0);
+  assert(r.crossingMs-r.visibleFromMs>=3400);
+ }
+}
+assert.equal(ingressKinds.size,3);
+console.log('All three new ingress paths are wired into authored routes and settle before the crossing deadline.');

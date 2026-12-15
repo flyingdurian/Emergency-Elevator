@@ -3,6 +3,7 @@ import {undeadPixels} from './undead-material.mjs';
 import {atlasAnchors} from './mutation-art.mjs';
 import {composeCharacter} from './character-composite.mjs';
 import {depthVisibility} from './hall-depth.mjs';
+import {ingressPose} from './ingress-motion.mjs';
 // Actual anime artwork, not procedural silhouette substitutes.
 export function runnerProjection(r,aperture,portalY=aperture[1]){
  const [x,,w,h]=aperture,d=Math.max(0,r.distance);
@@ -11,7 +12,8 @@ export function runnerProjection(r,aperture,portalY=aperture[1]){
  const side=r.motion?.entry==='side-left'?-1:r.motion?.entry==='side-right'?1:0;
  const t=r.motion?.entryProgress??1,ease=t*t*(3-2*t);
  const cx=x+w*.5+(side?(side*w*.53*(1-ease)+(r.motion.targetLane??0)*w*.36*perspective*ease):r.lane*w*.36*perspective);
- return {cx,feet,body};
+ const ingress=ingressPose(r.motion,{x,w,h,portalY,distance:d,body,cx,feet});
+ return ingress?{...ingress,body}:{cx,feet,body};
 }
 // Remove residual chroma-key spill left by source compression and resampling.
 // Do this once at load time, not per frame. Muted teal fabric stays intact.
@@ -46,13 +48,17 @@ export async function loadCharacterAtlases(root='/art/characters/'){
  return atlases;
 }
 export function drawRunner(ctx,atlas,r,aperture,portalY,now,{parts=null,mask=0,dim=false,lighting="steady",enhanced=false,onModules=null}={}){
- const {cx,feet,body}=runnerProjection(r,aperture,portalY);
+ const {cx,feet,body,rotation=0}=runnerProjection(r,aperture,portalY);
  let frame=Number.isInteger(r.impactPose)?r.impactPose:atlas.role.endsWith("-hostile")?Math.min(atlas.frames-1,Math.floor((r.motion?.cueProgress??1)*atlas.frames)):(r.motion?.frame??Math.floor(now/90)%atlas.frames);
  if(["entity-mannequin","entity-display-doll"].includes(atlas.role)&&!Number.isInteger(r.impactPose))frame=[0,0,2,2,4,4,6,6][Math.floor(now/210)%8];
  const sh=body/atlas.bodyHeightFraction,sw=sh*atlas.cellWidth/atlas.cellHeight;
  const rect={x:cx-sw/2,y:feet-sh*atlas.footAnchor,w:sw,h:sh},progress=r.benign==="blood-stain"?1:(r.motion?.cueProgress??1);
  const visibility=depthVisibility(r.distance,lighting,r.motion?.remainingMs,enhanced);
- const modules=composeCharacter(ctx,atlas,frame,rect,{parts,mask,progress,dim,visibility,pose:Math.floor(now/130)%8,contactPose:r.contactPose??null});
- onModules?.(modules);
+ ctx.save();
+ try{
+  if(rotation){ctx.translate(cx,feet);ctx.rotate(rotation);ctx.translate(-cx,-feet);}
+  const modules=composeCharacter(ctx,atlas,frame,rect,{parts,mask,progress,dim,visibility,pose:Math.floor(now/130)%8,contactPose:r.contactPose??null});
+  onModules?.(modules);
+ }finally{ctx.restore();}
  return frame;
 }
