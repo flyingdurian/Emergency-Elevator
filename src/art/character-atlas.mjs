@@ -1,3 +1,4 @@
+import {CONTINUOUS_DISTRESS} from './continuous-distress.mjs';
 import {ENTITIES} from '../core/supernatural-route.mjs';
 import {undeadPixels} from './undead-material.mjs';
 import {atlasAnchors} from './mutation-art.mjs';
@@ -92,7 +93,7 @@ export async function loadCharacterAtlases(root='/art/characters/'){
   const image=buildCivilianDistress(walk);if(!image)throw Error('Missing civilian distress registration '+role);
   const pixels=image.getContext('2d').getImageData(0,0,image.width,image.height),anchors=atlasAnchors(pixels.data,image.width,image.height,walk);
   const undead=document.createElement('canvas');undead.width=image.width;undead.height=image.height;undead.getContext('2d').putImageData(new ImageData(undeadPixels(pixels.data,image.width,walk,anchors),image.width,image.height),0,0);
-  atlases[id]={...walk,role:id,image,undead,anchors,reactionRig:true,poseSource:'identity-cutout'};
+  atlases[id]={...walk,role:id,image,undead,anchors,reactionRig:true,poseSource:CONTINUOUS_DISTRESS[role]?'continuous-mesh-pilot':'identity-cutout'};
  }
  return atlases;
 }

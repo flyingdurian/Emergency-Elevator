@@ -61,3 +61,7 @@ Owner correctly identified one originally drawn civilian distress sheet (patient
 
 ## Owner anatomy rejection — 2026-12-15 PST
 Athletic man, athletic woman, salaryman generic distress poses rejected (elbow disjointing, apparently shortened arm and unnatural crossing). Russian schoolgirl acceptable. Other generic rigs require individual audit; prior specific native schoolgirl/Walker acceptance does not approve the whole bank. Replace rejected poses with identity-matched authored artwork or anatomically continuous rig demonstrated in actual renderer; no angle-only tweaking as a substitute for source anatomy, no blanket acceptance from unit tests. Inspect full body/shoulder/elbow/forearm/hand/face at source scale and behind glass during windup, knock, recoil and pleading. Preserve neutral master and walk, foot anchor, accepted contour and approved specific reactions. Part 2 remains open; no new authored distress assets in this pass.
+
+
+## Continuous arm pilot — 2026-12-15 PST
+Five rejected/similarly affected native roles (athletic man/woman, salaryman, delivery-man, Japanese schoolboy) use individually traced sleeve and hand rows, a continuous shared source-pixel mesh with blended shoulder/elbow instead of independently rotated cutouts. Preserve full neutral art and original props/other arm; Russian schoolgirl and previously approved native/authored reactions unchanged. Not a new drawn pose or face. Individual actual contact/plea captures and vertex bounds checks added; pending visual proof, remaining generic bank unaudited. No new binary import.

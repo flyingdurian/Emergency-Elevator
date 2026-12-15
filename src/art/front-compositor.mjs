@@ -98,7 +98,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
       const actor=r.waiting&&atlas.role.endsWith('-distress')?{...r,impactPose:r.distressPose}:r.retreating?{...r,motion:{...r.motion,remainingMs:Infinity}}:contact&&(atlas.role.endsWith('-impact')||atlas.role.endsWith('-scratch'))?{...r,impactPose:contact.pose}:r;
       let modules=[];const frame=drawRunner(ctx,atlas,{...actor,contactPose:contact?.pose??null,contactMode:contact?.mode,contactMotion:contact?.motion},reg.aperture,p.y,s.now,{parts,mask,onModules:v=>{modules=v;},dim:p.lighting==='dim'||s.exterior.encounterLighting!=='steady',lighting:s.exterior.encounterLighting,enhanced:atmosphere});
       if(atmosphere)haze.wake(ctx,projection,r.distance,visibility,s.now,r.id,true);
-      drawn.push({id:r.id,role:r.appearance,atlas:atlas.role,frame,mask,visibility,modules,reactionRig:!!atlas.reactionRig,projection,waiting:!!r.waiting,contact:!!contact,retreating:!!r.retreating});}
+      drawn.push({id:r.id,role:r.appearance,atlas:atlas.role,frame,mask,visibility,modules,reactionRig:!!atlas.reactionRig,poseSource:atlas.poseSource??null,projection,waiting:!!r.waiting,contact:!!contact,retreating:!!r.retreating});}
     }
    }
    if(s.travel&&p.floor===s.travel.fromFloor){

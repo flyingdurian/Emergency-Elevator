@@ -153,3 +153,14 @@ const heavyLedger=createBloodTrail(),plainLedger=createBloodTrail();
 const subtle={...actor,appearance:'visitor',motion:{frame:0,mutationMask:262144}};
 for(const [l,a] of [[heavyLedger,actor],[plainLedger,subtle]]){l.update('test',100,[a],proj);l.update('test',500,[{...a,motion:{...a.motion,frame:4}}],proj);}
 assert(heavyLedger.inspect()[0].w>plainLedger.inspect()[0].w*1.4);assert(heavyLedger.inspect()[0].h>plainLedger.inspect()[0].h*1.4);assert(heavyLedger.inspect()[1].w>=10);assert.equal(plainLedger.inspect().length,1);
+
+import {CONTINUOUS_DISTRESS,continuousRows,continuousPoint} from '../src/art/continuous-distress.mjs';
+assert.deepEqual(Object.keys(CONTINUOUS_DISTRESS).sort(),['athletic-man','athletic-woman','salaryman','delivery-man','japanese-schoolboy'].sort());
+for(const [role,m] of Object.entries(CONTINUOUS_DISTRESS)){
+ const rows=continuousRows(role);assert(rows.length>40);
+ for(const frame of [0,1,2,3,4,5,6,7]){
+  for(const [y,l,r] of rows)for(const x of [l,r]){const p=continuousPoint(role,frame,[x,y]);assert(p.every(Number.isFinite));assert(p[0]>=0&&p[0]<224&&p[1]>=0&&p[1]<448,role+' '+frame+' '+p);}
+  const tip=continuousPoint(role,frame,[rows.at(-1)[1]+8,rows.at(-1)[0]-4]);if(frame>0&&frame<7)assert(tip[1]<m.e[1]+10);
+ }
+}
+console.log('Continuous mesh pilot: five registered identities, connected source strips and bounded raised-arm vertices.');

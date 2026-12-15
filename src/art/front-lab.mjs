@@ -173,9 +173,9 @@ async function initialize(){
   compositor.render(state,{showPassengers:true,modular:true,playable:true,atmosphere:true});status.value='DUAL THREAT REVIEW';start.disabled=true;
  }
  if(distressPreview){
-  const params=new URLSearchParams(location.search),available=CIVILIAN_ROLES.filter(role=>compositor.inspect().roles.includes(role)),group=Math.max(0,Number(params.get('group')??0)),roles=available.slice(group*3,group*3+3),age=Math.max(0,Math.min(6200,Number(params.get('age')??180)));
+  const params=new URLSearchParams(location.search),available=CIVILIAN_ROLES.filter(role=>compositor.inspect().roles.includes(role)),group=Math.max(0,Number(params.get('group')??0)),single=params.get('role'),roles=single?(available.includes(single)?[single]:[]):available.slice(group*3,group*3+3),age=Math.max(0,Math.min(6200,Number(params.get('age')??180)));
   if(!roles.length)throw Error('No installed identities in group');
-  const review=createSession({seed:6,stages:1,startFloor:1,holdMode:true,extendedWorld:true,encounterFactory:()=>({lighting:'steady',runners:roles.map((appearance,i)=>({id:'distress-'+appearance,nature:'human',appearance,variant:0,lane:[-.96,-.42,.96][i],speed:1.2,crossingMs:2400,visibleFromMs:0,profile:{...characterProfile(6,1,i,'human'),appearance,mutationMask:0}}))})});
+  const review=createSession({seed:6,stages:1,startFloor:1,holdMode:true,extendedWorld:true,encounterFactory:()=>({lighting:'steady',runners:roles.map((appearance,i)=>({id:'distress-'+appearance,nature:'human',appearance,variant:0,lane:single?.96:[-.96,-.42,.96][i],speed:1.2,crossingMs:2400,visibleFromMs:0,profile:{...characterProfile(6,1,i,'human'),appearance,mutationMask:0}}))})});
   review.input({type:'close'},900);state=review.advanceTo(2900+age);state={...state,exterior:{...state.exterior,floor:1,hallId:'patient-ward'}};
   compositor.render(state,{modular:true,playable:true,atmosphere:true});status.value='DISTRESS REVIEW · '+group+' · '+age;start.disabled=true;
  }

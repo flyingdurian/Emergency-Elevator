@@ -1,3 +1,4 @@
+import {buildContinuousDistress,CONTINUOUS_DISTRESS} from './continuous-distress.mjs';
 // Identity-specific left (viewer-left) sleeve registration on neutral frame 0.
 // Coordinates are source pixels, not generic anatomy or another person's art.
 // Existing authored patient sheet and accepted schoolgirl rig take precedence.
@@ -65,6 +66,7 @@ function trimIslands(g,w,h){
 }
 export function buildCivilianDistress(walk){
  const role=walk.role,j=DISTRESS_JOINTS[role];if(!j)return null;
+ if(CONTINUOUS_DISTRESS[role])return buildContinuousDistress(walk);
  const [s,e,w,sw,ew,ww,hand]=j,[sx,sy]=s,[ex,ey]=e,[wx,wy]=w;
  const cw=walk.cellWidth,ch=walk.cellHeight,source=cv(cw,ch),g=source.getContext('2d');
  g.drawImage(walk.image,0,0,cw,ch,0,0,cw,ch);

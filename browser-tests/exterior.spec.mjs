@@ -162,6 +162,14 @@ test('part two review: real ingress, contact, mannequin pauses and corrected mir
   for(const actor of q.art.drawn){expect(actor.waiting).toBe(true);expect(actor.frame).toBe(frame);}
   const shot=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-distress-state-'+label+'.jpg',Buffer.from(shot.split(',')[1],'base64'));
  }
+ // Inspect the three rejected identities individually without another actor obscuring the arm.
+ if(civilianExtension.enabled)for(const role of ['athletic-man','athletic-woman','salaryman','delivery-man','japanese-schoolboy'].filter(r=>civilianExtension.atlases[r])){
+  for(const [label,age] of [['contact',220],['plea',680]]){
+   await page.goto('http://127.0.0.1:4173/?cast=distress-preview&role='+role+'&age='+age,{waitUntil:'networkidle'});await expect(page.locator('#status')).toHaveText('DISTRESS REVIEW · 0 · '+age);
+   const q=await page.evaluate(()=>window.__eeReview());expect(q.art.drawn.length).toBe(1);expect(q.art.drawn[0].role).toBe(role);expect(q.art.drawn[0].poseSource).toBe('continuous-mesh-pilot');
+   const shot=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-distress-'+role+'-'+label+'.jpg',Buffer.from(shot.split(',')[1],'base64'));
+  }
+ }
  const extension=JSON.parse(await readFile('public/art/hall-expansion.json','utf8'));
  for(const kind of (extension.enabled?['side','hatch','grate']:['side']))for(const [label,time] of [['opening',650],['emerge',1500],['approach',3000]]){
   await page.goto('http://127.0.0.1:4173/?cast=entrance-preview&kind='+kind+'&time='+time,{waitUntil:'networkidle'});await expect(page.locator('#status')).toHaveText('ENTRANCE REVIEW · '+kind+' · '+time);
