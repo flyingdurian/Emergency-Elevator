@@ -28,3 +28,8 @@ assert(hallLight('burnout',2500).power<.1);
 assert(hallLight('burnout',2800).spark>0);
 assert.equal(hallLight('burnout',2800,true).spark,0);
 console.log('Registered fixture swing, periodic dips, burnout and reduced-flash parameters passed.');
+
+const {sparkRain}=await import('../src/art/hall-light.mjs');
+assert(Math.abs(hallLight('swinging-light',650).radius-.37*.65)<1e-8);
+const rain=sparkRain(2500);assert(rain.length>100&&rain.length<=640);assert.deepEqual(rain,sparkRain(2500));assert.equal(sparkRain(2500,true).length,0);assert.equal(sparkRain(1000).length,0);assert(rain.every(q=>q.x>0&&q.x<1&&q.y>0&&q.y<1&&q.alpha>=0&&q.alpha<=1));
+console.log('35% narrower illumination and deterministic bounded spark shower passed.');

@@ -5,7 +5,7 @@ import {applyFarShadow,depthVisibility} from './hall-depth.mjs';
 import {loadMutationArt} from './mutation-art.mjs';
 import {createCabinYaw} from './cabin-yaw.mjs';
 import {drawPassengers,passengerAt} from './cabin-passengers.mjs';
-import {applyHallLight,hallLight,fixtureLayers,drawHallFixture} from './hall-light.mjs';
+import {applyHallLight,hallLight,fixtureLayers,drawHallFixture,drawSparkRain} from './hall-light.mjs';
 import {loadCharacterAtlases,drawRunner,runnerProjection} from './character-atlas.mjs';
 import {drawFloorDisplay} from './floor-display.mjs';
 import {ingressVisibility} from './ingress-motion.mjs';
@@ -104,7 +104,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
     }
    }
    hazeBefore(-1);
-   if(!s.travel)applyHallLight(ctx,reg.aperture,p.y,s.exterior.encounterLighting,s.exterior.lightElapsedMs,reduced);
+   if(!s.travel){applyHallLight(ctx,reg.aperture,p.y,s.exterior.encounterLighting,s.exterior.lightElapsedMs,reduced);if(fixture&&style==='burnout')fixtureInfo.sparkCount=drawSparkRain(ctx,reg.aperture,p.y,elapsed,reduced);}
    if(p.watcher){const q=p.watcher;ctx.globalAlpha=q.opacity;draw(reg.exterior.watcher,q.x,q.y,q.w,q.h);}
    ctx.restore();
   }

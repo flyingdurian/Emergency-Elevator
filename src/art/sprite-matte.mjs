@@ -45,5 +45,31 @@ export function repairSpriteMatte(data,w,h,{solid=true}={}){
    if(interior)data[i+3]=255;
   }
  }
+ return polishSpriteEdge(data,w,h,solid);
+}
+// Two-pixel boundary distance, including actual holes. No global blur or tint.
+export function polishSpriteEdge(data,w,h,solid=true){
+ const src=new Uint8ClampedArray(data),n=w*h,band=new Uint8Array(n);
+ for(let p=0;p<n;p++)if(src[p*4+3]<24)band[p]=1;
+ for(let pass=2;pass<=3;pass++){
+  for(let p=0;p<n;p++){
+   if(band[p])continue;const x=p%w,y=Math.floor(p/w);
+   if((x>0&&band[p-1]===pass-1)||(x<w-1&&band[p+1]===pass-1)||(y>0&&band[p-w]===pass-1)||(y<h-1&&band[p+w]===pass-1))band[p]=pass;
+  }
+ }
+ for(let p=0;p<n;p++){
+  const i=p*4,a=src[i+3],b=band[p];if(!a||!b)continue;
+  const x=p%w,y=Math.floor(p/w);
+  const g=excess(src,i);if(g>0)data[i+1]=Math.round(src[i+1]-g*(b===1||b===2?1:.85));
+  // Subpixel coverage: gently attenuate exposed pixels, never fill cutouts.
+  if(solid&&(b===1||b===2)){
+   let sum=0,weight=0;
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+    if(x+dx<0||x+dx>=w||y+dy<0||y+dy>=h)continue;
+    const k=(dx===0?2:1)*(dy===0?2:1);sum+=src[(p+dy*w+dx)*4+3]*k;weight+=k;
+   }
+   data[i+3]=Math.min(a,Math.round(.58*a+.42*sum/weight));
+  }
+ }
  return data;
 }

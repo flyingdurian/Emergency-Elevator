@@ -31,3 +31,11 @@ assert(corrected[(7*15+2)*4+3]<210);
 assert(corrected[(7*15+2)*4+1]-corrected[(7*15+2)*4]<35);
 assert.equal(repairSpriteMatte(synthetic.slice(),15,15,{solid:false})[(4*15+5)*4+3],195);
 console.log('Fringe rejection, antialiased coverage, preserved fabric, holes and spectral alpha passed.');
+
+const {polishSpriteEdge}=await import('../src/art/sprite-matte.mjs');
+const weak=new Uint8ClampedArray(9*9*4);
+for(let y=1;y<8;y++)for(let x=1;x<8;x++)weak.set([80,91,82,255],(y*9+x)*4);
+const e=polishSpriteEdge(weak.slice(),9,9);
+assert(e[(1*9+1)*4+1]<=82);assert(e[(1*9+1)*4+3]<255);assert.equal(e[(4*9+4)*4+1],91);assert.equal(e[(4*9+4)*4+3],255);assert.equal(e[3],0);
+assert.equal(polishSpriteEdge(weak.slice(),9,9,false)[(1*9+1)*4+3],255);
+console.log('Weak opaque fringe removal and local-only antialiasing; solid interiors and spectral alpha preserved.');

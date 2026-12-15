@@ -21,7 +21,7 @@ async function initialize(){
  const castMode=new URLSearchParams(location.search).get('cast');
  const extendedMode=castMode==='supernatural';
  const startFloorParam=Number(new URLSearchParams(location.search).get('startFloor'));
- const extendedOptions=seed=>({...supernaturalOptions(seed),...(Number.isInteger(startFloorParam)&&startFloorParam>=10&&startFloorParam<=100?{startFloor:startFloorParam}:{})});
+ const extendedOptions=seed=>({...supernaturalOptions(seed),...(Number.isInteger(startFloorParam)&&startFloorParam>=10&&startFloorParam<=100?{startFloor:startFloorParam}:{}),...(new URLSearchParams(location.search).get('scenario')==='controls-review'?{encounterFactory:()=>({runners:[],lighting:'steady'})}:{})});
  const entityPreview=castMode==='entity-preview';
  const behaviorPreview=castMode==='behavior-preview';
  const mirrorPreview=castMode==='mirror-preview';
