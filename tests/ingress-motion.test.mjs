@@ -70,3 +70,8 @@ for(const [kind,e] of Object.entries(ENVIRONMENT_ENTRANCES)){
  const missed=trial();missed.advanceTo(5300);assert.equal(missed.snapshot().reason,'hostile-breach');
 }
 console.log('Three photographic entrance registrations, reveal clips, timing and unchanged sealed-door defense passed.');
+
+const s0=environmentProjection({entry:'environment-side',ingressAgeMs:0,remainingMs:3800},{cx:340,feet:400,body:130},{x:0,w:678,h:665,portalY:0});
+const s1=environmentProjection({entry:'environment-side',ingressAgeMs:1600,remainingMs:2200},{cx:310,feet:430,body:220},{x:0,w:678,h:665,portalY:0});
+assert(s0.body>=332.5);assert(s1.feet>s0.feet);assert(s1.body>=332.5);
+console.log('Side doorway actor remains near-scale and advances toward the threshold.');

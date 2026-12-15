@@ -23,7 +23,11 @@ export function environmentProjection(motion,base,{x,w,h,portalY}){
  const age=Math.max(0,motion.ingressAgeMs??0),t=ease((age-150)/1350);
  const ox=x+w*e.origin[0]/678,oy=portalY+h*e.origin[1]/665;
  if(motion.entry==='environment-side'){
-  return {...base,cx:mix(ox,base.cx,t),feet:mix(oy,base.feet,t),phase:age<1500?'environment-side':'ground'};
+  // This is a near side doorway, not a remote corridor spawn. Keep the
+  // creature proportional to the actual door and never send it backward
+  // into the vanishing point after emerging.
+  const duration=Math.max(1500,age+(motion.remainingMs??3800)),approach=ease(age/duration);
+  return {...base,body:Math.max(base.body,h*.50),cx:mix(ox,base.cx,t),feet:mix(oy,portalY+h*.94,approach),phase:age<1500?'environment-side':'ground'};
  }
  if(motion.entry==='environment-hatch'){
   const drop=ease((age-230)/1050);
