@@ -75,3 +75,26 @@ export function refineLegacyOutline(data,w,h,role){
  }
  return data;
 }
+
+// Source alpha is evidence: the previous solid-interior recovery could turn
+// partly transparent, mildly green enclosed pockets into opaque green slivers.
+// Restrict this to the reviewed roles and require BOTH color and low source alpha.
+export function recoverSoftKeyGaps(data,w,h,role){
+ if(!reviewedRoles.has(role))return data;
+ const src=new Uint8ClampedArray(data),key=new Uint8Array(w*h),young=role==='young-man';
+ for(let p=0;p<key.length;p++){
+  const i=p*4,a=src[i+3],ex=src[i+1]-Math.max(src[i],src[i+2]);
+  if(a>0&&a<(young?150:175)&&ex>=(young?24:16))key[p]=1;
+ }
+ for(let p=0;p<key.length;p++){
+  const i=p*4,a=src[i+3];if(!a)continue;
+  if(key[p]){data.fill(0,i,i+4);continue;}
+  const ex=src[i+1]-Math.max(src[i],src[i+2]);
+  if(ex<(young?22:12)||a>=240)continue;
+  const x=p%w,y=Math.floor(p/w);
+  let near=false;
+  for(let dy=-1;dy<=1&&!near;dy++)for(let dx=-1;dx<=1;dx++)if(x+dx>=0&&x+dx<w&&y+dy>=0&&y+dy<h&&key[p+dy*w+dx]){near=true;break;}
+  if(near){data[i+1]=Math.max(src[i],src[i+2]);data[i+3]=Math.min(a,Math.round(a*.50));}
+ }
+ return data;
+}

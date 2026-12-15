@@ -10,7 +10,7 @@ import {repairSpriteMatte} from './sprite-matte.mjs';
 import {mergeCharacterExpansion} from './character-expansion.mjs';
 import {nativePose} from './native-pose.mjs';
 import {environmentProjection,environmentClip} from '../core/environment-entrance.mjs';
-import {refineLegacyOutline} from './contour.mjs';
+import {refineLegacyOutline,recoverSoftKeyGaps} from './contour.mjs';
 // Actual anime artwork, not procedural silhouette substitutes.
 export function runnerProjection(r,aperture,portalY=aperture[1]){
  const [x,,w,h]=aperture,d=Math.max(['peek-left','peek-right'].includes(r.motion?.entry)?.18:0,r.distance);
@@ -54,7 +54,7 @@ function cleanAtlas(image,solid,nativeAlpha=false,role=''){
  const c=document.createElement('canvas');c.width=image.naturalWidth;c.height=image.naturalHeight;
  const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0);
  const rgba=ctx.getImageData(0,0,c.width,c.height);
- if(!nativeAlpha){repairSpriteMatte(rgba.data,c.width,c.height,{solid});refineLegacyOutline(rgba.data,c.width,c.height,role);}ctx.putImageData(rgba,0,0);return {image:c,rgba:rgba.data};
+ if(!nativeAlpha){recoverSoftKeyGaps(rgba.data,c.width,c.height,role);repairSpriteMatte(rgba.data,c.width,c.height,{solid});refineLegacyOutline(rgba.data,c.width,c.height,role);}ctx.putImageData(rgba,0,0);return {image:c,rgba:rgba.data};
 }
 export async function loadCharacterAtlases(root='/art/characters/'){
  const base=await fetch(root+'manifest.json').then(r=>{if(!r.ok)throw Error('Missing anime atlas manifest');return r.json();});

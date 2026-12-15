@@ -78,3 +78,15 @@ assert.equal(nativePose(na,{appearance:'schoolgirl',motion:{remainingMs:600}},5)
 assert.equal(nativePose(na,{appearance:'schoolgirl',motion:{remainingMs:50}},5),0);
 assert.equal(nativePose(na,{contact:true},5),0);assert.equal(nativePose(na,{impactPose:7,contact:true},5),7);
 console.log('Targeted inner contour, spectral coverage preservation and native state-based poses passed.');
+
+import {recoverSoftKeyGaps} from '../src/art/contour.mjs';
+// The actual Heavy armpit failure was mild green on partial source alpha,
+// surrounded by pixels above the old interior-restoration threshold.
+const soft=new Uint8ClampedArray(11*11*4);
+for(let y=1;y<10;y++)for(let x=1;x<10;x++)soft.set([68,77,65,255],(y*11+x)*4);
+soft.set([127,154,129,144],(5*11+5)*4);soft.set([22,46,24,199],(5*11+6)*4);
+recoverSoftKeyGaps(soft,11,11,'entity-heavy');
+assert.equal(soft[(5*11+5)*4+3],0);assert(soft[(5*11+6)*4+3]<199);
+repairSpriteMatte(soft,11,11);assert.equal(soft[(5*11+5)*4+3],0);assert.equal(soft[(3*11+3)*4+3],255);
+const genuine=new Uint8ClampedArray([68,90,65,255]);recoverSoftKeyGaps(genuine,1,1,'young-man');assert.deepEqual([...genuine],[68,90,65,255]);
+console.log('Enclosed partial-alpha key slivers survive solid interior recovery as real cutouts.');
