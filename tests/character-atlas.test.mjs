@@ -59,7 +59,7 @@ if(native.enabled){
 }else assert.equal(full,m);
 assert.throws(()=>mergeCharacterExpansion(m,{version:1,enabled:true,atlases:{}}),/Invalid character expansion/);
 const fringe=new Uint8ClampedArray(15*15*4);
-for(let y=1;y<14;y++)for(let x=1;x<14;x++)fringe.set([50,x<5?74:60,51,255],(y*15+x)*4);
+for(let y=1;y<14;y++)for(let x=1;x<14;x++)fringe.set([50,x<5?82:60,51,255],(y*15+x)*4);
 polishSpriteEdge(fringe,15,15,false);
 assert.equal(fringe[(7*15+3)*4+1],51);assert.equal(fringe[(7*15+7)*4+1],60);
 console.log('Native-alpha expansion integrity, opt-in fallback and extended fringe removal passed.');

@@ -62,7 +62,7 @@ export function polishSpriteEdge(data,w,h,solid=true){
  for(let p=0;p<n;p++){
   const i=p*4,a=src[i+3],b=band[p];if(!a||!b)continue;
   const x=p%w,y=Math.floor(p/w);
-  const g=excess(src,i);if(g>0&&(b<=3||g>16))data[i+1]=Math.max(src[i],src[i+2]);
+  const g=excess(src,i);if(g>0&&(b<=3||g>24))data[i+1]=Math.max(src[i],src[i+2]);
   // Subpixel coverage: gently attenuate exposed pixels, never fill cutouts.
   if(solid&&(b===1||b===2)){
    let sum=0,weight=0;
