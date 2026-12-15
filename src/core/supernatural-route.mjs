@@ -2,6 +2,7 @@ import {crowdOptions,crowdEncounter,CROWD_ROLES} from './crowd-route.mjs';
 import {characterProfile} from './character-profile.mjs';
 import {ENTITY_BEHAVIOR} from './entity-behavior.mjs';
 import {floorSeed} from './transit.mjs';
+import {ADDITIONAL_CIVILIANS} from './civilian-roster.mjs';
 export const APPROACH_LANES=Object.freeze([-.96,-.42,.42,.96]);
 export const ENTITIES=Object.freeze({
  'entity-crawler':{height:.58,cadence:2.6,morph:'crawl',speed:1.55,entry:'ceiling'},
@@ -34,12 +35,12 @@ export const ENTITY_ROUTES=Object.freeze([
  {1:'entity-red-knife',4:'entity-dragger',6:'entity-crawler',8:'entity-chorus'},
  {1:'entity-backturned',4:'entity-painted-doll',6:'entity-shadow',8:'entity-nurse'}
 ]);
-export function supernaturalEncounter(seed,stage,{schoolgirl=false}={}){
+export function supernaturalEncounter(seed,stage,{schoolgirl=false,additionalCivilians=[]}={}){
  const e=crowdEncounter(seed,stage),special=ENTITY_ROUTES[((seed-1)%ENTITY_ROUTES.length+ENTITY_ROUTES.length)%ENTITY_ROUTES.length][stage];
  const shift=Math.floor(floorSeed(seed,stage,0x45af)*4);
  const runners=e.runners.map((source,i)=>{
   const r={...source,lane:APPROACH_LANES[(i+shift)%4]};
-  if(r.nature==='human'){const appearance=schoolgirl&&stage===5&&i===0?'schoolgirl':CROWD_ROLES[(CROWD_ROLES.indexOf(r.appearance)+5)%CROWD_ROLES.length];return {...r,appearance,benign:stage===2&&i===0?'blood-stain':r.benign,profile:{...r.profile,appearance}};}
+  if(r.nature==='human'){const extra=ADDITIONAL_CIVILIANS.filter(role=>additionalCivilians.includes(role));const slot=({2:0,4:1,6:2,9:3})[stage];const appearance=schoolgirl&&stage===5&&i===0?'schoolgirl':i===0&&slot!==undefined&&extra[slot]?extra[slot]:CROWD_ROLES[(CROWD_ROLES.indexOf(r.appearance)+5)%CROWD_ROLES.length];return {...r,appearance,benign:stage===2&&i===0?'blood-stain':r.benign,profile:{...r.profile,appearance}};}
   if(r.nature==='mimic')return {...r,profile:{...r.profile,mutationMask:stage===3?1024:2048|128}};
   if(special){
    const a=ENTITIES[special],late=['ceiling','side-right','side-left'].includes(a.entry);

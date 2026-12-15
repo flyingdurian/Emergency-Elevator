@@ -145,3 +145,11 @@ console.log('Authored dual-threat landing permits full civilian rescue and indep
 const walker=runnerProjection({appearance:'entity-backturned',distance:1,lane:0},rect),human=runnerProjection({appearance:'schoolgirl',distance:1,lane:0},rect);
 assert(Math.abs(walker.body/human.body-1.428)<1e-9);assert.equal(walker.feet,human.feet);
 console.log('20 percent larger Walker retains common floor anchor.');
+
+import {ADDITIONAL_CIVILIANS} from '../src/core/civilian-roster.mjs';
+for(let i=0;i<4;i++){
+ const stage=[2,4,6,9][i],e=supernaturalEncounter(6,stage,{additionalCivilians:ADDITIONAL_CIVILIANS}),r=e.runners.find(r=>r.appearance===ADDITIONAL_CIVILIANS[i]);
+ assert(r&&r.nature==='human'&&r.profile.mutationMask===0);
+ assert.equal(e.runners.length,supernaturalEncounter(6,stage).runners.length);
+}
+console.log('Four additional installed survivors use existing human opportunity slots, preserving encounter counts.');

@@ -109,3 +109,18 @@ console.log('Articulated hand endpoints, head-led strike, fixed feet and floor d
 
 for(let i=0;i<8;i++){const [x,y]=handEndpoint(i);assert(x>28&&x<196&&y>100&&y<250);}
 console.log('Schoolgirl hand endpoints remain safely within registered sprite cells.');
+
+import {CIVILIAN_ROLES,ADDITIONAL_CIVILIANS} from '../src/core/civilian-roster.mjs';
+import {DISTRESS_JOINTS,distressHand} from '../src/art/civilian-distress-rig.mjs';
+import {mergeCivilianExpansion} from '../src/art/civilian-expansion.mjs';
+assert.deepEqual(Object.keys(DISTRESS_JOINTS).sort(),CIVILIAN_ROLES.filter(r=>!['patient','schoolgirl'].includes(r)).sort());
+for(const role of Object.keys(DISTRESS_JOINTS)){
+ const [x,y]=distressHand(role,4),[nx,ny]=distressHand(role,0);
+ assert(y<ny-25&&x>8&&x<(full.atlases[role]?.cellWidth??224)-8);
+}
+const extra=JSON.parse(readFileSync(new URL('../public/art/characters/civilian-expansion.json',import.meta.url)));
+const all=mergeCivilianExpansion(full,extra);
+if(extra.enabled)for(const role of ADDITIONAL_CIVILIANS){const a=all.atlases[role],b=readFileSync(new URL('../public/art/characters/'+a.file,import.meta.url));assert.equal(b.length,a.bytes);assert.equal(createHash('sha256').update(b).digest('hex'),a.sha256);}
+else assert.equal(all,full);
+assert(!bloodEligible({appearance:'entity-heavy',bloodEffects:false}));assert(bloodEligible({appearance:'entity-heavy',bloodEffects:true}));
+console.log('Every civilian identity has a registered distress source or explicit cutout recipe; optional imported atlas hashes checked.');

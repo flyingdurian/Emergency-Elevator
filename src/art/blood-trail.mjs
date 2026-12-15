@@ -1,7 +1,7 @@
 // Bounded per-landing footprint/decal ledger. Samples actual grounded
 // movement, does not follow the sprite or reveal hidden encounter truth.
 const BLOODY=new Set(['entity-heavy','entity-red-knife']);
-export const bloodEligible=r=>BLOODY.has(r.appearance)&&!r.waiting&&!r.contact&&!r.retreating;
+export const bloodEligible=r=>BLOODY.has(r.appearance)&&r.bloodEffects!==false&&!r.waiting&&!r.contact&&!r.retreating;
 export function createBloodTrail(){
  let landing=null,now=-1,marks=[],steps=new Map();
  function update(key,time,actors,project){

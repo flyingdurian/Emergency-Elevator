@@ -10,6 +10,9 @@ import {repairSpriteMatte} from './sprite-matte.mjs';
 import {mergeCharacterExpansion} from './character-expansion.mjs';
 import {nativePose} from './native-pose.mjs';
 import {buildNativeReactionAtlas} from './native-reaction-rig.mjs';
+import {buildCivilianDistress} from './civilian-distress-rig.mjs';
+import {mergeCivilianExpansion} from './civilian-expansion.mjs';
+import {CIVILIAN_ROLES} from '../core/civilian-roster.mjs';
 import {environmentProjection,environmentClip} from '../core/environment-entrance.mjs';
 import {refineLegacyOutline,recoverSoftKeyGaps} from './contour.mjs';
 // Actual anime artwork, not procedural silhouette substitutes.
@@ -61,7 +64,8 @@ function cleanAtlas(image,solid,nativeAlpha=false,role=''){
 export async function loadCharacterAtlases(root='/art/characters/'){
  const base=await fetch(root+'manifest.json').then(r=>{if(!r.ok)throw Error('Missing anime atlas manifest');return r.json();});
  const ext=await fetch(root+'character-expansion.json').then(r=>{if(!r.ok)throw Error('Missing character expansion manifest');return r.json();});
- const manifest=mergeCharacterExpansion(base,ext);
+ const extra=await fetch(root+'civilian-expansion.json').then(r=>{if(!r.ok)throw Error('Missing civilian expansion manifest');return r.json();});
+ const manifest=mergeCivilianExpansion(mergeCharacterExpansion(base,ext),extra);
  const atlases={};
  await Promise.all(Object.entries(manifest.atlases).map(async ([role,m])=>{
   const image=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('Missing anime atlas '+m.file));im.src=root+m.file;});
@@ -83,6 +87,13 @@ export async function loadCharacterAtlases(root='/art/characters/'){
   atlases[role]={...a,image,anchors:atlasAnchors(pixels.data,image.width,image.height,a),bodyHeightFraction:walk.bodyHeightFraction,reactionRig:true};
  }
  if(!atlases['entity-backturned']&&atlases['entity-tall'])atlases['entity-backturned']={...atlases['entity-tall'],role:'entity-backturned',intrinsicMask:16384|4};
+ for(const role of CIVILIAN_ROLES){
+  const walk=atlases[role],id=role+'-distress';if(!walk||atlases[id])continue;
+  const image=buildCivilianDistress(walk);if(!image)throw Error('Missing civilian distress registration '+role);
+  const pixels=image.getContext('2d').getImageData(0,0,image.width,image.height),anchors=atlasAnchors(pixels.data,image.width,image.height,walk);
+  const undead=document.createElement('canvas');undead.width=image.width;undead.height=image.height;undead.getContext('2d').putImageData(new ImageData(undeadPixels(pixels.data,image.width,walk,anchors),image.width,image.height),0,0);
+  atlases[id]={...walk,role:id,image,undead,anchors,reactionRig:true,poseSource:'identity-cutout'};
+ }
  return atlases;
 }
 export function drawRunner(ctx,atlas,r,aperture,portalY,now,{parts=null,mask=0,dim=false,lighting="steady",enhanced=false,onModules=null}={}){
@@ -100,7 +111,7 @@ export function drawRunner(ctx,atlas,r,aperture,portalY,now,{parts=null,mask=0,d
  try{
   const clip=r.retreating?null:environmentClip(r.motion,aperture,portalY);if(clip){ctx.beginPath();ctx.rect(...clip);ctx.clip();}
   if(rotation){ctx.translate(cx,feet);ctx.rotate(rotation);ctx.translate(-cx,-feet);}
-  const modules=composeCharacter(ctx,atlas,frame,rect,{parts,mask:mask|(atlas.intrinsicMask??0),progress:atlas.intrinsicMask?1:progress,dim,visibility,chorusTime:now,pose:Math.floor(now/130)%8,contactPose:r.contactPose??null,contact:{mode:r.contactMode,beat:r.contactMotion}});
+  const modules=composeCharacter(ctx,atlas,frame,rect,{parts,blood:r.bloodEffects!==false,mask:mask|(atlas.intrinsicMask??0),progress:atlas.intrinsicMask?1:progress,dim,visibility,chorusTime:now,pose:Math.floor(now/130)%8,contactPose:r.contactPose??null,contact:{mode:r.contactMode,beat:r.contactMotion}});
   onModules?.(modules);
  }finally{ctx.restore();}
  return frame;

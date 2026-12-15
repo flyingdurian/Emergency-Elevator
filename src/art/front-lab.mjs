@@ -10,6 +10,7 @@ import {transitView} from '../core/transit.mjs';
 import {createFrontCompositor} from './front-compositor.mjs';
 import {ENVIRONMENT_ENTRANCES} from '../core/environment-entrance.mjs';
 import {entranceTrial} from '../core/entrance-trial.mjs';
+import {ADDITIONAL_CIVILIANS,CIVILIAN_ROLES} from '../core/civilian-roster.mjs';
 import {overlayText,floorLabel} from './floor-display.mjs';
 import {createExteriorSound} from '../audio/exterior-sound.mjs';
 import {installVoiceWheel} from './voice-wheel.mjs';
@@ -23,9 +24,9 @@ async function initialize(){
  const castMode=new URLSearchParams(location.search).get('cast');
  const extendedMode=castMode==='supernatural';
  const startFloorParam=Number(new URLSearchParams(location.search).get('startFloor'));
- const hasSchoolgirl=compositor.inspect().roles.includes('schoolgirl');
+ const hasSchoolgirl=compositor.inspect().roles.includes('schoolgirl'),additionalCivilians=ADDITIONAL_CIVILIANS.filter(role=>compositor.inspect().roles.includes(role));
  const physicalScenario=new URLSearchParams(location.search).get('scenario')?.match(/^entrance-(side|hatch|grate)(-human)?$/);
- const extendedOptions=seed=>({...supernaturalOptions(seed,{schoolgirl:hasSchoolgirl}),...(Number.isInteger(startFloorParam)&&startFloorParam>=10&&startFloorParam<=100?{startFloor:startFloorParam}:{}),...(new URLSearchParams(location.search).get('scenario')==='controls-review'?{encounterFactory:()=>({runners:[],lighting:'steady'})}:{}),...(physicalScenario&&compositor.registration.exterior.halls[ENVIRONMENT_ENTRANCES[physicalScenario[1]].hallId]&&(!physicalScenario[2]||physicalScenario[1]==='side')?{stages:1,startFloor:1,encounterFactory:()=>entranceTrial(physicalScenario[1],{human:!!physicalScenario[2]})}:{})});
+ const extendedOptions=seed=>({...supernaturalOptions(seed,{schoolgirl:hasSchoolgirl,additionalCivilians}),...(Number.isInteger(startFloorParam)&&startFloorParam>=10&&startFloorParam<=100?{startFloor:startFloorParam}:{}),...(new URLSearchParams(location.search).get('scenario')==='controls-review'?{encounterFactory:()=>({runners:[],lighting:'steady'})}:{}),...(physicalScenario&&compositor.registration.exterior.halls[ENVIRONMENT_ENTRANCES[physicalScenario[1]].hallId]&&(!physicalScenario[2]||physicalScenario[1]==='side')?{stages:1,startFloor:1,encounterFactory:()=>entranceTrial(physicalScenario[1],{human:!!physicalScenario[2]})}:{})});
  const entityPreview=castMode==='entity-preview';
  const behaviorPreview=castMode==='behavior-preview';
  const mirrorPreview=castMode==='mirror-preview';
@@ -38,6 +39,7 @@ async function initialize(){
  const nativeReactionPreview=castMode==='native-reaction-preview';
  const entrancePreview=castMode==='entrance-preview';
  const bloodPreview=castMode==='blood-preview';
+ const distressPreview=castMode==='distress-preview';
  const dualPreview=castMode==='dual-preview';
  const crowdMode=castMode==='crowd'||extendedMode;
  const crowdPreview=castMode==='crowd-preview';
@@ -169,9 +171,16 @@ async function initialize(){
   review.input({type:'close'},8300);state=review.advanceTo(11800);
   compositor.render(state,{showPassengers:true,modular:true,playable:true,atmosphere:true});status.value='DUAL THREAT REVIEW';start.disabled=true;
  }
+ if(distressPreview){
+  const params=new URLSearchParams(location.search),available=CIVILIAN_ROLES.filter(role=>compositor.inspect().roles.includes(role)),group=Math.max(0,Number(params.get('group')??0)),roles=available.slice(group*3,group*3+3),age=Math.max(0,Math.min(6200,Number(params.get('age')??180)));
+  if(!roles.length)throw Error('No installed identities in group');
+  const review=createSession({seed:6,stages:1,startFloor:1,holdMode:true,extendedWorld:true,encounterFactory:()=>({lighting:'steady',runners:roles.map((appearance,i)=>({id:'distress-'+appearance,nature:'human',appearance,variant:0,lane:[-.96,-.42,.96][i],speed:1.2,crossingMs:2400,visibleFromMs:0,profile:{...characterProfile(6,1,i,'human'),appearance,mutationMask:0}}))})});
+  review.input({type:'close'},900);state=review.advanceTo(2900+age);state={...state,exterior:{...state.exterior,floor:1,hallId:'patient-ward'}};
+  compositor.render(state,{modular:true,playable:true,atmosphere:true});status.value='DISTRESS REVIEW · '+group+' · '+age;start.disabled=true;
+ }
  if(bloodPreview){
   const e=supernaturalEncounter(3,8),review=createSession({seed:3,stages:1,startFloor:10,holdMode:true,extendedWorld:true,encounterFactory:()=>e});
-  for(let t=500;t<=10600;t+=150){state=review.advanceTo(t);compositor.sampleBlood(state);}
+  for(let t=500;t<=10600;t+=150){state=review.advanceTo(t);state={...state,runners:state.runners.map(r=>({...r,bloodEffects:true}))};compositor.sampleBlood(state);}
   state={...state,exterior:{...state.exterior,floor:1,hallId:'patient-ward',encounterLighting:'steady'}};compositor.render(state,{modular:true,playable:true,atmosphere:true});
   status.value='BLOOD TRAIL REVIEW';start.disabled=true;
  }
@@ -233,7 +242,7 @@ async function initialize(){
   compositor.render(state,{modular:true,playable:true,atmosphere:true});status.value='HOSTILE RECIPE REVIEW · '+n;start.disabled=true;
  }
  // Internal inspection only: allows browser smoke tests to inspect event delivery without modifying simulation.
- if(!crowdPreview&&!recipePreview&&!facePreview&&!entityPreview&&!mirrorPreview&&!behaviorPreview&&!lanePreview&&!floorPreview&&!followerPreview&&!fixturePreview&&!hallPreview&&!survivorPreview&&!dualPreview&&!nativeReactionPreview&&!entrancePreview&&!bloodPreview)start.disabled=false;
+ if(!crowdPreview&&!recipePreview&&!facePreview&&!entityPreview&&!mirrorPreview&&!behaviorPreview&&!lanePreview&&!floorPreview&&!followerPreview&&!fixturePreview&&!hallPreview&&!survivorPreview&&!dualPreview&&!nativeReactionPreview&&!entrancePreview&&!bloodPreview&&!distressPreview)start.disabled=false;
  globalThis.__eeReview=()=>({state, sound:sound.inspect(),art:compositor.inspect()});
  window.addEventListener('pagehide',()=>{running=false;cancelAnimationFrame(raf);sound.dispose();wheel.dispose();},{once:true});
 }

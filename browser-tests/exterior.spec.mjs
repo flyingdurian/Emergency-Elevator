@@ -19,7 +19,7 @@ async function captureWhen(page,predicate,name){
 // Run the latest visual checkpoint first: its evidence survives even when a
 // lengthy legacy regression reaches the CI job time limit.
 test('part two review: real ingress, contact, mannequin pauses and corrected mirror',async({page})=>{
- test.setTimeout(420000);
+ test.setTimeout(540000);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(r.url());});
  await mkdir('review-captures',{recursive:true});
  const samples=[
@@ -139,6 +139,16 @@ test('part two review: real ingress, contact, mannequin pauses and corrected mir
  await page.goto('http://127.0.0.1:4173/?cast=blood-preview',{waitUntil:'networkidle'});await expect(page.locator('#status')).toHaveText('BLOOD TRAIL REVIEW');
  const blood=await page.evaluate(()=>window.__eeReview());expect(blood.art.blood.some(m=>m.kind==='foot')).toBe(true);expect(blood.art.blood.some(m=>m.kind==='drip')).toBe(true);expect(blood.art.drawn.some(a=>a.modules.includes('axe-blood'))).toBe(true);
  const bs=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-blood-trail.jpg',Buffer.from(bs.split(',')[1],'base64'));
+ const civilianExtension=JSON.parse(await readFile('public/art/characters/civilian-expansion.json','utf8'));
+ // Sample every installed civilian in real sealed-door encounters. One group
+ // per page to keep the actual browser capture and compositor deterministic.
+ const civilianCount=20+(characterExtension.enabled?1:0)+(civilianExtension.enabled?4:0);
+ for(let group=0;group<Math.ceil(civilianCount/3);group++){
+  await page.goto('http://127.0.0.1:4173/?cast=distress-preview&group='+group+'&age=220',{waitUntil:'networkidle'});await expect(page.locator('#status')).toHaveText('DISTRESS REVIEW · '+group+' · 220');
+  const q=await page.evaluate(()=>window.__eeReview());expect(q.state.phase).toBe('sealed');expect(q.art.drawn.length).toBe(Math.min(3,civilianCount-group*3));
+  for(const a of q.art.drawn){expect(a.atlas).toBe(a.role+'-distress');expect(a.waiting).toBe(true);if(a.role!=='patient')expect(a.reactionRig).toBe(true);}
+  const shot=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-distress-group-'+group+'.jpg',Buffer.from(shot.split(',')[1],'base64'));
+ }
  const extension=JSON.parse(await readFile('public/art/hall-expansion.json','utf8'));
  for(const kind of (extension.enabled?['side','hatch','grate']:['side']))for(const [label,time] of [['opening',650],['emerge',1500],['approach',3000]]){
   await page.goto('http://127.0.0.1:4173/?cast=entrance-preview&kind='+kind+'&time='+time,{waitUntil:'networkidle'});await expect(page.locator('#status')).toHaveText('ENTRANCE REVIEW · '+kind+' · '+time);

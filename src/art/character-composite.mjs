@@ -10,12 +10,12 @@ import {localDetail} from './hall-depth.mjs';
 const cache=new Map(),limit=72;
 let scratch;
 const quantize=(v,n)=>Math.round(Math.max(0,Math.min(1,v))*n)/n;
-export function composeCharacter(ctx,atlas,frame,rect,{parts=null,mask=0,progress=1,dim=false,rear=false,visibility=null,pose=0,contactPose=null,contact=null,chorusTime=0}={}){
+export function composeCharacter(ctx,atlas,frame,rect,{parts=null,blood=true,mask=0,progress=1,dim=false,rear=false,visibility=null,pose=0,contactPose=null,contact=null,chorusTime=0}={}){
  const detail=visibility?.detail??1,alpha=visibility?.alpha??1;
  if(alpha<.001)return [];
  const cw=atlas.cellWidth,ch=atlas.cellHeight,W=cw*3,H=ch*2;
  const d=quantize(detail,visibility?.enhanced?64:24),p=mask?quantize(progress,24):1;
- const key=[atlas.role,frame,mask,p,d,dim,rear,visibility?.enhanced??false,mask&(1|32|64|512|1024|2048|65536)?pose:0,mask&1?contactPose:null,atlas.role==='entity-chorus'?Math.floor(chorusTime/50):0,atlas.role==='entity-heavy'&&!!parts?.['blood-streaks']].join(':');
+ const key=[atlas.role,frame,mask,p,d,dim,rear,visibility?.enhanced??false,mask&(1|32|64|512|1024|2048|65536)?pose:0,mask&1?contactPose:null,atlas.role==='entity-chorus'?Math.floor(chorusTime/50):0,atlas.role==='entity-heavy'&&blood&&!!parts?.['blood-streaks']].join(':');
  let entry=cache.get(key);
  if(entry){cache.delete(key);cache.set(key,entry);}
  else{
@@ -64,7 +64,7 @@ export function composeCharacter(ctx,atlas,frame,rect,{parts=null,mask=0,progres
   }
   body(atlas.image);
   if(atlas.reactionRig)behind.push('articulated-reaction');
-  if(atlas.role==='entity-heavy'&&parts?.['blood-streaks']){
+  if(atlas.role==='entity-heavy'&&blood&&parts?.['blood-streaks']){
    // Blade-only registered stain, sampled from the existing blood texture.
    const blades=[[27,180,23,34],[27,182,23,34],[54,165,23,35],[65,163,23,35],[26,182,24,34],[57,174,25,34],[53,165,25,34],[53,163,25,34]];
    const [bx,by,bw,bh]=blades[frame%8],part=parts['blood-streaks'];
