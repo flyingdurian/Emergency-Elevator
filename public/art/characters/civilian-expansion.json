@@ -1,5 +1,274 @@
 {
   "version": 1,
-  "enabled": false,
-  "atlases": {}
+  "enabled": true,
+  "atlases": {
+    "athletic-man": {
+      "role": "athletic-man",
+      "file": "athletic-man-hq-walk.webp",
+      "width": 896,
+      "height": 896,
+      "cellWidth": 224,
+      "cellHeight": 448,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.9553571428571429,
+      "bodyHeightFraction": 0.8833705357142857,
+      "sha256": "e180987efd093eddaff3ac3dfb49af1e3f3d650798c90d6eac1f02c72ba373af",
+      "bytes": 356334,
+      "nativeAlpha": true,
+      "idleFrame": 0,
+      "sourceTask": "Owner Gemini JPEG walking sheet; black matte extracted; source preserved",
+      "sourceBounds": [
+        [
+          49,
+          19,
+          174,
+          428
+        ],
+        [
+          47,
+          30,
+          177,
+          428
+        ],
+        [
+          45,
+          29,
+          179,
+          428
+        ],
+        [
+          45,
+          31,
+          178,
+          428
+        ],
+        [
+          47,
+          31,
+          176,
+          428
+        ],
+        [
+          38,
+          40,
+          185,
+          428
+        ],
+        [
+          45,
+          44,
+          179,
+          428
+        ],
+        [
+          49,
+          34,
+          174,
+          428
+        ]
+      ]
+    },
+    "athletic-woman": {
+      "role": "athletic-woman",
+      "file": "athletic-woman-hq-walk.webp",
+      "width": 896,
+      "height": 896,
+      "cellWidth": 224,
+      "cellHeight": 448,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.9553571428571429,
+      "bodyHeightFraction": 0.8842075892857143,
+      "sha256": "2ace6a58885f982d083122c413cd5f0dd9a7b729d9895c5289f5e50d0ff2e89b",
+      "bytes": 347314,
+      "nativeAlpha": true,
+      "idleFrame": 0,
+      "sourceTask": "Owner Gemini JPEG walking sheet; black matte extracted; source preserved",
+      "sourceBounds": [
+        [
+          51,
+          29,
+          172,
+          428
+        ],
+        [
+          50,
+          28,
+          173,
+          428
+        ],
+        [
+          51,
+          27,
+          173,
+          428
+        ],
+        [
+          51,
+          28,
+          173,
+          428
+        ],
+        [
+          55,
+          34,
+          168,
+          428
+        ],
+        [
+          41,
+          36,
+          183,
+          428
+        ],
+        [
+          49,
+          40,
+          174,
+          428
+        ],
+        [
+          54,
+          33,
+          169,
+          428
+        ]
+      ]
+    },
+    "russian-schoolgirl": {
+      "role": "russian-schoolgirl",
+      "file": "russian-schoolgirl-hq-walk.webp",
+      "width": 896,
+      "height": 896,
+      "cellWidth": 224,
+      "cellHeight": 448,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.9553571428571429,
+      "bodyHeightFraction": 0.8839285714285714,
+      "sha256": "833b5320231d03564e126840f7cb8e61300c17be8328220ef780837aca945662",
+      "bytes": 394024,
+      "nativeAlpha": true,
+      "idleFrame": 0,
+      "sourceTask": "Owner Gemini JPEG walking sheet; black matte extracted; source preserved",
+      "sourceBounds": [
+        [
+          53,
+          29,
+          171,
+          428
+        ],
+        [
+          50,
+          29,
+          173,
+          428
+        ],
+        [
+          50,
+          27,
+          173,
+          428
+        ],
+        [
+          50,
+          28,
+          174,
+          428
+        ],
+        [
+          53,
+          33,
+          170,
+          428
+        ],
+        [
+          41,
+          37,
+          182,
+          428
+        ],
+        [
+          50,
+          39,
+          174,
+          428
+        ],
+        [
+          54,
+          34,
+          169,
+          428
+        ]
+      ]
+    },
+    "salaryman": {
+      "role": "salaryman",
+      "file": "salaryman-hq-walk.webp",
+      "width": 896,
+      "height": 896,
+      "cellWidth": 224,
+      "cellHeight": 448,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.9553571428571429,
+      "bodyHeightFraction": 0.8819754464285714,
+      "sha256": "28985c08af5db4051723a1c9195b9cc796ecb18a71f1893d8b5bd26952d2b7ae",
+      "bytes": 371974,
+      "nativeAlpha": true,
+      "idleFrame": 0,
+      "sourceTask": "Owner Gemini JPEG walking sheet; black matte extracted; source preserved",
+      "sourceBounds": [
+        [
+          45,
+          21,
+          179,
+          428
+        ],
+        [
+          42,
+          31,
+          182,
+          428
+        ],
+        [
+          42,
+          31,
+          182,
+          428
+        ],
+        [
+          41,
+          31,
+          183,
+          428
+        ],
+        [
+          44,
+          31,
+          179,
+          428
+        ],
+        [
+          31,
+          40,
+          193,
+          428
+        ],
+        [
+          46,
+          43,
+          178,
+          428
+        ],
+        [
+          51,
+          35,
+          173,
+          428
+        ]
+      ]
+    }
+  }
 }
