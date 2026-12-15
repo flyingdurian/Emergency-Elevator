@@ -156,7 +156,7 @@ test('part two review: real ingress, contact, mannequin pauses and corrected mir
   if(label==='seep'){expect(q.art.glassBlood).toHaveLength(0);expect(q.art.glassSeep.some(m=>m.alpha>.2)).toBe(true);}
   else if(label==='dust'){expect(q.art.impactDust.length).toBeGreaterThan(0);expect(Math.abs(q.art.mechanical.x)+Math.abs(q.art.mechanical.y)).toBeGreaterThan(0);}
   else if(label==='all-clear'){expect(q.art.glassBlood).toHaveLength(0);expect(q.art.glassSeep).toHaveLength(0);}
-  else expect(q.art.glassBlood.some(m=>m.kind==={head:'headbang',hand:'punch',body:'ram',scratch:'scratch'}[label])).toBe(true);
+  else expect(q.art.glassBlood.some(m=>m.kind==={head:'headbang',hand:'punch',body:'ram',scratch:'scratch'}[label]),label+' '+JSON.stringify({threats:q.state.doorThreats,marks:q.art.glassBlood})).toBe(true);
   const shot=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-glass-blood-'+label+'.jpg',Buffer.from(shot.split(',')[1],'base64'));
  }
  const civilianExtension=JSON.parse(await readFile('public/art/characters/civilian-expansion.json','utf8'));
