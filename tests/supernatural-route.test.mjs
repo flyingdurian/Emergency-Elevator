@@ -31,3 +31,25 @@ for(let stage=1;stage<=10;stage++){
 }
 assert.equal(g.snapshot().result.delivered,15);
 console.log('Supernatural body types, authored warnings, six distinct halls, motion bounds and fifteen-delivery route passed.');
+import {mirrorState} from '../src/art/corner-mirror.mjs';
+const preview={cameraAngle:0,cabin:[{id:'x',appearance:'nurse',mutationMask:2048,clue:'eyes'}],ejection:{id:'y'}};
+const mirror=mirrorState(preview);assert.equal(mirror.cameraAngle,180);assert.equal(mirror.cabin[0].mutationMask,0);assert.equal(mirror.cabin[0].clue,null);assert.equal(mirror.ejection,null);assert.equal(preview.cabin[0].mutationMask,2048);
+assert.equal(Object.keys(ENTITIES).length,12);assert.throws(()=>activeModules(8192));assert.throws(()=>activeModules(4096|32));assert(activeModules(32768|2048).length===2);
+assert.equal(route[1].runners.find(r=>r.benign==='blood-stain').nature,'human');
+console.log('Neutral mirror privacy, retired slit bit, incompatible hair/neck exclusions, twelve entity types and benign blood stain passed.');
+
+import {ENTITY_ROUTES} from '../src/core/supernatural-route.mjs';
+assert.equal(new Set(ENTITY_ROUTES.flatMap(Object.values)).size,12);
+for(const seed of [1,2,3]){
+ const g=createSession(supernaturalOptions(seed));let t=0;
+ for(let stage=1;stage<=10;stage++){
+  const e=validateEncounter(supernaturalEncounter(seed,stage),350,250,true),open=t+500;
+  if(stage===1){g.input({type:'close'},open+4500);g.advanceTo(open+9500);assert(g.input({type:'reopen'}));t=open+10700;g.advanceTo(t);}
+  else{t=open+Math.max(900,...e.runners.filter(r=>r.nature!=='hostile').map(r=>r.crossingMs))+80;g.advanceTo(t);}
+  assert(g.input({type:'close'},t));t+=350;g.advanceTo(t);assert(g.input({type:'depart'}));g.input({type:'turn'},t+200);
+  for(let dt=1700;dt<5800;dt+=100){g.advanceTo(t+dt);for(const p of g.snapshot().cabin.filter(p=>p.clue))assert(g.input({type:'select',id:p.id}));}
+  t+=7000;g.advanceTo(t);
+ }
+ assert.equal(g.snapshot().result.delivered,15);
+}
+console.log('Three authored routes include every standalone creature, with 15/15 safe rescue achievable.');

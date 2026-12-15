@@ -2,7 +2,7 @@ import {trialOptions} from './trial-route.mjs';
 import {characterProfile} from './character-profile.mjs';
 export const CROWD_ROLES=['nurse','doctor','patient','janitor','visitor','orderly','security','administrator','relative','technician','grandmother','courier','commuter','retiree','student','teacher','businessman','mechanic','young-woman','young-man'];
 // Ten compatible hostile presentations. Distinct combinations, not ten bespoke monsters.
-export const HOSTILE_RECIPES=[1,2,32,4|16,64,128,256,512,1|4|16,8,32|128,64|256,128|256,1|32,4|128,1|512,4|256,2|32,64|16,1|128];
+export const HOSTILE_RECIPES=[1,2,32,4|16,64,128,256,512,1|4|16,8,32|128,64|256,128|256,1|32,4|128,1|512,4|256,32|256,64|16,1|128];
 const counts=[1,2,0,3,1,2,1,2,1,2]; // 15 human opportunities; two additional concealed mimics.
 export function crowdEncounter(seed,stage){
  const make=(nature,appearance,i,at,lane,extra={})=>({id:'crowd-'+stage+'-'+i,nature,appearance,variant:0,speed:1.2,lane,crossingMs:at,visibleFromMs:0,clue:nature==='mimic'?'eyes':null,profile:{...characterProfile(seed,stage,i,nature,nature==='mimic'?'eyes':null),appearance,speed:1.2,mutationMask:nature==='mimic'?2:0},...extra});

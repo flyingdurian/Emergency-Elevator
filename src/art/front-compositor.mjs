@@ -1,3 +1,4 @@
+import {createCornerMirror} from './corner-mirror.mjs';
 import {cabinMotion} from './cabin-motion.mjs';
 import {createHallHaze,HAZE_PLANES} from './hall-haze.mjs';
 import {applyFarShadow,depthVisibility} from './hall-depth.mjs';
@@ -25,7 +26,7 @@ export function exteriorFrame(s,reg,shaftImageHeight){
 const loadImage=src=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('Missing photographic asset: '+src));im.src=src;});
 export async function createFrontCompositor(canvas,root='/art/',provided=null){
  const reg=provided?.registration??await fetch(root+'front-registration.json').then(r=>{if(!r.ok)throw Error('Missing registration');return r.json();});
- const names=['front-cabin.png','door-left.png','door-right.png','glass-left.png','glass-right.png','close-pressed.png',reg.exterior.shaft,reg.exterior.watcher,...Object.values(reg.exterior.halls)];
+ const names=['front-cabin.png','door-left.png','door-right.png','glass-left.png','glass-right.png','close-pressed.png',reg.exterior.shaft,reg.exterior.watcher,...Object.values(reg.exterior.halls),...(!provided&&reg.mirror?[reg.mirror.rim,reg.mirror.glass]:[])];
  const images=Object.fromEntries(await Promise.all(names.map(async n=>[n,await loadImage(provided?.assets[n]??root+n)])));
  const atlases=provided?{}:await loadCharacterAtlases(root+'characters/');
  const parts=provided?{}:await loadMutationArt(root+'mutations/');
@@ -34,10 +35,12 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
  const interior=provided?null:await fetch(root+'interior/manifest.json').then(r=>{if(!r.ok)throw Error('Missing interior registration');return r.json();});
  const views=interior?Object.fromEntries(await Promise.all(Object.entries(interior.views).map(async ([key,v])=>{const im=await loadImage(root+'interior/'+v.file);if(im.naturalWidth!==v.width||im.naturalHeight!==v.height)throw Error('Interior asset dimensions differ');return [key,im];}))):{};
  const {width:W,height:H,aperture:[x,y,w,h],doorWidths:[lw,rw],display:[dx,dy,dw,dh],closeButton:[bx,by,bw,bh]}=reg;
+ const mirror=reg.mirror&&views.rear?createCornerMirror(views.rear,images[reg.mirror.rim],images[reg.mirror.glass],reg.mirror.rect,atlases,parts):null;
+ let mirrorInfo=null;
  canvas.width=W;canvas.height=H;const ctx=canvas.getContext('2d',{alpha:false});
  const draw=(n,...a)=>ctx.drawImage(images[n],...a);
  function render(s,{reducedFlash=true,showPassengers=false,modular=false,playable=false,atmosphere=false}={}){
-  passengers=[];hazePlanes=0;doorMotion=s.doorThreat?.vibration??0;
+  passengers=[];hazePlanes=0;mirrorInfo=null;doorMotion=s.doorThreat?.vibration??0;
   if(s.cameraAngle>0&&!interior)throw Error('Interior artwork unavailable');
   const f=exteriorFrame(s,reg,images[reg.exterior.shaft].naturalHeight);drawn=[];
   ctx.fillStyle='#101311';ctx.fillRect(0,0,W,H);
@@ -52,7 +55,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
   for(const p of f.portals){
    if(p.y>=y+h||p.y+h<=y)continue;
    ctx.save();ctx.beginPath();ctx.rect(x,p.y,w,h);ctx.clip();
-   ctx.filter=p.lighting==='dim'?'brightness(.69)':'none';
+   ctx.filter=s.extendedWorld?'brightness('+(p.lighting==='dim'?.52:.72)+') saturate(.82)':p.lighting==='dim'?'brightness(.69)':'none';
    if(mechanical.warp&&!s.travel){
     const im=images[p.asset],strips=24;
     for(let i=0;i<strips;i++){const u=i/strips,dx=Math.sin(u*7+s.now*.006)*mechanical.warp;ctx.drawImage(im,0,im.naturalHeight*u,im.naturalWidth,im.naturalHeight/strips,x-3+dx,p.y+h*u,w+6,h/strips+.75);}
@@ -68,7 +71,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
    if(!s.travel&&['encounter','closing','sealed','reopening'].includes(s.phase)){
     for(const r of [...s.runners,...(s.heldActors??[])].sort((a,b)=>b.distance-a.distance)){
      hazeBefore(r.distance);
-     const mask=modular?(r.motion?.mutationMask??0):0;
+     const mask=modular?((r.motion?.mutationMask??0)|(r.benign==="blood-stain"?131072:0)):0;
      const contact=r.contact&&!r.retreating&&s.doorThreat?.id===r.id?s.doorThreat:null;
      const atlas=r.waiting&&atlases[r.appearance+'-distress']?atlases[r.appearance+'-distress']:contact?.mode==='scratch'&&atlases[r.appearance+'-scratch']?atlases[r.appearance+'-scratch']:contact&&atlases[r.appearance+'-impact']?atlases[r.appearance+'-impact']:mask?atlases[r.appearance]:r.silhouette==='distorted'?(atlases[r.appearance+'-hostile']??(r.appearance.startsWith('entity-')?atlases[r.appearance]:undefined)):atlases[r.appearance];
      // Distorted poses require identity-matched art; do not pass a normal atlas off as a finished threat.
@@ -87,7 +90,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
      if(!playable&&!r.id.startsWith('cast-'))continue;
      hazeBefore(r.distance);
      const contact=s.doorThreat?.id===r.id?s.doorThreat:null;
-     const mask=modular?(r.motion?.mutationMask??0):0;
+     const mask=modular?((r.motion?.mutationMask??0)|(r.benign==="blood-stain"?131072:0)):0;
      const atlas=playable&&contact?.mode==='scratch'&&atlases[r.appearance+'-scratch']?atlases[r.appearance+'-scratch']:contact&&atlases[r.appearance+'-impact']?atlases[r.appearance+'-impact']:mask?atlases[r.appearance]:contact?atlases[r.appearance+'-impact']??atlases[r.appearance+'-hostile']??(r.appearance.startsWith('entity-')?atlases[r.appearance]:undefined):r.silhouette==='distorted'?(atlases[r.appearance+'-hostile']??(r.appearance.startsWith('entity-')?atlases[r.appearance]:undefined)):atlases[r.appearance];
      if(!atlas)continue;
      const actor=contact?{...r,distance:.18,impactPose:atlas.role.endsWith('-impact')||atlas.role.endsWith('-scratch')?contact.pose:undefined}:r;
@@ -114,6 +117,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
    ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.rect(x,y,w,h);ctx.rect(dx-3,dy-3,dw+6,dh+6);ctx.rect(bx-4,by-4,bw+8,bh+8);ctx.clip('evenodd');
    ctx.fillStyle='rgba(1,3,4,'+(.92*(1-s.cabinPower))+')';ctx.fillRect(0,0,W,H);ctx.restore();
   }
+  if(mirror&&s.extendedWorld&&s.cameraAngle<.001){mirror.draw(ctx,s);mirrorInfo=mirror.inspect();}
   if(s.cameraAngle>=179.999){ctx.drawImage(views.rear,0,0,W,H);}
   else if(s.cameraAngle>0){
    yawRenderer??=createCabinYaw(W,H,views.right,views.rear);
@@ -135,5 +139,5 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
  }
  function closeHit(clientX,clientY){const r=canvas.getBoundingClientRect(),u=(clientX-r.left)*W/r.width,v=(clientY-r.top)*H/r.height;return u>=bx-10&&u<=bx+bw+10&&v>=by-10&&v<=by+bh+10;}
  function hitPassenger(clientX,clientY){const r=canvas.getBoundingClientRect();return passengerAt(passengers,(clientX-r.left)*W/r.width,(clientY-r.top)*H/r.height);}
- return {render,closeHit,hitPassenger,registration:reg,inspect:()=>({drawn:[...drawn],passengers:[...passengers],doorMotion,hazePlanes,mechanical,roles:Object.keys(atlases)})};
+ return {render,closeHit,hitPassenger,registration:reg,inspect:()=>({drawn:[...drawn],passengers:[...passengers],doorMotion,hazePlanes,mechanical,mirror:mirrorInfo,roles:Object.keys(atlases)})};
 }

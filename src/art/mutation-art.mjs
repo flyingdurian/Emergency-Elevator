@@ -57,9 +57,14 @@ export async function loadMutationArt(root='/art/mutations/'){
   const image=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('Missing mutation '+id));im.src=root+m.file;});
   if(image.naturalWidth!==m.width||image.naturalHeight!==m.height)throw Error('Mutation dimensions differ');
   const variants={};
-  if(id==='extra-arm')for(const [role,palette] of Object.entries(ROLE_PALETTES)){
+  if(id==='extra-arm'||id==='open-mouth-depth'||id==='opened-crown')for(const [role,palette] of Object.entries(ROLE_PALETTES)){
    const c=document.createElement('canvas');c.width=m.width;c.height=m.height;const g=c.getContext('2d');g.drawImage(image,0,0);
-   const pixels=g.getImageData(0,0,m.width,m.height);recolorAttachment(pixels.data,palette);g.putImageData(pixels,0,0);variants[role]=c;
+   const pixels=g.getImageData(0,0,m.width,m.height);if(id==='extra-arm')recolorAttachment(pixels.data,palette);
+   else {
+    // Tint only the pale surrounding tissue; preserve teeth, dark interior and tongue.
+    for(let i=0;i<pixels.data.length;i+=4){const d=pixels.data,L=(d[i]+d[i+1]+d[i+2])/3,neutral=clamp(1-Math.abs(d[i]-d[i+1])/65,0,1),k=clamp((L-85)/100,0,1)*neutral*.72;
+     for(let c=0;c<3;c++)d[i+c]=Math.round(clamp(d[i+c]*(1-k)+palette.skin[c]*(L/166)*k,0,255));}
+   }g.putImageData(pixels,0,0);variants[role]=c;
   }
   out[id]={...m,image,variants};
  }));
@@ -82,17 +87,22 @@ export function drawMutationLayer(ctx,atlas,frame,rect,mask,progress,parts,layer
    ctx.rotate(.27+.13*(1-t)+Math.sin(pose*Math.PI/4)*.22+reach*.95);
    ctx.globalAlpha*=Math.min(1,t*4);ctx.drawImage(image,-w*.17,-h*.10,w*(1+reach*.12),h*(1+reach*.14));ctx.restore();
   }else{
-   if([2,4096,8192].includes(m.bit))continue; // Full head replacement is handled by the assembled head pass.
+   if([2,4096,16384,32768].includes(m.bit))continue; // Full head replacement is handled by the assembled head pass.
    const f=a.face,eye=m.bit===16||m.bit===128;
+   if(m.bit===65536){const w=f.w*scaleX*.94,h=f.h*scaleY*(.34+.46*t+.07*Math.sin(pose*Math.PI/4)*t);ctx.save();ctx.globalAlpha*=Math.min(1,t*2);ctx.drawImage(part.image,rect.x+f.x*scaleX-w/2,rect.y+(f.y+f.h*.31)*scaleY,w,h);ctx.restore();applied.push(m.id);continue;}
    const tentacle=m.bit===1024,mouth=m.bit===2048;
-   const w=f.w*scaleX*(tentacle?1.55:mouth?.84:eye?1.01:1.04),h=tentacle?body*.28*(.55+.45*t):mouth?f.h*scaleY*(.48+.63*t):Math.min(w*part.height/part.width,f.h*scaleY*(eye?.46:.43));
+   const w=f.w*scaleX*(tentacle?1.55:mouth?.84:eye?1.01:1.04),h=tentacle?body*.28*(.55+.45*t):mouth?f.h*scaleY*(.10+.94*t):Math.min(w*part.height/part.width,f.h*scaleY*(eye?.46:.43));
    const y=rect.y+(f.y+f.h*(eye?.20:tentacle?.43:mouth?.48:.66)-lift)*scaleY;
    ctx.save();ctx.globalAlpha*=Math.min(1,t*2.5);
    // Feature artwork has no independent skull or hair outline; align within exposed face.
    if(tentacle){
     const slices=16;
     for(let i=0;i<slices;i++){const u=i/slices,sy=part.height*u;const sway=Math.sin(pose*Math.PI/4+u*3)*w*.09*u*t;ctx.drawImage(part.image,0,sy,part.width,part.height/slices,rect.x+f.x*scaleX-w*.5+sway,y+h*u,w,h/slices+.5);}
-   }else ctx.drawImage(part.image,rect.x+f.x*scaleX-w*.5,y,w,h);ctx.restore();
+   }else{
+    const image=mouth?(part.variants?.[atlas.role]??part.image):part.image;
+    if(mouth&&(mask&4))ctx.filter='brightness(.84) saturate(.60)';
+    ctx.drawImage(image,rect.x+f.x*scaleX-w*.5,y,w,h);
+   }ctx.restore();
   }
   applied.push(m.id);
  }

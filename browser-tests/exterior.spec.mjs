@@ -462,7 +462,7 @@ test('supernatural route: ten landings and actual ejections',async({page})=>{
    const target=await page.evaluate(()=>new Promise((resolve,reject)=>{
     const start=performance.now();
     function check(){
-     const {art,state}=window.__eeReview(),p=art.passengers.find(p=>p.mask>0);
+     const {art,state}=window.__eeReview(),p=art.passengers.find(p=>state.cabin.some(o=>o.id===p.id&&o.clue));
      if(state.cameraAngle>=160&&p){const c=document.querySelector('#view'),r=c.getBoundingClientRect(),f=p.face??{x:p.x+p.w*.5,y:p.y+p.h*.25};resolve({x:r.left+f.x*r.width/c.width,y:r.top+f.y*r.height/c.height});}
      else if(performance.now()-start>5700)reject(Error('Mimic reveal not visible'));
      else requestAnimationFrame(check);
@@ -478,20 +478,53 @@ test('supernatural route: ten landings and actual ejections',async({page})=>{
 
 
 test('supernatural art review: distinct body atlases and new modular expressions',async({page})=>{
- test.setTimeout(120000);
+ test.setTimeout(180000);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(r.url());});
  await mkdir('review-captures',{recursive:true});
- for(let n=1;n<=5;n++){
+ for(let n=1;n<=12;n++){
   await page.goto('http://127.0.0.1:4173/?cast=entity-preview&n='+n,{waitUntil:'networkidle'});
   await expect(page.locator('#status')).toHaveText('SUPERNATURAL BODY REVIEW · '+n);
   const r=await page.evaluate(()=>window.__eeReview().art.drawn[0]);expect(r.atlas.startsWith('entity-')).toBe(true);
   await page.locator('#view').screenshot({path:'review-captures/entity-'+n+'.png'});
  }
- for(let n=1;n<=12;n++){
+ for(let n=1;n<=16;n++){
   await page.goto('http://127.0.0.1:4173/?cast=new-recipe-preview&n='+n,{waitUntil:'networkidle'});
   await expect(page.locator('#status')).toHaveText('HOSTILE RECIPE REVIEW · '+n);
   const r=await page.evaluate(()=>window.__eeReview().art.drawn[0]);expect(r.modules.length).toBeGreaterThan(0);
   await page.locator('#view').screenshot({path:'review-captures/new-recipe-'+n+'.png'});
+ }
+ expect(errors).toEqual([]);
+});
+
+test('corner mirror reflects actual passengers without exposing hidden anomalies',async({page})=>{
+ test.setTimeout(60000);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await mkdir('review-captures',{recursive:true});
+ for(const count of [0,5,20]){
+  await page.goto('http://127.0.0.1:4173/?cast=mirror-preview&count='+count,{waitUntil:'networkidle'});
+  await expect(page.locator('#status')).toHaveText('MIRROR REVIEW · '+count);
+  const info=await page.evaluate(()=>window.__eeReview().art.mirror);
+  expect(info.count).toBe(count);
+  await page.locator('#view').screenshot({path:'review-captures/mirror-'+count+'.png'});
+ }
+ expect(errors).toEqual([]);
+});
+
+
+test('revised face depth and actual transformation progress',async({page})=>{
+ test.setTimeout(90000);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ for(const n of [2,3,4,8,10,11,13,15]){
+  await page.goto('http://127.0.0.1:4173/?cast=new-face-preview&n='+n,{waitUntil:'networkidle'});
+  await expect(page.locator('#status')).toHaveText('FACE REGISTRATION REVIEW · '+n);
+  const r=await page.evaluate(()=>({p:window.__eeReview().art.passengers[0],data:document.querySelector('#view').toDataURL('image/jpeg',.93)}));
+  expect(r.p.mask).toBeGreaterThan(0);
+  await writeFile('review-captures/revised-face-'+n+'.jpg',Buffer.from(r.data.split(',')[1],'base64'));
+ }
+ for(const progress of [0,.33,.66,1]){
+  await page.goto('http://127.0.0.1:4173/?cast=new-recipe-preview&n=2&progress='+progress,{waitUntil:'networkidle'});
+  await expect(page.locator('#status')).toHaveText('HOSTILE RECIPE REVIEW · 2');
+  await page.locator('#view').screenshot({path:'review-captures/mouth-progress-'+progress+'.png'});
  }
  expect(errors).toEqual([]);
 });

@@ -5,19 +5,31 @@ export const ENTITIES=Object.freeze({
  'entity-tall':{height:1.24,cadence:1.05,morph:'dark-emergence',speed:1.2,entry:'corridor'},
  'entity-apparition':{height:1.02,cadence:.65,morph:'dark-emergence',speed:1.2,entry:'corridor'},
  'entity-chorus':{height:1.12,cadence:1.8,morph:'sudden-rush',speed:1.35,entry:'side-right'},
- 'entity-heavy':{height:1.15,cadence:1.25,morph:'sudden-rush',speed:1.3,entry:'corridor'}
+ 'entity-heavy':{height:1.15,cadence:1.25,morph:'sudden-rush',speed:1.3,entry:'corridor'},
+ 'entity-mannequin':{height:1,cadence:1.5,morph:'dark-emergence',speed:1.1,entry:'corridor'},
+ 'entity-plague':{height:1.07,cadence:.8,morph:'dark-emergence',speed:1.1,entry:'corridor'},
+ 'entity-shadow':{height:1.16,cadence:1.5,morph:'dark-emergence',speed:1.3,entry:'side-left'},
+ 'entity-needle':{height:1.48,cadence:.95,morph:'dark-emergence',speed:1.2,entry:'corridor'},
+ 'entity-ward':{height:1.01,cadence:1.65,morph:'sudden-rush',speed:1.3,entry:'side-right'},
+ 'entity-jaw':{height:1.02,cadence:1.35,morph:'dark-emergence',speed:1.2,entry:'corridor'},
+ 'entity-asymmetric':{height:1.28,cadence:1.05,morph:'sudden-rush',speed:1.35,entry:'corridor'}
 });
-export const NEW_RECIPES=[1024,2048,4096,8192,1024|128,2048|128,4096|32,8192|64,1024|1,2048|4|16,8192|1,4096|4];
+export const NEW_RECIPES=[1024,2048,4096,16384,1024|128,2048|128,32|256,32768,1024|1,2048|4|16,32768|65536,4096|4,65536,131072|16,32768|2048,16384|1];
+export const ENTITY_ROUTES=Object.freeze([
+ {1:'entity-tall',4:'entity-apparition',6:'entity-crawler',8:'entity-chorus'},
+ {1:'entity-mannequin',4:'entity-plague',6:'entity-shadow',8:'entity-ward'},
+ {1:'entity-needle',4:'entity-jaw',6:'entity-asymmetric',8:'entity-heavy'}
+]);
 export function supernaturalEncounter(seed,stage){
- const e=crowdEncounter(seed,stage),special=({1:'entity-tall',4:'entity-apparition',6:'entity-crawler',8:'entity-chorus'})[stage];
+ const e=crowdEncounter(seed,stage),special=ENTITY_ROUTES[((seed-1)%3+3)%3][stage];
  const runners=e.runners.map((r,i)=>{
-  if(r.nature==='human'){const appearance=CROWD_ROLES[(CROWD_ROLES.indexOf(r.appearance)+5)%CROWD_ROLES.length];return {...r,appearance,profile:{...r.profile,appearance}};}
+  if(r.nature==='human'){const appearance=CROWD_ROLES[(CROWD_ROLES.indexOf(r.appearance)+5)%CROWD_ROLES.length];return {...r,appearance,benign:stage===2&&i===0?'blood-stain':r.benign,profile:{...r.profile,appearance}};}
   if(r.nature==='mimic')return {...r,profile:{...r.profile,mutationMask:stage===3?1024:2048|128}};
   if(special){
-   const a=ENTITIES[special],late=['ceiling','side-right'].includes(a.entry);
+   const a=ENTITIES[special],late=['ceiling','side-right','side-left'].includes(a.entry);
    return {...r,appearance:special,speed:a.speed,entry:a.entry,visibleFromMs:late?r.crossingMs-3400:0,profile:{...r.profile,appearance:special,speed:a.speed,cadence:a.cadence,morph:a.morph,alreadyHostile:true,tellLeadMs:3400,mutationMask:0}};
   }
-  return {...r,profile:{...r.profile,mutationMask:1024|128,tellLeadMs:3400,alreadyHostile:false}};
+  return {...r,profile:{...r.profile,mutationMask:32768|2048,tellLeadMs:3400,alreadyHostile:false}};
  });
  return {...e,runners};
 }

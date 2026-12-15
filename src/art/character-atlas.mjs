@@ -47,9 +47,10 @@ export async function loadCharacterAtlases(root='/art/characters/'){
 }
 export function drawRunner(ctx,atlas,r,aperture,portalY,now,{parts=null,mask=0,dim=false,lighting="steady",enhanced=false,onModules=null}={}){
  const {cx,feet,body}=runnerProjection(r,aperture,portalY);
- const frame=Number.isInteger(r.impactPose)?r.impactPose:atlas.role.endsWith("-hostile")?Math.min(atlas.frames-1,Math.floor((r.motion?.cueProgress??1)*atlas.frames)):(r.motion?.frame??Math.floor(now/90)%atlas.frames);
+ let frame=Number.isInteger(r.impactPose)?r.impactPose:atlas.role.endsWith("-hostile")?Math.min(atlas.frames-1,Math.floor((r.motion?.cueProgress??1)*atlas.frames)):(r.motion?.frame??Math.floor(now/90)%atlas.frames);
+ if(atlas.role==="entity-mannequin"&&!Number.isInteger(r.impactPose))frame=[0,0,2,2,4,4,6,6][Math.floor(now/210)%8];
  const sh=body/atlas.bodyHeightFraction,sw=sh*atlas.cellWidth/atlas.cellHeight;
- const rect={x:cx-sw/2,y:feet-sh*atlas.footAnchor,w:sw,h:sh},progress=r.motion?.cueProgress??1;
+ const rect={x:cx-sw/2,y:feet-sh*atlas.footAnchor,w:sw,h:sh},progress=r.benign==="blood-stain"?1:(r.motion?.cueProgress??1);
  const visibility=depthVisibility(r.distance,lighting,r.motion?.remainingMs,enhanced);
  const modules=composeCharacter(ctx,atlas,frame,rect,{parts,mask,progress,dim,visibility,pose:Math.floor(now/130)%8,contactPose:r.contactPose??null});
  onModules?.(modules);

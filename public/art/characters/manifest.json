@@ -1,5 +1,5 @@
 {
-  "status": "20 civilian identities and five dedicated supernatural body atlases",
+  "status": "20 civilian identities and 12 dedicated supernatural body atlases",
   "atlases": {
     "nurse": {
       "role": "nurse",
@@ -1887,6 +1887,468 @@
           59,
           434,
           840
+        ]
+      ],
+      "category": "supernatural"
+    },
+    "entity-mannequin": {
+      "role": "entity-mannequin",
+      "sourceTask": "ca726d09-fffa-44f1-ba68-570350004ca3",
+      "file": "entity-mannequin-walk.webp",
+      "width": 720,
+      "height": 560,
+      "cellWidth": 180,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.9597602739726028,
+      "bodyHeightFraction": 0.8928367579908676,
+      "sha256": "0c707fbef4f2248c4b8add9a916ac6195907938b4a7d5d6064c7542013c072a9",
+      "bytes": 63490,
+      "sourceBounds": [
+        [
+          149,
+          60,
+          434,
+          838
+        ],
+        [
+          150,
+          60,
+          430,
+          844
+        ],
+        [
+          154,
+          60,
+          431,
+          843
+        ],
+        [
+          151,
+          61,
+          434,
+          838
+        ],
+        [
+          152,
+          57,
+          432,
+          839
+        ],
+        [
+          153,
+          57,
+          431,
+          843
+        ],
+        [
+          152,
+          57,
+          433,
+          844
+        ],
+        [
+          151,
+          57,
+          433,
+          837
+        ]
+      ],
+      "category": "supernatural"
+    },
+    "entity-plague": {
+      "role": "entity-plague",
+      "sourceTask": "c6b0b704-6ee6-4721-8819-6b73168032c5",
+      "file": "entity-plague-walk.webp",
+      "width": 720,
+      "height": 560,
+      "cellWidth": 180,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.961615296803653,
+      "bodyHeightFraction": 0.9066780821917808,
+      "sha256": "0973acdcdf59958f800fbeceb1da849f0d58e73e0d372f3f4a8ed5abda6e48b1",
+      "bytes": 73052,
+      "sourceBounds": [
+        [
+          147,
+          48,
+          445,
+          840
+        ],
+        [
+          149,
+          49,
+          445,
+          846
+        ],
+        [
+          144,
+          48,
+          441,
+          844
+        ],
+        [
+          139,
+          49,
+          436,
+          839
+        ],
+        [
+          148,
+          48,
+          448,
+          840
+        ],
+        [
+          141,
+          48,
+          437,
+          845
+        ],
+        [
+          139,
+          48,
+          435,
+          846
+        ],
+        [
+          141,
+          47,
+          435,
+          839
+        ]
+      ],
+      "category": "supernatural"
+    },
+    "entity-shadow": {
+      "role": "entity-shadow",
+      "sourceTask": "f16287da-46c1-4ad0-a21b-90796413130b",
+      "file": "entity-shadow-walk.webp",
+      "width": 720,
+      "height": 560,
+      "cellWidth": 180,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.9570490867579908,
+      "bodyHeightFraction": 0.8851312785388128,
+      "sha256": "60b1ae913050ef8d81b2ab7028ac6b71853287ed1ad3fa2a60dc1a690993ca47",
+      "bytes": 67870,
+      "sourceBounds": [
+        [
+          154,
+          62,
+          425,
+          835
+        ],
+        [
+          157,
+          62,
+          424,
+          841
+        ],
+        [
+          157,
+          63,
+          426,
+          839
+        ],
+        [
+          159,
+          64,
+          430,
+          835
+        ],
+        [
+          156,
+          62,
+          424,
+          840
+        ],
+        [
+          162,
+          64,
+          425,
+          840
+        ],
+        [
+          160,
+          64,
+          427,
+          842
+        ],
+        [
+          160,
+          63,
+          428,
+          835
+        ]
+      ],
+      "category": "supernatural"
+    },
+    "entity-needle": {
+      "role": "entity-needle",
+      "sourceTask": "b97385c0-4cb6-4667-a3ac-1183f0a9861f",
+      "file": "entity-needle-walk.webp",
+      "width": 720,
+      "height": 560,
+      "cellWidth": 180,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.9579052511415526,
+      "bodyHeightFraction": 0.8981164383561644,
+      "sha256": "4102369036239c402e3d48ba8700cee591d844f00755828e122d991d328e0c52",
+      "bytes": 73204,
+      "sourceBounds": [
+        [
+          132,
+          49,
+          439,
+          836
+        ],
+        [
+          132,
+          53,
+          441,
+          842
+        ],
+        [
+          138,
+          56,
+          450,
+          840
+        ],
+        [
+          144,
+          51,
+          453,
+          835
+        ],
+        [
+          135,
+          50,
+          438,
+          840
+        ],
+        [
+          142,
+          56,
+          450,
+          841
+        ],
+        [
+          132,
+          56,
+          453,
+          842
+        ],
+        [
+          140,
+          48,
+          450,
+          837
+        ]
+      ],
+      "category": "supernatural"
+    },
+    "entity-ward": {
+      "role": "entity-ward",
+      "sourceTask": "166c623a-d6b2-49d7-ba1d-31e51dbfeacc",
+      "file": "entity-ward-walk.webp",
+      "width": 720,
+      "height": 560,
+      "cellWidth": 180,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.961615296803653,
+      "bodyHeightFraction": 0.8984018264840182,
+      "sha256": "3e80b233c88b3e75f785869ee353a046850d41ec35e9c2ca091cb7d25d0de301",
+      "bytes": 68706,
+      "sourceBounds": [
+        [
+          121,
+          56,
+          435,
+          840
+        ],
+        [
+          132,
+          56,
+          431,
+          846
+        ],
+        [
+          153,
+          56,
+          431,
+          844
+        ],
+        [
+          149,
+          57,
+          435,
+          839
+        ],
+        [
+          130,
+          55,
+          434,
+          840
+        ],
+        [
+          151,
+          54,
+          430,
+          845
+        ],
+        [
+          150,
+          55,
+          433,
+          846
+        ],
+        [
+          149,
+          54,
+          434,
+          839
+        ]
+      ],
+      "category": "supernatural"
+    },
+    "entity-jaw": {
+      "role": "entity-jaw",
+      "sourceTask": "6e6c6e6b-5812-4f0b-b98b-acc3d8fba680",
+      "file": "entity-jaw-walk.webp",
+      "width": 720,
+      "height": 560,
+      "cellWidth": 180,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.959189497716895,
+      "bodyHeightFraction": 0.8928367579908676,
+      "sha256": "e9215ec654f2a5d5dd7de8a7750a86b1c55d65656ff5f03df1f165563537980d",
+      "bytes": 75362,
+      "sourceBounds": [
+        [
+          153,
+          58,
+          434,
+          838
+        ],
+        [
+          146,
+          58,
+          432,
+          845
+        ],
+        [
+          149,
+          57,
+          428,
+          843
+        ],
+        [
+          150,
+          58,
+          432,
+          834
+        ],
+        [
+          154,
+          58,
+          431,
+          838
+        ],
+        [
+          148,
+          60,
+          428,
+          843
+        ],
+        [
+          146,
+          58,
+          448,
+          845
+        ],
+        [
+          147,
+          58,
+          431,
+          836
+        ]
+      ],
+      "category": "supernatural"
+    },
+    "entity-asymmetric": {
+      "role": "entity-asymmetric",
+      "sourceTask": "a7d7d8f7-0964-4967-b771-90d117bec7c5",
+      "file": "entity-asymmetric-walk.webp",
+      "width": 720,
+      "height": 560,
+      "cellWidth": 180,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.9643264840182648,
+      "bodyHeightFraction": 0.9002568493150684,
+      "sha256": "8c1525a1294328d0643b2d7ae85ed87c6985da26b11bbaf05a1f6f016e0f2233",
+      "bytes": 90414,
+      "sourceBounds": [
+        [
+          107,
+          52,
+          460,
+          842
+        ],
+        [
+          107,
+          54,
+          459,
+          846
+        ],
+        [
+          108,
+          56,
+          469,
+          845
+        ],
+        [
+          111,
+          57,
+          471,
+          843
+        ],
+        [
+          110,
+          56,
+          463,
+          846
+        ],
+        [
+          109,
+          56,
+          470,
+          847
+        ],
+        [
+          109,
+          58,
+          469,
+          848
+        ],
+        [
+          110,
+          60,
+          471,
+          841
         ]
       ],
       "category": "supernatural"

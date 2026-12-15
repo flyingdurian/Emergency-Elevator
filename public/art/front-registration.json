@@ -99,6 +99,14 @@
     "basement.webp": {
       "sha256": "d8312582448fd6f352b159746871747afeefa16569b5a1fd7c08f48948e890fc",
       "bytes": 52824
+    },
+    "mirror-rim.webp": {
+      "sha256": "34953084c8d3ea72c8a65d0a95beaf54a4709e0c6803b1c58b6ae847b64e240a",
+      "bytes": 35064
+    },
+    "mirror-glass.webp": {
+      "sha256": "784ff8b4e6eab5683efb254b583f000b412a2ac1b95067c28ad21323d1b7edc8",
+      "bytes": 328
     }
   },
   "notes": [
@@ -123,5 +131,16 @@
     },
     "watcher": "watcher.webp",
     "sourceNotes": "New shaft generated independently and overlap-blended; two separately generated corridor plates; one alpha-cutout stationary watcher. Aliases are explicit development reuse, not additional art."
+  },
+  "mirror": {
+    "rim": "mirror-rim.webp",
+    "glass": "mirror-glass.webp",
+    "rect": [
+      112,
+      65,
+      285,
+      208
+    ],
+    "sourceTask": "ef9be847-9c7f-4e7b-b1aa-2153be678fc1"
   }
 }

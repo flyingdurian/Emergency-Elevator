@@ -19,17 +19,18 @@ export function passengerFrames(state,atlases,width,height,parts=null){
  const out=[],packed=state.cabin.some(o=>o.slot>=15)||state.ejection?.slot>=15;
  for(const o of [...state.cabin,...(state.ejection?[{...state.ejection,ghost:true}]:[])]){
   const {x,z}=passengerSlot(o.slot);
-  const crowded=state.crowdMode&&state.cabin.length>6&&state.cameraAngle>=160;
+  const crowded=state.crowdMode&&(state.cabin.length>6||state.mirrorView)&&state.cameraAngle>=160;
   const p=crowded?{x:width/2,y:height/2,scale:1,depth:1}:projectCabinPoint(x,z,.98,state.cameraAngle,width,height);
   if(!p)continue;
-  const mask=parts?(o.mutationMask??0):0;
+  const mask=parts?((o.mutationMask??0)|(o.benign==="blood-stain"?131072:0)):0;
   const atlas=!mask&&o.clue&&o.appearance==='nurse'&&atlases['nurse-hostile']?atlases['nurse-hostile']:atlases[o.appearance];
   if(!atlas)continue;
   // Provisional held standing frame; dedicated rear idle and close-up art still required.
   const frame=atlas.role.endsWith('-hostile')?5:3,sh=1.68*p.scale/atlas.bodyHeightFraction,sw=sh*atlas.cellWidth/atlas.cellHeight;
   let x0=p.x-sw/2,y0=p.y-sh*atlas.footAnchor,ww=sw,hh=sh,depth=p.depth,face=null;
   if(crowded){
-   const f=crowdFace(o.slot,width,height,packed),a=atlas.anchors[frame];
+   const ordinal=state.cabin.findIndex(c=>c.id===o.id),n=state.cabin.length;
+   const f=state.mirrorView&&n<=6?{x:width*(.5+(ordinal-(n-1)/2)*Math.min(.17,.80/Math.max(1,n-1))),y:height*(.32+(ordinal%2)*.035),depth:2-(ordinal%2)*.12,scale:.85}:crowdFace(o.slot,width,height,packed),a=atlas.anchors[frame];
    hh=height*f.scale;ww=hh*atlas.cellWidth/atlas.cellHeight;
    x0=f.x-a.head.x/atlas.cellWidth*ww;y0=f.y-(a.head.y+a.h*.065)/atlas.cellHeight*hh;
    depth=f.depth;face={x:f.x,y:f.y,r:height*.065};

@@ -1,8 +1,8 @@
 // Stable binary feature IDs, independent of character identity and encounter type.
 // Stable IDs: material, replacement, and attachment channels remain independent.
 import {floorSeed} from './transit.mjs';
-export const MUTATION_BITS=Object.freeze({extraArm:1,veiledEyes:2,undeadSkin:4,longNeck:8,sunkenFace:16,tiltedHead:32,droopingNeck:64,wideEyes:128,grin:256,faceTwist:512,tendrils:1024,openMouth:2048,waistHair:4096,slitHead:8192});
-export const ACTIVE_MASK=16383;
+export const MUTATION_BITS=Object.freeze({extraArm:1,veiledEyes:2,undeadSkin:4,longNeck:8,sunkenFace:16,tiltedHead:32,droopingNeck:64,wideEyes:128,grin:256,faceTwist:512,tendrils:1024,openMouth:2048,waistHair:4096,backHead:16384,openedCrown:32768,bloodEyes:65536,bloodStain:131072});
+export const ACTIVE_MASK=8191|16384|32768|65536|131072;
 export const MUTATION_MODULES=Object.freeze([
  {id:'extra-arm',bit:1,socket:'shoulder-right',layer:'behind',asset:'extra-arm',family:'anatomy'},
  {id:'veiled-eyes',bit:2,socket:'head',layer:'front',asset:'face-hair',family:'possession'},
@@ -15,9 +15,12 @@ export const MUTATION_MODULES=Object.freeze([
  {id:'uncanny-grin',bit:256,socket:'mouth',layer:'front',asset:'uncanny-grin',family:'possession'},
  {id:'face-twist',bit:512,socket:'head',layer:'material',family:'possession'},
  {id:'face-tendrils',bit:1024,socket:'mouth',layer:'front',asset:'face-tendrils',family:'supernatural'},
- {id:'open-mouth',bit:2048,socket:'mouth',layer:'front',asset:'open-mouth',family:'supernatural'},
- {id:'waist-hair',bit:4096,socket:'head',layer:'replacement',asset:'waist-hair',family:'supernatural'},
- {id:'slit-head',bit:8192,socket:'head',layer:'replacement',asset:'slit-head',family:'supernatural'}
+ {id:'open-mouth',bit:2048,socket:'mouth',layer:'front',asset:'open-mouth-depth',family:'supernatural'},
+ {id:'waist-hair',bit:4096,socket:'head',layer:'replacement',asset:'waist-hair-front',family:'supernatural'},
+ {id:'back-head',bit:16384,socket:'head',layer:'replacement',asset:'back-head',family:'anatomy'},
+ {id:'opened-crown',bit:32768,socket:'crown',layer:'replacement',asset:'opened-crown',family:'anatomy'},
+ {id:'blood-eyes',bit:65536,socket:'eyes',layer:'front',asset:'blood-eyes',family:'material'},
+ {id:'blood-stain',bit:131072,socket:'clothing',layer:'material',asset:'blood-streaks',family:'material'}
 ]);
 export function mutationMask(seed,stage,index,nature){
  if(nature==='human')return 0;
@@ -30,8 +33,10 @@ export function activeModules(mask,progress=1){
  if((mask&2)&&(mask&(16|128|256|512)))throw Error("Conflicting face modules");
  if((mask&16)&&(mask&128))throw Error("Conflicting eye modules");
  if((mask&512)&&(mask&(16|128|256)))throw Error("Conflicting face modules");
- const replacement=[2,4096,8192].filter(b=>mask&b);
- if(replacement.length>1||replacement.length&&(mask&(16|128|256|512|1024|2048)))throw Error("Conflicting head features");
+ const replacement=[2,4096,16384].filter(b=>mask&b);
+ if(replacement.length>1||replacement.length&&(mask&(16|128|256|512|1024|2048|32768|65536)))throw Error("Conflicting head features");
+ if((mask&(2|4096))&&(mask&(8|32|64)))throw Error("Hair conflicts with neck rig");
+ if((mask&32768)&&(mask&(8|32|64|512)))throw Error("Crown conflicts with neck or face warp");
  if([256,1024,2048].filter(b=>mask&b).length>1||mask&512&&mask&(1024|2048))throw Error("Conflicting mouth features");
  if([8,32,64].filter(b=>mask&b).length>1)throw Error("Conflicting neck modules");
  return MUTATION_MODULES.filter(m=>(mask&m.bit)!==0&&progress>0);

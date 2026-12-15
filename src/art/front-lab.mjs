@@ -19,10 +19,11 @@ async function initialize(){
  const castMode=new URLSearchParams(location.search).get('cast');
  const extendedMode=castMode==='supernatural';
  const entityPreview=castMode==='entity-preview';
+ const mirrorPreview=castMode==='mirror-preview';
  const crowdMode=castMode==='crowd'||extendedMode;
  const crowdPreview=castMode==='crowd-preview';
  const recipePreview=castMode==='recipe-preview'||castMode==='new-recipe-preview';
- const facePreview=castMode==='face-preview';
+ const facePreview=castMode==='face-preview'||castMode==='new-face-preview';
  const trialMode=castMode==='trial'||crowdMode;
  const holdMode=castMode==='hold'||trialMode;
  const holdReview=new URLSearchParams(location.search).get('scenario')==='review';
@@ -78,7 +79,7 @@ async function initialize(){
  let demoSeed=seedParam!==null&&/^\d{1,10}$/.test(seedParam)?Number(seedParam)>>>0:newSeed();
  if(demoMode){document.querySelector('#demo-link').hidden=true;document.querySelector('#trial-link').hidden=true;seedField.hidden=false;newRun.hidden=false;demoHelp.hidden=false;document.querySelector('header span').textContent='EMERGENCY ELEVATOR / TECHNICAL DEMO';document.title='Emergency Elevator — technical demo';}
  if(inspectMode){turn.hidden=false;purge.hidden=trialMode;selection.hidden=trialMode;}
- if(trialMode){document.querySelector('#demo-help').textContent='Close (E), reopen (R), depart (D). Turn (Q) early during descent; tap a passenger to eject immediately. No confirmation. Observe before acting.';newRun.hidden=true;demoSeed=1;if(crowdMode)document.querySelector('#demo-help').textContent='Ten landings. Close (E), reopen (R), depart (D). Look back (Q) every descent; lighting can reveal a mimic independently of your turn. Tap a passenger to eject.';}
+ if(trialMode){document.querySelector('#demo-help').textContent='Close (E), reopen (R), depart (D). Turn (Q) early during descent; tap a passenger to eject immediately. No confirmation. Observe before acting.';newRun.hidden=true;demoSeed=1;if(extendedMode)demoSeed=Math.max(1,Math.min(3,Number(new URLSearchParams(location.search).get('route'))||1));if(crowdMode)document.querySelector('#demo-help').textContent='Ten landings. Close (E), reopen (R), depart (D). Look back (Q) every descent; lighting can reveal a mimic independently of your turn. Tap a passenger to eject.';}
  if(castReview)document.querySelector('footer span').textContent=holdMode?'Experimental stationary hold · reopen or depart':demoMode?'Three landings · randomized encounters · manual close and rear inspection':undeadMode?'Undead review · neck replacement and sunken face':shadowMode?'Shadow review · distant silhouettes and gradual recognition':matrixMode?'Mutation review · reusable parts, same base identities':impactMode?'Impact review · sealed doors · turn to hear threat behind you':inspectMode?'Interior review · turn, select passenger, confirm purge':castMode==='wait'?'Waiting review · delayed arrival and follower · rear not installed':castMode==='dread'?'Dread review · staged threat and lighting · rear not installed':'Front cast review · nurse and doctor · rear not installed';
  let game,epoch,state,running=false,raf=0;
  function reset(){sound.reset();game=createSession(extendedMode?supernaturalOptions(demoSeed):crowdMode?crowdOptions(demoSeed):trialMode?trialOptions(demoSeed):holdMode?holdOptions(demoSeed,holdReview):demoMode?demoOptions(demoSeed):{seed:100,stages:impactMode?1:inspectMode?2:castMode==='wait'?1:3,startFloor:impactMode?3:inspectMode?6:castMode==='wait'?3:9,confirmPurge:inspectMode,doorImpactHoldMs:impactMode?2200:0,encounterFactory:shadowMode?shadowFixture:matrixMode?matrixFixture:impactMode?impactFixture:inspectMode?inspectFixture:castMode==='wait'?waitFixture:castMode==='dread'?dreadFixture:castReview?castFixture:fixture});state=game.snapshot();epoch=performance.now();seedField.textContent='Run '+demoSeed;compositor.render(state,{showPassengers:inspectMode,modular:matrixMode,playable:demoMode,atmosphere:demoMode||shadowMode});status.value=floorLabel(state.displayFloor)+' / READY';readout.value=overlayText(state);result.hidden=true;result.textContent='';close.disabled=true;reopen.disabled=true;depart.disabled=true;turn.disabled=true;purge.disabled=true;selection.textContent='No passenger selected';passengerControls.hidden=true;passengerKey='';}
@@ -104,23 +105,28 @@ async function initialize(){
   state={...state,crowdMode:true,urgentInspection:true,cabinPower:1,inspectionBeat:'reveal',cameraAngle:180,cabin:Array.from({length:size},(_,slot)=>({id:'preview-'+slot,slot,appearance:CROWD_ROLES[slot%CROWD_ROLES.length],variant:0,mutationMask:slot===size-2?2:0,clue:slot===size-2?'eyes':null}))};
   compositor.render(state,{showPassengers:true,modular:true});status.value='CROWD FRAMING REVIEW · '+size+' occupants';start.disabled=true;
  }
+ if(mirrorPreview){
+  const count=Math.max(0,Math.min(20,Number(new URLSearchParams(location.search).get('count'))||0));
+  state={...state,extendedWorld:true,crowdMode:true,cabinPower:1,cameraAngle:0,phase:'encounter',doorProgress:1,cabin:Array.from({length:count},(_,slot)=>({id:'mirror-'+slot,slot,appearance:CROWD_ROLES[slot%CROWD_ROLES.length],variant:0,mutationMask:slot===count-1?2048:0,clue:slot===count-1?'eyes':null}))};
+  compositor.render(state,{showPassengers:true,modular:true,playable:true,atmosphere:true});status.value='MIRROR REVIEW · '+count;start.disabled=true;
+ }
  if(entityPreview){
-  const n=Math.max(1,Math.min(5,Number(new URLSearchParams(location.search).get('n'))||1)),r=entityReview(1,n);
+  const n=Math.max(1,Math.min(12,Number(new URLSearchParams(location.search).get('n'))||1)),r=entityReview(1,n);
   state={...state,extendedWorld:true,phase:'encounter',doorProgress:1,runners:[{id:r.id,appearance:r.appearance,lane:0,distance:.55,silhouette:'distorted',motion:{mutationMask:0,cueProgress:1,frame:3,remainingMs:900}}]};
   compositor.render(state,{modular:true,playable:true,atmosphere:true});status.value='SUPERNATURAL BODY REVIEW · '+n;start.disabled=true;
  }
  if(facePreview){
-  const n=Math.max(1,Math.min(20,Number(new URLSearchParams(location.search).get('n'))||2)),r=recipeEncounter(1,n).runners[0];
+  const n=Math.max(1,Math.min(castMode==='new-face-preview'?NEW_RECIPES.length:20,Number(new URLSearchParams(location.search).get('n'))||2)),r=recipeEncounter(1,n).runners[0];if(castMode==='new-face-preview'){r.profile.mutationMask=NEW_RECIPES[n-1];if(r.profile.mutationMask&16384)r.appearance='businessman';}
   state={...state,crowdMode:true,urgentInspection:true,cabinPower:1,inspectionBeat:'reveal',cameraAngle:180,cabin:[{id:'face-'+n,slot:1,appearance:r.appearance,variant:0,mutationMask:r.profile.mutationMask,clue:'eyes'}]};
   compositor.render(state,{showPassengers:true,modular:true});status.value='FACE REGISTRATION REVIEW · '+n;start.disabled=true;
  }
  if(recipePreview){
-  const n=Math.max(1,Math.min(castMode==='new-recipe-preview'?12:20,Number(new URLSearchParams(location.search).get('n'))||1)),r=recipeEncounter(1,n).runners[0];if(castMode==='new-recipe-preview')r.profile.mutationMask=NEW_RECIPES[n-1];
-  state={...state,phase:'encounter',doorProgress:1,runners:[{id:r.id,appearance:r.appearance,lane:0,distance:1.1,silhouette:'distorted',motion:{mutationMask:r.profile.mutationMask,cueProgress:1,frame:3,remainingMs:900}}]};
+  const n=Math.max(1,Math.min(castMode==='new-recipe-preview'?NEW_RECIPES.length:20,Number(new URLSearchParams(location.search).get('n'))||1)),r=recipeEncounter(1,n).runners[0];if(castMode==='new-recipe-preview'){r.profile.mutationMask=NEW_RECIPES[n-1];if(r.profile.mutationMask&16384)r.appearance='businessman';}
+  state={...state,phase:'encounter',doorProgress:1,runners:[{id:r.id,appearance:r.appearance,lane:0,distance:1.1,silhouette:'distorted',motion:{mutationMask:r.profile.mutationMask,cueProgress:Math.max(0,Math.min(1,Number(new URLSearchParams(location.search).get('progress')??1))),frame:3,remainingMs:900}}]};
   compositor.render(state,{modular:true,playable:true,atmosphere:true});status.value='HOSTILE RECIPE REVIEW · '+n;start.disabled=true;
  }
  // Internal inspection only: allows browser smoke tests to inspect event delivery without modifying simulation.
- if(!crowdPreview&&!recipePreview&&!facePreview&&!entityPreview)start.disabled=false;
+ if(!crowdPreview&&!recipePreview&&!facePreview&&!entityPreview&&!mirrorPreview)start.disabled=false;
  globalThis.__eeReview=()=>({state, sound:sound.inspect(),art:compositor.inspect()});
  window.addEventListener('pagehide',()=>{running=false;cancelAnimationFrame(raf);sound.dispose();},{once:true});
 }

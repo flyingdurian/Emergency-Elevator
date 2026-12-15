@@ -11,7 +11,7 @@ export function composeCharacter(ctx,atlas,frame,rect,{parts=null,mask=0,progres
  if(alpha<.001)return [];
  const cw=atlas.cellWidth,ch=atlas.cellHeight,W=cw*3,H=ch*2;
  const d=quantize(detail,visibility?.enhanced?64:24),p=mask?quantize(progress,24):1;
- const key=[atlas.role,frame,mask,p,d,dim,rear,visibility?.enhanced??false,mask&(1|32|64|512|1024|2048)?pose:0,mask&1?contactPose:null].join(':');
+ const key=[atlas.role,frame,mask,p,d,dim,rear,visibility?.enhanced??false,mask&(1|32|64|512|1024|2048|65536)?pose:0,mask&1?contactPose:null].join(':');
  let entry=cache.get(key);
  if(entry){cache.delete(key);cache.set(key,entry);}
  else{
@@ -23,7 +23,7 @@ export function composeCharacter(ctx,atlas,frame,rect,{parts=null,mask=0,progres
   const sx=(frame%atlas.columns)*cw,sy=Math.floor(frame/atlas.columns)*ch;
   const a=atlas.anchors[frame],cut=a.neckCut,px=r.x+a.head.x,py=r.y+cut;
   const lift=neckLift(atlas,frame,mask,p,parts);
-  const bent=!!(mask&32),droop=!!(mask&64),headAsset=mask&4096?'waist-hair':mask&8192?'slit-head':mask&2?'face-hair':null, hair=!!headAsset&&!!parts?.[headAsset];
+  const bent=!!(mask&32),droop=!!(mask&64),headAsset=mask&4096?'waist-hair-front':mask&16384?'back-head':mask&2?'face-hair':null, hair=!!headAsset&&!!parts?.[headAsset];
   const wave=Math.sin(pose*Math.PI/4),sign=atlas.role.length%2?1:-1;
   const dx=droop?sign*a.h*(.24+.035*wave)*p:bent?sign*a.h*.004*p:0;
   const dy=droop?a.h*(.12+.025*wave)*p:-lift;
@@ -39,7 +39,15 @@ export function composeCharacter(ctx,atlas,frame,rect,{parts=null,mask=0,progres
    }
   }
   function body(image){
-   if(!lift&&!bent&&!droop&&!hair){g.drawImage(image,sx,sy,cw,ch,r.x,r.y,cw,ch);return;}
+   if(!lift&&!bent&&!droop&&!hair){
+    if(mask&32768){
+     const cutCrown=Math.round(a.face.y+a.face.h*.035);
+     // Crossfade the original top of the head, not the entire face.
+     g.drawImage(image,sx,sy+cutCrown,cw,ch-cutCrown,r.x,r.y+cutCrown,cw,ch-cutCrown);
+     g.save();g.globalAlpha*=1-Math.min(1,p*2.0);g.drawImage(image,sx,sy,cw,cutCrown,r.x,r.y,cw,cutCrown);g.restore();
+    }else g.drawImage(image,sx,sy,cw,ch,r.x,r.y,cw,ch);
+    return;
+   }
    if(lift){
     const n=parts['long-neck'],nh=lift+a.h*.05,nw=Math.min(a.head.w*.63,nh*n.width/n.height);
     g.drawImage(n.image,px-nw/2,py-lift-a.h*.022,nw,nh);
@@ -57,9 +65,14 @@ export function composeCharacter(ctx,atlas,frame,rect,{parts=null,mask=0,progres
   if(lift)behind.push('long-neck');if(bent)behind.push('tilted-head');if(droop)behind.push('drooping-neck');
   g.save();g.translate(px+dx,py+dy);g.rotate(rot);g.translate(-px,-py);
   if(hair){
-   const part=parts[headAsset],w=a.head.w*(mask&8192?1.03:1.42),h=mask&8192?cut-a.top:Math.max(w*part.height/part.width,a.h*(mask&4096?.49:.31));
+   const part=parts[headAsset],w=a.head.w*(mask&16384?1.03:1.42),h=mask&16384?cut-a.top:Math.max(w*part.height/part.width,a.h*(mask&4096?.49:.31));
    g.save();g.globalAlpha=Math.min(1,p*2.5);g.drawImage(part.image,px-w/2,r.y+a.top-2,w,h);g.restore();
-   behind.push(mask&4096?'waist-hair':mask&8192?'slit-head':'veiled-eyes');
+   behind.push(mask&4096?'waist-hair-front':mask&16384?'back-head':'veiled-eyes');
+  }
+  if((mask&32768)&&parts?.['opened-crown']){
+   const part=parts['opened-crown'],w=a.head.w*1.03,bottom=a.face.y+a.face.h*.035,h=Math.max(a.h*.064,bottom-a.top+a.h*.018*p);
+   g.save();g.globalAlpha=Math.min(1,p*2.6);
+   g.drawImage(part.variants?.[atlas.role]??part.image,px-w/2,r.y+bottom-h*(.64+.36*p),w,h*(.64+.36*p));g.restore();behind.push('opened-crown');
   }
   const front=drawMutationLayer(g,atlas,frame,r,mask,p,parts,'front',0,pose);g.restore();
   if(mask&512){
@@ -74,6 +87,10 @@ export function composeCharacter(ctx,atlas,frame,rect,{parts=null,mask=0,progres
     for(let k=0;k<3;k++)im.data[(yy*w+xx)*4+k]=original[(Y*w+X)*4+k];
    }
    g.putImageData(im,x,y);behind.push('face-twist');
+  }
+  if((mask&131072)&&parts?.['blood-streaks']){
+   const part=parts['blood-streaks'];g.save();g.globalCompositeOperation='source-atop';g.globalAlpha=.86*p;
+   g.drawImage(part.image,r.x+a.head.x-a.head.w*.65,r.y+a.top+a.h*.20,a.head.w*1.5,a.h*.32);g.restore();behind.push('blood-stain');
   }
   if(d<1){
    g.save();g.globalCompositeOperation='source-atop';

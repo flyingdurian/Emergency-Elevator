@@ -120,7 +120,7 @@
       "height": 260,
       "sha256": "ca0027953c5e56c11331b79c31d9458e7f1c7db2269172f83b68e610186ef4c2",
       "bytes": 8316,
-      "active": true,
+      "active": false,
       "sourceTask": "e85cb499-3a28-43ec-8864-e387763b08bb"
     },
     "waist-hair": {
@@ -129,7 +129,7 @@
       "height": 260,
       "sha256": "7b527f7d782a10dcabb52ec3d30733ab7b2957eac9cd2525095c88d11811326e",
       "bytes": 8678,
-      "active": true,
+      "active": false,
       "sourceTask": "e85cb499-3a28-43ec-8864-e387763b08bb"
     },
     "slit-head": {
@@ -138,8 +138,71 @@
       "height": 260,
       "sha256": "5883e5af05049bdebfbf8ecd991164639f5500b5a634a3c487bccda2a2d82941",
       "bytes": 6154,
-      "active": true,
+      "active": false,
       "sourceTask": "e85cb499-3a28-43ec-8864-e387763b08bb"
+    },
+    "waist-hair-front": {
+      "file": "waist-hair-front.webp",
+      "width": 124,
+      "height": 280,
+      "sha256": "424f73d16e8a9074c8c7b97ee6336a2c1312697a9df64e75d4a28b72a8d1f58f",
+      "bytes": 13620,
+      "active": true,
+      "sourceTask": "af30819e-1b30-4ddc-b1d3-ba4e863f3584"
+    },
+    "open-mouth-depth": {
+      "file": "open-mouth-depth.webp",
+      "width": 212,
+      "height": 280,
+      "sha256": "e8e0f1bc1437f06d42e4a281345df242db53d9a0cb7cf3d72e30e541326df5f7",
+      "bytes": 18396,
+      "active": true,
+      "sourceTask": "3197d2b5-56b9-47cd-8254-9986b50ced35"
+    },
+    "back-head": {
+      "file": "back-head.webp",
+      "width": 235,
+      "height": 280,
+      "sha256": "d93fdcf9f2f048ac4247bf6e1dab60f41e2cbb6f4cf2972abfbc7f97711bcaa3",
+      "bytes": 10748,
+      "active": true,
+      "sourceTask": "08042a2a-d595-418c-8bcf-41685644fc6a"
+    },
+    "opened-crown": {
+      "file": "opened-crown.webp",
+      "width": 280,
+      "height": 139,
+      "sha256": "5dfc707e2d867ab82e5a61580f05f3cffe8396000380ee070db439a8452f255c",
+      "bytes": 10258,
+      "active": true,
+      "sourceTask": "914934c1-af00-47a6-8101-be62df8d0b66"
+    },
+    "blood-streaks": {
+      "file": "blood-streaks.webp",
+      "width": 280,
+      "height": 271,
+      "sha256": "feb880b32f50c7b52fec988aab5399e934f7d78a11f7295f3b032af70dab13c3",
+      "bytes": 13854,
+      "active": true,
+      "sourceTask": "914934c1-af00-47a6-8101-be62df8d0b66"
+    },
+    "blood-eyes": {
+      "file": "blood-eyes.webp",
+      "width": 280,
+      "height": 231,
+      "sha256": "d220c014e419f55433ce5c8a5a492b20dc841bf928e8eff82a47bc0a1c7c304c",
+      "bytes": 10320,
+      "active": true,
+      "sourceTask": "914934c1-af00-47a6-8101-be62df8d0b66"
+    },
+    "blood-handprint": {
+      "file": "blood-handprint.webp",
+      "width": 220,
+      "height": 280,
+      "sha256": "c31013443be2eae72aa1b66b6f95f2ee38946e20ee1f2bfab8f445c31124ee49",
+      "bytes": 18836,
+      "active": true,
+      "sourceTask": "914934c1-af00-47a6-8101-be62df8d0b66"
     }
   }
 }
