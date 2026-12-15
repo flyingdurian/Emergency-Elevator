@@ -13,7 +13,8 @@ export function ingressPose(motion,{x,w,h,portalY,distance,body,cx,feet}){
   // existing crawler artwork upside down. Anchor the rotation at its feet.
   const drop=smooth((age-1050)/700);
   const ceiling=portalY+h*(.085+.19*distance/(distance+2.2));
-  return {cx,feet:lerp(ceiling,feet,drop),rotation:Math.PI*(1-drop),phase:age<1050?'ceiling-cling':age<1750?'ceiling-drop':'ground'};
+  const settle=age>=1750&&age<1950?Math.sin(Math.PI*(age-1750)/200)*.075:0;
+  return {cx,feet:lerp(ceiling,feet,drop),body:body*(1-settle),rotation:Math.PI*(1-drop),phase:age<1050?'ceiling-cling':age<1750?'ceiling-drop':'ground'};
  }
  const side=entry==='peek-left'?-1:1,edge=x+w*(side===1?1:0);
  // The compositor already clips to the portal; show only part of the sprite

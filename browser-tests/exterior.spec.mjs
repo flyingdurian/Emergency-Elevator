@@ -58,6 +58,12 @@ test('part two review: real ingress, contact, mannequin pauses and corrected mir
  expect(await page.evaluate(()=>window.__eeReview().art.mirror.rect)).toEqual([1215,49,213,198]);
  const data=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));
  await writeFile('review-captures/part2-corrected-mirror.jpg',Buffer.from(data.split(',')[1],'base64'));
+ await page.goto('http://127.0.0.1:4173/?cast=supernatural&route=6',{waitUntil:'networkidle'});
+ await page.getByRole('button',{name:'Start / enable sound'}).click();
+ await expect(page.locator('#status')).toContainText('ENCOUNTER');
+ const b=await page.locator('#view').boundingBox();await page.mouse.move(b.x+b.width*.5,b.y+b.height*.5);await page.mouse.down();await expect(page.locator('#voice-wheel')).toBeVisible({timeout:2000});await page.mouse.up();
+ await page.screenshot({path:'review-captures/part2-voice-wheel.jpg',type:'jpeg',quality:90});
+ await page.locator('#voice-wheel button[data-voice="5"]').click();await expect(page.locator('#voice-caption')).toContainText('sorry');await expect(page.locator('#voice-wheel')).toBeHidden();
  expect(errors).toEqual([]);
 });
 for(const [name,viewport] of Object.entries({desktop:{width:1440,height:900},phone:{width:390,height:844}})){
