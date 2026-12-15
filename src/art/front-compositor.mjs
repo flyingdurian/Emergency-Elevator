@@ -1,3 +1,4 @@
+import {loadCharacterAtlases,drawRunner} from './character-atlas.mjs';
 import {floorDisplay} from './floor-display.mjs';
 // Visible scenery is registered photographic imagery; no drawn environment or character substitutes.
 export function exteriorFrame(s,reg,shaftImageHeight){
@@ -19,12 +20,14 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
  const reg=provided?.registration??await fetch(root+'front-registration.json').then(r=>{if(!r.ok)throw Error('Missing registration');return r.json();});
  const names=['front-cabin.png','door-left.png','door-right.png','glass-left.png','glass-right.png','close-pressed.png',reg.exterior.shaft,reg.exterior.watcher,...Object.values(reg.exterior.halls)];
  const images=Object.fromEntries(await Promise.all(names.map(async n=>[n,await loadImage(provided?.assets[n]??root+n)])));
+ const atlases=provided?{}:await loadCharacterAtlases(root+'characters/');
+ let drawn=[];
  const {width:W,height:H,aperture:[x,y,w,h],doorWidths:[lw,rw],display:[dx,dy,dw,dh],closeButton:[bx,by,bw,bh]}=reg;
  canvas.width=W;canvas.height=H;const ctx=canvas.getContext('2d',{alpha:false});
  const draw=(n,...a)=>ctx.drawImage(images[n],...a);
  function render(s,{reducedFlash=true}={}){
   if(s.cameraAngle>1)throw Error('Rear plate not installed; front compositor cannot render rotation');
-  const f=exteriorFrame(s,reg,images[reg.exterior.shaft].naturalHeight);
+  const f=exteriorFrame(s,reg,images[reg.exterior.shaft].naturalHeight);drawn=[];
   ctx.fillStyle='#101311';ctx.fillRect(0,0,W,H);
   ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
   if(s.travel){
@@ -36,6 +39,13 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
    ctx.save();ctx.beginPath();ctx.rect(x,p.y,w,h);ctx.clip();
    ctx.filter=p.lighting==='dim'?'brightness(.69)':'none';
    draw(p.asset,x,p.y,w,h);
+   if(!s.travel&&['encounter','closing'].includes(s.phase)){
+    for(const r of [...s.runners].sort((a,b)=>b.distance-a.distance)){
+     const atlas=atlases[r.appearance];
+     // Distorted poses require identity-matched art; do not pass a normal atlas off as a finished threat.
+     if(atlas&&r.id.startsWith('cast-')&&r.silhouette==='normal'){const frame=drawRunner(ctx,atlas,r,reg.aperture,p.y,s.now);drawn.push({id:r.id,role:r.appearance,frame});}
+    }
+   }
    if(p.watcher){const q=p.watcher;ctx.globalAlpha=q.opacity;draw(reg.exterior.watcher,q.x,q.y,q.w,q.h);}
    ctx.restore();
   }
@@ -47,5 +57,5 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
   if(s.brownout){ctx.fillStyle=s.brownout==='red'?'rgba(105,7,5,.25)':reducedFlash?'rgba(0,0,0,.23)':'rgba(0,0,0,.75)';ctx.fillRect(0,0,W,H);}
  }
  function closeHit(clientX,clientY){const r=canvas.getBoundingClientRect(),u=(clientX-r.left)*W/r.width,v=(clientY-r.top)*H/r.height;return u>=bx-10&&u<=bx+bw+10&&v>=by-10&&v<=by+bh+10;}
- return {render,closeHit,registration:reg};
+ return {render,closeHit,registration:reg,inspect:()=>({drawn:[...drawn],roles:Object.keys(atlases)})};
 }

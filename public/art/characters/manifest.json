@@ -1,0 +1,135 @@
+{
+  "status": "front walk proof of concept, not final animation approval",
+  "atlases": {
+    "nurse": {
+      "role": "nurse",
+      "sourceTask": "c5cf6d9c-b9da-43f4-b55f-0139b032badb",
+      "file": "nurse-walk.webp",
+      "width": 448,
+      "height": 560,
+      "cellWidth": 112,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.955,
+      "bodyHeightFraction": 0.885,
+      "sha256": "f1b0fdc850bac1ec62751d826c6961207d475a0c398aed2318a9756d974469cb",
+      "bytes": 60974,
+      "sourceBounds": [
+        [
+          166,
+          62,
+          425,
+          833
+        ],
+        [
+          166,
+          61,
+          412,
+          835
+        ],
+        [
+          171,
+          60,
+          415,
+          831
+        ],
+        [
+          162,
+          61,
+          420,
+          834
+        ],
+        [
+          169,
+          61,
+          418,
+          835
+        ],
+        [
+          172,
+          61,
+          420,
+          837
+        ],
+        [
+          167,
+          60,
+          415,
+          835
+        ],
+        [
+          162,
+          61,
+          414,
+          835
+        ]
+      ]
+    },
+    "doctor": {
+      "role": "doctor",
+      "sourceTask": "97a9ce3f-72e8-439a-9c8c-7e3673c19c37",
+      "file": "doctor-walk.webp",
+      "width": 448,
+      "height": 560,
+      "cellWidth": 112,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.955,
+      "bodyHeightFraction": 0.885,
+      "sha256": "c943efda6b98f8a7d8893f769c1dbf35afa178288bae4ba66af20b1bd476cd3d",
+      "bytes": 64762,
+      "sourceBounds": [
+        [
+          150,
+          52,
+          433,
+          840
+        ],
+        [
+          152,
+          53,
+          429,
+          846
+        ],
+        [
+          155,
+          52,
+          430,
+          844
+        ],
+        [
+          152,
+          54,
+          434,
+          839
+        ],
+        [
+          152,
+          51,
+          431,
+          840
+        ],
+        [
+          153,
+          51,
+          430,
+          845
+        ],
+        [
+          152,
+          51,
+          432,
+          846
+        ],
+        [
+          152,
+          50,
+          433,
+          839
+        ]
+      ]
+    }
+  }
+}

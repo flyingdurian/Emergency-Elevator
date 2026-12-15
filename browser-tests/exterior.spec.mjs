@@ -42,7 +42,7 @@ for(const [name,viewport] of Object.entries({desktop:{width:1440,height:900},pho
   await captureWhen(page,'s=>s.phase==="encounter"&&s.floor===6',name+'-maintenance');
   await expect(page.locator('#floor-readout')).toHaveText('B06 · STOPPED');
   const sound=await page.evaluate(()=>window.__eeReview().sound);
-  expect(sound.state).toBe('running');expect(sound.counts.opening).toBeGreaterThanOrEqual(2);expect(sound.counts.closing).toBe(1);expect(sound.counts.latch).toBe(1);expect(sound.counts.arrival).toBe(1);
+  expect(sound.state).toBe('running');expect(sound.counts.opening).toBeGreaterThanOrEqual(2);expect(sound.counts.closing).toBe(1);expect(sound.counts.latch).toBe(1);expect(sound.counts.arrival).toBe(1);expect(sound.counts.announcement).toBe(1);expect(sound.counts["motor-start"]).toBe(1);expect(sound.counts["motor-stop"]).toBe(1);expect(sound.voiceReady).toBe(true);expect(sound.voiceError).toBeNull();expect(sound.lastAnnouncement).toMatchObject({floor:6,words:["basement","6"]});
   const peak=await page.evaluate(async()=>{let max=0;for(let i=0;i<20;i++){max=Math.max(max,window.__eeReview().sound.peak);await new Promise(r=>setTimeout(r,30));}return max;});
   expect(peak).toBeGreaterThan(.00001);expect(peak).toBeLessThanOrEqual(1);
   await page.locator('#volume').fill('0');await page.waitForTimeout(700);
@@ -53,3 +53,19 @@ for(const [name,viewport] of Object.entries({desktop:{width:1440,height:900},pho
   await page.close();
  });
 }
+
+test('anime front cast actually animates, boards and preserves manual closure',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(r.url());});
+ await page.goto('http://127.0.0.1:4173/?cast=1',{waitUntil:'networkidle'});
+ await page.getByRole('button',{name:'Start / enable sound'}).click();
+ await expect.poll(()=>page.evaluate(()=>window.__eeReview().art.drawn.length)).toBe(2);
+ const first=await page.evaluate(()=>window.__eeReview().art.drawn.map(r=>r.frame));
+ await expect.poll(()=>page.evaluate(()=>window.__eeReview().art.drawn.map(r=>r.frame))).not.toEqual(first);
+ await mkdir('review-captures',{recursive:true});
+ await captureWhen(page,'s=>s.phase==="encounter"&&s.runners[0]?.distance<1.5','anime-cast');
+ await expect.poll(()=>page.evaluate(()=>window.__eeReview().state.cabin.length),{timeout:8000}).toBe(2);
+ expect(await page.evaluate(()=>window.__eeReview().state.phase)).toBe('encounter');
+ await page.getByRole('button',{name:'Close doors / E'}).click();
+ await expect(page.locator('#status')).toContainText('DESCENT');
+ expect(errors).toEqual([]);
+});
