@@ -297,3 +297,57 @@ test('stationary rejection route: hostile-first, simultaneous arrivals, retreat,
  await expect(page.locator('#rescue-result')).toContainText('3/3 stars');
  expect(errors).toEqual([]);
 });
+
+test('horror mechanics trial: stationary rejection, cabin blackout, timed rear reveal and one-tap ejection',async({page})=>{
+ test.setTimeout(100000);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(r.url());});
+ await page.goto('http://127.0.0.1:4173/?cast=trial',{waitUntil:'networkidle'});
+ await page.getByRole('button',{name:'Start / enable sound'}).click();
+ const poll=(fn,timeout=14000)=>expect.poll(()=>page.evaluate(fn),{timeout,intervals:[50]});
+ await expect(page.locator('#status')).toHaveText('ENCOUNTER · B09');
+ await poll(()=>window.__eeReview().state.runners.some(r=>r.motion.mutationMask&&r.motion.remainingMs<1800)).toBe(true);
+ await page.keyboard.press('e');
+ await expect(page.locator('#status')).toHaveText('SEALED · B09');
+ await poll(()=>window.__eeReview().state.heldActors.some(r=>r.waiting)&&!window.__eeReview().state.heldActors.some(r=>r.contact)).toBe(true);
+ await page.keyboard.press('r');
+ await poll(()=>window.__eeReview().state.cabin.length).toBe(1);
+ await page.keyboard.press('e');await expect(page.locator('#status')).toHaveText('SEALED · B09');
+ await page.keyboard.press('d');
+ await expect(page.locator('#status')).toHaveText('ENCOUNTER · B06',{timeout:12000});
+ await poll(()=>window.__eeReview().state.cabinPower).toBe(0);
+ await poll(()=>window.__eeReview().sound.counts['cabin-power-loss']??0).toBe(1);
+ await mkdir('review-captures',{recursive:true});
+ await page.locator('#view').screenshot({path:'review-captures/trial-blackout.png'});
+ await poll(()=>window.__eeReview().state.cabin.length).toBe(3);
+ await page.keyboard.press('e');await expect(page.locator('#status')).toHaveText('SEALED · B06');
+ await page.keyboard.press('d');await expect(page.locator('#turn')).toBeEnabled();
+ await page.keyboard.press('q');
+ await poll(()=>window.__eeReview().sound.counts['inspection-start']??0).toBe(1);
+ const capture=await page.evaluate(()=>new Promise((resolve,reject)=>{
+  const begin=performance.now();
+  function check(){
+   const {state,art}=window.__eeReview();
+   const p=art.passengers.find(p=>p.mask===2);
+   if(p&&state.inspectionBeat==='reveal'){
+    const c=document.querySelector('#view'),r=c.getBoundingClientRect();
+    resolve({x:r.left+(p.x+p.w*.5)*r.width/c.width,y:r.top+(p.y+p.h*.25)*r.height/c.height,data:c.toDataURL('image/jpeg',.86)});
+   }else if(performance.now()-begin>5000)reject(Error('Rendered inspection reveal missed'));
+   else requestAnimationFrame(check);
+  }check();
+ }));
+ await page.mouse.click(capture.x,capture.y);
+ await writeFile('review-captures/trial-exact-reveal.jpg',Buffer.from(capture.data.split(',')[1],'base64'));
+ await poll(()=>window.__eeReview().state.cabin.length,3000).toBe(2);
+ await poll(()=>window.__eeReview().sound.counts['ejection']??0).toBe(1);
+ await expect(page.locator('#purge')).toBeHidden();
+ await expect(page.locator('#status')).toHaveText('ENCOUNTER · B03',{timeout:12000});
+ expect(await page.evaluate(()=>window.__eeReview().state.cabinPower)).toBe(1);
+ await poll(()=>window.__eeReview().state.runners.some(r=>r.motion.mutationMask&&r.motion.remainingMs<1800)).toBe(true);
+ await page.keyboard.press('e');await expect(page.locator('#status')).toHaveText('SEALED · B03');
+ await poll(()=>window.__eeReview().state.heldActors.some(r=>r.waiting)&&!window.__eeReview().state.heldActors.some(r=>r.contact)).toBe(true);
+ await page.keyboard.press('r');await poll(()=>window.__eeReview().state.cabin.length).toBe(3);
+ await page.keyboard.press('e');await expect(page.locator('#status')).toHaveText('SEALED · B03');
+ await page.keyboard.press('d');
+ await expect(page.locator('#rescue-result')).toContainText('3/3 delivered',{timeout:12000});
+ expect(errors).toEqual([]);
+});

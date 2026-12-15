@@ -101,6 +101,12 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
   draw('front-cabin.png',0,0,W,H);
   if(s.phase==='closing')draw('close-pressed.png',bx,by,bw,bh);
   ctx.save();ctx.beginPath();ctx.rect(dx,dy,dw,dh);ctx.clip();ctx.fillStyle='#110e0b';ctx.fillRect(dx,dy,dw,dh);ctx.font='600 '+Math.round(dh*.73)+'px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='#ff622f';ctx.shadowBlur=6;ctx.fillStyle='#f69b59';ctx.fillText(floorDisplay(s).diegetic,dx+dw/2,dy+dh/2,dw-8);ctx.restore();
+  // Cabin power is independent of corridor illumination. Keep the registered aperture
+  // and original floor/close controls legible, without inventing a replacement panel.
+  if(s.cabinPower<1){
+   ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.rect(x,y,w,h);ctx.rect(dx-3,dy-3,dw+6,dh+6);ctx.rect(bx-4,by-4,bw+8,bh+8);ctx.clip('evenodd');
+   ctx.fillStyle='rgba(1,3,4,'+(.92*(1-s.cabinPower))+')';ctx.fillRect(0,0,W,H);ctx.restore();
+  }
   if(s.cameraAngle>=179.999){ctx.drawImage(views.rear,0,0,W,H);}
   else if(s.cameraAngle>0){
    yawRenderer??=createCabinYaw(W,H,views.right,views.rear);
@@ -108,6 +114,14 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
    ctx.drawImage(yawRenderer.canvas,0,0,W,H);
   }
   if(showPassengers&&s.cameraAngle>0)passengers=drawPassengers(ctx,s,atlases,W,H,modular?parts:null);
+  if(s.urgentInspection&&s.cameraAngle>0){
+   // A single dim/reveal cycle, not a rapid strobe. Hallway spill remains visible in the front view.
+   const rearWeight=Math.min(1,s.cameraAngle/160),off=1-s.cabinPower;
+   const beat=s.inspectionBeat;
+   const opacity=beat==='reveal'?.10:beat==='dim'?Math.max(.46,off*.88):off*.89;
+   if(opacity>0){ctx.fillStyle='rgba(1,3,4,'+opacity*rearWeight+')';ctx.fillRect(0,0,W,H);}
+   if(beat==='reveal'){ctx.fillStyle='rgba(108,18,12,'+(.18*rearWeight)+')';ctx.fillRect(0,0,W,H);}
+  }
   if(s.brownout){ctx.fillStyle=s.brownout==='red'?'rgba(105,7,5,.25)':reducedFlash?'rgba(0,0,0,.23)':'rgba(0,0,0,.75)';ctx.fillRect(0,0,W,H);}
  }
  function closeHit(clientX,clientY){const r=canvas.getBoundingClientRect(),u=(clientX-r.left)*W/r.width,v=(clientY-r.top)*H/r.height;return u>=bx-10&&u<=bx+bw+10&&v>=by-10&&v<=by+bh+10;}

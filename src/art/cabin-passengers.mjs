@@ -7,7 +7,7 @@ export function passengerSlot(slot){
 }
 export function passengerFrames(state,atlases,width,height,parts=null){
  const out=[];
- for(const o of state.cabin){
+ for(const o of [...state.cabin,...(state.ejection?[{...state.ejection,ghost:true}]:[])]){
   const {x,z}=passengerSlot(o.slot);
   const p=projectCabinPoint(x,z,.98,state.cameraAngle,width,height);
   if(!p)continue;
@@ -18,7 +18,7 @@ export function passengerFrames(state,atlases,width,height,parts=null){
   const frame=atlas.role.endsWith('-hostile')?5:3,sh=1.68*p.scale/atlas.bodyHeightFraction,sw=sh*atlas.cellWidth/atlas.cellHeight;
   const x0=p.x-sw/2,y0=p.y-sh*atlas.footAnchor;
   if(x0>=width||x0+sw<=0||y0>=height||y0+sh<=0)continue;
-  out.push({id:o.id,slot:o.slot,appearance:o.appearance,atlas,mask,frame,x:x0,y:y0,w:sw,h:sh,depth:p.depth});
+  out.push({id:o.id,slot:o.slot,appearance:o.appearance,atlas,mask,frame,ghost:!!o.ghost,alpha:o.alpha??1,x:x0,y:y0,w:sw,h:sh,depth:p.depth});
  }
  return out.sort((a,b)=>b.depth-a.depth);
 }
@@ -26,15 +26,16 @@ export function drawPassengers(ctx,state,atlases,width,height,parts=null){
  const frames=passengerFrames(state,atlases,width,height,parts);
  for(const p of frames){
   const a=p.atlas;
+  ctx.save();ctx.globalAlpha=p.alpha;
   // Project a soft floor contact shadow from the actual sprite alpha.
   const sx=(p.frame%a.columns)*a.cellWidth,sy=Math.floor(p.frame/a.columns)*a.cellHeight;
   const foot=p.y+p.h*a.footAnchor;
   ctx.save();ctx.globalAlpha=.29;ctx.filter='brightness(0) blur(5px)';
   ctx.drawImage(a.image,sx,sy,a.cellWidth,a.cellHeight,p.x+p.w*.08,foot-p.h*.018,p.w*.84,p.h*.052);
   ctx.restore();
-  composeCharacter(ctx,a,p.frame,p,{parts,mask:p.mask,rear:true});
+  composeCharacter(ctx,a,p.frame,p,{parts,mask:p.mask,rear:true});ctx.restore();
  }
- return frames.map(({atlas,...p})=>({...p,atlas:atlas.role}));
+ return frames.filter(p=>!p.ghost).map(({atlas,...p})=>({...p,atlas:atlas.role}));
 }
 export function passengerAt(frames,x,y){
  return [...frames].reverse().find(p=>x>=p.x+p.w*.18&&x<=p.x+p.w*.82&&y>=p.y&&y<=p.y+p.h)?.id??null;
