@@ -63,6 +63,13 @@ export function composeCharacter(ctx,atlas,frame,rect,{parts=null,mask=0,progres
    g.drawImage(image,sx,sy,cw,cut,r.x,r.y,cw,cut);g.restore();
   }
   body(atlas.image);
+  if(atlas.reactionRig)behind.push('articulated-reaction');
+  if(atlas.role==='entity-heavy'&&parts?.['blood-streaks']){
+   // Blade-only registered stain, sampled from the existing blood texture.
+   const blades=[[27,180,23,34],[27,182,23,34],[54,165,23,35],[65,163,23,35],[26,182,24,34],[57,174,25,34],[53,165,25,34],[53,163,25,34]];
+   const [bx,by,bw,bh]=blades[frame%8],part=parts['blood-streaks'];
+   g.save();g.globalCompositeOperation='source-atop';g.globalAlpha=.92;g.drawImage(part.image,r.x+bx,r.y+by,bw,bh);g.restore();behind.push('axe-blood');
+  }
   if(atlas.role==='entity-chorus')behind.push(...animateChorusFaces(g,frame,r.x,r.y,Math.floor(chorusTime/50)*50));
   if((mask&4)&&atlas.undead){
    g.save();g.globalAlpha=moduleProgress(4,mask,p);body(atlas.undead);g.restore();behind.push('undead-skin');

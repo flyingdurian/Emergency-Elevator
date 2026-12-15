@@ -122,7 +122,7 @@ export function createSession(options={}) {
     const pending=encounter.runners.slice(cursor),start=now+openingMs;
     function reschedule(r,at,returning=false){
       const crossingMs=at-openedAt;
-      return {...r,followId:undefined,followStyle:undefined,crossingMs,visibleFromMs:returning?start-openedAt:Math.min(r.visibleFromMs??0,start-openedAt),...(returning?{profile:{...r.profile,alreadyHostile:true,tellLeadMs:Math.max(2800,r.profile?.tellLeadMs??0)},reentry:true}: {})};
+      return {...r,entry:returning&&r.entry?.startsWith('environment-')?'corridor':r.entry,followId:undefined,followStyle:undefined,crossingMs,visibleFromMs:returning?start-openedAt:Math.min(r.visibleFromMs??0,start-openedAt),...(returning?{profile:{...r.profile,alreadyHostile:true,tellLeadMs:Math.max(2800,r.profile?.tellLeadMs??0)},reentry:true}: {})};
     }
     const queued=waiting.map((r,i)=>reschedule(r,start+650+i*450));waiting=[];
     for(const r of pending){

@@ -128,9 +128,17 @@ test('part two review: real ingress, contact, mannequin pauses and corrected mir
  }
  if(characterExtension.enabled&&characterExtension.version===2)for(const [name,role,atlas] of [['native-walker-impact','walker','entity-backturned-impact'],['native-schoolgirl-distress','schoolgirl','schoolgirl-distress']]){
   await page.goto('http://127.0.0.1:4173/?cast=native-reaction-preview&role='+role,{waitUntil:'networkidle'});await expect(page.locator('#status')).toContainText('NATIVE REACTION REVIEW');
-  const q=await page.evaluate(()=>window.__eeReview());expect(q.state.phase).toBe('sealed');expect(q.art.drawn.some(a=>a.atlas===atlas)).toBe(true);
+  const q=await page.evaluate(()=>window.__eeReview());expect(q.state.phase).toBe('sealed');expect(q.art.drawn.some(a=>a.atlas===atlas&&a.reactionRig&&a.modules.includes('articulated-reaction'))).toBe(true);
   const data=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-'+name+'.jpg',Buffer.from(data.split(',')[1],'base64'));
  }
+ if(characterExtension.enabled&&characterExtension.version===2)for(const [name,role,time] of [['native-walker-wind','walker',5540],['native-walker-recoil','walker',5830],['native-schoolgirl-ready','schoolgirl',8240],['native-schoolgirl-plea','schoolgirl',8800]]){
+  await page.goto('http://127.0.0.1:4173/?cast=native-reaction-preview&role='+role+'&time='+time,{waitUntil:'networkidle'});await expect(page.locator('#status')).toContainText('NATIVE REACTION REVIEW');
+  const q=await page.evaluate(()=>window.__eeReview());expect(q.art.drawn.some(a=>a.reactionRig)).toBe(true);
+  const data=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-'+name+'.jpg',Buffer.from(data.split(',')[1],'base64'));
+ }
+ await page.goto('http://127.0.0.1:4173/?cast=blood-preview',{waitUntil:'networkidle'});await expect(page.locator('#status')).toHaveText('BLOOD TRAIL REVIEW');
+ const blood=await page.evaluate(()=>window.__eeReview());expect(blood.art.blood.some(m=>m.kind==='foot')).toBe(true);expect(blood.art.blood.some(m=>m.kind==='drip')).toBe(true);expect(blood.art.drawn.some(a=>a.modules.includes('axe-blood'))).toBe(true);
+ const bs=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-blood-trail.jpg',Buffer.from(bs.split(',')[1],'base64'));
  const extension=JSON.parse(await readFile('public/art/hall-expansion.json','utf8'));
  for(const kind of (extension.enabled?['side','hatch','grate']:['side']))for(const [label,time] of [['opening',650],['emerge',1500],['approach',3000]]){
   await page.goto('http://127.0.0.1:4173/?cast=entrance-preview&kind='+kind+'&time='+time,{waitUntil:'networkidle'});await expect(page.locator('#status')).toHaveText('ENTRANCE REVIEW · '+kind+' · '+time);
@@ -138,6 +146,9 @@ test('part two review: real ingress, contact, mannequin pauses and corrected mir
   if(label==='opening')expect(q.state.runners.length).toBe(0);else expect(q.art.drawn.some(a=>a.id==='physical-'+kind)).toBe(true);
   const data=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-entrance-'+kind+'-'+label+'.jpg',Buffer.from(data.split(',')[1],'base64'));
  }
+ await page.goto('http://127.0.0.1:4173/?cast=entrance-preview&kind=side&time=1900&human=1',{waitUntil:'networkidle'});await expect(page.locator('#status')).toHaveText('ENTRANCE REVIEW · side · 1900');
+ const human=await page.evaluate(()=>window.__eeReview());expect(human.art.drawn.some(a=>a.role==='retiree')).toBe(true);
+ const hs=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-entrance-side-human.jpg',Buffer.from(hs.split(',')[1],'base64'));
  if(extension.enabled)for(const hall of Object.keys(extension.halls)){
   await page.goto('http://127.0.0.1:4173/?cast=hall-preview&hall='+hall,{waitUntil:'networkidle'});await expect(page.locator('#status')).toHaveText('HALL REVIEW · '+hall);
   const data=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-hall-'+hall+'.jpg',Buffer.from(data.split(',')[1],'base64'));

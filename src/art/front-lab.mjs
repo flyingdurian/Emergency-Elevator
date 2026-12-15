@@ -36,6 +36,7 @@ async function initialize(){
  const survivorPreview=castMode==='survivor-preview';
  const nativeReactionPreview=castMode==='native-reaction-preview';
  const entrancePreview=castMode==='entrance-preview';
+ const bloodPreview=castMode==='blood-preview';
  const dualPreview=castMode==='dual-preview';
  const crowdMode=castMode==='crowd'||extendedMode;
  const crowdPreview=castMode==='crowd-preview';
@@ -144,7 +145,7 @@ async function initialize(){
  }
  if(fixturePreview){
   const params=new URLSearchParams(location.search),style=['swinging-light','flicker','burnout'].includes(params.get('style'))?params.get('style'):'swinging-light',elapsed=Math.max(0,Math.min(5000,Number(params.get('time'))||0));
-  state={...state,now:elapsed,extendedWorld:true,phase:'encounter',doorProgress:1,cabinPower:params.get('cabin')==='off'?0:1,cameraAngle:0,travel:null,exterior:{...state.exterior,hallId:params.get('hall')==='school'?'school':'patient-ward',encounterLighting:style,lightElapsedMs:elapsed},runners:[{id:'fixture-review',appearance:'retiree',lane:.35,distance:1.5,motion:{mutationMask:0,cueProgress:1,frame:2,remainingMs:1600}}],heldActors:[]};
+  state={...state,now:elapsed,extendedWorld:true,phase:'encounter',doorProgress:1,cabinPower:params.get('cabin')==='off'?0:1,cameraAngle:0,travel:null,exterior:{...state.exterior,floor:1,hallId:params.get('hall')==='school'?'school':'patient-ward',encounterLighting:style,lightElapsedMs:elapsed},runners:[{id:'fixture-review',appearance:'retiree',lane:.35,distance:1.5,motion:{mutationMask:0,cueProgress:1,frame:2,remainingMs:1600}}],heldActors:[]};
   compositor.render(state,{modular:true,playable:true,atmosphere:true});status.value='FIXTURE REVIEW · '+style+' · '+elapsed;start.disabled=true;
  }
  if(followerPreview){
@@ -167,10 +168,15 @@ async function initialize(){
   review.input({type:'close'},8300);state=review.advanceTo(11800);
   compositor.render(state,{showPassengers:true,modular:true,playable:true,atmosphere:true});status.value='DUAL THREAT REVIEW';start.disabled=true;
  }
+ if(bloodPreview){
+  const e=supernaturalEncounter(3,8),review=createSession({seed:3,stages:1,startFloor:10,holdMode:true,extendedWorld:true,encounterFactory:()=>e});
+  for(let t=500;t<=10600;t+=150){state=review.advanceTo(t);state={...state,exterior:{...state.exterior,floor:1,hallId:'patient-ward',encounterLighting:'steady'}};compositor.render(state,{modular:true,playable:true,atmosphere:true});}
+  status.value='BLOOD TRAIL REVIEW';start.disabled=true;
+ }
  if(entrancePreview){
   const params=new URLSearchParams(location.search),kind=params.get('kind')??'side',elapsed=Math.max(0,Math.min(4700,Number(params.get('time')??1800))),e=ENVIRONMENT_ENTRANCES[kind];
   if(!e||!compositor.registration.exterior.halls[e.hallId])throw Error('Install the registered physical entrance hallway first');
-  const review=createSession({seed:6,stages:1,startFloor:1,holdMode:true,extendedWorld:true,encounterFactory:()=>entranceTrial(kind)});
+  const review=createSession({seed:6,stages:1,startFloor:1,holdMode:true,extendedWorld:true,encounterFactory:()=>entranceTrial(kind,{human:params.get('human')==='1'})});
   state=review.advanceTo(500+elapsed);state={...state,exterior:{...state.exterior,hallId:e.hallId}};
   compositor.render(state,{showPassengers:true,modular:true,playable:true,atmosphere:true});status.value='ENTRANCE REVIEW · '+kind+' · '+elapsed;start.disabled=true;
  }
@@ -180,7 +186,7 @@ async function initialize(){
   const e=walker?supernaturalEncounter(6,1,{schoolgirl:true}):supernaturalEncounter(6,5,{schoolgirl:true});
   const review=createSession({seed:6,stages:1,startFloor:10,holdMode:true,extendedWorld:true,encounterFactory:()=>e});
   review.input({type:'close'},900);
-  state=review.advanceTo(walker?5680:8350);
+  state=review.advanceTo(Math.max(0,Math.min(10000,Number(new URLSearchParams(location.search).get('time')??(walker?5680:8350)))));
   compositor.render(state,{showPassengers:true,modular:true,playable:true,atmosphere:true});status.value='NATIVE REACTION REVIEW · '+(walker?'WALKER':'SCHOOLGIRL');start.disabled=true;
  }
  if(survivorPreview){
@@ -225,7 +231,7 @@ async function initialize(){
   compositor.render(state,{modular:true,playable:true,atmosphere:true});status.value='HOSTILE RECIPE REVIEW · '+n;start.disabled=true;
  }
  // Internal inspection only: allows browser smoke tests to inspect event delivery without modifying simulation.
- if(!crowdPreview&&!recipePreview&&!facePreview&&!entityPreview&&!mirrorPreview&&!behaviorPreview&&!lanePreview&&!floorPreview&&!followerPreview&&!fixturePreview&&!hallPreview&&!survivorPreview&&!dualPreview&&!nativeReactionPreview&&!entrancePreview)start.disabled=false;
+ if(!crowdPreview&&!recipePreview&&!facePreview&&!entityPreview&&!mirrorPreview&&!behaviorPreview&&!lanePreview&&!floorPreview&&!followerPreview&&!fixturePreview&&!hallPreview&&!survivorPreview&&!dualPreview&&!nativeReactionPreview&&!entrancePreview&&!bloodPreview)start.disabled=false;
  globalThis.__eeReview=()=>({state, sound:sound.inspect(),art:compositor.inspect()});
  window.addEventListener('pagehide',()=>{running=false;cancelAnimationFrame(raf);sound.dispose();wheel.dispose();},{once:true});
 }

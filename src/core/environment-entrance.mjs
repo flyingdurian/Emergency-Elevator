@@ -18,7 +18,7 @@ export function entranceQuad(kind,progress){
  const t=clamp(progress);
  return e.closed.map(([x,y],i)=>[mix(x,e.opened[i][0],t),mix(y,e.opened[i][1],t)]);
 }
-export function environmentProjection(motion,base,{x,w,h,portalY}){
+export function environmentProjection(motion,base,{x,w,h,portalY,heightScale=1}){
  const e=Object.values(ENVIRONMENT_ENTRANCES).find(q=>q.entry===motion?.entry);if(!e)return null;
  const age=Math.max(0,motion.ingressAgeMs??0),t=ease((age-150)/1350);
  const ox=x+w*e.origin[0]/678,oy=portalY+h*e.origin[1]/665;
@@ -27,7 +27,8 @@ export function environmentProjection(motion,base,{x,w,h,portalY}){
   // creature proportional to the actual door and never send it backward
   // into the vanishing point after emerging.
   const duration=Math.max(1500,age+(motion.remainingMs??3800)),approach=ease(age/duration);
-  return {...base,body:Math.max(base.body,h*.50),cx:mix(ox,base.cx,t),feet:mix(oy,portalY+h*.94,approach),phase:age<1500?'environment-side':'ground'};
+  const lateral=ease(age/850),nearLane=x+w*.205;
+  return {...base,body:h*mix(.54,.80,approach)*heightScale,cx:mix(ox,nearLane,lateral),feet:mix(oy,portalY+h*.94,approach),phase:age<850?'environment-side':'ground'};
  }
  if(motion.entry==='environment-hatch'){
   const drop=ease((age-230)/1050);
@@ -42,7 +43,7 @@ export function environmentClip(motion,aperture,portalY){
  const e=Object.values(ENVIRONMENT_ENTRANCES).find(q=>q.entry===motion?.entry);if(!e)return null;
  const age=Math.max(0,motion.ingressAgeMs??0),[x,,w,h]=aperture;
  if(age>=1500)return null;
- const t=ease(age/1200),xs=e.closed.map(p=>p[0]),ys=e.closed.map(p=>p[1]);
+ const t=ease(age/(motion.entry==='environment-side'?650:1200)),xs=e.closed.map(p=>p[0]),ys=e.closed.map(p=>p[1]);
  const left=x+w*Math.min(...xs)/678,right=x+w*Math.max(...xs)/678;
  const top=portalY+h*Math.min(...ys)/665,bottom=portalY+h*Math.max(...ys)/665;
  if(motion.entry==='environment-side'){

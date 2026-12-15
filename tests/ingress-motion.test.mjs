@@ -75,3 +75,15 @@ const s0=environmentProjection({entry:'environment-side',ingressAgeMs:0,remainin
 const s1=environmentProjection({entry:'environment-side',ingressAgeMs:1600,remainingMs:2200},{cx:310,feet:430,body:220},{x:0,w:678,h:665,portalY:0});
 assert(s0.body>=332.5);assert(s1.feet>s0.feet);assert(s1.body>=332.5);
 console.log('Side doorway actor remains near-scale and advances toward the threshold.');
+
+const sideHuman=entranceTrial('side',{human:true});
+assert.equal(sideHuman.runners[0].nature,'human');assert.equal(sideHuman.runners[0].lane,-.96);
+assert.throws(()=>entranceTrial('grate',{human:true}),/Only side doors/);
+const humanGame=createEntranceSession({seed:6,stages:1,startFloor:1,holdMode:true,extendedWorld:true,encounterFactory:()=>sideHuman});
+humanGame.advanceTo(5300);assert(humanGame.snapshot().cabin.some(r=>r.appearance==='retiree'));
+const sideEarly=environmentProjection({entry:'environment-side',ingressAgeMs:900,remainingMs:2900},{cx:500,feet:410,body:150},{x:0,w:678,h:665,portalY:0});
+const sideLate=environmentProjection({entry:'environment-side',ingressAgeMs:3600,remainingMs:200},{cx:500,feet:600,body:460},{x:0,w:678,h:665,portalY:0});
+assert.equal(sideEarly.cx,sideLate.cx);assert(sideLate.body>sideEarly.body&&sideLate.feet>sideEarly.feet);assert(sideLate.cx<678*.25);
+assert.equal(ingressVisibility({entry:'environment-side',ingressAgeMs:400},{}).detail,0);
+assert.equal(ingressVisibility({entry:'environment-side',ingressAgeMs:1800},{}).detail,1);
+console.log('Near-side lane, silhouette for both identities, and civilian boarding passed.');

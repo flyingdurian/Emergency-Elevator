@@ -1,5 +1,6 @@
 import {mergeHallExpansion,selectHall} from './hall-expansion.mjs';
 import {drawEnvironmentEntrance} from './environment-entrance.mjs';
+import {createBloodTrail} from './blood-trail.mjs';
 import {createCornerMirror} from './corner-mirror.mjs';
 import {cabinMotion} from './cabin-motion.mjs';
 import {createHallHaze,HAZE_PLANES} from './hall-haze.mjs';
@@ -36,7 +37,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
  const images=Object.fromEntries(await Promise.all(names.map(async n=>[n,await loadImage(provided?.assets[n]??root+n)])));
  const atlases=provided?{}:await loadCharacterAtlases(root+'characters/');
  const parts=provided?{}:await loadMutationArt(root+'mutations/');
- const haze=createHallHaze();
+ const haze=createHallHaze(),blood=createBloodTrail();
  let drawn=[],passengers=[],yawRenderer=null,doorMotion=0,hazePlanes=0,mechanical={x:0,y:0,warp:0};
  const interior=provided?null:await fetch(root+'interior/manifest.json').then(r=>{if(!r.ok)throw Error('Missing interior registration');return r.json();});
  const views=interior?Object.fromEntries(await Promise.all(Object.entries(interior.views).map(async ([key,v])=>{const im=await loadImage(root+'interior/'+v.file);if(im.naturalWidth!==v.width||im.naturalHeight!==v.height)throw Error('Interior asset dimensions differ');return [key,im];}))):{};
@@ -72,6 +73,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
    else draw(p.asset,x,p.y,w,h);
    if(!s.travel&&s.exterior.entrance)entranceInfo=drawEnvironmentEntrance(ctx,images[p.asset],p.asset,reg.aperture,p.y,s.exterior.entrance,grade);
    applyFarShadow(ctx,reg.aperture,p.y,p.asset,s.exterior.encounterLighting);
+   if(!s.travel&&s.extendedWorld&&playable){blood.update([s.seed,s.stage,s.floor].join(':'),s.now,s.runners,r=>runnerProjection(r,reg.aperture,p.y));blood.draw(ctx,parts['blood-streaks']);}
    let hazeIndex=0;
    function hazeBefore(distance){
     if(!atmosphere)return;
@@ -93,7 +95,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
       const actor=r.waiting&&atlas.role.endsWith('-distress')?{...r,impactPose:r.distressPose}:r.retreating?{...r,motion:{...r.motion,remainingMs:Infinity}}:contact&&(atlas.role.endsWith('-impact')||atlas.role.endsWith('-scratch'))?{...r,impactPose:contact.pose}:r;
       let modules=[];const frame=drawRunner(ctx,atlas,{...actor,contactPose:contact?.pose??null,contactMode:contact?.mode,contactMotion:contact?.motion},reg.aperture,p.y,s.now,{parts,mask,onModules:v=>{modules=v;},dim:p.lighting==='dim'||s.exterior.encounterLighting!=='steady',lighting:s.exterior.encounterLighting,enhanced:atmosphere});
       if(atmosphere)haze.wake(ctx,projection,r.distance,visibility,s.now,r.id,true);
-      drawn.push({id:r.id,role:r.appearance,atlas:atlas.role,frame,mask,visibility,modules,waiting:!!r.waiting,contact:!!contact,retreating:!!r.retreating});}
+      drawn.push({id:r.id,role:r.appearance,atlas:atlas.role,frame,mask,visibility,modules,reactionRig:!!atlas.reactionRig,projection,waiting:!!r.waiting,contact:!!contact,retreating:!!r.retreating});}
     }
    }
    if(s.travel&&p.floor===s.travel.fromFloor){
@@ -160,5 +162,5 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
  function panelHit(clientX,clientY){const r=canvas.getBoundingClientRect(),px=(clientX-r.left)*W/r.width,py=(clientY-r.top)*H/r.height;const [u,v]=frontMatrix?unframePoint(frontMatrix,px,py):[px,py];if(u>=bx-10&&u<=bx+bw+10&&v>=by-10&&v<=by+bh+10)return 'close';const [ox,oy,ow,oh]=reg.openButton??[1475,582,39,44];if(u>=ox&&u<=ox+ow&&v>=oy&&v<=oy+oh)return 'reopen';return null;}
  function closeHit(x,y){return panelHit(x,y)==='close';}
  function hitPassenger(clientX,clientY){const r=canvas.getBoundingClientRect();return passengerAt(passengers,(clientX-r.left)*W/r.width,(clientY-r.top)*H/r.height);}
- return {render,closeHit,panelHit,hitPassenger,registration:reg,inspect:()=>({framing,drawn:[...drawn],passengers:[...passengers],doorMotion,hazePlanes,mechanical,mirror:mirrorInfo,fixture:fixtureInfo,entrance:entranceInfo,roles:Object.keys(atlases)})};
+ return {render,closeHit,panelHit,hitPassenger,registration:reg,inspect:()=>({framing,drawn:[...drawn],passengers:[...passengers],doorMotion,hazePlanes,mechanical,mirror:mirrorInfo,fixture:fixtureInfo,entrance:entranceInfo,blood:blood.inspect(),roles:Object.keys(atlases)})};
 }

@@ -9,6 +9,7 @@ import {ageMannequin} from './mannequin-material.mjs';
 import {repairSpriteMatte} from './sprite-matte.mjs';
 import {mergeCharacterExpansion} from './character-expansion.mjs';
 import {nativePose} from './native-pose.mjs';
+import {buildNativeReactionAtlas} from './native-reaction-rig.mjs';
 import {environmentProjection,environmentClip} from '../core/environment-entrance.mjs';
 import {refineLegacyOutline,recoverSoftKeyGaps} from './contour.mjs';
 // Actual anime artwork, not procedural silhouette substitutes.
@@ -19,8 +20,9 @@ export function runnerProjection(r,aperture,portalY=aperture[1]){
  const side=r.motion?.entry==='side-left'?-1:r.motion?.entry==='side-right'?1:0;
  const t=r.motion?.entryProgress??1,ease=t*t*(3-2*t);
  const cx=x+w*.5+(side?(side*w*.53*(1-ease)+(r.motion.targetLane??0)*w*.36*perspective*ease):(r.motion?.projectionLane??r.lane)*w*.36*perspective);
+ if(r.retreating)return {cx,feet,body};
  const ingress=ingressPose(r.motion,{x,w,h,portalY,distance:d,body,cx,feet});
- return ingress?{body,...ingress}:environmentProjection(r.motion,{cx,feet,body},{x,w,h,portalY})??{cx,feet,body};
+ return ingress?{body,...ingress}:environmentProjection(r.motion,{cx,feet,body},{x,w,h,portalY,heightScale:ENTITIES[r.appearance]?.height??1})??{cx,feet,body};
 }
 // Remove residual chroma-key spill left by source compression and resampling.
 // Do this once at load time, not per frame. Muted teal fabric stays intact.
@@ -74,6 +76,12 @@ export async function loadCharacterAtlases(root='/art/characters/'){
   const a=atlases[role];if(role==='entity-display-doll')atlases['entity-painted-doll']={...a,role:'entity-painted-doll',image:ageMannequin(a,true)};
   atlases[role]={...a,image:ageMannequin(a,false)};
  }
+ for(const [role,baseRole] of [['schoolgirl-distress','schoolgirl'],['entity-backturned-impact','entity-backturned']]){
+  const a=atlases[role],walk=atlases[baseRole];if(!a||!walk)continue;
+  const image=buildNativeReactionAtlas(walk,role);if(!image)continue;
+  const pixels=image.getContext('2d').getImageData(0,0,image.width,image.height);
+  atlases[role]={...a,image,anchors:atlasAnchors(pixels.data,image.width,image.height,a),bodyHeightFraction:walk.bodyHeightFraction,reactionRig:true};
+ }
  if(!atlases['entity-backturned']&&atlases['entity-tall'])atlases['entity-backturned']={...atlases['entity-tall'],role:'entity-backturned',intrinsicMask:16384|4};
  return atlases;
 }
@@ -90,7 +98,7 @@ export function drawRunner(ctx,atlas,r,aperture,portalY,now,{parts=null,mask=0,d
  const visibility=ingressVisibility(r.motion,depthVisibility(r.distance,lighting,r.motion?.remainingMs,enhanced));
  ctx.save();
  try{
-  const clip=environmentClip(r.motion,aperture,portalY);if(clip){ctx.beginPath();ctx.rect(...clip);ctx.clip();}
+  const clip=r.retreating?null:environmentClip(r.motion,aperture,portalY);if(clip){ctx.beginPath();ctx.rect(...clip);ctx.clip();}
   if(rotation){ctx.translate(cx,feet);ctx.rotate(rotation);ctx.translate(-cx,-feet);}
   const modules=composeCharacter(ctx,atlas,frame,rect,{parts,mask:mask|(atlas.intrinsicMask??0),progress:atlas.intrinsicMask?1:progress,dim,visibility,chorusTime:now,pose:Math.floor(now/130)%8,contactPose:r.contactPose??null,contact:{mode:r.contactMode,beat:r.contactMotion}});
   onModules?.(modules);

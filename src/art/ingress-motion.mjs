@@ -29,6 +29,10 @@ export function ingressPose(motion,{x,w,h,portalY,distance,body,cx,feet}){
 }
 // Near does not mean visible: the first outline is dark, then light catches the emerging head.
 export function ingressVisibility(motion,base){
+ if(motion?.entry==='environment-side'){
+  const detail=smooth(((motion.ingressAgeMs??0)-520)/1100);
+  return {...base,alpha:1,detail,stage:detail<.32?'silhouette':detail<.90?'emerging':'lit',band:detail<.12?'outline':detail<.90?'partial-detail':'clear'};
+ }
  if(!['peek-left','peek-right'].includes(motion?.entry))return base;
  const age=motion.ingressAgeMs??0,duration=Math.max(1,Number.isFinite(motion.remainingMs)?age+motion.remainingMs:3400),t=clamp(age/duration);
  const detail=smooth((t-.18)/.57);return {...base,alpha:1,detail,stage:detail<.32?'silhouette':detail<.90?'emerging':'lit',band:detail<.12?'outline':detail<.57?'partial-detail':detail<.98?'mostly-emerged':'clear'};
