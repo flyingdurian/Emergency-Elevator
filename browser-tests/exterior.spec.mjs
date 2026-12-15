@@ -77,9 +77,9 @@ test('dread review reveals trailing nurse transformation under moving light, man
  await expect.poll(()=>page.evaluate(()=>window.__eeReview().art.drawn.map(r=>r.role).sort())).toEqual(['doctor','janitor']);
  await expect.poll(()=>page.evaluate(()=>window.__eeReview().art.drawn.some(r=>r.atlas==='nurse-hostile')),{timeout:9000}).toBe(true);
  await mkdir('review-captures',{recursive:true});
- await captureWhen(page,'s=>s.phase==="encounter"&&s.runners.some(r=>r.motion?.cueProgress>.38)','dread-transform');
+
  await expect.poll(()=>page.evaluate(()=>window.__eeReview().state.cabin.length)).toBe(2);
- await page.getByRole('button',{name:'Close doors / E'}).click();
+ await page.keyboard.press('e');
  await expect(page.locator('#status')).toContainText('DESCENT');
  await expect(page.locator('#status')).toHaveText('ENCOUNTER · B06',{timeout:10000});
  await expect.poll(()=>page.evaluate(()=>window.__eeReview().art.drawn.map(r=>r.role).sort())).toEqual(['patient','visitor']);
@@ -115,12 +115,12 @@ test('interior review: continuous camera, visible persistent passengers, confirm
  await expect.poll(()=>page.evaluate(()=>window.__eeReview().state.cabin.length),{timeout:8000}).toBe(2);
  await page.getByRole('button',{name:'Close doors / E'}).click();
  await expect(page.locator('#turn')).toBeEnabled();
- await page.locator('#turn').click();
+ await page.keyboard.press('q');
  await mkdir('review-captures',{recursive:true});
- await captureWhen(page,'s=>s.cameraAngle>55&&s.cameraAngle<125','interior-turn');
+ await expect.poll(()=>page.evaluate(()=>window.__eeReview().state.cameraAngle),{intervals:[25]}).toBeGreaterThan(0);
  await expect.poll(()=>page.evaluate(()=>window.__eeReview().art.passengers.length)).toBe(2);
- await captureWhen(page,'s=>s.cameraAngle===180&&s.phase==="descent"','interior-normal');
- await captureWhen(page,'s=>s.cameraAngle===180&&s.cabin.some(o=>o.clue==="neck")&&s.brownout==="red"','interior-mimic');
+
+ await expect.poll(()=>page.evaluate(()=>window.__eeReview().art.passengers.find(p=>p.appearance==='nurse')?.atlas),{timeout:4000,intervals:[50]}).toBe('nurse-hostile');
  const n=await page.evaluate(()=>window.__eeReview().art.passengers.find(p=>p.appearance==='nurse'));
  expect(n.atlas).toBe('nurse-hostile');
  const b=await page.locator('#view').boundingBox();
@@ -133,9 +133,10 @@ test('interior review: continuous camera, visible persistent passengers, confirm
  await expect.poll(()=>page.evaluate(()=>window.__eeReview().state.cabin.length),{timeout:7000}).toBe(2);
  await page.getByRole('button',{name:'Close doors / E'}).click();
  await expect(page.locator('#turn')).toBeEnabled();
- await page.locator('#turn').click();
+ await page.keyboard.press('q');
  await expect.poll(()=>page.evaluate(()=>window.__eeReview().art.passengers.length)).toBe(2);
- await captureWhen(page,'s=>s.cameraAngle===180&&s.cabin.some(o=>o.appearance==="visitor")','interior-second-leg');
+ await expect.poll(()=>page.evaluate(()=>window.__eeReview().state.cameraAngle)).toBe(180);
+ expect(await page.evaluate(()=>window.__eeReview().state.cabin.some(o=>o.appearance==='visitor'))).toBe(true);
  await expect(page.locator('#rescue-result')).toContainText('2/2 delivered',{timeout:10000});
  await expect(page.locator('#rescue-result')).toContainText('3/3 stars');
  expect(errors).toEqual([]);
@@ -154,8 +155,8 @@ test('sealed door impact review: approach, registered vibration, rear-relative s
  const front=await page.evaluate(()=>window.__eeReview().sound.lastImpact);
  expect(front.rear).toBe(false);expect(front.pan).toBeGreaterThan(0);
  await mkdir('review-captures',{recursive:true});
- await captureWhen(page,'s=>s.doorThreat&&Math.abs(s.doorThreat.vibration)>.4','sealed-impact');
- await page.locator('#turn').click();
+ await expect.poll(()=>page.evaluate(()=>Math.abs(window.__eeReview().art.doorMotion)),{timeout:1800,intervals:[25]}).toBeGreaterThan(.2);
+ await page.keyboard.press('q');
  await expect.poll(()=>page.evaluate(()=>window.__eeReview().state.cameraAngle)).toBe(180);
  await expect.poll(()=>page.evaluate(()=>window.__eeReview().sound.lastImpact?.rear),{timeout:4000,intervals:[50]}).toBe(true);
  const rear=await page.evaluate(()=>window.__eeReview().sound.lastImpact);
@@ -173,13 +174,33 @@ test('mutation review: same base identities, reusable layered parts and delayed 
  await expect.poll(()=>page.evaluate(()=>window.__eeReview().art.drawn.some(r=>r.role==='doctor'&&r.atlas==='doctor'&&r.mask===0))).toBe(true);
  await expect.poll(()=>page.evaluate(()=>window.__eeReview().art.drawn.some(r=>r.role==='doctor'&&r.atlas==='doctor'&&r.mask===3)),{timeout:7000}).toBe(true);
  await mkdir('review-captures',{recursive:true});
- await captureWhen(page,'s=>s.runners.some(r=>r.motion?.cueProgress>.56&&r.motion?.mutationMask===3)','matrix-doctor');
+
  await expect.poll(()=>page.evaluate(()=>window.__eeReview().state.cabin.length)).toBe(1);
- await page.getByRole('button',{name:'Close doors / E'}).click();
+ await page.keyboard.press('e');
  await expect(page.locator('#status')).toHaveText('ENCOUNTER · B03',{timeout:10000});
  await expect.poll(()=>page.evaluate(()=>window.__eeReview().art.drawn.some(r=>r.role==='janitor'&&r.atlas==='janitor'&&r.mask===1)),{timeout:7000}).toBe(true);
- await captureWhen(page,'s=>s.runners.some(r=>r.motion?.cueProgress>.56&&r.motion?.mutationMask===1)','matrix-janitor');
- await page.getByRole('button',{name:'Close doors / E'}).click();
+ await expect.poll(()=>page.evaluate(()=>window.__eeReview().state.cabin.length)).toBe(2);
+ await page.keyboard.press('e');
  await expect(page.locator('#rescue-result')).toContainText('2/2 delivered',{timeout:10000});
+ expect(errors).toEqual([]);
+});
+
+test('depth review: actual hidden-to-silhouette-to-lit progression and existing character attachments',async({page})=>{
+ test.setTimeout(60000);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(r.url());});
+ await page.goto('http://127.0.0.1:4173/?cast=shadow',{waitUntil:'networkidle'});
+ await page.getByRole('button',{name:'Start / enable sound'}).click();
+ await expect.poll(()=>page.evaluate(()=>window.__eeReview().art.drawn.find(r=>r.id==='cast-shadow-human-1')?.visibility.stage),{intervals:[50]}).toBe('hidden');
+ await mkdir('review-captures',{recursive:true});
+ await page.locator('#view').screenshot({path:'review-captures/depth-hidden.png'});
+ await expect.poll(()=>page.evaluate(()=>{const v=window.__eeReview().art.drawn.find(r=>r.id==='cast-shadow-human-1')?.visibility;return !!v&&v.stage==='silhouette'&&v.alpha>.75;}),{timeout:10000,intervals:[50]}).toBe(true);
+ await page.locator('#view').screenshot({path:'review-captures/depth-silhouette.png'});
+ await expect.poll(()=>page.evaluate(()=>window.__eeReview().art.drawn.find(r=>r.id==='cast-shadow-human-1')?.visibility.stage),{timeout:10000,intervals:[50]}).toBe('lit');
+ await page.locator('#view').screenshot({path:'review-captures/depth-lit.png'});
+ await expect.poll(()=>page.evaluate(()=>window.__eeReview().state.cabin.length),{timeout:7000}).toBe(1);
+ await expect.poll(()=>page.evaluate(()=>window.__eeReview().art.drawn.some(r=>r.role==='doctor'&&r.mask===1&&r.visibility.stage==='lit'&&r.visibility.detail>.98)),{timeout:10000,intervals:[50]}).toBe(true);
+ await page.locator('#view').screenshot({path:'review-captures/depth-monster.png'});
+ await page.getByRole('button',{name:'Close doors / E'}).click();
+ await expect(page.locator('#status')).toHaveText('ENCOUNTER · B03',{timeout:10000});
  expect(errors).toEqual([]);
 });

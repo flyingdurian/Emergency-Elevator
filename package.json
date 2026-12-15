@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/mutation-matrix.test.mjs && node tests/door-threat.test.mjs && node tests/cabin-inspection.test.mjs && node tests/waiting-score.test.mjs && node tests/encounter-dread.test.mjs && node tests/character-atlas.test.mjs && node tests/floor-voice.test.mjs && node tests/floor-display.test.mjs && node tests/character-profile.test.mjs && node tests/session.test.mjs && node tests/visual-layout.test.mjs && node tests/art-projection.test.mjs && node tests/transit.test.mjs && node tests/exterior.test.mjs && node scripts/verify-front-art.mjs",
+    "test": "node tests/hall-depth.test.mjs && node tests/mutation-matrix.test.mjs && node tests/door-threat.test.mjs && node tests/cabin-inspection.test.mjs && node tests/waiting-score.test.mjs && node tests/encounter-dread.test.mjs && node tests/character-atlas.test.mjs && node tests/floor-voice.test.mjs && node tests/floor-display.test.mjs && node tests/character-profile.test.mjs && node tests/session.test.mjs && node tests/visual-layout.test.mjs && node tests/art-projection.test.mjs && node tests/transit.test.mjs && node tests/exterior.test.mjs && node scripts/verify-front-art.mjs",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",

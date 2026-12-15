@@ -1,5 +1,4 @@
-import {drawMutationLayer} from './mutation-art.mjs';
-import {characterGrade} from './character-grade.mjs';
+import {composeCharacter} from './character-composite.mjs';
 import {projectCabinPoint} from './cabin-yaw.mjs';
 // Stable cabin coordinates; slot identity is persistent, not rerolled on a turn.
 export function passengerSlot(slot){
@@ -33,9 +32,7 @@ export function drawPassengers(ctx,state,atlases,width,height,parts=null){
   ctx.save();ctx.globalAlpha=.29;ctx.filter='brightness(0) blur(5px)';
   ctx.drawImage(a.image,sx,sy,a.cellWidth,a.cellHeight,p.x+p.w*.08,foot-p.h*.018,p.w*.84,p.h*.052);
   ctx.restore();
-  ctx.save();ctx.filter=characterGrade({rear:true});
-  drawMutationLayer(ctx,a,p.frame,p,p.mask,1,parts,'behind');
-  ctx.drawImage(a.image,(p.frame%a.columns)*a.cellWidth,Math.floor(p.frame/a.columns)*a.cellHeight,a.cellWidth,a.cellHeight,p.x,p.y,p.w,p.h);drawMutationLayer(ctx,a,p.frame,p,p.mask,1,parts,'front');ctx.restore();
+  composeCharacter(ctx,a,p.frame,p,{parts,mask:p.mask,rear:true});
  }
  return frames.map(({atlas,...p})=>({...p,atlas:atlas.role}));
 }

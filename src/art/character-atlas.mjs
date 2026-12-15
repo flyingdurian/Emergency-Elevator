@@ -1,5 +1,6 @@
-import {atlasAnchors,drawMutationLayer} from './mutation-art.mjs';
-import {characterGrade} from './character-grade.mjs';
+import {atlasAnchors} from './mutation-art.mjs';
+import {composeCharacter} from './character-composite.mjs';
+import {depthVisibility} from './hall-depth.mjs';
 // Actual anime artwork, not procedural silhouette substitutes.
 export function runnerProjection(r,aperture,portalY=aperture[1]){
  const [x,,w,h]=aperture,d=Math.max(0,r.distance);
@@ -39,14 +40,12 @@ export async function loadCharacterAtlases(root='/art/characters/'){
  }));
  return atlases;
 }
-export function drawRunner(ctx,atlas,r,aperture,portalY,now,{parts=null,mask=0,dim=false}={}){
+export function drawRunner(ctx,atlas,r,aperture,portalY,now,{parts=null,mask=0,dim=false,lighting="steady"}={}){
  const {cx,feet,body}=runnerProjection(r,aperture,portalY);
  const frame=Number.isInteger(r.impactPose)?r.impactPose:atlas.role.endsWith("-hostile")?Math.min(atlas.frames-1,Math.floor((r.motion?.cueProgress??1)*atlas.frames)):(r.motion?.frame??Math.floor(now/90)%atlas.frames);
  const sh=body/atlas.bodyHeightFraction,sw=sh*atlas.cellWidth/atlas.cellHeight;
  const rect={x:cx-sw/2,y:feet-sh*atlas.footAnchor,w:sw,h:sh},progress=r.motion?.cueProgress??1;
- ctx.save();ctx.filter=characterGrade({dim});
- drawMutationLayer(ctx,atlas,frame,rect,mask,progress,parts,'behind');
- ctx.drawImage(atlas.image,(frame%atlas.columns)*atlas.cellWidth,Math.floor(frame/atlas.columns)*atlas.cellHeight,atlas.cellWidth,atlas.cellHeight,rect.x,rect.y,rect.w,rect.h);
- drawMutationLayer(ctx,atlas,frame,rect,mask,progress,parts,'front');ctx.restore();
+ const visibility=depthVisibility(r.distance,lighting,r.motion?.remainingMs);
+ composeCharacter(ctx,atlas,frame,rect,{parts,mask,progress,dim,visibility});
  return frame;
 }

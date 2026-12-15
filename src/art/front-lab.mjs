@@ -11,7 +11,8 @@ async function initialize(){
  // Empty visual review, not rescue gameplay. Fixed seed ensures a near-glass sighting in first leg.
  const fixture=(_seed,stage)=>({runners:[{id:'unrendered-safe-fixture-'+stage,nature:'human',appearance:'doctor',variant:0,speed:4,lane:0,crossingMs:1000}],brownout:false});
  const castMode=new URLSearchParams(location.search).get('cast');
- const matrixMode=castMode==='matrix';
+ const shadowMode=castMode==='shadow';
+ const matrixMode=castMode==='matrix'||shadowMode;
  const impactMode=castMode==='impact';
  const inspectMode=castMode==='inspect'||impactMode||matrixMode;
  const castReview=castMode==='1'||castMode==='dread'||castMode==='wait'||inspectMode;
@@ -44,10 +45,17 @@ async function initialize(){
    {id:'cast-matrix-threat-'+stage,nature:'hostile',appearance,variant:0,speed:1.2,lane:.38,crossingMs:6000,profile:{...characterProfile(seed,stage,1,'hostile'),appearance,morph:'face-warp',mutationMask:stage===1?3:1,tellLeadMs:3200,cadence:1.45,phase:0}}
   ],lighting:'steady',brownout:false};
  };
+ const shadowFixture=(seed,stage)=>{
+  const appearance=stage===1?'doctor':'janitor',human=stage===1?'patient':'visitor';
+  return {runners:[
+   {id:'cast-shadow-human-'+stage,nature:'human',appearance:human,variant:0,speed:1.2,lane:-.35,crossingMs:7600,profile:{...characterProfile(seed,stage,0,'human'),appearance:human,speed:1.2}},
+   {id:'cast-shadow-threat-'+stage,nature:'hostile',appearance,variant:0,speed:1.2,lane:.45,crossingMs:12500,profile:{...characterProfile(seed,stage,1,'hostile'),appearance,morph:'face-warp',alreadyHostile:stage===1,mutationMask:stage===1?1:3,tellLeadMs:3000,cadence:1.4,phase:0}}
+  ],lighting:stage===1?'steady':'low-light',brownout:false};
+ };
  if(inspectMode){turn.hidden=false;purge.hidden=false;selection.hidden=false;}
- if(castReview)document.querySelector('footer span').textContent=matrixMode?'Mutation review · reusable parts, same base identities':impactMode?'Impact review · sealed doors · turn to hear threat behind you':inspectMode?'Interior review · turn, select passenger, confirm purge':castMode==='wait'?'Waiting review · delayed arrival and follower · rear not installed':castMode==='dread'?'Dread review · staged threat and lighting · rear not installed':'Front cast review · nurse and doctor · rear not installed';
+ if(castReview)document.querySelector('footer span').textContent=shadowMode?'Shadow review · distant silhouettes and gradual recognition':matrixMode?'Mutation review · reusable parts, same base identities':impactMode?'Impact review · sealed doors · turn to hear threat behind you':inspectMode?'Interior review · turn, select passenger, confirm purge':castMode==='wait'?'Waiting review · delayed arrival and follower · rear not installed':castMode==='dread'?'Dread review · staged threat and lighting · rear not installed':'Front cast review · nurse and doctor · rear not installed';
  let game,epoch,state,running=false,raf=0;
- function reset(){sound.reset();game=createSession({seed:100,stages:impactMode?1:inspectMode?2:castMode==='wait'?1:3,startFloor:impactMode?3:inspectMode?6:castMode==='wait'?3:9,confirmPurge:inspectMode,doorImpactHoldMs:impactMode?2200:0,encounterFactory:matrixMode?matrixFixture:impactMode?impactFixture:inspectMode?inspectFixture:castMode==='wait'?waitFixture:castMode==='dread'?dreadFixture:castReview?castFixture:fixture});state=game.snapshot();epoch=performance.now();compositor.render(state,{showPassengers:inspectMode,modular:matrixMode});status.value=floorLabel(state.displayFloor)+' / READY';readout.value=overlayText(state);result.hidden=true;result.textContent='';close.disabled=true;turn.disabled=true;purge.disabled=true;selection.textContent='No passenger selected';}
+ function reset(){sound.reset();game=createSession({seed:100,stages:impactMode?1:inspectMode?2:castMode==='wait'?1:3,startFloor:impactMode?3:inspectMode?6:castMode==='wait'?3:9,confirmPurge:inspectMode,doorImpactHoldMs:impactMode?2200:0,encounterFactory:shadowMode?shadowFixture:matrixMode?matrixFixture:impactMode?impactFixture:inspectMode?inspectFixture:castMode==='wait'?waitFixture:castMode==='dread'?dreadFixture:castReview?castFixture:fixture});state=game.snapshot();epoch=performance.now();compositor.render(state,{showPassengers:inspectMode,modular:matrixMode});status.value=floorLabel(state.displayFloor)+' / READY';readout.value=overlayText(state);result.hidden=true;result.textContent='';close.disabled=true;turn.disabled=true;purge.disabled=true;selection.textContent='No passenger selected';}
  function update(t){state=game.advanceTo(Math.max(state.now,Math.floor(t-epoch)));const events=game.drainEvents();sound.update(state,events);compositor.render(state,{showPassengers:inspectMode,modular:matrixMode});status.value=state.phase.toUpperCase()+' · '+(state.displayFloor===0?'G':'B'+String(state.displayFloor).padStart(2,'0'));readout.value=overlayText(state);close.disabled=state.phase!=='encounter';
  if(inspectMode){turn.disabled=state.phase!=='descent'||state.inspectionRemainingMs<=0;purge.disabled=turn.disabled||state.cameraAngle<160||!state.selected||state.purgeConfirmed;selection.textContent=state.selected?(state.purgeConfirmed?'Purge queued for next landing':'Passenger selected · confirm purge'):'No passenger selected';}
  if(state.result){result.textContent=resultText(state.result);result.hidden=false;}}

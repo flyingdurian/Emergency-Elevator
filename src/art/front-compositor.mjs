@@ -1,3 +1,4 @@
+import {applyFarShadow,depthVisibility} from './hall-depth.mjs';
 import {loadMutationArt} from './mutation-art.mjs';
 import {createCabinYaw} from './cabin-yaw.mjs';
 import {drawPassengers,passengerAt} from './cabin-passengers.mjs';
@@ -47,12 +48,13 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
    ctx.save();ctx.beginPath();ctx.rect(x,p.y,w,h);ctx.clip();
    ctx.filter=p.lighting==='dim'?'brightness(.69)':'none';
    draw(p.asset,x,p.y,w,h);
+   applyFarShadow(ctx,reg.aperture,p.y,p.asset,s.exterior.encounterLighting);
    if(!s.travel&&['encounter','closing'].includes(s.phase)){
     for(const r of [...s.runners].sort((a,b)=>b.distance-a.distance)){
      const mask=modular?(r.motion?.mutationMask??0):0;
      const atlas=mask?atlases[r.appearance]:r.silhouette==='distorted'?atlases[r.appearance+'-hostile']:atlases[r.appearance];
      // Distorted poses require identity-matched art; do not pass a normal atlas off as a finished threat.
-     if(atlas&&r.id.startsWith('cast-')){const frame=drawRunner(ctx,atlas,r,reg.aperture,p.y,s.now,{parts,mask,dim:p.lighting==='dim'||s.exterior.encounterLighting!=='steady'});drawn.push({id:r.id,role:r.appearance,atlas:atlas.role,frame,mask});}
+     if(atlas&&r.id.startsWith('cast-')){const frame=drawRunner(ctx,atlas,r,reg.aperture,p.y,s.now,{parts,mask,dim:p.lighting==='dim'||s.exterior.encounterLighting!=='steady',lighting:s.exterior.encounterLighting});drawn.push({id:r.id,role:r.appearance,atlas:atlas.role,frame,mask,visibility:depthVisibility(r.distance,s.exterior.encounterLighting,r.motion?.remainingMs)});}
     }
    }
    if(s.travel&&p.floor===s.travel.fromFloor){
@@ -63,7 +65,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
      const atlas=mask?atlases[r.appearance]:contact?atlases[r.appearance+'-impact']??atlases[r.appearance+'-hostile']:r.silhouette==='distorted'?atlases[r.appearance+'-hostile']:atlases[r.appearance];
      if(!atlas)continue;
      const actor=contact?{...r,distance:.18,impactPose:atlas.role.endsWith('-impact')?contact.pose:undefined}:r;
-     const frame=drawRunner(ctx,atlas,actor,reg.aperture,p.y,s.now,{parts,mask,dim:p.lighting==='dim'});drawn.push({id:r.id,role:r.appearance,atlas:atlas.role,frame,mask,blocked:true});
+     const frame=drawRunner(ctx,atlas,actor,reg.aperture,p.y,s.now,{parts,mask,dim:p.lighting==='dim',lighting:s.exterior.encounterLighting});drawn.push({id:r.id,role:r.appearance,atlas:atlas.role,frame,mask,blocked:true});
     }
    }
    if(!s.travel)applyHallLight(ctx,reg.aperture,p.y,s.exterior.encounterLighting,s.exterior.lightElapsedMs);
