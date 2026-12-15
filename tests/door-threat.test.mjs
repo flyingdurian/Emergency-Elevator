@@ -25,3 +25,19 @@ assert.equal(hit.mode,'headbang');assert.equal(hit.hit.kind,'headbang');assert.e
 head.advanceTo(10550);assert.equal(head.snapshot().phase,'extracted');
 assert(head.drainEvents().filter(e=>e.type==='door-impact').every(e=>e.kind==='headbang'));
 console.log('Headbang contact schedule, synchronized root pose and sealed latch invariant passed.');
+
+const h1={...h,id:'left',appearance:'entity-heavy',lane:-.6,crossingMs:2200,impactMode:'ram',postReject:'camp'};
+const h2={...h,id:'right',appearance:'entity-tall',lane:.6,crossingMs:2600,impactMode:'headbang',postReject:'return'};
+const dual=()=>createSession({seed:1,stages:1,startFloor:3,holdMode:true,extendedWorld:true,encounterFactory:()=>({runners:[h1,h2]})});
+const two=dual();two.input({type:'close'},2000);two.advanceTo(3400);
+assert.equal(two.snapshot().heldActors.filter(r=>r.contact).length,2);
+assert.deepEqual(two.snapshot().doorThreats.map(t=>[t.id,t.mode]),[['left','ram'],['right','headbang']]);
+assert.equal(two.snapshot().doorProgress,0);
+const strikes=two.drainEvents().filter(e=>e.type==='door-impact');assert(strikes.some(e=>e.id==='left'&&e.side===-1));assert(strikes.some(e=>e.id==='right'&&e.side===1));
+two.advanceTo(7000);assert.deepEqual(two.snapshot().heldActors.map(r=>r.id),['left']);assert.deepEqual(two.snapshot().doorThreats.map(t=>t.id),['left']);
+two.input({type:'reopen'});two.advanceTo(7500);assert.deepEqual(two.snapshot().runners.map(r=>r.id),['left','right']);
+two.input({type:'close'},8000);two.advanceTo(12500);assert.equal(two.snapshot().phase,'sealed');
+assert.equal(new Set(two.snapshot().heldActors.map(r=>r.id)).size,two.snapshot().heldActors.length);
+const missed=dual();missed.advanceTo(2800);assert.equal(missed.snapshot().reason,'hostile-breach');
+const depart=dual();depart.input({type:'close'},2000);depart.advanceTo(3400);depart.input({type:'depart'});depart.advanceTo(9400);assert.equal(depart.snapshot().phase,'extracted');
+console.log('Two independent contacts, separate hit directions, retreat, return, reopening, departure and breach passed.');

@@ -116,6 +116,9 @@ test('part two review: real ingress, contact, mannequin pauses and corrected mir
  expect(exposure['flicker-on']).toBeGreaterThan(exposure['flicker-off']*3);
  expect(exposure['burnout-dark']).toBeLessThan(exposure['flicker-on']*.35);
  expect(exposure['burnout-sparks']).toBeGreaterThan(exposure['burnout-dark']+2);
+ await page.goto('http://127.0.0.1:4173/?cast=dual-preview',{waitUntil:'networkidle'});await expect(page.locator('#status')).toHaveText('DUAL THREAT REVIEW');
+ const dualState=await page.evaluate(()=>window.__eeReview());expect(dualState.state.phase).toBe('sealed');expect(dualState.state.doorThreats.length).toBe(2);expect(dualState.art.drawn.filter(a=>a.contact).length).toBe(2);
+ const dualShot=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-dual-contact.jpg',Buffer.from(dualShot.split(',')[1],'base64'));
  const characterExtension=JSON.parse(await readFile('public/art/characters/character-expansion.json','utf8'));
  if(characterExtension.enabled)for(const [name,boarded] of [['native-schoolgirl-approach',false],['native-schoolgirl-boarded',true]]){
   await page.goto('http://127.0.0.1:4173/?cast=survivor-preview&boarded='+(boarded?1:0),{waitUntil:'networkidle'});await expect(page.locator('#status')).toContainText('SURVIVOR REVIEW');

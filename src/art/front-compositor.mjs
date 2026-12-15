@@ -45,7 +45,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
  canvas.width=W;canvas.height=H;const ctx=canvas.getContext('2d',{alpha:false});
  const draw=(n,...a)=>ctx.drawImage(images[n],...a);
  function render(s,{reducedFlash=true,showPassengers=false,modular=false,playable=false,atmosphere=false}={}){
-  passengers=[];hazePlanes=0;mirrorInfo=null;fixtureInfo=null;doorMotion=s.doorThreat?.vibration??0;
+  passengers=[];hazePlanes=0;mirrorInfo=null;fixtureInfo=null;doorMotion=(s.doorThreats??(s.doorThreat?[s.doorThreat]:[])).reduce((sum,t)=>sum+t.vibration,0);
   if(s.cameraAngle>0&&!interior)throw Error('Interior artwork unavailable');
   const f=exteriorFrame(s,reg,images[reg.exterior.shaft].naturalHeight);drawn=[];
   ctx.fillStyle='#101311';ctx.fillRect(0,0,W,H);
@@ -81,7 +81,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
     for(const r of [...s.runners,...(s.heldActors??[])].sort((a,b)=>b.distance-a.distance)){
      hazeBefore(r.distance);
      const mask=modular?((r.motion?.mutationMask??0)|(r.benign==="blood-stain"?131072:0)):0;
-     const contact=r.contact&&!r.retreating&&s.doorThreat?.id===r.id?s.doorThreat:null;
+     const contact=r.contact&&!r.retreating?(s.doorThreats??[s.doorThreat]).find(t=>t?.id===r.id)??null:null;
      const atlas=r.waiting&&atlases[r.appearance+'-distress']?atlases[r.appearance+'-distress']:contact?.mode==='scratch'&&atlases[r.appearance+'-scratch']?atlases[r.appearance+'-scratch']:contact&&atlases[r.appearance+'-impact']?atlases[r.appearance+'-impact']:mask?atlases[r.appearance]:r.silhouette==='distorted'?(atlases[r.appearance+'-hostile']??(r.appearance.startsWith('entity-')?atlases[r.appearance]:undefined)):atlases[r.appearance];
      // Distorted poses require identity-matched art; do not pass a normal atlas off as a finished threat.
      if(atlas&&(playable||r.id.startsWith('cast-'))){
@@ -98,7 +98,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
     for(const r of [...s.blockedRunners].sort((a,b)=>b.distance-a.distance)){
      if(!playable&&!r.id.startsWith('cast-'))continue;
      hazeBefore(r.distance);
-     const contact=s.doorThreat?.id===r.id?s.doorThreat:null;
+     const contact=(s.doorThreats??[s.doorThreat]).find(t=>t?.id===r.id)??null;
      const mask=modular?((r.motion?.mutationMask??0)|(r.benign==="blood-stain"?131072:0)):0;
      const atlas=playable&&contact?.mode==='scratch'&&atlases[r.appearance+'-scratch']?atlases[r.appearance+'-scratch']:contact&&atlases[r.appearance+'-impact']?atlases[r.appearance+'-impact']:mask?atlases[r.appearance]:contact?atlases[r.appearance+'-impact']??atlases[r.appearance+'-hostile']??(r.appearance.startsWith('entity-')?atlases[r.appearance]:undefined):r.silhouette==='distorted'?(atlases[r.appearance+'-hostile']??(r.appearance.startsWith('entity-')?atlases[r.appearance]:undefined)):atlases[r.appearance];
      if(!atlas)continue;
@@ -112,7 +112,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
    ctx.restore();
   }
   // Leaves and their corresponding glass move together; extend edges so a vibration never exposes a gap.
-  function leaf(side,px,pw){const dy=doorMotion*(s.doorThreat?.hit?.side===side?1:.43),extra=Math.abs(dy);const suffix=side<0?'left':'right';
+  function leaf(side,px,pw){const dy=Math.max(-8,Math.min(8,(s.doorThreats??(s.doorThreat?[s.doorThreat]:[])).reduce((sum,t)=>sum+t.vibration*(t.hit?.side===side?1:.43),0))),extra=Math.abs(dy);const suffix=side<0?'left':'right';
    draw('door-'+suffix+'.png',px,y+dy-extra,pw,h+2*extra);
    draw('glass-'+suffix+'.png',px,y+dy-extra,pw,h+2*extra);
   }

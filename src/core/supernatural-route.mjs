@@ -60,6 +60,15 @@ export function supernaturalEncounter(seed,stage,{schoolgirl=false}={}){
  if(stage===6&&route===5){const r=runners.find(a=>a.appearance==='entity-crawler');r.entry='corridor';r.visibleFromMs=r.crossingMs-1900;r.speed=2.6;r.profile={...r.profile,speed:2.6,cadence:3.6,tellLeadMs:1900,pace:'ground-charge'};}
  // An early rush from the opening door, followed by rescue opportunities.
  if(stage===1&&route===5){const r=runners.find(a=>a.appearance==='entity-red-knife');r.crossingMs=2400;r.visibleFromMs=0;r.speed=2.4;r.profile={...r.profile,speed:2.4,cadence:3.2,tellLeadMs:2400,pace:'ground-charge'};runners.sort((a,b)=>a.crossingMs-b.crossingMs);}
+ // A late trial landing with two independent threats after the civilian.
+ // Keep rescue and reaction windows intact; no new role or random punishment.
+ if(stage===7&&route===6){
+  for(const [i,role,at,postReject] of [[0,'entity-heavy',9900,'camp'],[1,'entity-crawler',11200,'return']]){
+   const a=ENTITIES[role],lane=APPROACH_LANES[(shift+i+1)%4];
+   runners.push({id:'dual-7-'+i,nature:'hostile',appearance:role,variant:0,speed:a.speed,lane,crossingMs:at,visibleFromMs:at-3400,entry:'corridor',postReject,impactMode:ENTITY_BEHAVIOR[role].contact,profile:{...characterProfile(seed,stage,4+i,'hostile'),appearance:role,speed:a.speed,cadence:a.cadence,morph:a.morph,alreadyHostile:true,tellLeadMs:3400,mutationMask:0}});
+  }
+  runners.sort((a,b)=>a.crossingMs-b.crossingMs);
+ }
  return {...e,runners};
 }
 export function supernaturalOptions(seed=1,options={}){return {...crowdOptions(seed),extendedWorld:true,encounterFactory:(s,stage)=>supernaturalEncounter(s,stage,options)};}
