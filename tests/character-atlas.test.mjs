@@ -116,7 +116,7 @@ import {mergeCivilianExpansion} from '../src/art/civilian-expansion.mjs';
 assert.deepEqual(Object.keys(DISTRESS_JOINTS).sort(),CIVILIAN_ROLES.filter(r=>!['patient','schoolgirl'].includes(r)).sort());
 for(const role of Object.keys(DISTRESS_JOINTS)){
  const [x,y]=distressHand(role,4),[nx,ny]=distressHand(role,0);
- assert(y<ny-25&&x>8&&x<(full.atlases[role]?.cellWidth??224)-8);
+ assert(y<ny-25&&x>nx+15&&x<(full.atlases[role]?.cellWidth??224)-8);
 }
 const extra=JSON.parse(readFileSync(new URL('../public/art/characters/civilian-expansion.json',import.meta.url)));
 const all=mergeCivilianExpansion(full,extra);

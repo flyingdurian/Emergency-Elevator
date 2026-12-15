@@ -27,7 +27,7 @@ export const DISTRESS_JOINTS=Object.freeze({
  'russian-schoolgirl':[[80,111],[67,179],[65,234],15,10,8,29],
  salaryman:[[69,110],[57,178],[54,232],16,10,8,29]
 });
-const POSES=[[0,0],[-.14,.90],[-.34,2.15],[-.23,2.05],[-.24,2.75],[-.25,1.70],[-.34,2.15],[0,0]];
+const POSES=[[0,0],[-.22,-.85],[-.45,-1.40],[-.28,-1.10],[-.35,-2.05],[-.22,-1.35],[-.45,-1.90],[0,0]];
 // Keep the same contact semantics as the original patient atlas, but vary
 // gesture amplitude deterministically with body type. No truth dependency.
 export function distressAngles(role,frame){
@@ -43,6 +43,24 @@ export function distressHand(role,frame){
  const u=rot([e[0]-s[0],e[1]-s[1]],a),v=rot([w[0]-e[0],w[1]-e[1]],a+b);
  return [s[0]+u[0]+v[0],s[1]+u[1]+v[1]];
 }
+// Remove only tiny isolated opaque islands caused by a cutout boundary;
+// never alter the coverage or color of the main body/connected hand.
+function trimIslands(g,w,h){
+ const im=g.getImageData(0,0,w,h),d=im.data,seen=new Uint8Array(w*h),limit=Math.max(8,Math.round(w*h*.00025));
+ for(let p=0;p<w*h;p++){
+  if(seen[p]||d[p*4+3]<8)continue;
+  const q=[p];seen[p]=1;
+  for(let i=0;i<q.length;i++){
+   const v=q[i],x=v%w,y=Math.floor(v/w);
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+    const a=x+dx,b=y+dy,n=b*w+a;
+    if(a>=0&&a<w&&b>=0&&b<h&&!seen[n]&&d[n*4+3]>=8){seen[n]=1;q.push(n);}
+   }
+  }
+  if(q.length<=limit)for(const v of q)d.fill(0,v*4,v*4+4);
+ }
+ g.putImageData(im,0,0);
+}
 export function buildCivilianDistress(walk){
  const role=walk.role,j=DISTRESS_JOINTS[role];if(!j)return null;
  const [s,e,w,sw,ew,ww,hand]=j,[sx,sy]=s,[ex,ey]=e,[wx,wy]=w;
@@ -57,7 +75,7 @@ export function buildCivilianDistress(walk){
  for(let i=0;i<8;i++){
   const cell=cv(cw,ch),cg=cell.getContext('2d'),[a,b]=distressAngles(role,i);
   if(!a&&!b)cg.drawImage(source,0,0);else{
-   cg.drawImage(base,0,0);cg.save();turn(cg,s,a);cg.drawImage(u,0,0);turn(cg,e,b);cg.drawImage(l,0,0);cg.restore();
+   cg.drawImage(base,0,0);cg.save();turn(cg,s,a);cg.drawImage(u,0,0);turn(cg,e,b);cg.drawImage(l,0,0);cg.restore();trimIslands(cg,cw,ch);
   }
   og.drawImage(cell,(i%4)*cw,Math.floor(i/4)*ch);
  }
