@@ -80,7 +80,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
       const projection=runnerProjection(r,reg.aperture,p.y);
       if(atmosphere)haze.wake(ctx,projection,r.distance,visibility,s.now,r.id,false);
       const actor=r.waiting&&atlas.role.endsWith('-distress')?{...r,impactPose:r.distressPose}:r.retreating?{...r,motion:{...r.motion,remainingMs:Infinity}}:contact&&(atlas.role.endsWith('-impact')||atlas.role.endsWith('-scratch'))?{...r,impactPose:contact.pose}:r;
-      let modules=[];const frame=drawRunner(ctx,atlas,{...actor,contactPose:contact?.pose??null},reg.aperture,p.y,s.now,{parts,mask,onModules:v=>{modules=v;},dim:p.lighting==='dim'||s.exterior.encounterLighting!=='steady',lighting:s.exterior.encounterLighting,enhanced:atmosphere});
+      let modules=[];const frame=drawRunner(ctx,atlas,{...actor,contactPose:contact?.pose??null,contactMode:contact?.mode,contactMotion:contact?.motion},reg.aperture,p.y,s.now,{parts,mask,onModules:v=>{modules=v;},dim:p.lighting==='dim'||s.exterior.encounterLighting!=='steady',lighting:s.exterior.encounterLighting,enhanced:atmosphere});
       if(atmosphere)haze.wake(ctx,projection,r.distance,visibility,s.now,r.id,true);
       drawn.push({id:r.id,role:r.appearance,atlas:atlas.role,frame,mask,visibility,modules,waiting:!!r.waiting,contact:!!contact,retreating:!!r.retreating});}
     }
@@ -94,7 +94,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
      const atlas=playable&&contact?.mode==='scratch'&&atlases[r.appearance+'-scratch']?atlases[r.appearance+'-scratch']:contact&&atlases[r.appearance+'-impact']?atlases[r.appearance+'-impact']:mask?atlases[r.appearance]:contact?atlases[r.appearance+'-impact']??atlases[r.appearance+'-hostile']??(r.appearance.startsWith('entity-')?atlases[r.appearance]:undefined):r.silhouette==='distorted'?(atlases[r.appearance+'-hostile']??(r.appearance.startsWith('entity-')?atlases[r.appearance]:undefined)):atlases[r.appearance];
      if(!atlas)continue;
      const actor=contact?{...r,distance:.18,impactPose:atlas.role.endsWith('-impact')||atlas.role.endsWith('-scratch')?contact.pose:undefined}:r;
-     const frame=drawRunner(ctx,atlas,{...actor,contactPose:contact?.pose??null},reg.aperture,p.y,s.now,{parts,mask,dim:p.lighting==='dim',lighting:s.exterior.encounterLighting});drawn.push({id:r.id,role:r.appearance,atlas:atlas.role,frame,mask,blocked:true});
+     const frame=drawRunner(ctx,atlas,{...actor,contactPose:contact?.pose??null,contactMode:contact?.mode,contactMotion:contact?.motion},reg.aperture,p.y,s.now,{parts,mask,dim:p.lighting==='dim',lighting:s.exterior.encounterLighting});drawn.push({id:r.id,role:r.appearance,atlas:atlas.role,frame,mask,blocked:true});
     }
    }
    hazeBefore(-1);

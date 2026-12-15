@@ -17,3 +17,11 @@ assert.equal(landingCoupling(1.35),0);assert.equal(impactDisplacement({at:0,stre
 assert(spatialCue(24,0).pan>0&&spatialCue(24,180).pan<0);assert(spatialCue(24,180).gain<spatialCue(24,0).gain);
 const batch=make();batch.input({type:'close'},2200);batch.advanceTo(10550);const step=make();step.input({type:'close'},2200);for(let t=2200;t<10550;t+=17)step.advanceTo(t);step.advanceTo(10550);assert.deepEqual(batch.drainEvents(),step.drainEvents());
 console.log('Seeded sealed-door patterns, deterministic impacts, floor-local coupling, camera-relative sound and no breach passed.');
+
+const head=make(2000,{...h,appearance:'entity-tall',impactMode:'headbang'});
+head.input({type:'close'},2200);head.advanceTo(2810);
+const hit=head.snapshot().doorThreat;
+assert.equal(hit.mode,'headbang');assert.equal(hit.hit.kind,'headbang');assert.equal(hit.motion.strike,1);assert.equal(head.snapshot().doorProgress,0);
+head.advanceTo(10550);assert.equal(head.snapshot().phase,'extracted');
+assert(head.drainEvents().filter(e=>e.type==='door-impact').every(e=>e.kind==='headbang'));
+console.log('Headbang contact schedule, synchronized root pose and sealed latch invariant passed.');

@@ -1,5 +1,6 @@
 import {crowdOptions,crowdEncounter,CROWD_ROLES} from './crowd-route.mjs';
 import {characterProfile} from './character-profile.mjs';
+import {ENTITY_BEHAVIOR} from './entity-behavior.mjs';
 export const ENTITIES=Object.freeze({
  'entity-crawler':{height:.58,cadence:2.6,morph:'crawl',speed:1.55,entry:'ceiling'},
  'entity-tall':{height:1.24,cadence:1.05,morph:'dark-emergence',speed:1.2,entry:'corridor'},
@@ -36,7 +37,7 @@ export function supernaturalEncounter(seed,stage){
   if(special){
    const a=ENTITIES[special],late=['ceiling','side-right','side-left'].includes(a.entry);
    const entry=({'ceiling':'ceiling-crawl','side-right':'peek-right','side-left':'peek-left'})[a.entry]??a.entry;
-   return {...r,appearance:special,speed:a.speed,entry,visibleFromMs:late?r.crossingMs-3400:0,profile:{...r.profile,appearance:special,speed:a.speed,cadence:a.cadence,morph:a.morph,alreadyHostile:true,tellLeadMs:3400,mutationMask:0}};
+   return {...r,appearance:special,speed:a.speed,impactMode:ENTITY_BEHAVIOR[special].contact,entry,visibleFromMs:late?r.crossingMs-3400:0,profile:{...r.profile,appearance:special,speed:a.speed,cadence:a.cadence,morph:a.morph,alreadyHostile:true,tellLeadMs:3400,mutationMask:0}};
   }
   return {...r,profile:{...r.profile,mutationMask:32768|2048,tellLeadMs:3400,alreadyHostile:false}};
  });

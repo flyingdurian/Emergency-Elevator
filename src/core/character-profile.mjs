@@ -1,4 +1,5 @@
 import {mutationMask} from './mutation-matrix.mjs';
+import {entityApproach} from './entity-behavior.mjs';
 // Seeded character presentation. State contains no hidden truth until a visible cue fires.
 import {floorSeed} from './transit.mjs';
 export const ROLES=Object.freeze(['doctor','nurse','patient','orderly','security','janitor','visitor','administrator']);
@@ -32,7 +33,8 @@ export function approachPresentation(r,remainingMs,elapsedMs){
  const visibleLane=side?side*2.1*(1-smooth)+lane*smooth:lane;
  const heightOffset=entry==="ceiling"?1-entryProgress*entryProgress:0;
  const cycle=((Math.max(0,elapsedMs)/1000*(p?.cadence??1.5)+(p?.phase??0))%1+1)%1;
- return {distance,remainingMs:remaining,lane:visibleLane,targetLane:lane,entry,entryProgress,...(['ceiling-crawl','peek-left','peek-right'].includes(entry)?{ingressAgeMs:since}:{}),heightOffset,gait:active&&['backward-gait','crawl','sudden-rush'].includes(cue)?cue:'walk',frame:Math.floor(cycle*8),mutationMask:active?(p.mutationMask??0):0,cue,cueProgress:active?(p.alreadyHostile?1:Math.max(0,1-remaining/p.tellLeadMs)):0};
+ const entity=entityApproach(r,remaining);
+ return {distance:entity?.distance??distance,remainingMs:remaining,lane:visibleLane,targetLane:lane,entry,entryProgress,...(['ceiling-crawl','peek-left','peek-right'].includes(entry)?{ingressAgeMs:since}:{}),heightOffset,gait:active&&['backward-gait','crawl','sudden-rush'].includes(cue)?cue:'walk',frame:entity?.frame??Math.floor(cycle*8),...(entity?{entityStyle:entity.style,entityLean:entity.lean}:{}),mutationMask:active?(p.mutationMask??0):0,cue,cueProgress:active?(p.alreadyHostile?1:Math.max(0,1-remaining/p.tellLeadMs)):0};
 }
 export function inspectionPresentation(profile,revealed,elapsedMs,brownout){
  const i=profile?.inspection;if(!revealed||!i)return null;

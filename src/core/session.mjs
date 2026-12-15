@@ -4,6 +4,7 @@ import {doorThreatPlan,landingCoupling,impactDisplacement,impactPose} from './do
 import {rescueResult} from './rescue-score.mjs';
 import {routeFloor,floorAppearance,transitView,floorSeed} from './transit.mjs';
 import {characterProfile,approachPresentation,inspectionPresentation} from './character-profile.mjs';
+import {entityContactMotion} from './entity-behavior.mjs';
 
 function rng(seed) {
   let n=seed>>>0;
@@ -255,7 +256,7 @@ export function createSession(options={}) {
     const floor=routeFloor(startFloor,stages,stage);
     const travel=phase==="descent"?travelAt(now):null;
     const coupling=travel?couplingAt(now):phase==="sealed"?1:0;
-    const interaction=threat&&(travel||phase==="sealed")&&coupling>.035&&now>=threat.contact?{id:threat.id,mode:threat.mode,pose:impactPose(threat.mode,lastImpact,now),coupling,hit:lastImpact&&now-lastImpact.at<=450?lastImpact:null,vibration:impactDisplacement(lastImpact,now,coupling)}:null;
+    const interaction=threat&&(travel||phase==="sealed")&&coupling>.035&&now>=threat.contact?{id:threat.id,mode:threat.mode,pose:impactPose(threat.mode,lastImpact,now),motion:entityContactMotion(now,threat.contact,threat.hits[impactCursor],lastImpact),coupling,hit:lastImpact&&now-lastImpact.at<=450?lastImpact:null,vibration:impactDisplacement(lastImpact,now,coupling)}:null;
     const heldActors=phase==="sealed"?[...waiting.map(r=>({...presentRunner(r,0,now-openedAt,debug),distance:.30,lane:r.lane<0?-.8:.8,waiting:true,distressPose:distressPose(now-r.waitingAt)})),...(contactActor?[{...presentRunner(contactActor,0,now-openedAt,debug),distance:retreatEnd!==null&&retreatAt===null?.18+8*Math.min(1,Math.max(0,1-(retreatEnd-now)/1400)):.18,retreating:retreatEnd!==null&&retreatAt===null,contact:true}]:[])]:[];
     const originVisible=travel?.portals.some(p=>p.floor===floor&&Math.abs(p.offsetY)<2.23);
     return {seed,stage,stages,floor,displayFloor:travel?.displayFloor??(phase==="extracted"?0:floor),exterior:{...floorAppearance(seed,floor,extendedWorld),encounterLighting:encounter.lighting??"steady",lightElapsedMs:Math.max(0,now-openedAt)},travel,

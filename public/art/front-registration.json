@@ -136,12 +136,12 @@
     "rim": "mirror-rim.webp",
     "glass": "mirror-glass.webp",
     "rect": [
-      1370,
-      63,
-      240,
-      175
+      1255,
+      72,
+      160,
+      140
     ],
     "sourceTask": "ef9be847-9c7f-4e7b-b1aa-2153be678fc1",
-    "mount": "upper-right corner; skewed registered rim and glass"
+    "mount": "upper right, closer to doorway per owner's green-circle markup; skewed rim and glass; visual verification pending"
   }
 }

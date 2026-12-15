@@ -83,3 +83,14 @@ for(let seed=1;seed<=5;seed++)for(let stage=1;stage<=10;stage++){
 }
 assert.equal(ingressKinds.size,3);
 console.log('All three new ingress paths are wired into authored routes and settle before the crossing deadline.');
+
+import {ENTITY_BEHAVIOR} from '../src/core/entity-behavior.mjs';
+assert.deepEqual(Object.keys(ENTITY_BEHAVIOR).sort(),Object.keys(ENTITIES).sort());
+for(let seed=1;seed<=5;seed++)for(let stage=1;stage<=10;stage++)for(const r of supernaturalEncounter(seed,stage).runners){
+ if(!r.appearance.startsWith('entity-'))continue;
+ assert.equal(r.impactMode,ENTITY_BEHAVIOR[r.appearance].contact);
+ const motion=approachPresentation(r,r.crossingMs-r.visibleFromMs,r.visibleFromMs);
+ assert.equal(motion.entityStyle,ENTITY_BEHAVIOR[r.appearance].motion);
+ assert.equal(approachPresentation(r,0,r.crossingMs).distance,0);
+}
+console.log('All standalone routes use role-specific root motion and contact choices.');
