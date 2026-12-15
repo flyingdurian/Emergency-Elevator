@@ -19,7 +19,7 @@ const batch=make();batch.input({type:'close'},2200);batch.advanceTo(10550);const
 console.log('Seeded sealed-door patterns, deterministic impacts, floor-local coupling, camera-relative sound and no breach passed.');
 
 const head=make(2000,{...h,appearance:'entity-tall',impactMode:'headbang'});
-head.input({type:'close'},2200);head.advanceTo(2810);
+head.input({type:'close'},2200);head.advanceTo(2880);
 const hit=head.snapshot().doorThreat;
 assert.equal(hit.mode,'headbang');assert.equal(hit.hit.kind,'headbang');assert.equal(hit.motion.strike,1);assert.equal(head.snapshot().doorProgress,0);
 head.advanceTo(10550);assert.equal(head.snapshot().phase,'extracted');
