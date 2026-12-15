@@ -142,7 +142,7 @@ test('part two review: real ingress, contact, mannequin pauses and corrected mir
  const civilianExtension=JSON.parse(await readFile('public/art/characters/civilian-expansion.json','utf8'));
  // Sample every installed civilian in real sealed-door encounters. One group
  // per page to keep the actual browser capture and compositor deterministic.
- const civilianCount=20+(characterExtension.enabled?1:0)+(civilianExtension.enabled?4:0);
+ const civilianCount=20+(characterExtension.enabled?1:0)+(civilianExtension.enabled?Object.keys(civilianExtension.atlases).length:0);
  for(let group=0;group<Math.ceil(civilianCount/3);group++){
   await page.goto('http://127.0.0.1:4173/?cast=distress-preview&group='+group+'&age=220',{waitUntil:'networkidle'});await expect(page.locator('#status')).toHaveText('DISTRESS REVIEW · '+group+' · 220');
   const q=await page.evaluate(()=>window.__eeReview());expect(q.state.phase).toBe('sealed');expect(q.art.drawn.length).toBe(Math.min(3,civilianCount-group*3));

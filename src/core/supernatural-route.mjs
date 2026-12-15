@@ -40,14 +40,21 @@ export function supernaturalEncounter(seed,stage,{schoolgirl=false,additionalCiv
  const shift=Math.floor(floorSeed(seed,stage,0x45af)*4);
  const runners=e.runners.map((source,i)=>{
   const r={...source,lane:APPROACH_LANES[(i+shift)%4]};
-  if(r.nature==='human'){const extra=ADDITIONAL_CIVILIANS.filter(role=>additionalCivilians.includes(role));const slot=({2:0,4:1,6:2,9:3})[stage];const appearance=schoolgirl&&stage===5&&i===0?'schoolgirl':i===0&&slot!==undefined&&extra[slot]?extra[slot]:CROWD_ROLES[(CROWD_ROLES.indexOf(r.appearance)+5)%CROWD_ROLES.length];return {...r,appearance,benign:stage===2&&i===0?'blood-stain':r.benign,profile:{...r.profile,appearance}};}
-  if(r.nature==='mimic')return {...r,profile:{...r.profile,mutationMask:stage===3?1024:2048|128}};
+  if(r.nature==='human'){const extra=ADDITIONAL_CIVILIANS.filter(role=>additionalCivilians.includes(role));const slot=({2:0,4:1,6:2,9:3,1:4,7:5})[stage];const appearance=schoolgirl&&stage===5&&i===0?'schoolgirl':i===0&&slot!==undefined&&extra[slot]?extra[slot]:CROWD_ROLES[(CROWD_ROLES.indexOf(r.appearance)+5)%CROWD_ROLES.length];return {...r,appearance,benign:stage===2&&i===0?'blood-stain':r.benign,profile:{...r.profile,appearance}};}
+  if(r.nature==='mimic'){
+   const pool=[...CROWD_ROLES,...(schoolgirl?['schoolgirl']:[]),...ADDITIONAL_CIVILIANS.filter(a=>additionalCivilians.includes(a))];
+   const appearance=additionalCivilians.length?pool[(Math.max(0,seed-1)*2+(stage===9?1:0))%pool.length]:r.appearance;
+   return {...r,appearance,profile:{...r.profile,appearance,mutationMask:stage===3?1024:2048|128}};
+  }
   if(special){
    const a=ENTITIES[special],late=['ceiling','side-right','side-left'].includes(a.entry);
    const entry=({'ceiling':'ceiling-crawl','side-right':'peek-right','side-left':'peek-left'})[a.entry]??a.entry;
    return {...r,appearance:special,speed:a.speed,impactMode:ENTITY_BEHAVIOR[special].contact,entry,visibleFromMs:late?r.crossingMs-3400:0,profile:{...r.profile,appearance:special,speed:a.speed,cadence:a.cadence,morph:a.morph,alreadyHostile:true,tellLeadMs:3400,mutationMask:0}};
   }
-  return {...r,profile:{...r.profile,mutationMask:32768|2048,tellLeadMs:3400,alreadyHostile:false}};
+  const pool=[...CROWD_ROLES,...(schoolgirl?['schoolgirl']:[]),...ADDITIONAL_CIVILIANS.filter(a=>additionalCivilians.includes(a))];
+  const appearance=additionalCivilians.length?pool[Math.max(0,seed-1)%pool.length]:r.appearance;
+  const trail=additionalCivilians.length&&stage===10&&seed%3===1;
+  return {...r,appearance,profile:{...r.profile,appearance,mutationMask:trail?262144:32768|2048,tellLeadMs:trail?5000:3400,alreadyHostile:false,...(trail?{morph:'face-warp'}:{})}};
  });
  // Two authored late landings deliberately break the distinct-lane rule.
  if(stage===10&&[2,5].includes(((seed-1)%6+6)%6+1)){

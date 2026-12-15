@@ -25,7 +25,9 @@ export const DISTRESS_JOINTS=Object.freeze({
  'athletic-man':[[71,110],[61,175],[59,232],18,11,8,31],
  'athletic-woman':[[76,111],[63,175],[62,232],15,10,8,28],
  'russian-schoolgirl':[[80,111],[67,179],[65,234],15,10,8,29],
- salaryman:[[69,110],[57,178],[54,232],16,10,8,29]
+ salaryman:[[69,110],[57,178],[54,232],16,10,8,29],
+ 'delivery-man':[[69,106],[53,182],[51,237],15,11,8,29],
+ 'japanese-schoolboy':[[73,110],[55,179],[55,239],14,10,8,26]
 });
 const POSES=[[0,0],[-.22,-.85],[-.45,-1.40],[-.28,-1.10],[-.35,-2.05],[-.22,-1.35],[-.45,-1.90],[0,0]];
 // Keep the same contact semantics as the original patient atlas, but vary

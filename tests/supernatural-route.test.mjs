@@ -153,3 +153,9 @@ for(let i=0;i<4;i++){
  assert.equal(e.runners.length,supernaturalEncounter(6,stage).runners.length);
 }
 console.log('Four additional installed survivors use existing human opportunity slots, preserving encounter counts.');
+
+const six=ADDITIONAL_CIVILIANS;for(const [stage,role] of [[1,six[4]],[7,six[5]]]){
+ const e=supernaturalEncounter(6,stage,{additionalCivilians:six});assert(e.runners.some(r=>r.nature==='human'&&r.appearance===role));
+}
+const trail=supernaturalEncounter(1,10,{additionalCivilians:six}).runners.find(r=>r.nature==='hostile');
+assert.equal(trail.profile.mutationMask,262144);assert(activeModules(262144).some(m=>m.id==='blood-trail'));

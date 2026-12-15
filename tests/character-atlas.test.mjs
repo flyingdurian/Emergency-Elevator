@@ -120,7 +120,10 @@ for(const role of Object.keys(DISTRESS_JOINTS)){
 }
 const extra=JSON.parse(readFileSync(new URL('../public/art/characters/civilian-expansion.json',import.meta.url)));
 const all=mergeCivilianExpansion(full,extra);
-if(extra.enabled)for(const role of ADDITIONAL_CIVILIANS){const a=all.atlases[role],b=readFileSync(new URL('../public/art/characters/'+a.file,import.meta.url));assert.equal(b.length,a.bytes);assert.equal(createHash('sha256').update(b).digest('hex'),a.sha256);}
+if(extra.enabled)for(const role of Object.keys(extra.atlases)){const a=all.atlases[role],b=readFileSync(new URL('../public/art/characters/'+a.file,import.meta.url));assert.equal(b.length,a.bytes);assert.equal(createHash('sha256').update(b).digest('hex'),a.sha256);}
 else assert.equal(all,full);
 assert(!bloodEligible({appearance:'entity-heavy',bloodEffects:false}));assert(bloodEligible({appearance:'entity-heavy',bloodEffects:true}));
 console.log('Every civilian identity has a registered distress source or explicit cutout recipe; optional imported atlas hashes checked.');
+
+assert(bloodEligible({appearance:'visitor',motion:{mutationMask:262144}}));
+assert(!bloodEligible({appearance:'visitor',motion:{mutationMask:0}}));
