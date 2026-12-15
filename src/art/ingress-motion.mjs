@@ -22,8 +22,8 @@ export function ingressPose(motion,{x,w,h,portalY,distance,body,cx,feet}){
  const duration=Math.max(1,Number.isFinite(motion.remainingMs)?age+motion.remainingMs:3400),t=clamp(age/duration);
  const rise=smooth(t),entryEase=smooth((t-.68)/.32);
  const rotation=-side*(Math.PI*.46)*(1-rise);
- const headX=lerp(edge+side*body*lerp(.065,-.16,rise),cx,entryEase);
- const headY=lerp(portalY+h*.94,feet-body*.92,rise);
+ const headX=lerp(edge+side*body*lerp(-.065,-.16,rise),cx,entryEase);
+ const headY=lerp(portalY+h*.90,feet-body*.92,rise);
  return {cx:headX-Math.sin(rotation)*body*.92,feet:headY+Math.cos(rotation)*body*.92,body,rotation,phase:t>=1?'ground':t<.68?'peripheral-peek':'peripheral-entry',reveal:smooth((t-.18)/.57)};
 }
 // Near does not mean visible: the first outline is dark, then light catches the emerging head.

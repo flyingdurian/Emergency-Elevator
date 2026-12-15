@@ -80,6 +80,10 @@ test('part two review: real ingress, contact, mannequin pauses and corrected mir
  const b=await page.locator('#view').boundingBox();await page.mouse.move(b.x+b.width*.5,b.y+b.height*.5);await page.mouse.down();await expect(page.locator('#voice-wheel')).toBeVisible({timeout:2000});await page.mouse.up();
  await page.screenshot({path:'review-captures/part2-voice-wheel.jpg',type:'jpeg',quality:90});
  await page.locator('#voice-wheel button[data-voice="5"]').click();await expect(page.locator('#voice-caption')).toContainText('let you in');await expect(page.locator('#voice-wheel')).toBeHidden();
+ // Painted panel hit regions must follow the tighter view, not old canvas coordinates.
+ const panelClick=async(x,y)=>{const b=await page.locator('#view').boundingBox();const z=await page.evaluate(()=>window.__eeReview().art.framing);await page.mouse.click(b.x+b.width*(836+(x-836)*z)/1672,b.y+b.height*(470.5+(y-470.5)*z)/941);};
+ await panelClick(1540,608);await expect(page.locator('#status')).toContainText('SEALED');
+ await panelClick(1494,604);await expect(page.locator('#status')).toContainText('ENCOUNTER');
  expect(errors).toEqual([]);
 });
 for(const [name,viewport] of Object.entries({desktop:{width:1440,height:900},phone:{width:390,height:844}})){
