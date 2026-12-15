@@ -1,0 +1,19 @@
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import {distressEvent,distressPose} from '../src/core/door-distress.mjs';
+import {createSession} from '../src/core/session.mjs';
+import {holdReview,holdOptions} from '../src/core/hold-route.mjs';
+const make=()=>createSession({...holdOptions(1,true),stages:1,startFloor:3});
+for(let i=1;i<20;i++)assert(distressEvent(i).at>distressEvent(i-1).at);
+assert.equal(distressPose(180),4);assert.equal(distressPose(680),6);
+const g=make();g.input({type:'close'},4800);g.advanceTo(9600);
+let events=g.drainEvents();assert(events.some(e=>e.type==='door-knock'));assert(events.some(e=>e.type==='door-plea'));assert(g.snapshot().heldActors.some(r=>r.waiting&&Number.isInteger(r.distressPose)));
+g.input({type:'reopen'});g.advanceTo(12000);assert(!g.drainEvents().some(e=>e.type==='door-plea'||e.type==='door-knock'));assert.equal(g.snapshot().cabin.length,1);
+const m=JSON.parse(readFileSync(new URL('../public/audio/patient-plea.json',import.meta.url)));
+for(const c of m.clips){const b=readFileSync(new URL('../public/audio/'+c.file,import.meta.url));assert.equal(b.length,c.bytes);assert.equal(createHash('sha256').update(b).digest('hex'),c.sha256);}
+console.log('Sealed waiting reactions, deterministic knock/plea timing, cancel on reopening, voice asset hashes passed.');
+
+const {doorThreatPlan,impactPose}=await import('../src/core/door-threat.mjs');
+const scratch=doorThreatPlan({seed:1,stage:1,hostile:{id:'scratch',thresholdAt:1200,impactMode:'scratch',lane:1},latchAt:1000});
+assert.equal(scratch.hits.length,3);assert(scratch.hits.every(h=>h.kind==='scratch'&&h.strength<.3));assert.equal(impactPose('scratch',scratch.hits[0],scratch.hits[0].at+140),3);

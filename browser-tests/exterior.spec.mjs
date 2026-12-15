@@ -271,11 +271,21 @@ test('stationary rejection route: hostile-first, simultaneous arrivals, retreat,
   await poll(()=>window.__eeReview().state.heldActors.some(r=>r.contact)).toBe(true);
   if(stage===1){
    await poll(()=>window.__eeReview().sound.counts['impact-punch']??0).toBeGreaterThan(0);
+   await poll(()=>window.__eeReview().art.drawn.some(r=>r.contact&&r.atlas==='nurse-impact'&&r.modules?.includes('extra-arm')&&r.modules?.includes('veiled-eyes'))).toBe(true);
    await page.locator('#view').screenshot({path:'review-captures/hold-contact.png'});
+  }
+  if(stage===3){
+   await poll(()=>window.__eeReview().sound.counts['impact-scratch']>0).toBe(true);
+   await poll(()=>window.__eeReview().art.drawn.some(r=>r.contact&&r.atlas==='nurse-scratch'&&r.modules?.includes('extra-arm')&&[2,3,4].includes(r.frame))).toBe(true);
+   await page.locator('#view').screenshot({path:'review-captures/hold-scratch.png'});
   }
   await poll(()=>{const s=window.__eeReview().state;return s.heldActors.some(r=>r.waiting)&&!s.heldActors.some(r=>r.contact);}).toBe(true);
   expect(await page.evaluate(()=>window.__eeReview().state.stats.abandoned)).toBe(0);
-  if(stage===1)await page.locator('#view').screenshot({path:'review-captures/hold-waiting.png'});
+  if(stage===1){
+   await poll(()=>window.__eeReview().sound.pleaReady&&window.__eeReview().sound.counts['civilian-plea']>0&&window.__eeReview().sound.lastPlea.pan<0).toBe(true);
+   await poll(()=>window.__eeReview().art.drawn.some(r=>r.waiting&&r.atlas==='patient-distress'&&r.frame===6)).toBe(true);
+   await page.locator('#view').screenshot({path:'review-captures/hold-waiting.png'});
+  }
   await page.getByRole('button',{name:'Reopen doors / R'}).click();
   await poll(()=>window.__eeReview().state.cabin.length).toBe(stage);
   if(stage===2)await poll(()=>window.__eeReview().state.runners.some(r=>r.motion.mutationMask>0)).toBe(true);

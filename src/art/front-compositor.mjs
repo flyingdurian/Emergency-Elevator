@@ -63,14 +63,14 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
      hazeBefore(r.distance);
      const mask=modular?(r.motion?.mutationMask??0):0;
      const contact=r.contact&&!r.retreating&&s.doorThreat?.id===r.id?s.doorThreat:null;
-     const atlas=contact&&atlases[r.appearance+'-impact']?atlases[r.appearance+'-impact']:mask?atlases[r.appearance]:r.silhouette==='distorted'?atlases[r.appearance+'-hostile']:atlases[r.appearance];
+     const atlas=r.waiting&&atlases[r.appearance+'-distress']?atlases[r.appearance+'-distress']:contact?.mode==='scratch'&&atlases[r.appearance+'-scratch']?atlases[r.appearance+'-scratch']:contact&&atlases[r.appearance+'-impact']?atlases[r.appearance+'-impact']:mask?atlases[r.appearance]:r.silhouette==='distorted'?atlases[r.appearance+'-hostile']:atlases[r.appearance];
      // Distorted poses require identity-matched art; do not pass a normal atlas off as a finished threat.
      if(atlas&&(playable||r.id.startsWith('cast-'))){
       const visibility=depthVisibility(r.distance,s.exterior.encounterLighting,r.motion?.remainingMs,atmosphere);
       const projection=runnerProjection(r,reg.aperture,p.y);
       if(atmosphere)haze.wake(ctx,projection,r.distance,visibility,s.now,r.id,false);
-      const actor=r.retreating?{...r,motion:{...r.motion,remainingMs:Infinity}}:contact&&atlas.role.endsWith('-impact')?{...r,impactPose:contact.pose}:r;
-      let modules=[];const frame=drawRunner(ctx,atlas,actor,reg.aperture,p.y,s.now,{parts,mask:atlas.role.endsWith('-impact')?0:mask,onModules:v=>{modules=v;},dim:p.lighting==='dim'||s.exterior.encounterLighting!=='steady',lighting:s.exterior.encounterLighting,enhanced:atmosphere});
+      const actor=r.waiting&&atlas.role.endsWith('-distress')?{...r,impactPose:r.distressPose}:r.retreating?{...r,motion:{...r.motion,remainingMs:Infinity}}:contact&&(atlas.role.endsWith('-impact')||atlas.role.endsWith('-scratch'))?{...r,impactPose:contact.pose}:r;
+      let modules=[];const frame=drawRunner(ctx,atlas,actor,reg.aperture,p.y,s.now,{parts,mask,onModules:v=>{modules=v;},dim:p.lighting==='dim'||s.exterior.encounterLighting!=='steady',lighting:s.exterior.encounterLighting,enhanced:atmosphere});
       if(atmosphere)haze.wake(ctx,projection,r.distance,visibility,s.now,r.id,true);
       drawn.push({id:r.id,role:r.appearance,atlas:atlas.role,frame,mask,visibility,modules,waiting:!!r.waiting,contact:!!contact,retreating:!!r.retreating});}
     }
@@ -81,10 +81,10 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
      hazeBefore(r.distance);
      const contact=s.doorThreat?.id===r.id?s.doorThreat:null;
      const mask=modular?(r.motion?.mutationMask??0):0;
-     const atlas=playable&&contact&&atlases[r.appearance+'-impact']?atlases[r.appearance+'-impact']:mask?atlases[r.appearance]:contact?atlases[r.appearance+'-impact']??atlases[r.appearance+'-hostile']:r.silhouette==='distorted'?atlases[r.appearance+'-hostile']:atlases[r.appearance];
+     const atlas=playable&&contact?.mode==='scratch'&&atlases[r.appearance+'-scratch']?atlases[r.appearance+'-scratch']:contact&&atlases[r.appearance+'-impact']?atlases[r.appearance+'-impact']:mask?atlases[r.appearance]:contact?atlases[r.appearance+'-impact']??atlases[r.appearance+'-hostile']:r.silhouette==='distorted'?atlases[r.appearance+'-hostile']:atlases[r.appearance];
      if(!atlas)continue;
-     const actor=contact?{...r,distance:.18,impactPose:atlas.role.endsWith('-impact')?contact.pose:undefined}:r;
-     const frame=drawRunner(ctx,atlas,actor,reg.aperture,p.y,s.now,{parts,mask:atlas.role.endsWith('-impact')?0:mask,dim:p.lighting==='dim',lighting:s.exterior.encounterLighting});drawn.push({id:r.id,role:r.appearance,atlas:atlas.role,frame,mask,blocked:true});
+     const actor=contact?{...r,distance:.18,impactPose:atlas.role.endsWith('-impact')||atlas.role.endsWith('-scratch')?contact.pose:undefined}:r;
+     const frame=drawRunner(ctx,atlas,actor,reg.aperture,p.y,s.now,{parts,mask,dim:p.lighting==='dim',lighting:s.exterior.encounterLighting});drawn.push({id:r.id,role:r.appearance,atlas:atlas.role,frame,mask,blocked:true});
     }
    }
    hazeBefore(-1);

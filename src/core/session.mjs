@@ -1,3 +1,4 @@
+import {distressEvent,distressPose} from './door-distress.mjs';
 import {doorThreatPlan,landingCoupling,impactDisplacement,impactPose} from './door-threat.mjs';
 import {rescueResult} from './rescue-score.mjs';
 import {routeFloor,floorAppearance,transitView,floorSeed} from './transit.mjs';
@@ -104,7 +105,7 @@ export function createSession(options={}) {
   }
   function startClosing(){closeFrom=phase==="reopening"?Math.min(1,Math.max(0,1-(reopenAt-now)/openingMs)):1;closingAt=now;latchAt=now+Math.ceil(closeMs*closeFrom);setPhase("closing");}
   function sealedCross(r){
-    if(r.nature!=="hostile"){waiting.push(r);log("waiting",{id:r.id});return;}
+    if(r.nature!=="hostile"){waiting.push({...r,waitingAt:now,distressIndex:0});log("waiting",{id:r.id});return;}
     contactActor=r;const behavior=r.postReject??(["retreat","return","camp"][Math.floor(floorSeed(seed,stage,0x91a2)*3)]);
     contactActor={...r,postReject:behavior};threat=doorThreatPlan({seed,stage,hostile:{...r,thresholdAt:now},latchAt:now-80});impactCursor=0;lastImpact=null;
     retreatAt=behavior==="camp"?null:now+2400;retreatEnd=retreatAt===null?null:retreatAt+1400;log("contact",{id:r.id});
@@ -153,6 +154,7 @@ export function createSession(options={}) {
       if(phase==="closing")candidates.push([latchAt,0,"latch"]);
       if(phase==="sealed"){
         if(threat&&impactCursor<threat.hits.length)candidates.push([threat.hits[impactCursor].at,2,"impact"]);
+        for(const r of waiting)candidates.push([r.waitingAt+distressEvent(r.distressIndex).at,5,"distress",r.id]);
         if(retreatAt!==null)candidates.push([retreatAt,3,"retreat"]);
         if(retreatEnd!==null)candidates.push([retreatEnd,4,"hide"]);
       }
@@ -170,11 +172,12 @@ export function createSession(options={}) {
     }
     return null;
   }
-  function resolve(event){
+  function resolve(event,id){
     switch(event){
       case "open":setPhase("encounter");break;
       case "latch":seal();break;
       case "cross":{const r=encounter.runners[cursor++];if(phase==="sealed")sealedCross(r);else board(r);break;}
+      case "distress":{const r=waiting.find(a=>a.id===id);if(r){const e=distressEvent(r.distressIndex++);log("door-"+e.type,{id:r.id,appearance:r.appearance,lane:r.lane<0?-.8:.8,variant:e.variant});}break;}
       case "reopen-complete":setPhase("encounter");break;
       case "retreat":retreatAt=null;log("retreat",{id:contactActor.id});break;
       case "hide":hiddenThreat=contactActor;contactActor=null;retreatEnd=null;threat=null;lastImpact=null;break;
@@ -208,7 +211,7 @@ export function createSession(options={}) {
   }
   function advanceTo(t){
     if(!Number.isInteger(t)||t<now)throw Error("Time must be monotonic integer milliseconds");
-    for(let e=nextEvent();e&&e[0]<=t;e=nextEvent()){now=e[0];resolve(e[2]);}
+    for(let e=nextEvent();e&&e[0]<=t;e=nextEvent()){now=e[0];resolve(e[2],e[3]);}
     now=t;return snapshot();
   }
   function input(action,t=now){
@@ -236,7 +239,7 @@ export function createSession(options={}) {
     const travel=phase==="descent"?travelAt(now):null;
     const coupling=travel?couplingAt(now):phase==="sealed"?1:0;
     const interaction=threat&&(travel||phase==="sealed")&&coupling>.035&&now>=threat.contact?{id:threat.id,mode:threat.mode,pose:impactPose(threat.mode,lastImpact,now),coupling,hit:lastImpact&&now-lastImpact.at<=450?lastImpact:null,vibration:impactDisplacement(lastImpact,now,coupling)}:null;
-    const heldActors=phase==="sealed"?[...waiting.map(r=>({...presentRunner(r,0,now-openedAt,debug),distance:.55,lane:r.lane<0?-.8:.8,waiting:true})),...(contactActor?[{...presentRunner(contactActor,0,now-openedAt,debug),distance:retreatEnd!==null&&retreatAt===null?.18+8*Math.min(1,Math.max(0,1-(retreatEnd-now)/1400)):.18,retreating:retreatEnd!==null&&retreatAt===null,contact:true}]:[])]:[];
+    const heldActors=phase==="sealed"?[...waiting.map(r=>({...presentRunner(r,0,now-openedAt,debug),distance:.30,lane:r.lane<0?-.8:.8,waiting:true,distressPose:distressPose(now-r.waitingAt)})),...(contactActor?[{...presentRunner(contactActor,0,now-openedAt,debug),distance:retreatEnd!==null&&retreatAt===null?.18+8*Math.min(1,Math.max(0,1-(retreatEnd-now)/1400)):.18,retreating:retreatEnd!==null&&retreatAt===null,contact:true}]:[])]:[];
     const originVisible=travel?.portals.some(p=>p.floor===floor&&Math.abs(p.offsetY)<2.23);
     return {seed,stage,stages,floor,displayFloor:travel?.displayFloor??(phase==="extracted"?0:floor),exterior:{...floorAppearance(seed,floor),encounterLighting:encounter.lighting??"steady",lightElapsedMs:Math.max(0,now-openedAt)},travel,
       blockedRunners:originVisible?blocked.filter(r=>now-openedAt>=(r.visibleFromMs??0)).map(r=>{const p=presentRunner(r,r.thresholdAt-now,now-openedAt,debug);return {...p,distance:Math.max(.18,p.distance)};}):[],

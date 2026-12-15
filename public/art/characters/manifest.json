@@ -455,6 +455,136 @@
           836
         ]
       ]
+    },
+    "patient-distress": {
+      "role": "patient-distress",
+      "sourceTask": "9c112e88-1d9a-4617-9f2b-f92e24ca3322",
+      "file": "patient-distress-walk.webp",
+      "width": 576,
+      "height": 560,
+      "cellWidth": 144,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.955,
+      "bodyHeightFraction": 0.885,
+      "sha256": "e25d54533ae4c9af1427791d8c6abe47e9b8648605ccdcc73705962ee069e342",
+      "bytes": 65568,
+      "sourceBounds": [
+        [
+          160,
+          61,
+          422,
+          836
+        ],
+        [
+          137,
+          61,
+          447,
+          836
+        ],
+        [
+          150,
+          62,
+          435,
+          836
+        ],
+        [
+          143,
+          62,
+          435,
+          836
+        ],
+        [
+          139,
+          61,
+          434,
+          836
+        ],
+        [
+          141,
+          61,
+          435,
+          836
+        ],
+        [
+          149,
+          61,
+          437,
+          836
+        ],
+        [
+          141,
+          67,
+          443,
+          836
+        ]
+      ]
+    },
+    "nurse-scratch": {
+      "role": "nurse-scratch",
+      "sourceTask": "fe1289b5-53c6-465d-8e48-5883009937aa",
+      "file": "nurse-scratch-walk.webp",
+      "width": 640,
+      "height": 560,
+      "cellWidth": 160,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.955,
+      "bodyHeightFraction": 0.885,
+      "sha256": "598a585ddf5cbdcbd7b029d4b03e093709b56b940f0c247cb17075f11f6cc120",
+      "bytes": 70598,
+      "sourceBounds": [
+        [
+          173,
+          62,
+          410,
+          835
+        ],
+        [
+          132,
+          63,
+          452,
+          835
+        ],
+        [
+          124,
+          90,
+          458,
+          835
+        ],
+        [
+          134,
+          98,
+          448,
+          835
+        ],
+        [
+          142,
+          72,
+          441,
+          835
+        ],
+        [
+          97,
+          81,
+          490,
+          837
+        ],
+        [
+          118,
+          98,
+          474,
+          835
+        ],
+        [
+          120,
+          71,
+          464,
+          836
+        ]
+      ]
     }
   }
 }

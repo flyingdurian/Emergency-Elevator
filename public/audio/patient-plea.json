@@ -1,0 +1,17 @@
+{
+  "source": "offline Flite slt, provisional synthetic female voice",
+  "clips": [
+    {
+      "file": "patient-plea-0.mp3",
+      "line": "Help me. Please.",
+      "bytes": 4869,
+      "sha256": "fc1ffec12fdcb96ac80a5cc5b5299c9d53dc88087ce981d6fb5f9617665621c7"
+    },
+    {
+      "file": "patient-plea-1.mp3",
+      "line": "Please open the door.",
+      "bytes": 4653,
+      "sha256": "944d897fe7f3348476b94ef6db1a41502f15f5b7e2e86b7bccefa95861e51d49"
+    }
+  ]
+}
