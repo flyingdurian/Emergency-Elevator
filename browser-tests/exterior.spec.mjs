@@ -19,7 +19,7 @@ async function captureWhen(page,predicate,name){
 // Run the latest visual checkpoint first: its evidence survives even when a
 // lengthy legacy regression reaches the CI job time limit.
 test('part two review: real ingress, contact, mannequin pauses and corrected mirror',async({page})=>{
- test.setTimeout(200000);
+ test.setTimeout(300000);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(r.url());});
  await mkdir('review-captures',{recursive:true});
  const samples=[
@@ -28,7 +28,13 @@ test('part two review: real ingress, contact, mannequin pauses and corrected mir
   ['crawler-ground',1,2200,false,'entity-crawler'],
   ['peek-right',4,500,false,'entity-chorus'],
   ['peek-left',8,500,false,'entity-shadow'],
-  ['peek-enter',4,1550,false,'entity-chorus'],
+  ['peek-enter',4,2700,false,'entity-chorus'],
+  ['peek-right-silhouette',4,300,false,'entity-chorus'],
+  ['peek-right-reveal',4,1700,false,'entity-chorus'],
+  ['peek-right-threshold',4,3350,false,'entity-chorus'],
+  ['peek-left-silhouette',8,300,false,'entity-shadow'],
+  ['peek-left-reveal',8,1700,false,'entity-shadow'],
+  ['peek-left-threshold',8,3350,false,'entity-shadow'],
   ['doll-stop-a',14,850,false,'entity-display-doll'],
   ['doll-stop-b',14,1000,false,'entity-display-doll'],
   ['headbang-ready',2,100,true,'entity-tall'],
@@ -43,6 +49,8 @@ test('part two review: real ingress, contact, mannequin pauses and corrected mir
   await expect(page.locator('#status')).toHaveText('CREATURE BEHAVIOR REVIEW · '+role);
   const q=await page.evaluate(()=>window.__eeReview());
   const actor=(contact?q.state.heldActors:q.state.runners)[0];
+  if(name.endsWith('silhouette'))expect(q.art.drawn[0].visibility.detail).toBe(0);
+  if(name.endsWith('threshold'))expect(actor.motion.remainingMs).toBe(50);
   expect(actor.appearance).toBe(role);expect(q.art.drawn.some(a=>a.atlas===role)).toBe(true);
   if(contact){expect(q.state.phase).toBe('sealed');expect(q.state.doorProgress).toBe(0);
    expect(q.state.doorThreat.id).toBe(actor.id);
@@ -63,12 +71,15 @@ test('part two review: real ingress, contact, mannequin pauses and corrected mir
   const r=await page.evaluate(()=>window.__eeReview());if(name==='mirror-empty')expect(r.art.mirror.count).toBe(0);if(name==='mirror-anomaly')expect(r.art.mirror.reveals).toBe(1);if(name==='lanes-open')expect(new Set(r.state.runners.map(a=>a.lane)).size).toBe(4);if(name==='lanes-sealed'){expect(r.state.doorProgress).toBe(0);expect(new Set(r.state.heldActors.filter(a=>a.waiting).map(a=>a.lane)).size).toBe(3);}
   const shot=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-'+name+'.jpg',Buffer.from(shot.split(',')[1],'base64'));
  }
- await page.goto('http://127.0.0.1:4173/?cast=supernatural&route=6',{waitUntil:'networkidle'});
+ for(const [name,time] of [['floor-50',0],['floor-roll',1900],['floor-46',3500],['floor-42',7000]]){
+  await page.goto('http://127.0.0.1:4173/?cast=floor-preview&time='+time,{waitUntil:'networkidle'});await expect(page.locator('#status')).toContainText('FLOOR TICK REVIEW');const shot=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-'+name+'.jpg',Buffer.from(shot.split(',')[1],'base64'));
+ }
+ await page.goto('http://127.0.0.1:4173/?cast=supernatural&route=6&startFloor=50',{waitUntil:'networkidle'});
  await page.getByRole('button',{name:'Start / enable sound'}).click();
  await expect(page.locator('#status')).toContainText('ENCOUNTER');
  const b=await page.locator('#view').boundingBox();await page.mouse.move(b.x+b.width*.5,b.y+b.height*.5);await page.mouse.down();await expect(page.locator('#voice-wheel')).toBeVisible({timeout:2000});await page.mouse.up();
  await page.screenshot({path:'review-captures/part2-voice-wheel.jpg',type:'jpeg',quality:90});
- await page.locator('#voice-wheel button[data-voice="5"]').click();await expect(page.locator('#voice-caption')).toContainText('sorry');await expect(page.locator('#voice-wheel')).toBeHidden();
+ await page.locator('#voice-wheel button[data-voice="5"]').click();await expect(page.locator('#voice-caption')).toContainText('let you in');await expect(page.locator('#voice-wheel')).toBeHidden();
  expect(errors).toEqual([]);
 });
 for(const [name,viewport] of Object.entries({desktop:{width:1440,height:900},phone:{width:390,height:844}})){

@@ -6,6 +6,7 @@ import {demoOptions} from '../core/demo-route.mjs';
 import {resultText} from '../core/rescue-score.mjs';
 import {characterProfile} from '../core/character-profile.mjs';
 import {createSession} from '../core/session.mjs';
+import {transitView} from '../core/transit.mjs';
 import {createFrontCompositor} from './front-compositor.mjs';
 import {overlayText,floorLabel} from './floor-display.mjs';
 import {createExteriorSound} from '../audio/exterior-sound.mjs';
@@ -19,10 +20,13 @@ async function initialize(){
  const fixture=(_seed,stage)=>({runners:[{id:'unrendered-safe-fixture-'+stage,nature:'human',appearance:'doctor',variant:0,speed:4,lane:0,crossingMs:1000}],brownout:false});
  const castMode=new URLSearchParams(location.search).get('cast');
  const extendedMode=castMode==='supernatural';
+ const startFloorParam=Number(new URLSearchParams(location.search).get('startFloor'));
+ const extendedOptions=seed=>({...supernaturalOptions(seed),...(Number.isInteger(startFloorParam)&&startFloorParam>=10&&startFloorParam<=100?{startFloor:startFloorParam}:{})});
  const entityPreview=castMode==='entity-preview';
  const behaviorPreview=castMode==='behavior-preview';
  const mirrorPreview=castMode==='mirror-preview';
  const lanePreview=castMode==='lane-preview';
+ const floorPreview=castMode==='floor-preview';
  const crowdMode=castMode==='crowd'||extendedMode;
  const crowdPreview=castMode==='crowd-preview';
  const recipePreview=castMode==='recipe-preview'||castMode==='new-recipe-preview';
@@ -85,7 +89,7 @@ async function initialize(){
  if(trialMode){document.querySelector('#demo-help').textContent='Close (E), reopen (R), depart (D). Turn (Q) early during descent; tap a passenger to eject immediately. No confirmation. Observe before acting.';newRun.hidden=true;demoSeed=1;if(extendedMode)demoSeed=Math.max(1,Math.min(ENTITY_ROUTES.length,Number(new URLSearchParams(location.search).get('route'))||1));if(crowdMode)document.querySelector('#demo-help').textContent='Ten landings. Close (E), reopen (R), depart (D). Look back (Q) every descent; lighting can reveal a mimic independently of your turn. Tap a passenger to eject.';}
  if(castReview)document.querySelector('footer span').textContent=holdMode?'Experimental stationary hold · reopen or depart':demoMode?'Three landings · randomized encounters · manual close and rear inspection':undeadMode?'Undead review · neck replacement and sunken face':shadowMode?'Shadow review · distant silhouettes and gradual recognition':matrixMode?'Mutation review · reusable parts, same base identities':impactMode?'Impact review · sealed doors · turn to hear threat behind you':inspectMode?'Interior review · turn, select passenger, confirm purge':castMode==='wait'?'Waiting review · delayed arrival and follower · rear not installed':castMode==='dread'?'Dread review · staged threat and lighting · rear not installed':'Front cast review · nurse and doctor · rear not installed';
  let game,epoch,state,running=false,raf=0;
- function reset(){wheel.reset();sound.reset();globalThis.speechSynthesis?.cancel();game=createSession(extendedMode?supernaturalOptions(demoSeed):crowdMode?crowdOptions(demoSeed):trialMode?trialOptions(demoSeed):holdMode?holdOptions(demoSeed,holdReview):demoMode?demoOptions(demoSeed):{seed:100,stages:impactMode?1:inspectMode?2:castMode==='wait'?1:3,startFloor:impactMode?3:inspectMode?6:castMode==='wait'?3:9,confirmPurge:inspectMode,doorImpactHoldMs:impactMode?2200:0,encounterFactory:shadowMode?shadowFixture:matrixMode?matrixFixture:impactMode?impactFixture:inspectMode?inspectFixture:castMode==='wait'?waitFixture:castMode==='dread'?dreadFixture:castReview?castFixture:fixture});state=game.snapshot();epoch=performance.now();seedField.textContent='Run '+demoSeed;compositor.render(state,{showPassengers:inspectMode,modular:matrixMode,playable:demoMode,atmosphere:demoMode||shadowMode});status.value=floorLabel(state.displayFloor)+' / READY';readout.value=overlayText(state);result.hidden=true;result.textContent='';close.disabled=true;reopen.disabled=true;depart.disabled=true;turn.disabled=true;purge.disabled=true;selection.textContent='No passenger selected';passengerControls.hidden=true;passengerKey='';}
+ function reset(){wheel.reset();sound.reset();globalThis.speechSynthesis?.cancel();game=createSession(extendedMode?extendedOptions(demoSeed):crowdMode?crowdOptions(demoSeed):trialMode?trialOptions(demoSeed):holdMode?holdOptions(demoSeed,holdReview):demoMode?demoOptions(demoSeed):{seed:100,stages:impactMode?1:inspectMode?2:castMode==='wait'?1:3,startFloor:impactMode?3:inspectMode?6:castMode==='wait'?3:9,confirmPurge:inspectMode,doorImpactHoldMs:impactMode?2200:0,encounterFactory:shadowMode?shadowFixture:matrixMode?matrixFixture:impactMode?impactFixture:inspectMode?inspectFixture:castMode==='wait'?waitFixture:castMode==='dread'?dreadFixture:castReview?castFixture:fixture});state=game.snapshot();epoch=performance.now();seedField.textContent='Run '+demoSeed;compositor.render(state,{showPassengers:inspectMode,modular:matrixMode,playable:demoMode,atmosphere:demoMode||shadowMode});status.value=floorLabel(state.displayFloor)+' / READY';readout.value=overlayText(state);result.hidden=true;result.textContent='';close.disabled=true;reopen.disabled=true;depart.disabled=true;turn.disabled=true;purge.disabled=true;selection.textContent='No passenger selected';passengerControls.hidden=true;passengerKey='';}
  function update(t){state=game.advanceTo(Math.max(state.now,Math.floor(t-epoch)));const events=game.drainEvents();sound.update(state,events);compositor.render(state,{showPassengers:inspectMode,modular:matrixMode,playable:demoMode,atmosphere:demoMode||shadowMode});status.value=state.phase.toUpperCase()+' · '+(state.displayFloor===0?'G':'B'+String(state.displayFloor).padStart(2,'0'));readout.value=overlayText(state);close.disabled=!['encounter','reopening'].includes(state.phase);reopen.disabled=depart.disabled=state.phase!=='sealed';
  if(inspectMode){turn.disabled=trialMode?!state.canTurn:state.phase!=='descent'||state.inspectionRemainingMs<=0;purge.disabled=turn.disabled||state.cameraAngle<160||!state.selected||state.purgeConfirmed;selection.textContent=state.selected?(state.purgeConfirmed?'Purge queued for next landing':'Passenger selected · confirm purge'):'No passenger selected';}
  if(demoMode){
@@ -102,9 +106,9 @@ async function initialize(){
  function requestClose(){if(!running)return;game.input({type:'close'},Math.max(state.now,Math.floor(performance.now()-epoch)));state=game.snapshot();}
  function action(type,id){if(!running)return;game.input({type,id},Math.max(state.now,Math.floor(performance.now()-epoch)));state=game.snapshot();}
  reopen.onclick=()=>action('reopen');depart.onclick=()=>action('depart');turn.onclick=()=>action('turn');purge.onclick=()=>action('confirm-purge');
- const wheel=installVoiceWheel(canvas,{enabled:()=>extendedMode&&running,protectedHit:e=>state.cameraAngle>=160||compositor.closeHit(e.clientX,e.clientY),volume:()=>Number(vol.value)});
+ const wheel=installVoiceWheel(canvas,{enabled:()=>extendedMode&&running,protectedHit:e=>state.cameraAngle>=160||!!compositor.panelHit(e.clientX,e.clientY),volume:()=>Number(vol.value)});
  if(extendedMode)canvas.style.touchAction='none';
- start.onclick=begin;canvas.addEventListener('pointerup',e=>{if(wheel.consume(e)||e.button!==0)return;if(inspectMode&&state.cameraAngle>=160){const id=compositor.hitPassenger(e.clientX,e.clientY);if(id)action('select',id);}else if(state.cameraAngle<1&&compositor.closeHit(e.clientX,e.clientY))requestClose();});close.onclick=requestClose;document.querySelector('#reset').onclick=()=>{cancelAnimationFrame(raf);if(running){reset();raf=requestAnimationFrame(frame);}else reset();};newRun.onclick=()=>{demoSeed=newSeed();cancelAnimationFrame(raf);reset();if(running)raf=requestAnimationFrame(frame);};vol.oninput=()=>{sound.setVolume(vol.value);if(Number(vol.value)===0)globalThis.speechSynthesis?.cancel();};window.addEventListener('keydown',e=>{if(e.repeat)return;if(e.key.toLowerCase()==='e')requestClose();if(holdMode&&e.key.toLowerCase()==='r')action('reopen');if(holdMode&&e.key.toLowerCase()==='d')action('depart');if(inspectMode&&e.key.toLowerCase()==='q')action('turn');});reset();
+ start.onclick=begin;canvas.addEventListener('pointerup',e=>{if(wheel.consume(e)||e.button!==0)return;if(inspectMode&&state.cameraAngle>=160){const id=compositor.hitPassenger(e.clientX,e.clientY);if(id)action('select',id);}else if(state.cameraAngle<1){const hit=compositor.panelHit(e.clientX,e.clientY);if(hit==='close')requestClose();else if(hit==='reopen'&&holdMode)action('reopen');}});close.onclick=requestClose;document.querySelector('#reset').onclick=()=>{cancelAnimationFrame(raf);if(running){reset();raf=requestAnimationFrame(frame);}else reset();};newRun.onclick=()=>{demoSeed=newSeed();cancelAnimationFrame(raf);reset();if(running)raf=requestAnimationFrame(frame);};vol.oninput=()=>{sound.setVolume(vol.value);if(Number(vol.value)===0)globalThis.speechSynthesis?.cancel();};window.addEventListener('keydown',e=>{if(e.repeat)return;if(e.key.toLowerCase()==='e')requestClose();if(holdMode&&e.key.toLowerCase()==='r')action('reopen');if(holdMode&&e.key.toLowerCase()==='d')action('depart');if(inspectMode&&e.key.toLowerCase()==='q')action('turn');});reset();
  if(crowdPreview){
   const size=Number(new URLSearchParams(location.search).get('count'))===20?20:15;
   state={...state,crowdMode:true,urgentInspection:true,cabinPower:1,inspectionBeat:'reveal',cameraAngle:180,cabin:Array.from({length:size},(_,slot)=>({id:'preview-'+slot,slot,appearance:CROWD_ROLES[slot%CROWD_ROLES.length],variant:0,mutationMask:slot===size-2?2:0,clue:slot===size-2?'eyes':null}))};
@@ -115,6 +119,12 @@ async function initialize(){
   const count=Math.max(0,Math.min(20,Number(new URLSearchParams(location.search).get('count'))||0));
   state={...state,now:Number(new URLSearchParams(location.search).get('time'))||0,extendedWorld:true,crowdMode:true,cabinPower:1,cameraAngle:0,phase:'encounter',doorProgress:1,cabin:Array.from({length:count},(_,slot)=>({id:'mirror-'+slot,slot,appearance:CROWD_ROLES[slot%CROWD_ROLES.length],variant:0,mutationMask:slot===count-1?2048:0,clue:slot===count-1?'eyes':null,...(anomaly&&slot===count-1?{mirrorMutationMask:2048|128}:{})}))};
   compositor.render(state,{showPassengers:true,modular:true,playable:true,atmosphere:true});status.value='MIRROR REVIEW · '+count;start.disabled=true;
+ }
+ if(floorPreview){
+  const elapsedMs=Math.max(0,Math.min(7000,Number(new URLSearchParams(location.search).get('time'))||0));
+  const travel=transitView({seed:1,fromFloor:50,toFloor:42,elapsedMs,durationMs:7000,extended:true});
+  state={...state,now:elapsedMs,extendedWorld:true,phase:'descent',doorProgress:0,travel,displayFloor:travel.displayFloor,departurePending:false};
+  compositor.render(state,{modular:true,playable:true,atmosphere:true});status.value='FLOOR TICK REVIEW · '+travel.displayFloor;readout.value=overlayText(state);start.disabled=true;
  }
  if(lanePreview){
   const encounter=supernaturalEncounter(1,4),sealed=new URLSearchParams(location.search).get('sealed')==='1';
@@ -157,7 +167,7 @@ async function initialize(){
   compositor.render(state,{modular:true,playable:true,atmosphere:true});status.value='HOSTILE RECIPE REVIEW · '+n;start.disabled=true;
  }
  // Internal inspection only: allows browser smoke tests to inspect event delivery without modifying simulation.
- if(!crowdPreview&&!recipePreview&&!facePreview&&!entityPreview&&!mirrorPreview&&!behaviorPreview&&!lanePreview)start.disabled=false;
+ if(!crowdPreview&&!recipePreview&&!facePreview&&!entityPreview&&!mirrorPreview&&!behaviorPreview&&!lanePreview&&!floorPreview)start.disabled=false;
  globalThis.__eeReview=()=>({state, sound:sound.inspect(),art:compositor.inspect()});
  window.addEventListener('pagehide',()=>{running=false;cancelAnimationFrame(raf);sound.dispose();wheel.dispose();},{once:true});
 }

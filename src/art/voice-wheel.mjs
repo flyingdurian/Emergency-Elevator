@@ -1,8 +1,8 @@
 // Optional player expression only. No speed, truth or rescue-score effects.
-export const VOICE_LINES=Object.freeze(['Come on, get inside!','Quick! It’s coming!','Run! Run!','Hurry, please!','This way!','I’m sorry. I’m so sorry.']);
+export const VOICE_LINES=Object.freeze(['Come on, get inside!','Quick! It’s coming!','Run! Run!','Hurry, please!','This way!','I’m sorry. I can’t let you in.']);
 export function installVoiceWheel(canvas,{enabled,protectedHit,volume}){
  const menu=document.createElement('div');menu.id='voice-wheel';menu.hidden=true;menu.setAttribute('role','group');menu.setAttribute('aria-label','Player dialogue');
- Object.assign(menu.style,{position:'fixed',zIndex:'10',left:'50%',top:'50%',transform:'translate(-50%,-50%)',width:'min(92vw,390px)',aspectRatio:'1',borderRadius:'50%',background:'radial-gradient(circle,#151817ee,#1b1b16e8 65%,#3e4036de)',border:'1px solid #797569',boxShadow:'0 5px 24px #000a',touchAction:'none'});
+ Object.assign(menu.style,{position:'fixed',zIndex:'10',left:'50%',top:'50%',transform:'translate(-50%,-50%)',width:'min(86vw,286px)',aspectRatio:'1',borderRadius:'50%',background:'radial-gradient(circle,#15181765,#1b1b1670 65%,#3e403655)',border:'1px solid #797569',boxShadow:'0 5px 24px #000a',touchAction:'none'});
  const label=document.createElement('button');label.textContent='CALL OUT / CANCEL';label.setAttribute('aria-label','Cancel dialogue');Object.assign(label.style,{position:'absolute',left:'50%',top:'50%',transform:'translate(-50%,-50%)',font:'11px monospace',color:'#d9c59c',width:'27%',padding:'3px'});menu.append(label);
  const caption=document.createElement('output');caption.id='voice-caption';caption.setAttribute('aria-live','polite');Object.assign(caption.style,{position:'fixed',zIndex:'11',left:'50%',bottom:'16%',transform:'translateX(-50%)',background:'#101310e8',padding:'8px 14px',color:'#e0d4bd',pointerEvents:'none'});caption.hidden=true;
  let timer=null,captionTimer=null,press=null,consumed=null,open=false,disposed=false,last=-Infinity;
@@ -11,9 +11,9 @@ export function installVoiceWheel(canvas,{enabled,protectedHit,volume}){
   // Provisional local browser voice; captions remain available without a voice.
   if(globalThis.speechSynthesis&&globalThis.SpeechSynthesisUtterance&&volume()>0){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(line);u.lang='en-CA';u.rate=1.13;u.volume=Math.min(1,volume());speechSynthesis.speak(u);}catch{}}
  }
- for(let i=0;i<VOICE_LINES.length;i++){const b=document.createElement('button'),a=(i/VOICE_LINES.length-.25)*Math.PI*2;b.textContent=VOICE_LINES[i];b.dataset.voice=String(i);Object.assign(b.style,{position:'absolute',left:50+32*Math.cos(a)+'%',top:50+32*Math.sin(a)+'%',transform:'translate(-50%,-50%)',width:'31%',minHeight:'48px',padding:'4px',fontSize:'12px',touchAction:'manipulation'});b.onclick=()=>say(VOICE_LINES[i]);menu.append(b);}
+ for(let i=0;i<VOICE_LINES.length;i++){const b=document.createElement('button'),a=(i/VOICE_LINES.length-.25)*Math.PI*2;b.textContent=VOICE_LINES[i];b.dataset.voice=String(i);Object.assign(b.style,{position:'absolute',left:50+32*Math.cos(a)+'%',top:50+32*Math.sin(a)+'%',transform:'translate(-50%,-50%)',width:'31%',minHeight:'44px',padding:'3px',fontSize:'10px',background:'#161a1888',borderColor:'#8b877688',touchAction:'manipulation'});b.onclick=()=>say(VOICE_LINES[i]);menu.append(b);}
  label.onclick=hide;document.body.append(menu,caption);
- function show(){if(!disposed&&enabled()){menu.hidden=false;open=true;}}
+ function show(){if(!disposed&&enabled()){const r=canvas.getBoundingClientRect();menu.style.left=(r.left+r.width*.5)+'px';menu.style.top=(r.top+r.height*.5)+'px';menu.hidden=false;open=true;}}
  const cancel=()=>{clearTimeout(timer);timer=null;press=null;};
  function down(e){if(!enabled()||protectedHit(e)||![0,2].includes(e.button))return;cancel();consumed=null;press={id:e.pointerId,x:e.clientX,y:e.clientY};try{canvas.setPointerCapture(e.pointerId)}catch{}timer=setTimeout(()=>{if(press){consumed=press.id;show();}},420);}
  function move(e){if(press&&e.pointerId===press.id&&!open&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>18)cancel();}
