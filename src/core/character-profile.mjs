@@ -1,0 +1,34 @@
+// Seeded character presentation. State contains no hidden truth until a visible cue fires.
+import {floorSeed} from './transit.mjs';
+export const ROLES=Object.freeze(['doctor','nurse','patient','orderly','security','janitor','visitor','administrator']);
+export const APPROACH_MORPHS=Object.freeze(['face-warp','neck-turn','finger-contortion','eye-enlargement','mouth-distortion','backward-gait','crawl','sudden-rush','dark-emergence']);
+const pick=(a,r)=>a[Math.min(a.length-1,Math.floor(r*a.length))];
+export function characterProfile(seed,stage,index,nature,clue=null){
+ const roll=salt=>floorSeed(seed,stage,salt+index*997);
+ const appearance=pick(ROLES,roll(201));
+ const variant=Math.floor(roll(202)*8);
+ // Truth and identity are independent; roles must never identify threats.
+ const speed=.95+roll(203)*.60;
+ const hostile=nature==='hostile';
+ const morph=hostile?pick(APPROACH_MORPHS,roll(204)):null;
+ const tellLeadMs=hostile?1250+Math.floor(roll(205)*651):0;
+ const cadence=1.35+roll(206)*.30;
+ const phase=roll(207);
+ const inspection=nature==='mimic'?{clue,mode:pick(['persistent','brief','brownout','subtle'],roll(208)),offsetMs:Math.floor(roll(209)*500)}:null;
+ return {appearance,variant,speed,morph,tellLeadMs,cadence,phase,inspection};
+}
+export function approachPresentation(r,remainingMs,elapsedMs){
+ const p=r.profile,remaining=Math.max(0,remainingMs),distance=Math.max(0,r.speed*remaining/1000);
+ const active=Boolean(p?.morph&&remaining<=p.tellLeadMs);
+ const cue=active?p.morph:null;
+ // Frames are independent of actual rendering frame rate. No animation asset is implied.
+ const cycle=((Math.max(0,elapsedMs)/1000*(p?.cadence??1.5)+(p?.phase??0))%1+1)%1;
+ return {distance,gait:active&&['backward-gait','crawl','sudden-rush'].includes(cue)?cue:'walk',frame:Math.floor(cycle*8),cue,cueProgress:active?1-remaining/p.tellLeadMs:0};
+}
+export function inspectionPresentation(profile,revealed,elapsedMs,brownout){
+ const i=profile?.inspection;if(!revealed||!i)return null;
+ const t=Math.max(0,elapsedMs-i.offsetMs);
+ // Rare flashes repeat; a quiet landing cannot make a mimic permanently impossible to detect.
+ const visible=i.mode==='persistent'||i.mode==='subtle'||(i.mode==='brownout'&&brownout==='red')||t%1500<380;
+ return visible?{cue:i.clue,mode:i.mode}:null;
+}

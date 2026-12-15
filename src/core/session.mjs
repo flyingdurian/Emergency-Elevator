@@ -1,4 +1,5 @@
 import {routeFloor,floorAppearance,transitView} from './transit.mjs';
+import {characterProfile,approachPresentation,inspectionPresentation} from './character-profile.mjs';
 
 function rng(seed) {
   let n=seed>>>0;
@@ -10,21 +11,22 @@ export function generateEncounter(seed,stage) {
   const pick=a=>a[Math.floor(r()*a.length)];
   const int=(a,b)=>a+Math.floor(r()*(b-a+1));
   const tier=Math.floor((stage-1)/10);
-  const roles=["doctor","nurse","patient","orderly","security"];
   const traits=["eyes","badge","neck","hands","breathing"];
   const count=stage===1?2:int(1,3);
   const hostile=stage===1||r()<Math.min(.72,.42+tier*.035);
   const runners=[];
-  let crossing=int(1550,2250);
+  let crossing=int(2700,3300);
   for(let i=0;i<count;i++){
     const nature=hostile&&i===count-1&&count>1?"hostile":
       stage>1&&r()<Math.min(.45,.12+tier*.035)?"mimic":"human";
-    const speed=int(280,520)/100;
-    runners.push({id:`S${stage}-${i}`,nature,appearance:pick(roles),variant:int(0,7),
-      clue:nature==="mimic"?pick(traits):null,
+    const clue=nature==="mimic"?pick(traits):null;
+    const profile=characterProfile(seed,stage,i,nature,clue);
+    const {speed,appearance,variant}=profile;
+    runners.push({id:`S${stage}-${i}`,nature,appearance,variant,profile,
+      clue,
       benign:nature==="human"&&r()<.28?pick(["limp","tremor","torn-badge"]):null,
       speed,lane:int(-2,2)*.34, crossingMs:crossing,spawnDistance:speed*crossing/1000});
-    crossing+=int(Math.max(650,1050-tier*45),1550);
+    crossing+=int(Math.max(650,1050-tier*45),1450);
   }
   return {runners, brownout:r()<.30};
 }
@@ -147,8 +149,8 @@ export function createSession(options={}) {
       cameraAngle:angle(),inspectionRemainingMs:phase==="descent"?Math.max(0,arrival-returnMs-now):0,
       arrivalRemainingMs:phase==="descent"?Math.max(0,arrival-now):0,selected,
       brownout:phase==="descent"&&encounter.brownout&&now>=revealAt&&now<revealAt+800?(now<revealAt+400?"blackout":"red"):null,
-      runners:["encounter","closing"].includes(phase)?encounter.runners.slice(cursor).map(r=>({id:r.id,appearance:r.appearance,variant:r.variant,lane:r.lane,speed:r.speed,distance:Math.max(0,r.speed*(openedAt+r.crossingMs-now)/1000),silhouette:r.nature==="hostile"?"distorted":"normal",benign:r.benign,...(debug?{nature:r.nature,clue:r.clue,crossingAt:openedAt+r.crossingMs}:{})})):[],
-      cabin:cabin.map(o=>({id:o.id,slot:o.slot,appearance:o.appearance,variant:o.variant,benign:o.benign,clue:rear&&o.seenReveal?o.clue:null,...(debug?{nature:o.nature,boardedStage:o.boardedStage}:{})})),
+      runners:["encounter","closing"].includes(phase)?encounter.runners.slice(cursor).map(r=>({id:r.id,appearance:r.appearance,variant:r.variant,lane:r.lane,speed:r.speed,distance:Math.max(0,r.speed*(openedAt+r.crossingMs-now)/1000),silhouette:r.profile?(approachPresentation(r,openedAt+r.crossingMs-now,now-openedAt).cue?"distorted":"normal"):(r.nature==="hostile"?"distorted":"normal"),motion:approachPresentation(r,openedAt+r.crossingMs-now,now-openedAt),benign:r.benign,...(debug?{nature:r.nature,clue:r.clue,crossingAt:openedAt+r.crossingMs}:{})})):[],
+      cabin:cabin.map(o=>({id:o.id,slot:o.slot,appearance:o.appearance,variant:o.variant,benign:o.benign,clue:rear&&o.seenReveal?(o.profile?inspectionPresentation(o.profile,true,now-(revealAt??now),encounter.brownout&&now>=revealAt+400&&now<revealAt+800?"red":null)?.cue??null:o.clue):null,...(debug?{nature:o.nature,boardedStage:o.boardedStage}:{})})),
       stats:{...stats},capacity};
   }
   function drainEvents(){const out=events;events=[];return out;}
