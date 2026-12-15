@@ -1,0 +1,51 @@
+import {test,expect} from '@playwright/test';
+import {mkdir,writeFile} from 'node:fs/promises';
+
+async function captureWhen(page,predicate,name){
+ const shot=await page.evaluate(({predicate})=>new Promise((resolve,reject)=>{
+  const check=Function('s','return ('+predicate+')(s)');
+  const begin=performance.now();
+  function frame(){
+   const state=window.__eeReview?.().state;
+   if(state&&check(state)){const canvas=document.querySelector('#view');resolve({data:canvas.toDataURL('image/png'),floor:state.displayFloor,phase:state.phase});return;}
+   if(performance.now()-begin>9500){reject(Error('Capture condition timed out'));return;}
+   requestAnimationFrame(frame);
+  }
+  frame();
+ }),{predicate});
+ await writeFile('review-captures/'+name+'.png',Buffer.from(shot.data.split(',')[1],'base64'));
+ return shot;
+}
+for(const [name,viewport] of Object.entries({desktop:{width:1440,height:900},phone:{width:390,height:844}})){
+ test(name+' photographic exterior and mechanical audio',async({browser})=>{
+  const page=await browser.newPage({viewport,deviceScaleFactor:1,hasTouch:name==='phone'});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+  await page.goto('http://127.0.0.1:4173/',{waitUntil:'networkidle'});
+  await expect(page.locator('#status')).toHaveText('B09 / READY');
+  await mkdir('review-captures',{recursive:true});
+  await page.getByRole('button',{name:'Start / enable sound'}).click();
+  await expect(page.locator('#status')).toHaveText('ENCOUNTER · B09');
+  await captureWhen(page,'s=>s.phase==="encounter"&&s.doorProgress===1',name+'-open');
+  await page.screenshot({path:'review-captures/'+name+'-layout.png'});
+  if(name==='desktop'){
+   const b=await page.locator('#view').boundingBox();
+   await page.mouse.click(b.x+b.width*(1540/1672),b.y+b.height*(608/941));
+  }else await page.getByRole('button',{name:'Close doors / E'}).click();
+  await expect(page.locator('#status')).toContainText('DESCENT');
+  await captureWhen(page,'s=>s.phase==="descent"&&s.travel.progress<.20',name+'-latched');
+  // Capture at the middle of a gap, then the near-glass figure on the next passing floor.
+  await captureWhen(page,'s=>s.phase==="descent"&&s.travel.position<8.52&&s.travel.position>8.35',name+'-shaft');
+  await captureWhen(page,'s=>s.phase==="descent"&&s.travel.portals.some(p=>p.floor===7&&p.sighting&&Math.abs(p.offsetY)<.11)',name+'-watcher');
+  await expect(page.locator('#status')).toHaveText('ENCOUNTER · B06',{timeout:10000});
+  await captureWhen(page,'s=>s.phase==="encounter"&&s.floor===6',name+'-maintenance');
+  const sound=await page.evaluate(()=>window.__eeReview().sound);
+  expect(sound.state).toBe('running');expect(sound.counts.opening).toBeGreaterThanOrEqual(2);expect(sound.counts.closing).toBe(1);expect(sound.counts.latch).toBe(1);
+  const peak=await page.evaluate(async()=>{let max=0;for(let i=0;i<20;i++){max=Math.max(max,window.__eeReview().sound.peak);await new Promise(r=>setTimeout(r,30));}return max;});
+  expect(peak).toBeGreaterThan(.00001);expect(peak).toBeLessThanOrEqual(1);
+  await page.locator('#volume').fill('0');await page.waitForTimeout(700);
+  const silent=await page.evaluate(()=>window.__eeReview().sound.peak);expect(silent).toBeLessThan(.001);
+  await expect(page.locator('#error')).toHaveText('');expect(errors).toEqual([]);
+  await writeFile('review-captures/'+name+'-verification.json',JSON.stringify({sound,peak,silent,errors},null,2));
+  await page.close();
+ });
+}

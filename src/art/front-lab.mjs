@@ -5,7 +5,7 @@ const canvas=document.querySelector('#view'),status=document.querySelector('#sta
 try{
  const compositor=await createFrontCompositor(canvas,'/art/',globalThis.__EE_ASSETS??null),sound=createExteriorSound({volume:Number(vol.value)});
  // Empty visual review, not rescue gameplay. Fixed seed ensures a near-glass sighting in first leg.
- const fixture=()=>({runners:[{id:'unrendered-safe-fixture',nature:'human',appearance:'doctor',variant:0,speed:4,lane:0,crossingMs:1000}],brownout:false});
+ const fixture=(_seed,stage)=>({runners:[{id:'unrendered-safe-fixture-'+stage,nature:'human',appearance:'doctor',variant:0,speed:4,lane:0,crossingMs:1000}],brownout:false});
  let game,epoch,state,running=false,raf=0;
  function reset(){game=createSession({seed:100,stages:3,startFloor:9,encounterFactory:fixture});state=game.snapshot();epoch=performance.now();compositor.render(state);status.value='B09 / READY';close.disabled=true;}
  function update(t){state=game.advanceTo(Math.max(state.now,Math.floor(t-epoch)));const events=game.drainEvents();sound.update(state,events);compositor.render(state);status.value=state.phase.toUpperCase()+' · '+(state.displayFloor===0?'G':'B'+String(state.displayFloor).padStart(2,'0'));close.disabled=state.phase!=='encounter';}

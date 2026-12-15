@@ -1,4 +1,4 @@
-name: Internal environment verification
+name: Internal photographic environment verification
 on:
   push:
     branches:
@@ -9,7 +9,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -20,12 +20,18 @@ jobs:
       - run: npm install
       - run: npm test
       - run: npm run build
-      - run: npx playwright install --with-deps chromium
+      - name: Locate installed Chrome
+        shell: bash
+        run: |
+          chrome="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || true)"
+          test -n "$chrome"
+          "$chrome" --version
+          echo "EE_CHROME=$chrome" >> "$GITHUB_ENV"
       - run: npm run test:browser
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: environment-review-captures
+          name: photographic-exterior-review
           path: review-captures/
           if-no-files-found: ignore
           retention-days: 7
