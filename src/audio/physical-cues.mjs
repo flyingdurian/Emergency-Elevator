@@ -1,0 +1,58 @@
+import {spatialCue} from './spatial-cue.mjs';
+// Only public presentation data. No nature, clue, mutation truth or future actor.
+// A civilian-looking mimic sounds like the same civilian until visibly changed.
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const QUIET=new Set(['glide']);
+const STEP_STYLES={heavy:'boot',crawl:'crawl',drag:'drag',stutter:'doll',rush:'shoe',stalk:'shoe'};
+const SOFT=new Set(['patient','schoolgirl','russian-schoolgirl']);
+const BOOTS=new Set(['security','janitor','mechanic','delivery-man','orderly']);
+export function stepMaterial(r){
+ const style=r.motion?.entityStyle;
+ if(r.appearance?.startsWith('entity-')&&style)return QUIET.has(style)?null:STEP_STYLES[style]??'shoe';
+ return SOFT.has(r.appearance)?'soft':BOOTS.has(r.appearance)?'boot':'shoe';
+}
+export function corridorAcoustics(s,r){
+ const distance=Math.max(0,r.distance??0),door=clamp(s.doorProgress??0),lane=clamp(r.motion?.projectionLane??r.lane??0,-2,2);
+ const azimuth=Math.atan2(lane*1.8,1.8+distance)*180/Math.PI;
+ const q=spatialCue(azimuth,s.cameraAngle??0);
+ const openness=.16+.84*door;
+ return {pan:q.pan,gain:q.gain*openness/(1+distance*.63),cutoff:(580+5300*door)/(1+.16*distance)*(q.rear?.64:1),rear:q.rear};
+}
+export function createPhysicalCues(){
+ let key=null,lastTime=-Infinity,actors=new Map(),entrance=null;
+ function reset(){key=null;lastTime=-Infinity;actors.clear();entrance=null;}
+ function update(s){
+  const current=[s.seed,s.stage,s.floor].join(':'),dt=s.now-lastTime,out=[];
+  if(current!==key||dt<0||dt>500){actors.clear();entrance=null;key=current;}
+  lastTime=s.now;
+  if(!s.extendedWorld||s.travel||!['opening','encounter','closing','sealed','reopening'].includes(s.phase)){actors.clear();entrance=null;return out;}
+  const opening=s.exterior?.entrance;
+  if(opening&&opening.progress>0&&opening.progress<1&&entrance!==opening.kind){
+   entrance=opening.kind;const material=opening.kind==='side'?'hinge':opening.kind==='hatch'?'hatch':'grate';
+   out.push({kind:'entrance',material,variant:0,...corridorAcoustics(s,{distance:1,lane:opening.kind==='side'?-1:.35})});
+  }
+  const live=new Set();
+  for(const r of s.runners??[]){
+   if(r.waiting||r.contact||r.retreating||!r.motion)continue;
+   live.add(r.id);const frame=r.motion.frame??0,half=frame<4?0:1,old=actors.get(r.id),material=stepMaterial(r);
+   const ingress=r.motion.entry,age=r.motion.ingressAgeMs??0;
+   const air=ingress==='environment-hatch'&&age<900||ingress==='environment-grate'&&age<850||ingress==='ceiling-crawl'&&age<900;
+   const d=Math.max(0,r.distance??0),lane=r.motion.projectionLane??r.lane??0;
+   const current={half,d,lane,age,index:old?.index??0,air,lastStep:old?.lastStep??-Infinity};
+   if(old&&dt>0&&dt<=500){
+    const moved=Math.hypot(old.d-d,(old.lane-lane)*.7);
+    if(old.air&&!air){out.push({kind:'landing',material:ingress==='environment-grate'?'grate':'boot',variant:current.index%3,...corridorAcoustics(s,r)});current.lastStep=s.now;}
+    else if(!air&&material&&half!==old.half&&moved>.012&&s.now-old.lastStep>=90){
+     current.index++;current.lastStep=s.now;
+     const a=corridorAcoustics(s,r),hall=s.exterior?.hallId??'';
+     out.push({kind:'step',material,variant:current.index%3,...a,gain:a.gain*(hall==='school'||hall==='library'?.78:1)});
+    }
+   }
+   actors.set(r.id,current);
+  }
+  for(const id of actors.keys())if(!live.has(id))actors.delete(id);
+  // Limit simultaneous transients to the closest/strongest events.
+  return out.sort((a,b)=>b.gain-a.gain).slice(0,4);
+ }
+ return {update,reset};
+}

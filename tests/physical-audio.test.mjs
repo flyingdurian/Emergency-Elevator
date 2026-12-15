@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import {FOLEY,SAMPLE_RATE,makeFoley,waveBytes} from '../src/audio/foley-bank.mjs';
+import {createPhysicalCues,stepMaterial,corridorAcoustics} from '../src/audio/physical-cues.mjs';
+for(const name of Object.keys(FOLEY)){
+ const a=makeFoley(name,0),b=makeFoley(name,1);assert.equal(a.length,Math.round(FOLEY[name].duration*SAMPLE_RATE));assert.deepEqual(a,makeFoley(name,0));assert.notDeepEqual(a,b);assert(a.every(Number.isFinite));
+ assert(Math.max(...a.map(Math.abs))<=.91);assert(Math.max(...a.map(Math.abs))>.3);assert.equal(a[0],0);
+ const w=waveBytes(a),v=new DataView(w.buffer);assert.equal(String.fromCharCode(...w.slice(0,4)),'RIFF');assert.equal(v.getUint32(4,true),w.length-8);assert.equal(v.getUint32(24,true),SAMPLE_RATE);assert.equal(v.getUint32(40,true),a.length*2);
+}
+const actor={id:'a',appearance:'doctor',distance:3,lane:.65,motion:{frame:0}},state={seed:1,stage:1,floor:1,extendedWorld:true,phase:'encounter',doorProgress:1,cameraAngle:0,exterior:{hallId:'patient-ward'},now:0,runners:[actor]};
+const tracker=createPhysicalCues();assert.deepEqual(tracker.update(state),[]);
+const step={...state,now:200,runners:[{...actor,distance:2.7,motion:{frame:4}}]};
+const first=tracker.update(step);assert.equal(first.length,1);assert.equal(first[0].kind,'step');assert(first[0].pan>0);assert.deepEqual(tracker.update(step),[]);
+assert.deepEqual(tracker.update({...step,now:400,runners:[{...actor,distance:2.7,motion:{frame:0}}]}),[]); // animation in place
+assert.deepEqual(tracker.update({...step,now:1400}),[]); // no burst after paused tab
+assert.equal(stepMaterial({...actor,nature:'mimic',clue:'eyes'}),stepMaterial({...actor,nature:'human'}));
+assert.equal(stepMaterial({...actor,appearance:'entity-apparition',motion:{entityStyle:'glide'}}),null);
+const open=corridorAcoustics(state,actor),closed=corridorAcoustics({...state,doorProgress:0},actor),rear=corridorAcoustics({...state,cameraAngle:180},actor);
+assert(open.gain>closed.gain&&open.cutoff>closed.cutoff);assert(rear.pan<0&&rear.gain<open.gain&&rear.cutoff<open.cutoff);
+const hatch=createPhysicalCues(),air={...actor,appearance:'entity-crawler',motion:{entry:'environment-hatch',ingressAgeMs:800,frame:0,entityStyle:'crawl'}};
+hatch.update({...state,runners:[air],exterior:{entrance:{kind:'hatch',progress:.3}}});
+const landing=hatch.update({...state,now:120,runners:[{...air,distance:2.9,motion:{...air.motion,ingressAgeMs:920,frame:4}}]});
+assert.equal(landing.length,1);assert.equal(landing[0].kind,'landing');
+console.log('Original PCM Foley WAV format, deterministic variants, grounded motion, no hidden truth cue, occlusion, camera-relative sound and landing passed.');

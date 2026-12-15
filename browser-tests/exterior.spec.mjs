@@ -240,7 +240,7 @@ for(const [name,viewport] of Object.entries({desktop:{width:1440,height:900},pho
   await captureWhen(page,'s=>s.phase==="encounter"&&s.floor===6',name+'-maintenance');
   await expect(page.locator('#floor-readout')).toHaveText('B06 · STOPPED');
   const sound=await page.evaluate(()=>window.__eeReview().sound);
-  expect(sound.state).toBe('running');expect(sound.counts.opening).toBeGreaterThanOrEqual(2);expect(sound.counts.closing).toBe(1);expect(sound.counts.latch).toBe(1);expect(sound.counts.arrival).toBe(1);expect(sound.counts.announcement).toBe(1);expect(sound.counts["motor-start"]).toBe(1);expect(sound.counts["motor-stop"]).toBe(1);expect(sound.voiceReady).toBe(true);expect(sound.voiceError).toBeNull();expect(sound.lastAnnouncement).toMatchObject({floor:6,words:["basement","6"]});
+  expect(sound.state).toBe('running');expect(sound.counts.opening).toBeGreaterThanOrEqual(2);expect(sound.counts.closing).toBe(1);expect(sound.counts.latch).toBe(1);expect(sound.counts.arrival).toBe(1);expect(sound.counts.announcement).toBe(1);expect(sound.counts["motor-start"]).toBe(1);expect(sound.counts["motor-stop"]).toBe(1);expect(sound.foleyReady).toBe(true);expect(sound.foleyCached).toBeGreaterThan(0);expect(sound.voiceReady).toBe(true);expect(sound.voiceError).toBeNull();expect(sound.lastAnnouncement).toMatchObject({floor:6,words:["basement","6"]});
   const peak=await page.evaluate(async()=>{let max=0;for(let i=0;i<20;i++){max=Math.max(max,window.__eeReview().sound.peak);await new Promise(r=>setTimeout(r,30));}return max;});
   expect(peak).toBeGreaterThan(.00001);expect(peak).toBeLessThanOrEqual(1);
   await page.locator('#volume').fill('0');await page.waitForTimeout(700);
@@ -351,6 +351,7 @@ test('sealed door impact review: approach, registered vibration, rear-relative s
  await expect.poll(()=>page.evaluate(()=>window.__eeReview().state.departurePending)).toBe(true);
  await expect.poll(()=>page.evaluate(()=>window.__eeReview().sound.counts['impact-punch']??0),{timeout:4000,intervals:[50]}).toBeGreaterThan(0);
  const front=await page.evaluate(()=>window.__eeReview().sound.lastImpact);
+ expect(await page.evaluate(()=>window.__eeReview().sound.counts['foley-punch']??0)).toBeGreaterThan(0);
  expect(front.rear).toBe(false);expect(front.pan).toBeGreaterThan(0);
  await mkdir('review-captures',{recursive:true});
  await expect.poll(()=>page.evaluate(()=>Math.abs(window.__eeReview().art.doorMotion)),{timeout:1800,intervals:[25]}).toBeGreaterThan(.2);
