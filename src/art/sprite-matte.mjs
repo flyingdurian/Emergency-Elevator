@@ -1,7 +1,9 @@
+import {clearKeyPockets,reconstructContour} from './contour.mjs';
 // Repair chroma-key fringe without replacing original line art or filling holes.
 // Work on source pixels, once per atlas load, before anchors and undead variants.
 const excess=(d,i)=>d[i+1]-Math.max(d[i],d[i+2]);
 export function repairSpriteMatte(data,w,h,{solid=true}={}){
+ clearKeyPockets(data,w,h);
  const src=new Uint8ClampedArray(data),n=w*h,bad=new Uint8Array(n);
  for(let p=0;p<n;p++){
   const i=p*4,a=src[i+3],g=excess(src,i);
@@ -45,7 +47,7 @@ export function repairSpriteMatte(data,w,h,{solid=true}={}){
    if(interior)data[i+3]=255;
   }
  }
- return polishSpriteEdge(data,w,h,solid);
+ return reconstructContour(polishSpriteEdge(data,w,h,solid),w,h,{solid});
 }
 // Two-pixel boundary distance, including actual holes. No global blur or tint.
 export function polishSpriteEdge(data,w,h,solid=true){

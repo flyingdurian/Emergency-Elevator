@@ -33,3 +33,11 @@ const {sparkRain}=await import('../src/art/hall-light.mjs');
 assert(Math.abs(hallLight('swinging-light',650).radius-.37*.65)<1e-8);
 const rain=sparkRain(2500);assert(rain.length>100&&rain.length<=640);assert.deepEqual(rain,sparkRain(2500));assert.equal(sparkRain(2500,true).length,0);assert.equal(sparkRain(1000).length,0);assert(rain.every(q=>q.x>0&&q.x<1&&q.y>0&&q.y<1&&q.alpha>=0&&q.alpha<=1));
 console.log('35% narrower illumination and deterministic bounded spark shower passed.');
+
+const {hallLightField}=await import('../src/art/hall-light.mjs');
+const at=(style,t,x,y,reduced=false)=>hallLightField(style,t,reduced,100,100)[Math.floor(y*100)*100+Math.floor(x*100)];
+assert(at('swinging-light',650,.84,.52)>.8);assert(at('swinging-light',1950,.84,.52)<.025);
+assert(at('flicker',100,.5,.52)>.8);assert(at('flicker',1780,.5,.52)<.05);
+assert(at('burnout',1950,.59,.52)<.025);assert(at('burnout',2500,.59,.52)>at('burnout',2500,.16,.52));
+assert(at('burnout',3100,.2,.52)<.025);assert(at('burnout',2500,.2,.52,true)>.1);
+console.log('Scene-wide darkness, swing lane exclusion, real flicker-off, no residual lamp pool, and localized spark light checked.');

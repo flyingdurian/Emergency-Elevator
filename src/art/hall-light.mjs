@@ -3,17 +3,17 @@ const clamp=(x,min=0,max=1)=>Math.max(min,Math.min(max,x));
 const smooth=t=>{t=clamp(t);return t*t*(3-2*t);};
 export function hallLight(style,elapsedMs,reduced=false){
  const t=Math.max(0,elapsedMs),phase=2*Math.PI*t/2600;
- if(style==='swinging-light')return {ambient:.77,center:.5+.34*Math.sin(phase),radius:.2405,power:.92,angle:.13*Math.sin(phase)};
+ if(style==='swinging-light')return {ambient:reduced?.85:.985,center:.5+.34*Math.sin(phase),radius:.2405,power:.92,angle:.13*Math.sin(phase)};
  if(style==='low-light')return {ambient:.38,center:.52,radius:.36,power:.6,angle:0};
  if(style==='flicker'){
   const beat=t%2800,dip=smooth((beat-1600)/160)*(1-smooth((beat-1830)/260));
-  const power=1-(reduced?.38:.84)*dip;
-  return {ambient:.16+(1-power)*.76,center:.5,radius:.37,power,angle:0};
+  const power=1-(reduced?.38:.98)*dip;
+  return {ambient:reduced?.85:.985,center:.5,radius:.37,power,angle:0};
  }
  if(style==='burnout'){
   const spark=reduced||t<1950?0:smooth((t%3200-1950)/400)*(1-smooth((t%3200-2870)/330));
-  const power=1-(reduced?.68:.95)*smooth((t-650)/1300);
-  return {ambient:Math.min(reduced?.69:.94,.15+(1-power)*.82),center:.5+.09*spark,radius:.24,power,angle:0,spark};
+  const power=1-(reduced?.68:1)*smooth((t-650)/1300);
+  return {ambient:reduced?.85:.985,center:.5,radius:.24,power,angle:0,spark};
  }
  return {ambient:0,center:.5,radius:.5,power:1,angle:0};
 }
@@ -45,15 +45,44 @@ export function drawHallFixture(ctx,layers,aperture,portalY,light,grade){
  if(light.spark){ctx.filter='none';const cx=sx+sw*.82,cy=sy+sh*.52,glow=ctx.createRadialGradient(cx,cy,0,cx,cy,22);glow.addColorStop(0,'rgba(218,220,202,'+(.48*light.spark)+')');glow.addColorStop(1,'rgba(218,220,202,0)');ctx.fillStyle=glow;ctx.fillRect(cx-22,cy-22,44,44);}
  ctx.restore();
 }
+// A shared scene light field applied AFTER all hall art, haze and actors.
+// No actor-following light, no fixed recognition spotlight during burnout.
+const FIELD_W=128,FIELD_H=126;
+export function hallLightField(style,elapsedMs,reduced=false,w=FIELD_W,h=FIELD_H){
+ const l=hallLight(style,elapsedMs,reduced),field=new Float32Array(w*h);
+ field.fill(1-l.ambient);
+ if(!l.ambient)return field;
+ function pool(cx,cy,rx,ry,power){
+  if(power<=0)return;
+  const minX=Math.max(0,Math.floor((cx-rx)*w)),maxX=Math.min(w-1,Math.ceil((cx+rx)*w)),minY=Math.max(0,Math.floor((cy-ry)*h)),maxY=Math.min(h-1,Math.ceil((cy+ry)*h));
+  for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){
+   const d=Math.hypot(((x+.5)/w-cx)/rx,((y+.5)/h-cy)/ry);
+   if(d>=1)continue;
+   const i=y*w+x,light=power*(1-smooth(d));
+   field[i]=1-(1-field[i])*(1-light);
+  }
+ }
+ if(style==='low-light'){pool(l.center,.54,l.radius,.75,l.power);return field;}
+ // Once the tube is dead, its illumination is exactly zero.
+ pool(l.center,.52,l.radius,.72,l.power);
+ if(style==='burnout'&&!reduced){
+  const particles=sparkRain(elapsedMs);
+  // Light originates at individual falling embers, not the actor's coordinates.
+  // Small overlapping pools create brief uneven glimpses across head, torso and legs.
+  for(const q of particles)pool(q.x,q.y,.046+.019*q.warm,.068+.018*q.warm,q.alpha*.17);
+  if(l.spark)pool(.59,.15,.085,.10,l.spark*.42);
+ }
+ return field;
+}
+let maskCanvas;
 export function applyHallLight(ctx,aperture,portalY,style,elapsedMs,reduced=false){
- const l=hallLight(style,elapsedMs,reduced);if(!l.ambient)return;
- const [x,,w,h]=aperture,cx=x+w*l.center,cy=portalY+h*.54;
- const grad=ctx.createRadialGradient(cx,cy,w*.07,cx,cy,w*l.radius);
- const loss=1-l.power,spark=l.spark??0;
- grad.addColorStop(0,'rgba(3,7,10,'+Math.max(.06,loss*(reduced?.50:.72)-spark*.46)+')');
- grad.addColorStop(.55,'rgba(3,7,10,'+Math.max(.20,loss*(reduced?.57:.79)-spark*.30)+')');
- grad.addColorStop(1,'rgba(3,7,10,'+l.ambient+')');
- ctx.save();ctx.filter='none';ctx.fillStyle=grad;ctx.fillRect(x,portalY,w,h);ctx.restore();
+ if(!hallLight(style,elapsedMs,reduced).ambient)return;
+ const [x,,w,h]=aperture,field=hallLightField(style,elapsedMs,reduced);
+ if(!maskCanvas){maskCanvas=document.createElement('canvas');maskCanvas.width=FIELD_W;maskCanvas.height=FIELD_H;}
+ const g=maskCanvas.getContext('2d'),im=g.createImageData(FIELD_W,FIELD_H);
+ for(let i=0;i<field.length;i++){im.data[4*i]=1;im.data[4*i+1]=3;im.data[4*i+2]=4;im.data[4*i+3]=Math.round(255*(1-field[i]));}
+ g.putImageData(im,0,0);
+ ctx.save();ctx.filter='none';ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(maskCanvas,x,portalY,w,h);ctx.restore();
 }
 
 const rand=i=>{let x=Math.imul(i+1,0x45d9f3b);x=Math.imul(x^(x>>>16),0x45d9f3b);return ((x^(x>>>16))>>>0)/4294967296;};

@@ -1,3 +1,4 @@
+import {reconstructContour} from './contour.mjs';
 import {drawContactDeform} from './contact-deform.mjs';
 import {animateChorusFaces} from './chorus-faces.mjs';
 import {drawMutationLayer,neckLift,moduleProgress} from './mutation-art.mjs';
@@ -19,7 +20,7 @@ export function composeCharacter(ctx,atlas,frame,rect,{parts=null,mask=0,progres
  else{
   scratch??=document.createElement('canvas');
   if(scratch.width!==W||scratch.height!==H){scratch.width=W;scratch.height=H;}
-  const g=scratch.getContext('2d');g.clearRect(0,0,W,H);g.globalAlpha=1;g.filter='none';
+  const g=scratch.getContext('2d');g.clearRect(0,0,W,H);g.globalAlpha=1;g.filter='none';g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
   const r={x:cw,y:ch*.5,w:cw,h:ch};
   const behind=drawMutationLayer(g,atlas,frame,r,mask,p,parts,'behind',0,pose,contactPose);
   const sx=(frame%atlas.columns)*cw,sy=Math.floor(frame/atlas.columns)*ch;
@@ -95,6 +96,7 @@ export function composeCharacter(ctx,atlas,frame,rect,{parts=null,mask=0,progres
    const part=parts['blood-streaks'];g.save();g.globalCompositeOperation='source-atop';g.globalAlpha=.86*p;
    g.drawImage(part.image,r.x+a.head.x-a.head.w*.65,r.y+a.top+a.h*.20,a.head.w*1.5,a.h*.32);g.restore();behind.push('blood-stain');
   }
+  if(mask){const pixels=g.getImageData(0,0,W,H);reconstructContour(pixels.data,W,H,{solid:!/^entity-(apparition|plague|shadow|shadow-bare|tongue)$/.test(atlas.role)});g.putImageData(pixels,0,0);}
   if(d<1){
    g.save();g.globalCompositeOperation='source-atop';
    if(visibility?.enhanced){

@@ -39,3 +39,11 @@ const e=polishSpriteEdge(weak.slice(),9,9);
 assert(e[(1*9+1)*4+1]<=82);assert(e[(1*9+1)*4+3]<255);assert.equal(e[(4*9+4)*4+1],91);assert.equal(e[(4*9+4)*4+3],255);assert.equal(e[3],0);
 assert.equal(polishSpriteEdge(weak.slice(),9,9,false)[(1*9+1)*4+3],255);
 console.log('Weak opaque fringe removal and local-only antialiasing; solid interiors and spectral alpha preserved.');
+
+import {clearKeyPockets,reconstructContour} from '../src/art/contour.mjs';
+const gap=new Uint8ClampedArray(13*13*4);
+for(let y=1;y<12;y++)for(let x=1;x<12;x++)gap.set([45,52,43,255],(y*13+x)*4);
+for(let y=3;y<10;y++)for(let x=5;x<=7;x++)gap.set([22,170,24,255],(y*13+x)*4);
+clearKeyPockets(gap,13,13);assert.equal(gap[(6*13+6)*4+3],0);assert.equal(gap[(6*13+4)*4+3],255);
+reconstructContour(gap,13,13);assert.equal(gap[(6*13+6)*4+3],0);assert(gap[(6*13+4)*4+3]<255);assert.equal(gap[(6*13+2)*4+3],255);
+console.log('Enclosed key pockets, rounded inner/outer coverage and untouched solid interior checked.');
