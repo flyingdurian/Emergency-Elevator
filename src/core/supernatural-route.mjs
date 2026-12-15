@@ -40,7 +40,7 @@ export function supernaturalEncounter(seed,stage,{schoolgirl=false,additionalCiv
  const shift=Math.floor(floorSeed(seed,stage,0x45af)*4);
  const runners=e.runners.map((source,i)=>{
   const r={...source,lane:APPROACH_LANES[(i+shift)%4]};
-  if(r.nature==='human'){const extra=ADDITIONAL_CIVILIANS.filter(role=>additionalCivilians.includes(role));const slot=({2:0,4:1,6:2,9:3,1:4,7:5})[stage];const appearance=schoolgirl&&stage===5&&i===0?'schoolgirl':i===0&&slot!==undefined&&extra[slot]?extra[slot]:CROWD_ROLES[(CROWD_ROLES.indexOf(r.appearance)+5)%CROWD_ROLES.length];return {...r,appearance,benign:stage===2&&i===0?'blood-stain':r.benign,profile:{...r.profile,appearance}};}
+  if(r.nature==='human'){const extra=ADDITIONAL_CIVILIANS.filter(role=>additionalCivilians.includes(role));const slot=({2:0,4:1,6:2,9:3,1:4,7:5})[stage];const appearance=schoolgirl&&stage===5&&i===0?'schoolgirl':i===e.runners.findIndex(a=>a.nature==='human')&&slot!==undefined&&extra[slot]?extra[slot]:CROWD_ROLES[(CROWD_ROLES.indexOf(r.appearance)+5)%CROWD_ROLES.length];return {...r,appearance,benign:stage===2&&i===0?'blood-stain':r.benign,profile:{...r.profile,appearance}};}
   if(r.nature==='mimic'){
    const pool=[...CROWD_ROLES,...(schoolgirl?['schoolgirl']:[]),...ADDITIONAL_CIVILIANS.filter(a=>additionalCivilians.includes(a))];
    const appearance=additionalCivilians.length?pool[(Math.max(0,seed-1)*2+(stage===9?1:0))%pool.length]:r.appearance;
