@@ -5,7 +5,7 @@ export function floorLabel(floor){
 }
 export function floorDisplay(state){
  const floor=state.displayFloor,travel=state.travel;
- const direction=travel?.direction??null;
+ const direction=state.departurePending?null:travel?.direction??null;
  const arrow=direction==='down'?'▼':direction==='up'?'▲':'';
  return {floor:floorLabel(floor),direction,arrow,destination:travel?floorLabel(travel.toFloor):null,
    diegetic:(arrow?arrow+' ':'')+(floor===0?'G':String(floor).padStart(2,'0'))};

@@ -390,6 +390,71 @@
           835
         ]
       ]
+    },
+    "nurse-impact": {
+      "role": "nurse-impact",
+      "sourceTask": "0048ca9b-0f41-48d3-8875-4663722111db",
+      "file": "nurse-impact-walk.webp",
+      "width": 576,
+      "height": 560,
+      "cellWidth": 144,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.955,
+      "bodyHeightFraction": 0.885,
+      "sha256": "427208e75d482d5dfeafb24e41a52a9a52e7d3f3c3a56824e828cd36f9d0d18a",
+      "bytes": 63748,
+      "sourceBounds": [
+        [
+          173,
+          63,
+          407,
+          834
+        ],
+        [
+          160,
+          64,
+          440,
+          836
+        ],
+        [
+          172,
+          65,
+          417,
+          832
+        ],
+        [
+          118,
+          67,
+          440,
+          835
+        ],
+        [
+          152,
+          66,
+          468,
+          835
+        ],
+        [
+          105,
+          80,
+          452,
+          837
+        ],
+        [
+          172,
+          101,
+          410,
+          836
+        ],
+        [
+          113,
+          115,
+          462,
+          836
+        ]
+      ]
     }
   }
 }

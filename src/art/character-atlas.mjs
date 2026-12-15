@@ -39,7 +39,7 @@ export async function loadCharacterAtlases(root='/art/characters/'){
 }
 export function drawRunner(ctx,atlas,r,aperture,portalY,now){
  const {cx,feet,body}=runnerProjection(r,aperture,portalY);
- const frame=atlas.role.endsWith("-hostile")?Math.min(atlas.frames-1,Math.floor((r.motion?.cueProgress??1)*atlas.frames)):(r.motion?.frame??Math.floor(now/90)%atlas.frames);
+ const frame=Number.isInteger(r.impactPose)?r.impactPose:atlas.role.endsWith("-hostile")?Math.min(atlas.frames-1,Math.floor((r.motion?.cueProgress??1)*atlas.frames)):(r.motion?.frame??Math.floor(now/90)%atlas.frames);
  const sh=body/atlas.bodyHeightFraction,sw=sh*atlas.cellWidth/atlas.cellHeight;
  ctx.drawImage(atlas.image,(frame%atlas.columns)*atlas.cellWidth,Math.floor(frame/atlas.columns)*atlas.cellHeight,atlas.cellWidth,atlas.cellHeight,cx-sw/2,feet-sh*atlas.footAnchor,sw,sh);
  return frame;

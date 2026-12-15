@@ -24,14 +24,14 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
  const names=['front-cabin.png','door-left.png','door-right.png','glass-left.png','glass-right.png','close-pressed.png',reg.exterior.shaft,reg.exterior.watcher,...Object.values(reg.exterior.halls)];
  const images=Object.fromEntries(await Promise.all(names.map(async n=>[n,await loadImage(provided?.assets[n]??root+n)])));
  const atlases=provided?{}:await loadCharacterAtlases(root+'characters/');
- let drawn=[],passengers=[],yawRenderer=null;
+ let drawn=[],passengers=[],yawRenderer=null,doorMotion=0;
  const interior=provided?null:await fetch(root+'interior/manifest.json').then(r=>{if(!r.ok)throw Error('Missing interior registration');return r.json();});
  const views=interior?Object.fromEntries(await Promise.all(Object.entries(interior.views).map(async ([key,v])=>{const im=await loadImage(root+'interior/'+v.file);if(im.naturalWidth!==v.width||im.naturalHeight!==v.height)throw Error('Interior asset dimensions differ');return [key,im];}))):{};
  const {width:W,height:H,aperture:[x,y,w,h],doorWidths:[lw,rw],display:[dx,dy,dw,dh],closeButton:[bx,by,bw,bh]}=reg;
  canvas.width=W;canvas.height=H;const ctx=canvas.getContext('2d',{alpha:false});
  const draw=(n,...a)=>ctx.drawImage(images[n],...a);
  function render(s,{reducedFlash=true,showPassengers=false}={}){
-  passengers=[];
+  passengers=[];doorMotion=s.doorThreat?.vibration??0;
   if(s.cameraAngle>0&&!interior)throw Error('Interior artwork unavailable');
   const f=exteriorFrame(s,reg,images[reg.exterior.shaft].naturalHeight);drawn=[];
   ctx.fillStyle='#101311';ctx.fillRect(0,0,W,H);
@@ -52,12 +52,26 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
      if(atlas&&r.id.startsWith('cast-')){const frame=drawRunner(ctx,atlas,r,reg.aperture,p.y,s.now);drawn.push({id:r.id,role:r.appearance,atlas:atlas.role,frame});}
     }
    }
+   if(s.travel&&p.floor===s.travel.fromFloor){
+    for(const r of [...s.blockedRunners].sort((a,b)=>b.distance-a.distance)){
+     if(!r.id.startsWith('cast-'))continue;
+     const contact=s.doorThreat?.id===r.id?s.doorThreat:null;
+     const atlas=contact?atlases[r.appearance+'-impact']??atlases[r.appearance+'-hostile']:r.silhouette==='distorted'?atlases[r.appearance+'-hostile']:atlases[r.appearance];
+     if(!atlas)continue;
+     const actor=contact?{...r,distance:.18,impactPose:atlas.role.endsWith('-impact')?contact.pose:undefined}:r;
+     const frame=drawRunner(ctx,atlas,actor,reg.aperture,p.y,s.now);drawn.push({id:r.id,role:r.appearance,atlas:atlas.role,frame,blocked:true});
+    }
+   }
    if(!s.travel)applyHallLight(ctx,reg.aperture,p.y,s.exterior.encounterLighting,s.exterior.lightElapsedMs);
    if(p.watcher){const q=p.watcher;ctx.globalAlpha=q.opacity;draw(reg.exterior.watcher,q.x,q.y,q.w,q.h);}
    ctx.restore();
   }
-  draw('door-left.png',f.left,y,lw,h);draw('glass-left.png',f.left,y,lw,h);
-  draw('door-right.png',f.right,y,rw,h);draw('glass-right.png',f.right,y,rw,h);ctx.restore();
+  // Leaves and their corresponding glass move together; extend edges so a vibration never exposes a gap.
+  function leaf(side,px,pw){const dy=doorMotion*(s.doorThreat?.hit?.side===side?1:.43),extra=Math.abs(dy);const suffix=side<0?'left':'right';
+   draw('door-'+suffix+'.png',px,y+dy-extra,pw,h+2*extra);
+   draw('glass-'+suffix+'.png',px,y+dy-extra,pw,h+2*extra);
+  }
+  leaf(-1,f.left,lw);leaf(1,f.right,rw);ctx.restore();
   draw('front-cabin.png',0,0,W,H);
   if(s.phase==='closing')draw('close-pressed.png',bx,by,bw,bh);
   ctx.save();ctx.beginPath();ctx.rect(dx,dy,dw,dh);ctx.clip();ctx.fillStyle='#110e0b';ctx.fillRect(dx,dy,dw,dh);ctx.font='600 '+Math.round(dh*.73)+'px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='#ff622f';ctx.shadowBlur=6;ctx.fillStyle='#f69b59';ctx.fillText(floorDisplay(s).diegetic,dx+dw/2,dy+dh/2,dw-8);ctx.restore();
@@ -72,5 +86,5 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
  }
  function closeHit(clientX,clientY){const r=canvas.getBoundingClientRect(),u=(clientX-r.left)*W/r.width,v=(clientY-r.top)*H/r.height;return u>=bx-10&&u<=bx+bw+10&&v>=by-10&&v<=by+bh+10;}
  function hitPassenger(clientX,clientY){const r=canvas.getBoundingClientRect();return passengerAt(passengers,(clientX-r.left)*W/r.width,(clientY-r.top)*H/r.height);}
- return {render,closeHit,hitPassenger,registration:reg,inspect:()=>({drawn:[...drawn],passengers:[...passengers],roles:Object.keys(atlases)})};
+ return {render,closeHit,hitPassenger,registration:reg,inspect:()=>({drawn:[...drawn],passengers:[...passengers],doorMotion,roles:Object.keys(atlases)})};
 }

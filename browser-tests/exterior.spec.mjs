@@ -140,3 +140,28 @@ test('interior review: continuous camera, visible persistent passengers, confirm
  await expect(page.locator('#rescue-result')).toContainText('3/3 stars');
  expect(errors).toEqual([]);
 });
+
+test('sealed door impact review: approach, registered vibration, rear-relative sound and safe departure',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(r.url());});
+ await page.goto('http://127.0.0.1:4173/?cast=impact',{waitUntil:'networkidle'});
+ await page.getByRole('button',{name:'Start / enable sound'}).click();
+ await expect.poll(()=>page.evaluate(()=>window.__eeReview().state.cabin.length),{timeout:8000}).toBe(1);
+ // Wait until the threat is about to reach the door, then latch in time.
+ await expect.poll(()=>page.evaluate(()=>window.__eeReview().state.runners.some(r=>r.id==='cast-impact-nurse'&&r.distance<2.2)),{timeout:4000,intervals:[50]}).toBe(true);
+ await page.getByRole('button',{name:'Close doors / E'}).click();
+ await expect.poll(()=>page.evaluate(()=>window.__eeReview().state.departurePending)).toBe(true);
+ await expect.poll(()=>page.evaluate(()=>window.__eeReview().sound.counts['impact-punch']??0),{timeout:4000,intervals:[50]}).toBeGreaterThan(0);
+ const front=await page.evaluate(()=>window.__eeReview().sound.lastImpact);
+ expect(front.rear).toBe(false);expect(front.pan).toBeGreaterThan(0);
+ await mkdir('review-captures',{recursive:true});
+ await captureWhen(page,'s=>s.doorThreat&&Math.abs(s.doorThreat.vibration)>.4','sealed-impact');
+ await page.locator('#turn').click();
+ await expect.poll(()=>page.evaluate(()=>window.__eeReview().state.cameraAngle)).toBe(180);
+ await expect.poll(()=>page.evaluate(()=>window.__eeReview().sound.lastImpact?.rear),{timeout:4000,intervals:[50]}).toBe(true);
+ const rear=await page.evaluate(()=>window.__eeReview().sound.lastImpact);
+ expect(rear.pan).toBeLessThan(0);expect(rear.gain).toBeLessThan(front.gain);
+ expect(await page.evaluate(()=>window.__eeReview().state.doorProgress)).toBe(0);
+ await expect.poll(()=>page.evaluate(()=>window.__eeReview().state.doorThreat),{timeout:6000}).toBeNull();
+ await expect(page.locator('#rescue-result')).toContainText('1/1 delivered',{timeout:10000});
+ expect(errors).toEqual([]);
+});
