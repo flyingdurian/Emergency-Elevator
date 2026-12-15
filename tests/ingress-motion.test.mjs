@@ -52,3 +52,21 @@ assert.notEqual(pose('ceiling-crawl',0).cx,pose('ceiling-crawl',750).cx);
 assert(pose('ceiling-crawl',1925).recovering);assert(pose('ceiling-crawl',1925).body<base.body);
 assert.equal(pose('ceiling-crawl',2200).body,base.body);
 console.log('Overhead lateral traversal and connected landing compression/recovery passed.');
+
+import {ENVIRONMENT_ENTRANCES,entranceState,entranceQuad,environmentProjection,environmentClip} from '../src/core/environment-entrance.mjs';
+import {entranceTrial} from '../src/core/entrance-trial.mjs';
+import {createSession as createEntranceSession} from '../src/core/session.mjs';
+for(const [kind,e] of Object.entries(ENVIRONMENT_ENTRANCES)){
+ assert.deepEqual(entranceQuad(kind,0),e.closed);assert.deepEqual(entranceQuad(kind,1),e.opened);
+ assert.equal(entranceState({kind},200).progress,0);assert.equal(entranceState({kind},1000).progress,1);
+ assert(entranceState({kind},600).progress>.4);
+ const trial=()=>createEntranceSession({seed:6,stages:1,startFloor:1,holdMode:true,extendedWorld:true,encounterFactory:()=>entranceTrial(kind)});
+ const g=trial();g.advanceTo(1499);assert.equal(g.snapshot().runners.length,0);g.advanceTo(1500);
+ const r=g.snapshot().runners[0];assert.equal(r.motion.entry,e.entry);assert.equal(r.motion.ingressAgeMs,0);
+ const base={cx:340,feet:610,body:300},a=[0,0,678,665],p=environmentProjection(r.motion,base,{x:0,w:678,h:665,portalY:0});
+ assert(Number.isFinite(p.cx)&&Number.isFinite(p.feet)&&Number.isFinite(p.body));assert(environmentClip(r.motion,a,0));
+ g.advanceTo(3200);assert.equal(environmentClip(g.snapshot().runners[0].motion,a,0),null);
+ g.input({type:'close'},4700);g.advanceTo(5500);assert.equal(g.snapshot().phase,'sealed');assert.equal(g.snapshot().heldActors.filter(x=>x.contact).length,1);
+ const missed=trial();missed.advanceTo(5300);assert.equal(missed.snapshot().reason,'hostile-breach');
+}
+console.log('Three photographic entrance registrations, reveal clips, timing and unchanged sealed-door defense passed.');

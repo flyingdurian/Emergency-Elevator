@@ -9,6 +9,7 @@ import {ageMannequin} from './mannequin-material.mjs';
 import {repairSpriteMatte} from './sprite-matte.mjs';
 import {mergeCharacterExpansion} from './character-expansion.mjs';
 import {nativePose} from './native-pose.mjs';
+import {environmentProjection,environmentClip} from '../core/environment-entrance.mjs';
 import {refineLegacyOutline} from './contour.mjs';
 // Actual anime artwork, not procedural silhouette substitutes.
 export function runnerProjection(r,aperture,portalY=aperture[1]){
@@ -19,7 +20,7 @@ export function runnerProjection(r,aperture,portalY=aperture[1]){
  const t=r.motion?.entryProgress??1,ease=t*t*(3-2*t);
  const cx=x+w*.5+(side?(side*w*.53*(1-ease)+(r.motion.targetLane??0)*w*.36*perspective*ease):(r.motion?.projectionLane??r.lane)*w*.36*perspective);
  const ingress=ingressPose(r.motion,{x,w,h,portalY,distance:d,body,cx,feet});
- return ingress?{body,...ingress}:{cx,feet,body};
+ return ingress?{body,...ingress}:environmentProjection(r.motion,{cx,feet,body},{x,w,h,portalY})??{cx,feet,body};
 }
 // Remove residual chroma-key spill left by source compression and resampling.
 // Do this once at load time, not per frame. Muted teal fabric stays intact.
@@ -89,6 +90,7 @@ export function drawRunner(ctx,atlas,r,aperture,portalY,now,{parts=null,mask=0,d
  const visibility=ingressVisibility(r.motion,depthVisibility(r.distance,lighting,r.motion?.remainingMs,enhanced));
  ctx.save();
  try{
+  const clip=environmentClip(r.motion,aperture,portalY);if(clip){ctx.beginPath();ctx.rect(...clip);ctx.clip();}
   if(rotation){ctx.translate(cx,feet);ctx.rotate(rotation);ctx.translate(-cx,-feet);}
   const modules=composeCharacter(ctx,atlas,frame,rect,{parts,mask:mask|(atlas.intrinsicMask??0),progress:atlas.intrinsicMask?1:progress,dim,visibility,chorusTime:now,pose:Math.floor(now/130)%8,contactPose:r.contactPose??null,contact:{mode:r.contactMode,beat:r.contactMotion}});
   onModules?.(modules);

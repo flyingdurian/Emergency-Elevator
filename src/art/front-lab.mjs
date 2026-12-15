@@ -8,6 +8,8 @@ import {characterProfile} from '../core/character-profile.mjs';
 import {createSession} from '../core/session.mjs';
 import {transitView} from '../core/transit.mjs';
 import {createFrontCompositor} from './front-compositor.mjs';
+import {ENVIRONMENT_ENTRANCES} from '../core/environment-entrance.mjs';
+import {entranceTrial} from '../core/entrance-trial.mjs';
 import {overlayText,floorLabel} from './floor-display.mjs';
 import {createExteriorSound} from '../audio/exterior-sound.mjs';
 import {installVoiceWheel} from './voice-wheel.mjs';
@@ -33,6 +35,7 @@ async function initialize(){
  const hallPreview=castMode==='hall-preview';
  const survivorPreview=castMode==='survivor-preview';
  const nativeReactionPreview=castMode==='native-reaction-preview';
+ const entrancePreview=castMode==='entrance-preview';
  const dualPreview=castMode==='dual-preview';
  const crowdMode=castMode==='crowd'||extendedMode;
  const crowdPreview=castMode==='crowd-preview';
@@ -164,6 +167,13 @@ async function initialize(){
   review.input({type:'close'},8300);state=review.advanceTo(11800);
   compositor.render(state,{showPassengers:true,modular:true,playable:true,atmosphere:true});status.value='DUAL THREAT REVIEW';start.disabled=true;
  }
+ if(entrancePreview){
+  const params=new URLSearchParams(location.search),kind=params.get('kind')??'side',elapsed=Math.max(0,Math.min(4700,Number(params.get('time')??1800))),e=ENVIRONMENT_ENTRANCES[kind];
+  if(!e||!compositor.registration.exterior.halls[e.hallId])throw Error('Install the registered physical entrance hallway first');
+  const review=createSession({seed:6,stages:1,startFloor:1,holdMode:true,extendedWorld:true,encounterFactory:()=>entranceTrial(kind)});
+  state=review.advanceTo(500+elapsed);state={...state,exterior:{...state.exterior,hallId:e.hallId}};
+  compositor.render(state,{showPassengers:true,modular:true,playable:true,atmosphere:true});status.value='ENTRANCE REVIEW · '+kind+' · '+elapsed;start.disabled=true;
+ }
  if(nativeReactionPreview){
   if(!hasSchoolgirl)throw Error('Install the native-alpha character expansion first');
   const walker=new URLSearchParams(location.search).get('role')==='walker';
@@ -215,7 +225,7 @@ async function initialize(){
   compositor.render(state,{modular:true,playable:true,atmosphere:true});status.value='HOSTILE RECIPE REVIEW · '+n;start.disabled=true;
  }
  // Internal inspection only: allows browser smoke tests to inspect event delivery without modifying simulation.
- if(!crowdPreview&&!recipePreview&&!facePreview&&!entityPreview&&!mirrorPreview&&!behaviorPreview&&!lanePreview&&!floorPreview&&!followerPreview&&!fixturePreview&&!hallPreview&&!survivorPreview&&!dualPreview&&!nativeReactionPreview)start.disabled=false;
+ if(!crowdPreview&&!recipePreview&&!facePreview&&!entityPreview&&!mirrorPreview&&!behaviorPreview&&!lanePreview&&!floorPreview&&!followerPreview&&!fixturePreview&&!hallPreview&&!survivorPreview&&!dualPreview&&!nativeReactionPreview&&!entrancePreview)start.disabled=false;
  globalThis.__eeReview=()=>({state, sound:sound.inspect(),art:compositor.inspect()});
  window.addEventListener('pagehide',()=>{running=false;cancelAnimationFrame(raf);sound.dispose();wheel.dispose();},{once:true});
 }

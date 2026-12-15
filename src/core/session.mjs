@@ -5,6 +5,7 @@ import {rescueResult} from './rescue-score.mjs';
 import {routeFloor,floorAppearance,transitView,floorSeed} from './transit.mjs';
 import {characterProfile,approachPresentation,inspectionPresentation,followingPresentation} from './character-profile.mjs';
 import {entityContactMotion} from './entity-behavior.mjs';
+import {entranceState} from './environment-entrance.mjs';
 
 function rng(seed) {
   let n=seed>>>0;
@@ -269,7 +270,7 @@ export function createSession(options={}) {
     const interaction=[...interactions].sort((a,b)=>(b.hit?.at??-1)-(a.hit?.at??-1))[0]??null;
     const heldActors=phase==="sealed"?[...waiting.map(r=>({...presentRunner(r,0,now-openedAt,debug),distance:.30,lane:extendedWorld?r.lane:r.lane<0?-.8:.8,waiting:true,distressPose:distressPose(now-r.waitingAt)})),...Array.from(contacts.values(),c=>({...presentRunner(c.actor,0,now-openedAt,debug),distance:c.retreatEnd!==null&&c.retreatAt===null?.18+8*Math.min(1,Math.max(0,1-(c.retreatEnd-now)/1400)):.18,retreating:c.retreatEnd!==null&&c.retreatAt===null,contact:true}))]:[];
     const originVisible=travel?.portals.some(p=>p.floor===floor&&Math.abs(p.offsetY)<2.23);
-    return {seed,stage,stages,floor,displayFloor:travel?.displayFloor??(phase==="extracted"?0:floor),exterior:{...floorAppearance(seed,floor,extendedWorld),encounterLighting:encounter.lighting??"steady",lightElapsedMs:Math.max(0,now-openedAt)},travel,
+    return {seed,stage,stages,floor,displayFloor:travel?.displayFloor??(phase==="extracted"?0:floor),exterior:{...floorAppearance(seed,floor,extendedWorld),encounterLighting:encounter.lighting??"steady",lightElapsedMs:Math.max(0,now-openedAt),entrance:entranceState(encounter.entrance,Math.max(0,now-openedAt))},travel,
       blockedRunners:originVisible?blocked.filter(r=>now-openedAt>=(r.visibleFromMs??0)).map(r=>{const p=presentRunner(r,r.thresholdAt-now,now-openedAt,debug);return {...p,distance:Math.max(.18,p.distance)};}):[],
       now,phase,reason,holdMode,heldActors,extendedWorld,
       inspectionBlink:extendedWorld&&phase==="descent"&&firstTurnAt!==null&&beat==="quiet"?Math.max(0,1-Math.abs(now-firstTurnAt-turnMs-90)/90)*.72:0,urgentInspection:urgent,crowdMode:scheduled,

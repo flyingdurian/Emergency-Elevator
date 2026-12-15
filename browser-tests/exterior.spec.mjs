@@ -132,6 +132,12 @@ test('part two review: real ingress, contact, mannequin pauses and corrected mir
   const data=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-'+name+'.jpg',Buffer.from(data.split(',')[1],'base64'));
  }
  const extension=JSON.parse(await readFile('public/art/hall-expansion.json','utf8'));
+ for(const kind of (extension.enabled?['side','hatch','grate']:['side']))for(const [label,time] of [['opening',650],['emerge',1500],['approach',3000]]){
+  await page.goto('http://127.0.0.1:4173/?cast=entrance-preview&kind='+kind+'&time='+time,{waitUntil:'networkidle'});await expect(page.locator('#status')).toHaveText('ENTRANCE REVIEW · '+kind+' · '+time);
+  const q=await page.evaluate(()=>window.__eeReview());expect(q.art.entrance.kind).toBe(kind);expect(q.art.entrance.photographic).toBe(true);
+  if(label==='opening')expect(q.state.runners.length).toBe(0);else expect(q.art.drawn.some(a=>a.id==='physical-'+kind)).toBe(true);
+  const data=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-entrance-'+kind+'-'+label+'.jpg',Buffer.from(data.split(',')[1],'base64'));
+ }
  if(extension.enabled)for(const hall of Object.keys(extension.halls)){
   await page.goto('http://127.0.0.1:4173/?cast=hall-preview&hall='+hall,{waitUntil:'networkidle'});await expect(page.locator('#status')).toHaveText('HALL REVIEW · '+hall);
   const data=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-hall-'+hall+'.jpg',Buffer.from(data.split(',')[1],'base64'));

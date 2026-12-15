@@ -1,4 +1,5 @@
 import {mergeHallExpansion,selectHall} from './hall-expansion.mjs';
+import {drawEnvironmentEntrance} from './environment-entrance.mjs';
 import {createCornerMirror} from './corner-mirror.mjs';
 import {cabinMotion} from './cabin-motion.mjs';
 import {createHallHaze,HAZE_PLANES} from './hall-haze.mjs';
@@ -41,11 +42,11 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
  const views=interior?Object.fromEntries(await Promise.all(Object.entries(interior.views).map(async ([key,v])=>{const im=await loadImage(root+'interior/'+v.file);if(im.naturalWidth!==v.width||im.naturalHeight!==v.height)throw Error('Interior asset dimensions differ');return [key,im];}))):{};
  const {width:W,height:H,aperture:[x,y,w,h],doorWidths:[lw,rw],display:[dx,dy,dw,dh],closeButton:[bx,by,bw,bh]}=reg;
  const mirror=reg.mirror&&views.rear?createCornerMirror(views.rear,images[reg.mirror.rim],images[reg.mirror.glass],reg.mirror.rect,atlases,parts):null;
- let mirrorInfo=null,framing=frontFraming(false,0),frontMatrix=null,fixtureInfo=null;
+ let mirrorInfo=null,framing=frontFraming(false,0),frontMatrix=null,fixtureInfo=null,entranceInfo=null;
  canvas.width=W;canvas.height=H;const ctx=canvas.getContext('2d',{alpha:false});
  const draw=(n,...a)=>ctx.drawImage(images[n],...a);
  function render(s,{reducedFlash=true,showPassengers=false,modular=false,playable=false,atmosphere=false}={}){
-  passengers=[];hazePlanes=0;mirrorInfo=null;fixtureInfo=null;doorMotion=(s.doorThreats??(s.doorThreat?[s.doorThreat]:[])).reduce((sum,t)=>sum+t.vibration,0);
+  passengers=[];hazePlanes=0;mirrorInfo=null;fixtureInfo=null;entranceInfo=null;doorMotion=(s.doorThreats??(s.doorThreat?[s.doorThreat]:[])).reduce((sum,t)=>sum+t.vibration,0);
   if(s.cameraAngle>0&&!interior)throw Error('Interior artwork unavailable');
   const f=exteriorFrame(s,reg,images[reg.exterior.shaft].naturalHeight);drawn=[];
   ctx.fillStyle='#101311';ctx.fillRect(0,0,W,H);
@@ -69,6 +70,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
     for(let i=0;i<strips;i++){const u=i/strips,dx=Math.sin(u*7+s.now*.006)*mechanical.warp;ctx.drawImage(im,0,im.naturalHeight*u,im.naturalWidth,im.naturalHeight/strips,x-3+dx,p.y+h*u,w+6,h/strips+.75);}
    }else if(fixture){ctx.drawImage(fixture.base,x,p.y,w,h);const light=hallLight(style,elapsed,reduced);fixtureInfo={asset:p.asset,style,...light};}
    else draw(p.asset,x,p.y,w,h);
+   if(!s.travel&&s.exterior.entrance)entranceInfo=drawEnvironmentEntrance(ctx,images[p.asset],p.asset,reg.aperture,p.y,s.exterior.entrance,grade);
    applyFarShadow(ctx,reg.aperture,p.y,p.asset,s.exterior.encounterLighting);
    let hazeIndex=0;
    function hazeBefore(distance){
@@ -158,5 +160,5 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
  function panelHit(clientX,clientY){const r=canvas.getBoundingClientRect(),px=(clientX-r.left)*W/r.width,py=(clientY-r.top)*H/r.height;const [u,v]=frontMatrix?unframePoint(frontMatrix,px,py):[px,py];if(u>=bx-10&&u<=bx+bw+10&&v>=by-10&&v<=by+bh+10)return 'close';const [ox,oy,ow,oh]=reg.openButton??[1475,582,39,44];if(u>=ox&&u<=ox+ow&&v>=oy&&v<=oy+oh)return 'reopen';return null;}
  function closeHit(x,y){return panelHit(x,y)==='close';}
  function hitPassenger(clientX,clientY){const r=canvas.getBoundingClientRect();return passengerAt(passengers,(clientX-r.left)*W/r.width,(clientY-r.top)*H/r.height);}
- return {render,closeHit,panelHit,hitPassenger,registration:reg,inspect:()=>({framing,drawn:[...drawn],passengers:[...passengers],doorMotion,hazePlanes,mechanical,mirror:mirrorInfo,fixture:fixtureInfo,roles:Object.keys(atlases)})};
+ return {render,closeHit,panelHit,hitPassenger,registration:reg,inspect:()=>({framing,drawn:[...drawn],passengers:[...passengers],doorMotion,hazePlanes,mechanical,mirror:mirrorInfo,fixture:fixtureInfo,entrance:entranceInfo,roles:Object.keys(atlases)})};
 }
