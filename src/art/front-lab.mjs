@@ -22,6 +22,7 @@ async function initialize(){
  const entityPreview=castMode==='entity-preview';
  const behaviorPreview=castMode==='behavior-preview';
  const mirrorPreview=castMode==='mirror-preview';
+ const lanePreview=castMode==='lane-preview';
  const crowdMode=castMode==='crowd'||extendedMode;
  const crowdPreview=castMode==='crowd-preview';
  const recipePreview=castMode==='recipe-preview'||castMode==='new-recipe-preview';
@@ -110,9 +111,17 @@ async function initialize(){
   compositor.render(state,{showPassengers:true,modular:true});status.value='CROWD FRAMING REVIEW · '+size+' occupants';start.disabled=true;
  }
  if(mirrorPreview){
+  const anomaly=new URLSearchParams(location.search).get('anomaly')==='1';
   const count=Math.max(0,Math.min(20,Number(new URLSearchParams(location.search).get('count'))||0));
-  state={...state,now:Number(new URLSearchParams(location.search).get('time'))||0,extendedWorld:true,crowdMode:true,cabinPower:1,cameraAngle:0,phase:'encounter',doorProgress:1,cabin:Array.from({length:count},(_,slot)=>({id:'mirror-'+slot,slot,appearance:CROWD_ROLES[slot%CROWD_ROLES.length],variant:0,mutationMask:slot===count-1?2048:0,clue:slot===count-1?'eyes':null}))};
+  state={...state,now:Number(new URLSearchParams(location.search).get('time'))||0,extendedWorld:true,crowdMode:true,cabinPower:1,cameraAngle:0,phase:'encounter',doorProgress:1,cabin:Array.from({length:count},(_,slot)=>({id:'mirror-'+slot,slot,appearance:CROWD_ROLES[slot%CROWD_ROLES.length],variant:0,mutationMask:slot===count-1?2048:0,clue:slot===count-1?'eyes':null,...(anomaly&&slot===count-1?{mirrorMutationMask:2048|128}:{})}))};
   compositor.render(state,{showPassengers:true,modular:true,playable:true,atmosphere:true});status.value='MIRROR REVIEW · '+count;start.disabled=true;
+ }
+ if(lanePreview){
+  const encounter=supernaturalEncounter(1,4),sealed=new URLSearchParams(location.search).get('sealed')==='1';
+  const review=createSession({seed:1,stages:1,startFloor:7,holdMode:true,extendedWorld:true,encounterFactory:()=>encounter});
+  if(sealed){review.input({type:'close'},650);state=review.advanceTo(500+10000);}
+  else state=review.advanceTo(500+7000);
+  compositor.render(state,{showPassengers:true,modular:true,playable:true,atmosphere:true});status.value='LANE REVIEW · '+(sealed?'SEALED':'OPEN');start.disabled=true;
  }
  if(entityPreview){
   const n=Math.max(1,Math.min(Object.keys(ENTITIES).length,Number(new URLSearchParams(location.search).get('n'))||1)),r=entityReview(1,n);
@@ -148,7 +157,7 @@ async function initialize(){
   compositor.render(state,{modular:true,playable:true,atmosphere:true});status.value='HOSTILE RECIPE REVIEW · '+n;start.disabled=true;
  }
  // Internal inspection only: allows browser smoke tests to inspect event delivery without modifying simulation.
- if(!crowdPreview&&!recipePreview&&!facePreview&&!entityPreview&&!mirrorPreview&&!behaviorPreview)start.disabled=false;
+ if(!crowdPreview&&!recipePreview&&!facePreview&&!entityPreview&&!mirrorPreview&&!behaviorPreview&&!lanePreview)start.disabled=false;
  globalThis.__eeReview=()=>({state, sound:sound.inspect(),art:compositor.inspect()});
  window.addEventListener('pagehide',()=>{running=false;cancelAnimationFrame(raf);sound.dispose();wheel.dispose();},{once:true});
 }

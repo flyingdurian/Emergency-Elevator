@@ -58,6 +58,11 @@ test('part two review: real ingress, contact, mannequin pauses and corrected mir
  expect(await page.evaluate(()=>window.__eeReview().art.mirror.rect)).toEqual([1215,49,213,198]);
  const data=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));
  await writeFile('review-captures/part2-corrected-mirror.jpg',Buffer.from(data.split(',')[1],'base64'));
+ for(const [name,url] of [['mirror-empty','?cast=mirror-preview&count=0'],['mirror-anomaly','?cast=mirror-preview&count=5&anomaly=1'],['lanes-open','?cast=lane-preview'],['lanes-sealed','?cast=lane-preview&sealed=1']]){
+  await page.goto('http://127.0.0.1:4173/'+url,{waitUntil:'networkidle'});await expect(page.locator('#status')).toContainText(name.startsWith('mirror')?'MIRROR REVIEW':'LANE REVIEW');
+  const r=await page.evaluate(()=>window.__eeReview());if(name==='mirror-empty')expect(r.art.mirror.count).toBe(0);if(name==='mirror-anomaly')expect(r.art.mirror.reveals).toBe(1);if(name==='lanes-open')expect(new Set(r.state.runners.map(a=>a.lane)).size).toBe(4);if(name==='lanes-sealed'){expect(r.state.doorProgress).toBe(0);expect(new Set(r.state.heldActors.filter(a=>a.waiting).map(a=>a.lane)).size).toBe(3);}
+  const shot=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-'+name+'.jpg',Buffer.from(shot.split(',')[1],'base64'));
+ }
  await page.goto('http://127.0.0.1:4173/?cast=supernatural&route=6',{waitUntil:'networkidle'});
  await page.getByRole('button',{name:'Start / enable sound'}).click();
  await expect(page.locator('#status')).toContainText('ENCOUNTER');
