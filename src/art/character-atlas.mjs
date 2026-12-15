@@ -8,13 +8,32 @@ export function runnerProjection(r,aperture,portalY=aperture[1]){
  const cx=x+w*.5+(side?(side*w*.53*(1-ease)+(r.motion.targetLane??0)*w*.36*perspective*ease):r.lane*w*.36*perspective);
  return {cx,feet,body};
 }
+// Remove residual chroma-key spill left by source compression and resampling.
+// Do this once at load time, not per frame. Muted teal fabric stays intact.
+export function despillRgba(data){
+ for(let i=0;i<data.length;i+=4){
+  if(data[i+3]===0)continue;
+  const other=Math.max(data[i],data[i+2]),excess=data[i+1]-other;
+  if(excess<=22)continue;
+  const strength=Math.min(1,(excess-22)/62);
+  data[i+1]=Math.round(data[i+1]-(excess-7)*Math.min(1,strength*2.5));
+  data[i+3]=Math.round(data[i+3]*(1-strength));
+ }
+ return data;
+}
+function cleanAtlas(image){
+ const c=document.createElement('canvas');c.width=image.naturalWidth;c.height=image.naturalHeight;
+ const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0);
+ const rgba=ctx.getImageData(0,0,c.width,c.height);
+ despillRgba(rgba.data);ctx.putImageData(rgba,0,0);return c;
+}
 export async function loadCharacterAtlases(root='/art/characters/'){
  const manifest=await fetch(root+'manifest.json').then(r=>{if(!r.ok)throw Error('Missing anime atlas manifest');return r.json();});
  const atlases={};
  await Promise.all(Object.entries(manifest.atlases).map(async ([role,m])=>{
   const image=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('Missing anime atlas '+m.file));im.src=root+m.file;});
   if(image.naturalWidth!==m.width||image.naturalHeight!==m.height)throw Error('Anime atlas dimensions differ');
-  atlases[role]={image,...m};
+  atlases[role]={image:cleanAtlas(image),...m};
  }));
  return atlases;
 }

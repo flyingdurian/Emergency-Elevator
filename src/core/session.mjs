@@ -79,12 +79,12 @@ export function createSession(options={}) {
   if(!Number.isInteger(stages)||stages<1||stages>100||!Number.isInteger(capacity)||capacity<1||capacity>15)throw Error("Invalid session options");
   let now=0, stage=1, phase="opening", openedAt=openingMs, closingAt=null, latchAt=null, arrival=null;
   let encounter, cursor=0, cabin=[], selected=null, direction=0, turnFrom=0,turnTo=0,turnStart=0,turnEnd=0;
-  let opportunities=0,lateMissed=0;
+  let opportunities=0,lateMissed=0,purgeConfirmed=false;
   let blocked=[], revealAt=null, revealed=false, events=[], stats={boarded:0,abandoned:0,purgedHumans:0,purgedMimics:0}, reason=null;
   function log(type,data={}){events.push({at:now,type,...data});}
   function setPhase(p){phase=p;log("phase",{phase:p,stage});}
   function prepare(){
-    encounter=validateEncounter(factory(seed,stage),closeMs);opportunities+=encounter.runners.filter(r=>r.nature==="human").length;blocked=[];cursor=0;closingAt=null;latchAt=null;arrival=null;selected=null;
+    encounter=validateEncounter(factory(seed,stage),closeMs);opportunities+=encounter.runners.filter(r=>r.nature==="human").length;blocked=[];cursor=0;closingAt=null;latchAt=null;arrival=null;selected=null;purgeConfirmed=false;
     revealAt=null;revealed=false;direction=turnFrom=turnTo=0;turnStart=turnEnd=now;openedAt=now+openingMs;setPhase("opening");
   }
   function angle(t=now){if(t>=turnEnd)return turnTo;if(t<=turnStart)return turnFrom;const x=(t-turnStart)/(turnEnd-turnStart);return turnFrom+(turnTo-turnFrom)*x*x*(3-2*x);}
@@ -136,7 +136,7 @@ export function createSession(options={}) {
         break;
       case "arrive":{
         log("arrival",{floor:routeFloor(startFloor,stages,stage+1)});
-        if(selected!==null){
+        if(selected!==null&&(!options.confirmPurge||purgeConfirmed)){
           const i=cabin.findIndex(o=>o.id===selected);
           if(i>=0){const [o]=cabin.splice(i,1);if(o.nature==="mimic")stats.purgedMimics++;else stats.purgedHumans++;log("ejected",{id:o.id});}
         }
@@ -160,8 +160,9 @@ export function createSession(options={}) {
     if(phase==="descent"&&now<arrival-returnMs){
       if(action.type==="turn"){turn(direction===0?180:0);return true;}
       if(action.type==="select"&&angle()>=160&&cabin.some(o=>o.id===action.id)){
-        selected=selected===action.id?null:action.id;return true;
+        selected=selected===action.id?null:action.id;purgeConfirmed=false;return true;
       }
+      if(action.type==="confirm-purge"&&angle()>=160&&selected!==null&&options.confirmPurge){purgeConfirmed=true;return true;}
     }
     return false;
   }
@@ -178,7 +179,7 @@ export function createSession(options={}) {
       blockedRunners:originVisible?blocked.filter(r=>now-openedAt>=(r.visibleFromMs??0)).map(r=>{const p=presentRunner(r,r.thresholdAt-now,now-openedAt,debug);return {...p,distance:Math.max(.18,p.distance)};}):[],
       now,phase,reason,doorProgress:phase==="opening"?Math.max(0,Math.min(1,1-(openedAt-now)/openingMs)):phase==="encounter"?1:phase==="closing"?Math.max(0,1-(now-closingAt)/closeMs):0,
       cameraAngle:angle(),inspectionRemainingMs:phase==="descent"?Math.max(0,arrival-returnMs-now):0,
-      arrivalRemainingMs:phase==="descent"?Math.max(0,arrival-now):0,selected,
+      arrivalRemainingMs:phase==="descent"?Math.max(0,arrival-now):0,selected,purgeConfirmed,
       brownout:phase==="descent"&&encounter.brownout&&now>=revealAt&&now<revealAt+800?(now<revealAt+400?"blackout":"red"):null,
       runners:["encounter","closing"].includes(phase)?encounter.runners.slice(cursor).filter(r=>now-openedAt>=(r.visibleFromMs??0)).map(r=>presentRunner(r,openedAt+r.crossingMs-now,now-openedAt,debug)):[],
       cabin:cabin.map(o=>({id:o.id,slot:o.slot,appearance:o.appearance,variant:o.variant,benign:o.benign,clue:rear&&o.seenReveal?(o.profile?inspectionPresentation(o.profile,true,now-(revealAt??now),encounter.brownout&&now>=revealAt+400&&now<revealAt+800?"red":null)?.cue??null:o.clue):null,...(debug?{nature:o.nature,boardedStage:o.boardedStage}:{})})),

@@ -107,3 +107,36 @@ test('waiting review: early departure misses hidden passenger; patience earns de
  await expect(page.locator('#rescue-result')).toContainText('3/3 stars');
  expect(errors).toEqual([]);
 });
+
+test('interior review: continuous camera, visible persistent passengers, confirmed mimic purge and ground delivery',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(r.url());});page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+ await page.goto('http://127.0.0.1:4173/?cast=inspect',{waitUntil:'networkidle'});
+ await page.getByRole('button',{name:'Start / enable sound'}).click();
+ await expect.poll(()=>page.evaluate(()=>window.__eeReview().state.cabin.length),{timeout:8000}).toBe(2);
+ await page.getByRole('button',{name:'Close doors / E'}).click();
+ await expect(page.locator('#turn')).toBeEnabled();
+ await page.locator('#turn').click();
+ await mkdir('review-captures',{recursive:true});
+ await captureWhen(page,'s=>s.cameraAngle>55&&s.cameraAngle<125','interior-turn');
+ await expect.poll(()=>page.evaluate(()=>window.__eeReview().art.passengers.length)).toBe(2);
+ await captureWhen(page,'s=>s.cameraAngle===180&&s.phase==="descent"','interior-normal');
+ await captureWhen(page,'s=>s.cameraAngle===180&&s.cabin.some(o=>o.clue==="neck")&&s.brownout==="red"','interior-mimic');
+ const n=await page.evaluate(()=>window.__eeReview().art.passengers.find(p=>p.appearance==='nurse'));
+ expect(n.atlas).toBe('nurse-hostile');
+ const b=await page.locator('#view').boundingBox();
+ await page.mouse.click(b.x+b.width*(n.x+n.w/2)/1672,b.y+b.height*(Math.min(850,n.y+n.h*.52))/941);
+ await expect(page.locator('#purge')).toBeEnabled();
+ await page.locator('#purge').click();
+ await expect(page.locator('#selection')).toHaveText('Purge queued for next landing');
+ await expect(page.locator('#status')).toHaveText('ENCOUNTER · B03',{timeout:10000});
+ await expect.poll(()=>page.evaluate(()=>window.__eeReview().state.cabin.map(o=>o.appearance))).toEqual(['doctor']);
+ await expect.poll(()=>page.evaluate(()=>window.__eeReview().state.cabin.length),{timeout:7000}).toBe(2);
+ await page.getByRole('button',{name:'Close doors / E'}).click();
+ await expect(page.locator('#turn')).toBeEnabled();
+ await page.locator('#turn').click();
+ await expect.poll(()=>page.evaluate(()=>window.__eeReview().art.passengers.length)).toBe(2);
+ await captureWhen(page,'s=>s.cameraAngle===180&&s.cabin.some(o=>o.appearance==="visitor")','interior-second-leg');
+ await expect(page.locator('#rescue-result')).toContainText('2/2 delivered',{timeout:10000});
+ await expect(page.locator('#rescue-result')).toContainText('3/3 stars');
+ expect(errors).toEqual([]);
+});

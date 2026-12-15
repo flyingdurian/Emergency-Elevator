@@ -1,3 +1,5 @@
+import {createCabinYaw} from './cabin-yaw.mjs';
+import {drawPassengers,passengerAt} from './cabin-passengers.mjs';
 import {applyHallLight} from './hall-light.mjs';
 import {loadCharacterAtlases,drawRunner} from './character-atlas.mjs';
 import {floorDisplay} from './floor-display.mjs';
@@ -22,12 +24,15 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
  const names=['front-cabin.png','door-left.png','door-right.png','glass-left.png','glass-right.png','close-pressed.png',reg.exterior.shaft,reg.exterior.watcher,...Object.values(reg.exterior.halls)];
  const images=Object.fromEntries(await Promise.all(names.map(async n=>[n,await loadImage(provided?.assets[n]??root+n)])));
  const atlases=provided?{}:await loadCharacterAtlases(root+'characters/');
- let drawn=[];
+ let drawn=[],passengers=[],yawRenderer=null;
+ const interior=provided?null:await fetch(root+'interior/manifest.json').then(r=>{if(!r.ok)throw Error('Missing interior registration');return r.json();});
+ const views=interior?Object.fromEntries(await Promise.all(Object.entries(interior.views).map(async ([key,v])=>{const im=await loadImage(root+'interior/'+v.file);if(im.naturalWidth!==v.width||im.naturalHeight!==v.height)throw Error('Interior asset dimensions differ');return [key,im];}))):{};
  const {width:W,height:H,aperture:[x,y,w,h],doorWidths:[lw,rw],display:[dx,dy,dw,dh],closeButton:[bx,by,bw,bh]}=reg;
  canvas.width=W;canvas.height=H;const ctx=canvas.getContext('2d',{alpha:false});
  const draw=(n,...a)=>ctx.drawImage(images[n],...a);
- function render(s,{reducedFlash=true}={}){
-  if(s.cameraAngle>1)throw Error('Rear plate not installed; front compositor cannot render rotation');
+ function render(s,{reducedFlash=true,showPassengers=false}={}){
+  passengers=[];
+  if(s.cameraAngle>0&&!interior)throw Error('Interior artwork unavailable');
   const f=exteriorFrame(s,reg,images[reg.exterior.shaft].naturalHeight);drawn=[];
   ctx.fillStyle='#101311';ctx.fillRect(0,0,W,H);
   ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
@@ -56,8 +61,16 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
   draw('front-cabin.png',0,0,W,H);
   if(s.phase==='closing')draw('close-pressed.png',bx,by,bw,bh);
   ctx.save();ctx.beginPath();ctx.rect(dx,dy,dw,dh);ctx.clip();ctx.fillStyle='#110e0b';ctx.fillRect(dx,dy,dw,dh);ctx.font='600 '+Math.round(dh*.73)+'px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='#ff622f';ctx.shadowBlur=6;ctx.fillStyle='#f69b59';ctx.fillText(floorDisplay(s).diegetic,dx+dw/2,dy+dh/2,dw-8);ctx.restore();
+  if(s.cameraAngle>=179.999){ctx.drawImage(views.rear,0,0,W,H);}
+  else if(s.cameraAngle>0){
+   yawRenderer??=createCabinYaw(W,H,views.right,views.rear);
+   yawRenderer.render(canvas,s.cameraAngle);
+   ctx.drawImage(yawRenderer.canvas,0,0,W,H);
+  }
+  if(showPassengers&&s.cameraAngle>0)passengers=drawPassengers(ctx,s,atlases,W,H);
   if(s.brownout){ctx.fillStyle=s.brownout==='red'?'rgba(105,7,5,.25)':reducedFlash?'rgba(0,0,0,.23)':'rgba(0,0,0,.75)';ctx.fillRect(0,0,W,H);}
  }
  function closeHit(clientX,clientY){const r=canvas.getBoundingClientRect(),u=(clientX-r.left)*W/r.width,v=(clientY-r.top)*H/r.height;return u>=bx-10&&u<=bx+bw+10&&v>=by-10&&v<=by+bh+10;}
- return {render,closeHit,registration:reg,inspect:()=>({drawn:[...drawn],roles:Object.keys(atlases)})};
+ function hitPassenger(clientX,clientY){const r=canvas.getBoundingClientRect();return passengerAt(passengers,(clientX-r.left)*W/r.width,(clientY-r.top)*H/r.height);}
+ return {render,closeHit,hitPassenger,registration:reg,inspect:()=>({drawn:[...drawn],passengers:[...passengers],roles:Object.keys(atlases)})};
 }

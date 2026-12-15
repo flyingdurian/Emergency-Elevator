@@ -1,0 +1,22 @@
+{
+  "status": "reference-matched photographic plates; approximate rectilinear registration, not surveyed geometry",
+  "views": {
+    "rear": {
+      "file": "rear.webp",
+      "width": 1280,
+      "height": 720,
+      "sourceTask": "e2df5109-d7bd-43b6-84d3-99a2ce0fb6bd",
+      "sha256": "0db5bf7b0010d0ba796f128fdea983d642f2ebdb9238ed385f781e84f9e3f5b6",
+      "bytes": 86520
+    },
+    "right": {
+      "file": "right.webp",
+      "width": 1280,
+      "height": 720,
+      "sourceTask": "17b441af-bf72-46bf-add7-9f2e1d925c76",
+      "sha256": "35b497bee00899b10666f890713382b380abc79655374f02fe5e5415434113a8",
+      "bytes": 89976
+    }
+  },
+  "horizontalFov": 100
+}

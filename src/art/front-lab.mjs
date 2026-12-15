@@ -5,13 +5,14 @@ import {createFrontCompositor} from './front-compositor.mjs';
 import {overlayText,floorLabel} from './floor-display.mjs';
 import {createExteriorSound} from '../audio/exterior-sound.mjs';
 const canvas=document.querySelector('#view'),status=document.querySelector('#status'),close=document.querySelector('#close'),error=document.querySelector('#error'),start=document.querySelector('#start'),vol=document.querySelector('#volume');
-const readout=document.querySelector('#floor-readout'),result=document.querySelector('#rescue-result');
+const readout=document.querySelector('#floor-readout'),result=document.querySelector('#rescue-result'),turn=document.querySelector('#turn'),purge=document.querySelector('#purge'),selection=document.querySelector('#selection');
 async function initialize(){
  const compositor=await createFrontCompositor(canvas,'/art/',globalThis.__EE_ASSETS??null),sound=createExteriorSound({volume:Number(vol.value)});
  // Empty visual review, not rescue gameplay. Fixed seed ensures a near-glass sighting in first leg.
  const fixture=(_seed,stage)=>({runners:[{id:'unrendered-safe-fixture-'+stage,nature:'human',appearance:'doctor',variant:0,speed:4,lane:0,crossingMs:1000}],brownout:false});
  const castMode=new URLSearchParams(location.search).get('cast');
- const castReview=castMode==='1'||castMode==='dread'||castMode==='wait';
+ const inspectMode=castMode==='inspect';
+ const castReview=castMode==='1'||castMode==='dread'||castMode==='wait'||inspectMode;
  const castFixture=(seed,stage)=>({runners:['nurse','doctor'].map((appearance,i)=>({id:'cast-'+stage+'-'+i,nature:'human',appearance,variant:0,speed:1.2,lane:i===0?-.6:.6,crossingMs:3500+i*1200,profile:{...characterProfile(seed,stage,i,'human'),appearance,speed:1.2}})),brownout:false});
  const dreadFixture=(seed,stage)=>{
   const roles=stage===1?['doctor','janitor']:stage===2?['patient','visitor']:[];
@@ -26,14 +27,26 @@ async function initialize(){
    {id:'cast-wait-follower',nature:'hostile',appearance,variant:0,speed:1.2,lane:-.38,entry:'shadow-follow',visibleFromMs:5000,crossingMs:8500,profile:{...profile,morph:'sudden-rush',tellLeadMs:2650}}
   ],lighting:'low-light',brownout:false};
  };
- if(castReview)document.querySelector('footer span').textContent=castMode==='wait'?'Waiting review · delayed arrival and follower · rear not installed':castMode==='dread'?'Dread review · staged threat and lighting · rear not installed':'Front cast review · nurse and doctor · rear not installed';
+ const inspectFixture=(seed,stage)=>{
+  if(stage===2)return {runners:[{id:'cast-inspect-visitor',nature:'human',appearance:'visitor',variant:0,speed:1.2,lane:.3,crossingMs:2700}],brownout:false};
+  return {runners:[
+   {id:'cast-inspect-doctor',nature:'human',appearance:'doctor',variant:0,speed:1.2,lane:-.4,crossingMs:2700},
+   {id:'cast-inspect-nurse',nature:'mimic',appearance:'nurse',variant:0,speed:1.2,lane:.4,crossingMs:3700,clue:'neck'}
+  ],brownout:true};
+ };
+ if(inspectMode){turn.hidden=false;purge.hidden=false;selection.hidden=false;}
+ if(castReview)document.querySelector('footer span').textContent=inspectMode?'Interior review · turn, select passenger, confirm purge':castMode==='wait'?'Waiting review · delayed arrival and follower · rear not installed':castMode==='dread'?'Dread review · staged threat and lighting · rear not installed':'Front cast review · nurse and doctor · rear not installed';
  let game,epoch,state,running=false,raf=0;
- function reset(){sound.reset();game=createSession({seed:100,stages:castMode==='wait'?1:3,startFloor:castMode==='wait'?3:9,encounterFactory:castMode==='wait'?waitFixture:castMode==='dread'?dreadFixture:castReview?castFixture:fixture});state=game.snapshot();epoch=performance.now();compositor.render(state);status.value=floorLabel(state.displayFloor)+' / READY';readout.value=overlayText(state);result.hidden=true;result.textContent='';close.disabled=true;}
- function update(t){state=game.advanceTo(Math.max(state.now,Math.floor(t-epoch)));const events=game.drainEvents();sound.update(state,events);compositor.render(state);status.value=state.phase.toUpperCase()+' · '+(state.displayFloor===0?'G':'B'+String(state.displayFloor).padStart(2,'0'));readout.value=overlayText(state);close.disabled=state.phase!=='encounter';if(state.result){result.textContent=resultText(state.result);result.hidden=false;}}
+ function reset(){sound.reset();game=createSession({seed:100,stages:inspectMode?2:castMode==='wait'?1:3,startFloor:inspectMode?6:castMode==='wait'?3:9,confirmPurge:inspectMode,encounterFactory:inspectMode?inspectFixture:castMode==='wait'?waitFixture:castMode==='dread'?dreadFixture:castReview?castFixture:fixture});state=game.snapshot();epoch=performance.now();compositor.render(state,{showPassengers:inspectMode});status.value=floorLabel(state.displayFloor)+' / READY';readout.value=overlayText(state);result.hidden=true;result.textContent='';close.disabled=true;turn.disabled=true;purge.disabled=true;selection.textContent='No passenger selected';}
+ function update(t){state=game.advanceTo(Math.max(state.now,Math.floor(t-epoch)));const events=game.drainEvents();sound.update(state,events);compositor.render(state,{showPassengers:inspectMode});status.value=state.phase.toUpperCase()+' · '+(state.displayFloor===0?'G':'B'+String(state.displayFloor).padStart(2,'0'));readout.value=overlayText(state);close.disabled=state.phase!=='encounter';
+ if(inspectMode){turn.disabled=state.phase!=='descent'||state.inspectionRemainingMs<=0;purge.disabled=turn.disabled||state.cameraAngle<160||!state.selected||state.purgeConfirmed;selection.textContent=state.selected?(state.purgeConfirmed?'Purge queued for next landing':'Passenger selected · confirm purge'):'No passenger selected';}
+ if(state.result){result.textContent=resultText(state.result);result.hidden=false;}}
  function frame(t){if(!running)return;try{update(t);raf=requestAnimationFrame(frame);}catch(e){running=false;error.textContent=e.message;}}
  async function begin(){start.disabled=true;try{await sound.unlock();}catch(e){error.textContent='Audio unavailable: '+e.message;}reset();running=true;start.textContent='Running';raf=requestAnimationFrame(frame);}
  function requestClose(){if(!running)return;game.input({type:'close'},Math.max(state.now,Math.floor(performance.now()-epoch)));state=game.snapshot();}
- start.onclick=begin;canvas.addEventListener('pointerup',e=>{if(compositor.closeHit(e.clientX,e.clientY))requestClose();});close.onclick=requestClose;document.querySelector('#reset').onclick=()=>{cancelAnimationFrame(raf);if(running){reset();raf=requestAnimationFrame(frame);}else reset();};vol.oninput=()=>sound.setVolume(vol.value);window.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='e'&&!e.repeat)requestClose();});reset();
+ function action(type,id){if(!running)return;game.input({type,id},Math.max(state.now,Math.floor(performance.now()-epoch)));state=game.snapshot();}
+ turn.onclick=()=>action('turn');purge.onclick=()=>action('confirm-purge');
+ start.onclick=begin;canvas.addEventListener('pointerup',e=>{if(inspectMode&&state.cameraAngle>=160){const id=compositor.hitPassenger(e.clientX,e.clientY);if(id)action('select',id);}else if(state.cameraAngle<1&&compositor.closeHit(e.clientX,e.clientY))requestClose();});close.onclick=requestClose;document.querySelector('#reset').onclick=()=>{cancelAnimationFrame(raf);if(running){reset();raf=requestAnimationFrame(frame);}else reset();};vol.oninput=()=>sound.setVolume(vol.value);window.addEventListener('keydown',e=>{if(e.repeat)return;if(e.key.toLowerCase()==='e')requestClose();if(inspectMode&&e.key.toLowerCase()==='q')action('turn');});reset();
  // Internal inspection only: allows browser smoke tests to inspect event delivery without modifying simulation.
  globalThis.__eeReview=()=>({state, sound:sound.inspect(),art:compositor.inspect()});
  window.addEventListener('pagehide',()=>{running=false;cancelAnimationFrame(raf);sound.dispose();},{once:true});
