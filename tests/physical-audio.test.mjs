@@ -21,3 +21,10 @@ hatch.update({...state,runners:[air],exterior:{entrance:{kind:'hatch',progress:.
 const landing=hatch.update({...state,now:120,runners:[{...air,distance:2.9,motion:{...air.motion,ingressAgeMs:920,frame:4}}]});
 assert.equal(landing.length,1);assert.equal(landing[0].kind,'landing');
 console.log('Original PCM Foley WAV format, deterministic variants, grounded motion, no hidden truth cue, occlusion, camera-relative sound and landing passed.');
+
+import {mechanicalMix} from '../src/audio/mechanical-mix.mjs';
+const stopped=mechanicalMix({phase:'sealed',doorProgress:0,cabinPower:1}),opened=mechanicalMix({phase:'encounter',doorProgress:1,cabinPower:1}),dark=mechanicalMix({phase:'sealed',doorProgress:0,cabinPower:0});
+assert.equal(stopped.motor,0);assert.equal(stopped.shaft,0);assert.equal(dark.ballast,0);assert(dark.ventilation<stopped.ventilation);assert(opened.hallway>stopped.hallway);
+const mid=mechanicalMix({phase:'descent',travel:{progress:.5,portals:[{offsetY:0}]}}),end=mechanicalMix({phase:'descent',travel:{progress:1,portals:[{offsetY:0}]}}),pending=mechanicalMix({phase:'descent',departurePending:true,travel:{progress:.5,portals:[]}});
+assert(mid.motor>end.motor&&mid.motorHz>end.motorHz&&mid.shaft>end.shaft);assert.equal(pending.shaft,0);assert.equal(pending.motor,0);
+console.log('Mechanical airflow, ballast power loss, shaft pass-by and acceleration/braking envelopes checked.');

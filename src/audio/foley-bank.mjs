@@ -46,6 +46,7 @@ export function makeFoley(name,variant=0,rate=SAMPLE_RATE){
   pcm[i]=value;peak=Math.max(peak,Math.abs(value));
  }
  if(peak>0)for(let i=0;i<length;i++)pcm[i]*=p.level/peak;
+ pcm[0]=0;pcm[pcm.length-1]=0;
  return pcm;
 }
 export function waveBytes(pcm,rate=SAMPLE_RATE){

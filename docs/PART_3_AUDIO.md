@@ -18,3 +18,6 @@ Owner authorization 2026-12-15: begin independently of deferred civilian art and
 
 ## Continuation instruction
 Resume branch HEAD and read SOURCE_OF_TRUTH.md and LEAD_DEVELOPER.md; inspect CI failure logs before edits, use small atomic commits with expected-head updates, verify actual rendered/audio evidence, do not regenerate accepted assets, no repeated binary upload attempts, no deployment. Work independently on unblocked issues, log precise limitations and next checkpoint; never claim pending CI, submitted generation, synthetic approximations, or subjective sound quality as accepted.
+
+### Mechanical and review checkpoint
+Added dedicated ventilation/ballast, shaft airflow and traction layers following power and transit progress, separate voice/Foley/mechanics/ambience gain buses, reset stops in-flight one-shots. Dedicated Part three audio review workflow exports all 60 original synthetic WAVs and real browser state/metrics artifact. First audio CI failed on signed negative zero onset; sample endpoints normalized, latest CI pending. This establishes a listening handoff, not subjective acceptance.
