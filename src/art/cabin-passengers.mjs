@@ -1,3 +1,4 @@
+import {idlePose,drawBlink} from './passenger-idle.mjs';
 import {composeCharacter} from './character-composite.mjs';
 import {projectCabinPoint} from './cabin-yaw.mjs';
 // Stable cabin coordinates; slot identity is persistent, not rerolled on a turn.
@@ -19,7 +20,7 @@ export function passengerFrames(state,atlases,width,height,parts=null){
  const out=[],packed=state.cabin.some(o=>o.slot>=15)||state.ejection?.slot>=15;
  for(const o of [...state.cabin,...(state.ejection?[{...state.ejection,ghost:true}]:[])]){
   const {x,z}=passengerSlot(o.slot);
-  const crowded=state.crowdMode&&(state.cabin.length>6||state.mirrorView)&&state.cameraAngle>=160;
+  const crowded=state.crowdMode&&(state.cabin.length>6||state.extendedWorld||state.mirrorView)&&state.cameraAngle>=160;
   const p=crowded?{x:width/2,y:height/2,scale:1,depth:1}:projectCabinPoint(x,z,.98,state.cameraAngle,width,height);
   if(!p)continue;
   const mask=parts?((o.mutationMask??0)|(o.benign==="blood-stain"?131072:0)):0;
@@ -30,7 +31,7 @@ export function passengerFrames(state,atlases,width,height,parts=null){
   let x0=p.x-sw/2,y0=p.y-sh*atlas.footAnchor,ww=sw,hh=sh,depth=p.depth,face=null;
   if(crowded){
    const ordinal=state.cabin.findIndex(c=>c.id===o.id),n=state.cabin.length;
-   const f=state.mirrorView&&n<=6?{x:width*(.5+(ordinal-(n-1)/2)*Math.min(.17,.80/Math.max(1,n-1))),y:height*(.32+(ordinal%2)*.035),depth:2-(ordinal%2)*.12,scale:.85}:crowdFace(o.slot,width,height,packed),a=atlas.anchors[frame];
+   const f=(state.extendedWorld||state.mirrorView)&&n<=6?{x:width*(.5+(ordinal-(n-1)/2)*Math.min(.17,.80/Math.max(1,n-1))),y:height*(.32+(ordinal%2)*.035),depth:2-(ordinal%2)*.12,scale:.85}:crowdFace(o.slot,width,height,packed),a=atlas.anchors[frame];
    hh=height*f.scale;ww=hh*atlas.cellWidth/atlas.cellHeight;
    x0=f.x-a.head.x/atlas.cellWidth*ww;y0=f.y-(a.head.y+a.h*.065)/atlas.cellHeight*hh;
    depth=f.depth;face={x:f.x,y:f.y,r:height*.065};
@@ -43,7 +44,7 @@ export function passengerFrames(state,atlases,width,height,parts=null){
 export function drawPassengers(ctx,state,atlases,width,height,parts=null){
  const frames=passengerFrames(state,atlases,width,height,parts);
  for(const p of frames){
-  const a=p.atlas;
+  const a=p.atlas, idle=state.extendedWorld||state.mirrorView?idlePose(p.id,state.now??0):{breath:0,sway:0,blink:0};
   ctx.save();ctx.globalAlpha=p.alpha;
   // Project a soft floor contact shadow from the actual sprite alpha.
   const sx=(p.frame%a.columns)*a.cellWidth,sy=Math.floor(p.frame/a.columns)*a.cellHeight;
@@ -51,7 +52,11 @@ export function drawPassengers(ctx,state,atlases,width,height,parts=null){
   ctx.save();ctx.globalAlpha=.29;ctx.filter='brightness(0) blur(5px)';
   ctx.drawImage(a.image,sx,sy,a.cellWidth,a.cellHeight,p.x+p.w*.08,foot-p.h*.018,p.w*.84,p.h*.052);
   ctx.restore();
-  composeCharacter(ctx,a,p.frame,p,{parts,mask:p.mask,rear:true,pose:Math.floor((state.now??0)/130)%8});ctx.restore();
+  // Keep feet anchored while upper body rises subtly. Face selection remains stable.
+  const breath=p.h*.0035*idle.breath,rect={...p,x:p.x+p.w*.006*idle.sway,y:p.y-breath,h:p.h+breath/a.footAnchor};
+  composeCharacter(ctx,a,p.frame,rect,{parts,mask:p.mask,rear:true,pose:Math.floor((state.now??0)/130)%8});
+  if(!(p.mask&(2|16|128|512|4096|16384|65536)))drawBlink(ctx,a,p.frame,rect,idle.blink);
+  ctx.restore();
  }
  return frames.filter(p=>!p.ghost).map(({atlas,...p})=>({...p,atlas:atlas.role}));
 }

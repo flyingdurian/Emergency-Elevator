@@ -481,7 +481,7 @@ test('supernatural art review: distinct body atlases and new modular expressions
  test.setTimeout(180000);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(r.url());});
  await mkdir('review-captures',{recursive:true});
- for(let n=1;n<=12;n++){
+ for(let n=1;n<=18;n++){
   await page.goto('http://127.0.0.1:4173/?cast=entity-preview&n='+n,{waitUntil:'networkidle'});
   await expect(page.locator('#status')).toHaveText('SUPERNATURAL BODY REVIEW · '+n);
   const r=await page.evaluate(()=>window.__eeReview().art.drawn[0]);expect(r.atlas.startsWith('entity-')).toBe(true);
@@ -525,6 +525,26 @@ test('revised face depth and actual transformation progress',async({page})=>{
   await page.goto('http://127.0.0.1:4173/?cast=new-recipe-preview&n=2&progress='+progress,{waitUntil:'networkidle'});
   await expect(page.locator('#status')).toHaveText('HOSTILE RECIPE REVIEW · 2');
   await page.locator('#view').screenshot({path:'review-captures/mouth-progress-'+progress+'.png'});
+ }
+ expect(errors).toEqual([]);
+});
+
+
+test('six requested creature variants and time-varying corner mirror',async({page})=>{
+ test.setTimeout(120000);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(r.url());});
+ await mkdir('review-captures',{recursive:true});
+ for(let n=13;n<=18;n++){
+  await page.goto('http://127.0.0.1:4173/?cast=entity-preview&n='+n,{waitUntil:'networkidle'});
+  await expect(page.locator('#status')).toHaveText('SUPERNATURAL BODY REVIEW · '+n);
+  expect(await page.evaluate(()=>window.__eeReview().art.drawn[0].atlas)).toBe(['entity-shadow-bare','entity-display-doll','entity-nurse','entity-tongue','entity-red-knife','entity-dragger'][n-13]);
+  await page.locator('#view').screenshot({path:'review-captures/variant-'+n+'.png'});
+ }
+ for(const [count,time] of [[0,0],[5,0],[5,2000],[20,0]]){
+  await page.goto('http://127.0.0.1:4173/?cast=mirror-preview&count='+count+'&time='+time,{waitUntil:'networkidle'});
+  await expect(page.locator('#status')).toHaveText('MIRROR REVIEW · '+count);
+  const info=await page.evaluate(()=>window.__eeReview().art.mirror);expect(info.count).toBe(count);expect(info.rect[0]).toBeGreaterThan(1200);
+  await page.locator('#view').screenshot({path:'review-captures/mirror-corner-'+count+'-'+time+'.png'});
  }
  expect(errors).toEqual([]);
 });

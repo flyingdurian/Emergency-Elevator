@@ -65,14 +65,14 @@ export function composeCharacter(ctx,atlas,frame,rect,{parts=null,mask=0,progres
   if(lift)behind.push('long-neck');if(bent)behind.push('tilted-head');if(droop)behind.push('drooping-neck');
   g.save();g.translate(px+dx,py+dy);g.rotate(rot);g.translate(-px,-py);
   if(hair){
-   const part=parts[headAsset],w=a.head.w*(mask&16384?1.03:1.42),h=mask&16384?cut-a.top:Math.max(w*part.height/part.width,a.h*(mask&4096?.49:.31));
-   g.save();g.globalAlpha=Math.min(1,p*2.5);g.drawImage(part.image,px-w/2,r.y+a.top-2,w,h);g.restore();
+   const part=parts[headAsset],w=a.head.w*(mask&16384?1.03:1.42),h=mask&16384?cut-a.top+4:Math.max(w*part.height/part.width,a.h*(mask&4096?.49:.31));
+   g.save();g.globalAlpha=Math.min(1,p*2.5);g.drawImage(part.image,px-w/2,r.y+a.top-2+(mask&16384?3:0),w,h);g.restore();
    behind.push(mask&4096?'waist-hair-front':mask&16384?'back-head':'veiled-eyes');
   }
   if((mask&32768)&&parts?.['opened-crown']){
    const part=parts['opened-crown'],w=a.head.w*1.03,bottom=a.face.y+a.face.h*.035,h=Math.max(a.h*.064,bottom-a.top+a.h*.018*p);
    g.save();g.globalAlpha=Math.min(1,p*2.6);
-   g.drawImage(part.variants?.[atlas.role]??part.image,px-w/2,r.y+bottom-h*(.64+.36*p),w,h*(.64+.36*p));g.restore();behind.push('opened-crown');
+   g.drawImage(part.variants?.[atlas.role]??part.image,px-w/2,r.y+bottom-h*(.64+.36*p)+2,w,h*(.64+.36*p));g.restore();behind.push('opened-crown');
   }
   const front=drawMutationLayer(g,atlas,frame,r,mask,p,parts,'front',0,pose);g.restore();
   if(mask&512){

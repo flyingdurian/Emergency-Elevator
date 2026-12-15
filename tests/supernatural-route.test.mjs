@@ -34,13 +34,13 @@ console.log('Supernatural body types, authored warnings, six distinct halls, mot
 import {mirrorState} from '../src/art/corner-mirror.mjs';
 const preview={cameraAngle:0,cabin:[{id:'x',appearance:'nurse',mutationMask:2048,clue:'eyes'}],ejection:{id:'y'}};
 const mirror=mirrorState(preview);assert.equal(mirror.cameraAngle,180);assert.equal(mirror.cabin[0].mutationMask,0);assert.equal(mirror.cabin[0].clue,null);assert.equal(mirror.ejection,null);assert.equal(preview.cabin[0].mutationMask,2048);
-assert.equal(Object.keys(ENTITIES).length,12);assert.throws(()=>activeModules(8192));assert.throws(()=>activeModules(4096|32));assert(activeModules(32768|2048).length===2);
+assert.equal(Object.keys(ENTITIES).length,18);assert.throws(()=>activeModules(8192));assert.throws(()=>activeModules(4096|32));assert(activeModules(32768|2048).length===2);
 assert.equal(route[1].runners.find(r=>r.benign==='blood-stain').nature,'human');
-console.log('Neutral mirror privacy, retired slit bit, incompatible hair/neck exclusions, twelve entity types and benign blood stain passed.');
+console.log('Neutral mirror privacy, retired slit bit, incompatible hair/neck exclusions, eighteen entity types and benign blood stain passed.');
 
 import {ENTITY_ROUTES} from '../src/core/supernatural-route.mjs';
-assert.equal(new Set(ENTITY_ROUTES.flatMap(Object.values)).size,12);
-for(const seed of [1,2,3]){
+assert.equal(new Set(ENTITY_ROUTES.flatMap(Object.values)).size,18);
+for(const seed of [1,2,3,4,5]){
  const g=createSession(supernaturalOptions(seed));let t=0;
  for(let stage=1;stage<=10;stage++){
   const e=validateEncounter(supernaturalEncounter(seed,stage),350,250,true),open=t+500;
@@ -52,4 +52,18 @@ for(const seed of [1,2,3]){
  }
  assert.equal(g.snapshot().result.delivered,15);
 }
-console.log('Three authored routes include every standalone creature, with 15/15 safe rescue achievable.');
+console.log('Five authored routes include every standalone creature, with 15/15 safe rescue achievable.');
+
+import {idlePose} from '../src/art/passenger-idle.mjs';
+import {passengerFrames} from '../src/art/cabin-passengers.mjs';
+assert.notDeepEqual(idlePose('a',2000),idlePose('b',2000));
+assert.deepEqual(idlePose('a',2000),idlePose('a',2000));
+let blinks=0;for(let t=0;t<12000;t+=20){const p=idlePose('a',t);assert(Math.abs(p.breath)<=1&&p.blink>=0&&p.blink<=1);if(p.blink>.5)blinks++;}
+assert(blinks>0&&blinks<30);
+const atlas={role:'nurse',cellWidth:144,cellHeight:280,bodyHeightFraction:.885,footAnchor:.955,anchors:Array.from({length:8},()=>({h:248,head:{x:72,y:12,w:40}}))};
+for(const n of [1,5,15,20]){
+ const state={cameraAngle:180,crowdMode:true,extendedWorld:true,cabin:Array.from({length:n},(_,slot)=>({id:String(slot),slot,appearance:'nurse'}))};
+ const direct=passengerFrames(state,{nurse:atlas},672,378),reflected=passengerFrames(mirrorState(state),{nurse:atlas},672,378);
+ assert.equal(direct.length,n);assert.deepEqual(direct.map(p=>[p.id,p.x,p.y]),reflected.map(p=>[p.id,p.x,p.y]));
+}
+console.log('Independent idle timing, all occupants and shared mirror/rear layout verified.');

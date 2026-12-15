@@ -44,3 +44,6 @@ Original nurse, doctor, patient, janitor, visitor plus orderly, security, admini
 
 ## Facial corrections and expanded entity roster
 Retire slit overlay bit 8192; replace with backward head and crown, front-parted waist hair and detailed mouth. Keep hair clear of neck rig conflicts; tilt + grin works. Blood stains are material, not proof of hostile identity. Seven additional standalone original bodies with distinct scale/cadence, 12 total and 20 civilian identities. Three authored supernatural route variants. Current crown and rear head are fitted attachments, not skeletal geometry. Additional hands/weapon stains, handprint contact, articulated tendrils, genuine ceiling traversal, custom contact and movement sheets remain pending.
+
+## Requested variant checkpoint
+Six additional eight-frame body sheets preserve all previous designs. Unclothed shadow and featureless mannequin, nurse, exaggerated tongue apparition, red-dress knife carrier and demon with trailing body. 18 standalone entities, 20 civilians. Added stable per-identity breathing/sway and asynchronous approximate blink in extended cabin; shared rear and reflected layout. Dedicated idle, full joint animation, independently moving dragged body, creature-specific impacts and anatomical/prop polish still pending.
