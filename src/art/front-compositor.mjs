@@ -64,7 +64,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
    if(mechanical.warp&&!s.travel&&!fixture){
     const im=images[p.asset],strips=24;
     for(let i=0;i<strips;i++){const u=i/strips,dx=Math.sin(u*7+s.now*.006)*mechanical.warp;ctx.drawImage(im,0,im.naturalHeight*u,im.naturalWidth,im.naturalHeight/strips,x-3+dx,p.y+h*u,w+6,h/strips+.75);}
-   }else if(fixture){ctx.drawImage(fixture.base,x,p.y,w,h);const light=hallLight(style,elapsed,reduced);drawHallFixture(ctx,fixture,reg.aperture,p.y,light,grade);fixtureInfo={asset:p.asset,style,...light};}
+   }else if(fixture){ctx.drawImage(fixture.base,x,p.y,w,h);const light=hallLight(style,elapsed,reduced);fixtureInfo={asset:p.asset,style,...light};}
    else draw(p.asset,x,p.y,w,h);
    applyFarShadow(ctx,reg.aperture,p.y,p.asset,s.exterior.encounterLighting);
    let hazeIndex=0;
@@ -104,7 +104,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
     }
    }
    hazeBefore(-1);
-   if(!s.travel){applyHallLight(ctx,reg.aperture,p.y,s.exterior.encounterLighting,s.exterior.lightElapsedMs,reduced);if(fixture&&style==='burnout')fixtureInfo.sparkCount=drawSparkRain(ctx,reg.aperture,p.y,elapsed,reduced);}
+   if(!s.travel){applyHallLight(ctx,reg.aperture,p.y,s.exterior.encounterLighting,s.exterior.lightElapsedMs,reduced);if(fixture){drawHallFixture(ctx,fixture,reg.aperture,p.y,fixtureInfo,grade);if(style==='burnout')fixtureInfo.sparkCount=drawSparkRain(ctx,reg.aperture,p.y,elapsed,reduced);}}
    if(p.watcher){const q=p.watcher;ctx.globalAlpha=q.opacity;draw(reg.exterior.watcher,q.x,q.y,q.w,q.h);}
    ctx.restore();
   }
@@ -120,7 +120,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
   // Cabin power is independent of corridor illumination. Keep the registered aperture
   // and original floor/close controls legible, without inventing a replacement panel.
   if(s.cabinPower<1){
-   ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.rect(x,y,w,h);ctx.rect(dx-3,dy-3,dw+6,dh+6);ctx.rect(bx-4,by-4,bw+8,bh+8);ctx.clip('evenodd');
+   ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.rect(x,y,w,h);ctx.rect(dx-3,dy-3,dw+6,dh+6);const buttonX=bx+bw*.5,buttonY=by+bh*.5,buttonRX=bw*.35,buttonRY=bh*.36;ctx.moveTo(buttonX+buttonRX,buttonY);ctx.ellipse(buttonX,buttonY,buttonRX,buttonRY,0,0,Math.PI*2);ctx.clip('evenodd');
    ctx.fillStyle='rgba(1,3,4,'+(.92*(1-s.cabinPower))+')';ctx.fillRect(0,0,W,H);ctx.restore();
   }
   if(reg.intercom&&s.extendedWorld){
