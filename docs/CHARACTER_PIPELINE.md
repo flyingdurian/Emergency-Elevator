@@ -57,3 +57,7 @@ Owner correctly identified one originally drawn civilian distress sheet (patient
 
 ## Installed roster verification — 2026-12-15 PST
 27 installed civilian identities, 20 creature roles, 12 hallways. Owner's bd742b5 manifest and new files passed hosted asset SHA/byte checks. Actual group 8 behind-glass capture inspected: salaryman, delivery-man and Japanese schoolboy preserve their identities; hand gestures remain cutouts, not separately authored facial expressions. Repeated knock windups added, newest group multi-state capture checks pending. Existing contour treatment frozen. No additional binary upload or deployment.
+
+
+## Owner anatomy rejection — 2026-12-15 PST
+Athletic man, athletic woman, salaryman generic distress poses rejected (elbow disjointing, apparently shortened arm and unnatural crossing). Russian schoolgirl acceptable. Other generic rigs require individual audit; prior specific native schoolgirl/Walker acceptance does not approve the whole bank. Replace rejected poses with identity-matched authored artwork or anatomically continuous rig demonstrated in actual renderer; no angle-only tweaking as a substitute for source anatomy, no blanket acceptance from unit tests. Inspect full body/shoulder/elbow/forearm/hand/face at source scale and behind glass during windup, knock, recoil and pleading. Preserve neutral master and walk, foot anchor, accepted contour and approved specific reactions. Part 2 remains open; no new authored distress assets in this pass.

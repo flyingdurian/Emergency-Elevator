@@ -146,3 +146,10 @@ const rgba=new Uint8ClampedArray([196,152,40,180,62,40,20,95,9,8,7,0]);toneBlood
 assert(rgba[0]>rgba[1]*3&&rgba[0]<154&&rgba[4]<rgba[0]);assert.equal(rgba[3],180);assert.equal(rgba[7],95);assert.deepEqual([...rgba.slice(8)],[9,8,7,0]);
 const stale=createGlassBlood(glassReg);stale.update({...sample,now:7600},()=>good);assert.equal(stale.inspect().length,0);stale.update({...sample,now:900},()=>good);assert.equal(stale.inspect().length,0);
 console.log('Blood decal luminance and alpha preserved; stale/future impacts cannot create marks.');
+
+// Heavy trail uses visibly larger, concentrated deposits; ordinary modular
+// tracks remain subtle and the seeded opt-out is preserved.
+const heavyLedger=createBloodTrail(),plainLedger=createBloodTrail();
+const subtle={...actor,appearance:'visitor',motion:{frame:0,mutationMask:262144}};
+for(const [l,a] of [[heavyLedger,actor],[plainLedger,subtle]]){l.update('test',100,[a],proj);l.update('test',500,[{...a,motion:{...a.motion,frame:4}}],proj);}
+assert(heavyLedger.inspect()[0].w>plainLedger.inspect()[0].w*1.4);assert(heavyLedger.inspect()[0].h>plainLedger.inspect()[0].h*1.4);assert(heavyLedger.inspect()[1].w>=10);assert.equal(plainLedger.inspect().length,1);
