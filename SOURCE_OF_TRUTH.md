@@ -21,3 +21,6 @@ src/core/session.mjs: deterministic state, passengers, yaw, anomaly reveal, manu
 
 ## Handoff protocol
 At every meaningful milestone update this file with actual tested commit, completed changes, remaining work, known failures, asset provenance and precise next action; distinguish proposed from implemented. Commit changes on working branch, never silently overwrite newer HEAD. New chat: read both root files on working branch, verify HEAD, continue from first outstanding task. Do not require user to repeat context. Record new owner directives immediately. Latest checkpoint implements character presentation state and the roadmap, not rear art, sprites or creature impact rendering.
+
+## Browser regression evidence
+Implementation commit 51d2a2ae315fdb30d43cb72b8a34a82057c04698: local tested source matched the committed files. Desktop and phone exterior browser tests both passed (26.5 s) in Chromium; npm test and build passed, original 12 assets match registration. This is regression verification of the existing photographic exterior, not visual verification of the new character system. No deployment.

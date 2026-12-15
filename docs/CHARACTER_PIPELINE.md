@@ -26,3 +26,6 @@ Runway image jobs submitted with 2K 4x2 front walk atlas prompts, six credits ea
 
 ## Technical checkpoint
 src/core/character-profile.mjs introduces independently seeded role/variant/speed, nine overt cue types and delayed cue windows, deterministic 8-frame walk clock and recurring inspection cue opportunities. session.mjs integrates these with normal generated encounters and snapshot presentation. Existing scripted fixtures remain compatible. Cue/gait names are rendering contracts, not completed sprite animations; crawl/rush do not yet change physical speed; no new rendered character, purge UI, rear cabin or directional audio claimed. Existing test suite and new profile tests passed; build passed. Original assets unchanged. New gameplay timings provisional pending visual playtests. No deployment.
+
+## Browser regression evidence
+Implementation commit 51d2a2ae315fdb30d43cb72b8a34a82057c04698: local tested source matched the committed files. Desktop and phone exterior browser tests both passed (26.5 s) in Chromium; npm test and build passed, original 12 assets match registration. This is regression verification of the existing photographic exterior, not visual verification of the new character system. No deployment.
