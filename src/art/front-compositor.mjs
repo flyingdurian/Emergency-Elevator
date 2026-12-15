@@ -7,7 +7,9 @@ import {createCabinYaw} from './cabin-yaw.mjs';
 import {drawPassengers,passengerAt} from './cabin-passengers.mjs';
 import {applyHallLight} from './hall-light.mjs';
 import {loadCharacterAtlases,drawRunner,runnerProjection} from './character-atlas.mjs';
-import {floorDisplay} from './floor-display.mjs';
+import {drawFloorDisplay} from './floor-display.mjs';
+import {ingressVisibility} from './ingress-motion.mjs';
+import {frontFraming,unframePoint} from './front-framing.mjs';
 // Visible scenery is registered photographic imagery; no drawn environment or character substitutes.
 export function exteriorFrame(s,reg,shaftImageHeight){
  const [x,y,w,h]=reg.aperture,scale=h/2.23;
@@ -36,7 +38,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
  const views=interior?Object.fromEntries(await Promise.all(Object.entries(interior.views).map(async ([key,v])=>{const im=await loadImage(root+'interior/'+v.file);if(im.naturalWidth!==v.width||im.naturalHeight!==v.height)throw Error('Interior asset dimensions differ');return [key,im];}))):{};
  const {width:W,height:H,aperture:[x,y,w,h],doorWidths:[lw,rw],display:[dx,dy,dw,dh],closeButton:[bx,by,bw,bh]}=reg;
  const mirror=reg.mirror&&views.rear?createCornerMirror(views.rear,images[reg.mirror.rim],images[reg.mirror.glass],reg.mirror.rect,atlases,parts):null;
- let mirrorInfo=null;
+ let mirrorInfo=null,framing=frontFraming(false,0),frontMatrix=null;
  canvas.width=W;canvas.height=H;const ctx=canvas.getContext('2d',{alpha:false});
  const draw=(n,...a)=>ctx.drawImage(images[n],...a);
  function render(s,{reducedFlash=true,showPassengers=false,modular=false,playable=false,atmosphere=false}={}){
@@ -47,6 +49,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
   mechanical=cabinMotion(s,reducedFlash&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   ctx.save();
   if(mechanical.x||mechanical.y){ctx.translate(W/2+mechanical.x,H/2+mechanical.y);ctx.scale(1.009,1.009);ctx.translate(-W/2,-H/2);}
+  framing=frontFraming(s.extendedWorld,s.cameraAngle);ctx.translate(W/2,H/2);ctx.scale(framing,framing);ctx.translate(-W/2,-H/2);frontMatrix=ctx.getTransform();
   ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
   if(s.travel){
    const start=y+f.shaftOffset-f.repeat;
@@ -76,7 +79,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
      const atlas=r.waiting&&atlases[r.appearance+'-distress']?atlases[r.appearance+'-distress']:contact?.mode==='scratch'&&atlases[r.appearance+'-scratch']?atlases[r.appearance+'-scratch']:contact&&atlases[r.appearance+'-impact']?atlases[r.appearance+'-impact']:mask?atlases[r.appearance]:r.silhouette==='distorted'?(atlases[r.appearance+'-hostile']??(r.appearance.startsWith('entity-')?atlases[r.appearance]:undefined)):atlases[r.appearance];
      // Distorted poses require identity-matched art; do not pass a normal atlas off as a finished threat.
      if(atlas&&(playable||r.id.startsWith('cast-'))){
-      const visibility=depthVisibility(r.distance,s.exterior.encounterLighting,r.motion?.remainingMs,atmosphere);
+      const visibility=ingressVisibility(r.motion,depthVisibility(r.distance,s.exterior.encounterLighting,r.motion?.remainingMs,atmosphere));
       const projection=runnerProjection(r,reg.aperture,p.y);
       if(atmosphere)haze.wake(ctx,projection,r.distance,visibility,s.now,r.id,false);
       const actor=r.waiting&&atlas.role.endsWith('-distress')?{...r,impactPose:r.distressPose}:r.retreating?{...r,motion:{...r.motion,remainingMs:Infinity}}:contact&&(atlas.role.endsWith('-impact')||atlas.role.endsWith('-scratch'))?{...r,impactPose:contact.pose}:r;
@@ -110,7 +113,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
   leaf(-1,f.left,lw);leaf(1,f.right,rw);ctx.restore();
   draw('front-cabin.png',0,0,W,H);
   if(s.phase==='closing')draw('close-pressed.png',bx,by,bw,bh);
-  ctx.save();ctx.beginPath();ctx.rect(dx,dy,dw,dh);ctx.clip();ctx.fillStyle='#110e0b';ctx.fillRect(dx,dy,dw,dh);ctx.font='600 '+Math.round(dh*.73)+'px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='#ff622f';ctx.shadowBlur=6;ctx.fillStyle='#f69b59';ctx.fillText(floorDisplay(s).diegetic,dx+dw/2,dy+dh/2,dw-8);ctx.restore();
+  drawFloorDisplay(ctx,s,[dx,dy,dw,dh],reducedFlash&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   // Cabin power is independent of corridor illumination. Keep the registered aperture
   // and original floor/close controls legible, without inventing a replacement panel.
   if(s.cabinPower<1){
@@ -146,7 +149,8 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
   if(s.brownout){ctx.fillStyle=s.brownout==='red'?'rgba(105,7,5,.25)':reducedFlash?'rgba(0,0,0,.23)':'rgba(0,0,0,.75)';ctx.fillRect(0,0,W,H);}
   ctx.restore();
  }
- function closeHit(clientX,clientY){const r=canvas.getBoundingClientRect(),u=(clientX-r.left)*W/r.width,v=(clientY-r.top)*H/r.height;return u>=bx-10&&u<=bx+bw+10&&v>=by-10&&v<=by+bh+10;}
+ function panelHit(clientX,clientY){const r=canvas.getBoundingClientRect(),px=(clientX-r.left)*W/r.width,py=(clientY-r.top)*H/r.height;const [u,v]=frontMatrix?unframePoint(frontMatrix,px,py):[px,py];if(u>=bx-10&&u<=bx+bw+10&&v>=by-10&&v<=by+bh+10)return 'close';const [ox,oy,ow,oh]=reg.openButton??[1475,582,39,44];if(u>=ox&&u<=ox+ow&&v>=oy&&v<=oy+oh)return 'reopen';return null;}
+ function closeHit(x,y){return panelHit(x,y)==='close';}
  function hitPassenger(clientX,clientY){const r=canvas.getBoundingClientRect();return passengerAt(passengers,(clientX-r.left)*W/r.width,(clientY-r.top)*H/r.height);}
- return {render,closeHit,hitPassenger,registration:reg,inspect:()=>({drawn:[...drawn],passengers:[...passengers],doorMotion,hazePlanes,mechanical,mirror:mirrorInfo,roles:Object.keys(atlases)})};
+ return {render,closeHit,panelHit,hitPassenger,registration:reg,inspect:()=>({framing,drawn:[...drawn],passengers:[...passengers],doorMotion,hazePlanes,mechanical,mirror:mirrorInfo,roles:Object.keys(atlases)})};
 }

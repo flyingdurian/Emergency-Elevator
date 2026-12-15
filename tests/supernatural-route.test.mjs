@@ -76,7 +76,7 @@ for(let seed=1;seed<=6;seed++)for(let stage=1;stage<=10;stage++){
   ingressKinds.add(r.entry);
   const project=age=>{const motion=approachPresentation(r,r.crossingMs-r.visibleFromMs-age,r.visibleFromMs+age);return runnerProjection({...r,distance:motion.distance,lane:motion.lane,motion},rect);};
   assert.equal(project(0).phase,r.entry==='ceiling-crawl'?'ceiling-cling':'peripheral-peek');
-  assert.equal(project(1800).phase,'ground');
+  assert.equal(project(r.entry==='ceiling-crawl'?1800:3400).phase,'ground');
   assert.equal(Math.abs(project(r.crossingMs-r.visibleFromMs).rotation),0);
   assert(r.crossingMs-r.visibleFromMs>=3400);
  }

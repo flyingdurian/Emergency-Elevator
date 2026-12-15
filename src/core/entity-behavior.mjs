@@ -50,7 +50,7 @@ export function entityApproach(r,remainingMs){
  if(!Number.isFinite(duration))return null;
  const t=clamp(1-Math.max(0,remainingMs)/duration),points=curves[behavior.motion];
  const progress=clamp(integral(points,t)/integral(points,1));
- const total=['peek-left','peek-right'].includes(r.entry)?1.05:r.speed*(duration/1000+(r.profile?.morph==='sudden-rush'?.81:0));
+ const total=['peek-left','peek-right'].includes(r.entry)?.45:r.speed*(duration/1000+(r.profile?.morph==='sudden-rush'?.81:0));
  const cycle=progress*duration/1000*(r.profile?.cadence??1.5)+(r.profile?.phase??0);
  const frame=Math.floor(((cycle%1+1)%1)*8);
  const direction=(r.lane??0)<0?-1:1;

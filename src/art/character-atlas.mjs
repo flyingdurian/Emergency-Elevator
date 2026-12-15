@@ -3,7 +3,7 @@ import {undeadPixels} from './undead-material.mjs';
 import {atlasAnchors} from './mutation-art.mjs';
 import {composeCharacter} from './character-composite.mjs';
 import {depthVisibility} from './hall-depth.mjs';
-import {ingressPose} from './ingress-motion.mjs';
+import {ingressPose,ingressVisibility} from './ingress-motion.mjs';
 import {entityContactPose} from '../core/entity-behavior.mjs';
 import {ageMannequin} from './mannequin-material.mjs';
 // Actual anime artwork, not procedural silhouette substitutes.
@@ -62,7 +62,7 @@ export function drawRunner(ctx,atlas,r,aperture,portalY,now,{parts=null,mask=0,d
  if(r.retreating&&r.motion?.entityStyle)frame=atlas.frames-1-Math.floor(now/160)%atlas.frames;
  const sh=body*(contact?.scale??1)/atlas.bodyHeightFraction,sw=sh*atlas.cellWidth/atlas.cellHeight;
  const rect={x:cx-sw/2,y:feet-sh*atlas.footAnchor,w:sw,h:sh},progress=r.benign==="blood-stain"?1:(r.motion?.cueProgress??1);
- const visibility=depthVisibility(r.distance,lighting,r.motion?.remainingMs,enhanced);
+ const visibility=ingressVisibility(r.motion,depthVisibility(r.distance,lighting,r.motion?.remainingMs,enhanced));
  ctx.save();
  try{
   if(rotation){ctx.translate(cx,feet);ctx.rotate(rotation);ctx.translate(-cx,-feet);}

@@ -17,12 +17,18 @@ export function ingressPose(motion,{x,w,h,portalY,distance,body,cx,feet}){
   return {cx,feet:lerp(ceiling,feet,drop),body:body*(1-settle),rotation:Math.PI*(1-drop),phase:age<1050?'ceiling-cling':age<1750?'ceiling-drop':'ground'};
  }
  const side=entry==='peek-left'?-1:1,edge=x+w*(side===1?1:0);
- // The compositor already clips to the portal; show only part of the sprite
- // during the peek, then move its root into the usual lane without teleporting.
- const lean=smooth(age/320),release=smooth((age-800)/900);
- const nearBody=Math.max(body,h*.84),peekBody=lerp(nearBody,body,release);
- const edgeCx=edge+side*peekBody*lerp(.55,.17,lean);
- // Body stays behind the opaque cabin wall, legs below the opening during peek.
- const peekFeet=lerp(Math.max(feet,portalY+h*1.18),feet,release);
- return {cx:lerp(edgeCx,cx,release),feet:peekFeet,body:peekBody,rotation:-side*.48*lean*(1-release),phase:age<800?'peripheral-peek':age<1700?'peripheral-entry':'ground'};
+ // Head-led near-jamb rise; the body remains outside the aperture until it straightens.
+ // Normalize to the actual crossing clock (including a rescheduled encounter).
+ const duration=Math.max(1,Number.isFinite(motion.remainingMs)?age+motion.remainingMs:3400),t=clamp(age/duration);
+ const rise=smooth(t),entryEase=smooth((t-.68)/.32);
+ const rotation=-side*(Math.PI*.46)*(1-rise);
+ const headX=lerp(edge+side*body*lerp(.065,-.16,rise),cx,entryEase);
+ const headY=lerp(portalY+h*.94,feet-body*.92,rise);
+ return {cx:headX-Math.sin(rotation)*body*.92,feet:headY+Math.cos(rotation)*body*.92,body,rotation,phase:t>=1?'ground':t<.68?'peripheral-peek':'peripheral-entry',reveal:smooth((t-.18)/.57)};
+}
+// Near does not mean visible: the first outline is dark, then light catches the emerging head.
+export function ingressVisibility(motion,base){
+ if(!['peek-left','peek-right'].includes(motion?.entry))return base;
+ const age=motion.ingressAgeMs??0,duration=Math.max(1,Number.isFinite(motion.remainingMs)?age+motion.remainingMs:3400),t=clamp(age/duration);
+ const detail=smooth((t-.18)/.57);return {...base,alpha:1,detail,stage:detail<.32?'silhouette':detail<.90?'emerging':'lit',band:detail<.12?'outline':detail<.57?'partial-detail':detail<.98?'mostly-emerged':'clear'};
 }
