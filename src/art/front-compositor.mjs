@@ -46,6 +46,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
  let mirrorInfo=null,framing=frontFraming(false,0),frontMatrix=null,fixtureInfo=null,entranceInfo=null;
  canvas.width=W;canvas.height=H;const ctx=canvas.getContext('2d',{alpha:false});
  const draw=(n,...a)=>ctx.drawImage(images[n],...a);
+ const sampleBlood=s=>blood.update([s.seed,s.stage,s.floor].join(':'),s.now,s.runners,r=>runnerProjection(r,reg.aperture,y));
  function render(s,{reducedFlash=true,showPassengers=false,modular=false,playable=false,atmosphere=false}={}){
   passengers=[];hazePlanes=0;mirrorInfo=null;fixtureInfo=null;entranceInfo=null;doorMotion=(s.doorThreats??(s.doorThreat?[s.doorThreat]:[])).reduce((sum,t)=>sum+t.vibration,0);
   if(s.cameraAngle>0&&!interior)throw Error('Interior artwork unavailable');
@@ -73,7 +74,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
    else draw(p.asset,x,p.y,w,h);
    if(!s.travel&&s.exterior.entrance)entranceInfo=drawEnvironmentEntrance(ctx,images[p.asset],p.asset,reg.aperture,p.y,s.exterior.entrance,grade);
    applyFarShadow(ctx,reg.aperture,p.y,p.asset,s.exterior.encounterLighting);
-   if(!s.travel&&s.extendedWorld&&playable){blood.update([s.seed,s.stage,s.floor].join(':'),s.now,s.runners,r=>runnerProjection(r,reg.aperture,p.y));blood.draw(ctx,parts['blood-streaks']);}
+   if(!s.travel&&s.extendedWorld&&playable){sampleBlood(s);blood.draw(ctx,parts['blood-streaks']);}
    let hazeIndex=0;
    function hazeBefore(distance){
     if(!atmosphere)return;
@@ -162,5 +163,5 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
  function panelHit(clientX,clientY){const r=canvas.getBoundingClientRect(),px=(clientX-r.left)*W/r.width,py=(clientY-r.top)*H/r.height;const [u,v]=frontMatrix?unframePoint(frontMatrix,px,py):[px,py];if(u>=bx-10&&u<=bx+bw+10&&v>=by-10&&v<=by+bh+10)return 'close';const [ox,oy,ow,oh]=reg.openButton??[1475,582,39,44];if(u>=ox&&u<=ox+ow&&v>=oy&&v<=oy+oh)return 'reopen';return null;}
  function closeHit(x,y){return panelHit(x,y)==='close';}
  function hitPassenger(clientX,clientY){const r=canvas.getBoundingClientRect();return passengerAt(passengers,(clientX-r.left)*W/r.width,(clientY-r.top)*H/r.height);}
- return {render,closeHit,panelHit,hitPassenger,registration:reg,inspect:()=>({framing,drawn:[...drawn],passengers:[...passengers],doorMotion,hazePlanes,mechanical,mirror:mirrorInfo,fixture:fixtureInfo,entrance:entranceInfo,blood:blood.inspect(),roles:Object.keys(atlases)})};
+ return {render,sampleBlood,closeHit,panelHit,hitPassenger,registration:reg,inspect:()=>({framing,drawn:[...drawn],passengers:[...passengers],doorMotion,hazePlanes,mechanical,mirror:mirrorInfo,fixture:fixtureInfo,entrance:entranceInfo,blood:blood.inspect(),roles:Object.keys(atlases)})};
 }
