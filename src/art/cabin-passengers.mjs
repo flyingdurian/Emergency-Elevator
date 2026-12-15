@@ -5,20 +5,31 @@ export function passengerSlot(slot){
  const col=slot%3,row=Math.floor(slot/3);
  return {x:(col-1)*.65,z:-1.65+row*.31};
 }
+export function crowdFace(slot,width,height){
+ const col=[2,1,3,0,4][slot%5],row=Math.floor(slot/5),jitter=((slot*13)%7-3)*.004;
+ return {x:width*(.16+col*.162+(row%2)*.048+jitter),y:height*(.20+row*.136+jitter),depth:4-row};
+}
 export function passengerFrames(state,atlases,width,height,parts=null){
  const out=[];
  for(const o of [...state.cabin,...(state.ejection?[{...state.ejection,ghost:true}]:[])]){
   const {x,z}=passengerSlot(o.slot);
-  const p=projectCabinPoint(x,z,.98,state.cameraAngle,width,height);
+  const crowded=state.crowdMode&&state.cabin.length>6&&state.cameraAngle>=160;
+  const p=crowded?{x:width/2,y:height/2,scale:1,depth:1}:projectCabinPoint(x,z,.98,state.cameraAngle,width,height);
   if(!p)continue;
   const mask=parts?(o.mutationMask??0):0;
   const atlas=!mask&&o.clue&&o.appearance==='nurse'&&atlases['nurse-hostile']?atlases['nurse-hostile']:atlases[o.appearance];
   if(!atlas)continue;
   // Provisional held standing frame; dedicated rear idle and close-up art still required.
   const frame=atlas.role.endsWith('-hostile')?5:3,sh=1.68*p.scale/atlas.bodyHeightFraction,sw=sh*atlas.cellWidth/atlas.cellHeight;
-  const x0=p.x-sw/2,y0=p.y-sh*atlas.footAnchor;
-  if(x0>=width||x0+sw<=0||y0>=height||y0+sh<=0)continue;
-  out.push({id:o.id,slot:o.slot,appearance:o.appearance,atlas,mask,frame,ghost:!!o.ghost,alpha:o.alpha??1,x:x0,y:y0,w:sw,h:sh,depth:p.depth});
+  let x0=p.x-sw/2,y0=p.y-sh*atlas.footAnchor,ww=sw,hh=sh,depth=p.depth,face=null;
+  if(crowded){
+   const f=crowdFace(o.slot,width,height),a=atlas.anchors[frame];
+   hh=height*(.76+Math.floor(o.slot/5)*.105);ww=hh*atlas.cellWidth/atlas.cellHeight;
+   x0=f.x-a.head.x/atlas.cellWidth*ww;y0=f.y-(a.head.y+a.h*.065)/atlas.cellHeight*hh;
+   depth=f.depth;face={x:f.x,y:f.y,r:height*.065};
+  }
+  if(x0>=width||x0+ww<=0||y0>=height||y0+hh<=0)continue;
+  out.push({id:o.id,slot:o.slot,appearance:o.appearance,atlas,mask,frame,ghost:!!o.ghost,alpha:o.alpha??1,x:x0,y:y0,w:ww,h:hh,depth,face});
  }
  return out.sort((a,b)=>b.depth-a.depth);
 }
@@ -38,5 +49,7 @@ export function drawPassengers(ctx,state,atlases,width,height,parts=null){
  return frames.filter(p=>!p.ghost).map(({atlas,...p})=>({...p,atlas:atlas.role}));
 }
 export function passengerAt(frames,x,y){
+ const face=frames.filter(p=>p.face&&Math.hypot(x-p.face.x,y-p.face.y)<p.face.r).sort((a,b)=>Math.hypot(x-a.face.x,y-a.face.y)-Math.hypot(x-b.face.x,y-b.face.y))[0];if(face)return face.id;
+ if(frames.some(p=>p.face))return null;
  return [...frames].reverse().find(p=>x>=p.x+p.w*.18&&x<=p.x+p.w*.82&&y>=p.y&&y<=p.y+p.h)?.id??null;
 }

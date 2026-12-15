@@ -1,5 +1,5 @@
 {
-  "status": "five front walking identities plus provisional nurse transformation; not final art",
+  "status": "ten civilian walk identities; selected reaction/hostile atlases remain provisional",
   "atlases": {
     "nurse": {
       "role": "nurse",
@@ -583,6 +583,331 @@
           71,
           464,
           836
+        ]
+      ]
+    },
+    "orderly": {
+      "role": "orderly",
+      "sourceTask": "15cb5e7e-01bb-43f7-8eca-6be72abfcd1c",
+      "file": "orderly-walk.webp",
+      "width": 576,
+      "height": 560,
+      "cellWidth": 144,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.955,
+      "bodyHeightFraction": 0.885,
+      "sha256": "556f0a6f2d228ec189474a9178d9f29f0c6d8a06ce56b9178393088e2cef1b9c",
+      "bytes": 65014,
+      "sourceBounds": [
+        [
+          155,
+          53,
+          435,
+          840
+        ],
+        [
+          158,
+          53,
+          433,
+          846
+        ],
+        [
+          152,
+          53,
+          426,
+          844
+        ],
+        [
+          150,
+          55,
+          429,
+          839
+        ],
+        [
+          158,
+          51,
+          435,
+          840
+        ],
+        [
+          152,
+          51,
+          426,
+          845
+        ],
+        [
+          154,
+          52,
+          428,
+          846
+        ],
+        [
+          150,
+          50,
+          428,
+          839
+        ]
+      ]
+    },
+    "security": {
+      "role": "security",
+      "sourceTask": "e3002acc-43ce-4269-8184-14653009f8c2",
+      "file": "security-walk.webp",
+      "width": 576,
+      "height": 560,
+      "cellWidth": 144,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.955,
+      "bodyHeightFraction": 0.885,
+      "sha256": "60594a17b0c774b9807f63771a1b6e8561ccc0659b2cbbe3110a347148623888",
+      "bytes": 62856,
+      "sourceBounds": [
+        [
+          155,
+          53,
+          431,
+          841
+        ],
+        [
+          155,
+          54,
+          427,
+          846
+        ],
+        [
+          157,
+          54,
+          427,
+          845
+        ],
+        [
+          154,
+          54,
+          429,
+          840
+        ],
+        [
+          156,
+          53,
+          429,
+          840
+        ],
+        [
+          155,
+          53,
+          428,
+          845
+        ],
+        [
+          153,
+          53,
+          429,
+          846
+        ],
+        [
+          153,
+          52,
+          428,
+          840
+        ]
+      ]
+    },
+    "administrator": {
+      "role": "administrator",
+      "sourceTask": "285cd6ab-b3d7-4496-8b52-c85e8d8fe3a1",
+      "file": "administrator-walk.webp",
+      "width": 576,
+      "height": 560,
+      "cellWidth": 144,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.955,
+      "bodyHeightFraction": 0.885,
+      "sha256": "5bfc935f0ac87f4bfdb040e4ec1cd49c6583ed1d774303ade0bd55cf28e1f2a8",
+      "bytes": 64324,
+      "sourceBounds": [
+        [
+          152,
+          56,
+          433,
+          841
+        ],
+        [
+          153,
+          56,
+          429,
+          846
+        ],
+        [
+          154,
+          55,
+          430,
+          845
+        ],
+        [
+          151,
+          56,
+          432,
+          840
+        ],
+        [
+          154,
+          54,
+          432,
+          841
+        ],
+        [
+          153,
+          53,
+          429,
+          845
+        ],
+        [
+          152,
+          54,
+          431,
+          846
+        ],
+        [
+          151,
+          52,
+          431,
+          840
+        ]
+      ]
+    },
+    "relative": {
+      "role": "relative",
+      "sourceTask": "00f9dcf0-f9a0-4781-82ee-818a41e9cc3a",
+      "file": "relative-walk.webp",
+      "width": 576,
+      "height": 560,
+      "cellWidth": 144,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.955,
+      "bodyHeightFraction": 0.885,
+      "sha256": "c0fb5f86ccf5ef0308c4fe0541e8cf42734ab56cdea24baf9be8ad7fc8794503",
+      "bytes": 65366,
+      "sourceBounds": [
+        [
+          150,
+          50,
+          432,
+          840
+        ],
+        [
+          152,
+          51,
+          428,
+          846
+        ],
+        [
+          155,
+          50,
+          430,
+          845
+        ],
+        [
+          153,
+          52,
+          434,
+          840
+        ],
+        [
+          152,
+          49,
+          430,
+          840
+        ],
+        [
+          154,
+          49,
+          430,
+          845
+        ],
+        [
+          152,
+          49,
+          432,
+          846
+        ],
+        [
+          153,
+          49,
+          433,
+          839
+        ]
+      ]
+    },
+    "technician": {
+      "role": "technician",
+      "sourceTask": "6e0889da-da3f-4627-8211-12c619da902c",
+      "file": "technician-walk.webp",
+      "width": 576,
+      "height": 560,
+      "cellWidth": 144,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.955,
+      "bodyHeightFraction": 0.885,
+      "sha256": "fc1680077b8621788a27edaa76e97ca3c52fa9f802d9db46e21a1bfe99bb4617",
+      "bytes": 65590,
+      "sourceBounds": [
+        [
+          151,
+          52,
+          434,
+          841
+        ],
+        [
+          152,
+          52,
+          430,
+          847
+        ],
+        [
+          153,
+          52,
+          431,
+          846
+        ],
+        [
+          150,
+          53,
+          433,
+          841
+        ],
+        [
+          153,
+          52,
+          433,
+          841
+        ],
+        [
+          152,
+          51,
+          430,
+          846
+        ],
+        [
+          151,
+          52,
+          432,
+          847
+        ],
+        [
+          149,
+          51,
+          432,
+          841
         ]
       ]
     }

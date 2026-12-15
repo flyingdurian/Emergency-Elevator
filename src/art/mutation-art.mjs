@@ -18,7 +18,8 @@ export const ROLE_PALETTES=Object.freeze({
  nurse:{cuff:[63,99,93],skin:[147,128,117]},
  janitor:{cuff:[83,88,78],skin:[138,121,106]},
  patient:{cuff:[142,143,132],skin:[151,131,119]},
- visitor:{cuff:[78,65,57],skin:[142,123,113]}
+ visitor:{cuff:[78,65,57],skin:[142,123,113]},
+ orderly:{cuff:[70,87,102],skin:[143,126,114]},security:{cuff:[54,60,63],skin:[145,127,116]},administrator:{cuff:[111,111,103],skin:[150,133,121]},relative:{cuff:[127,104,68],skin:[147,125,114]},technician:{cuff:[82,91,67],skin:[143,124,110]}
 });
 export function moduleProgress(bit,mask,progress){
  const t=bit===2&&mask===3?(progress-.40)/.60:bit===16&&(mask&4)?(progress-.28)/.72:progress;

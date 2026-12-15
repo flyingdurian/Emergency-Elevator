@@ -4,7 +4,7 @@ import {loadFloorVoice,createFloorVoice,voiceDistorted} from "./floor-voice.mjs"
 export function createExteriorSound({volume=.48,contextFactory=()=>new (window.AudioContext||window.webkitAudioContext)()}={}){
  let ctx,master,limiter,ambient,ambientFilter,motor,motorGain,motorFilter,room,roomGain,noise,analyser,disposed=false,previous=null,lastDrip=-Infinity,lastCreak=-Infinity;
  let voice=null,voiceError=null,lastAnnouncement=null,lastImpact=null,pleas=[],pleaError=null,lastPlea=null;const activePleas=new Set();
- const active=new Set(),counts={};let nextDrip=3.7,nextCreak=1.5;
+ const active=new Set(),counts={};let nextDrip=3.7,nextCreak=1.5,lastPulse=-Infinity;
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  const gain=v=>{const g=ctx.createGain();g.gain.value=v;return g;};
  const filter=(type,f,q=.7)=>{const x=ctx.createBiquadFilter();x.type=type;x.frequency.value=f;x.Q.value=q;return x;};
@@ -82,7 +82,10 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
    smooth(motorFilter.frequency,travelling?75+80*velocity:75,.22);
    smooth(motor.playbackRate,travelling?.58+.21*velocity:.58,.25);
   }
-  const t=ctx.currentTime;if(t-lastDrip>nextDrip){lastDrip=t;nextDrip=4.3+2*Math.sin(t*.37)**2;event('drip');}
+  const t=ctx.currentTime;
+  if(s.crowdMode&&s.phase==='descent'&&s.cameraAngle>0&&t-lastPulse>1.05-.38*s.stress){lastPulse=t;cue([[57,32]],.16,.045*s.stress);cue([[49,29]],.12,.03*s.stress,0,.18);}
+  if(s.crowdMode)smooth(ambientFilter.frequency,s.cameraAngle>0?240:travelling?280:230+1800*s.doorProgress,.25);
+  if(t-lastDrip>nextDrip){lastDrip=t;nextDrip=4.3+2*Math.sin(t*.37)**2;event('drip');}
   if(travelling&&t-lastCreak>nextCreak){lastCreak=t;nextCreak=1.9+1.6*Math.sin(t*.81)**2;event('creak');}
   previous={phase:s.phase,doorProgress:s.doorProgress,cabinPower:s.cabinPower,inspectionBeat:s.inspectionBeat};
  }

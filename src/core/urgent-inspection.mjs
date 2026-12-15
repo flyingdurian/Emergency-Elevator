@@ -12,3 +12,17 @@ export function cabinPower(now,openedAt,faultMs){
  if(faultMs===undefined||faultMs===null)return 1;
  return Math.max(0,Math.min(1,1-(now-openedAt-faultMs)/240));
 }
+
+// Five of ten descents, including the final leg, get a seeded, independent lighting event.
+// Event timing is not triggered by looking, or by the presence of a mimic.
+export function scheduledFlicker(seed,stage,stages){
+ const mix=n=>{let x=(seed^Math.imul(n,0x9e3779b1))>>>0;x=Math.imul(x^(x>>>16),0x85ebca6b);return (x^(x>>>13))>>>0;};
+ const ranked=Array.from({length:stages-1},(_,i)=>i+1).sort((a,b)=>mix(a)-mix(b)||a-b);
+ const chosen=new Set([...ranked.slice(0,Math.max(0,Math.ceil(stages/2)-1)),stages]);
+ return chosen.has(stage)?{start:3150+mix(stage+113)%450,dim:350,reveal:1650}:null;
+}
+export function scheduledBeat(elapsed,plan){
+ if(!plan||elapsed<plan.start)return 'quiet';
+ if(elapsed<plan.start+plan.dim)return 'dim';
+ return elapsed<plan.start+plan.dim+plan.reveal?'reveal':'quiet';
+}

@@ -351,3 +351,72 @@ test('horror mechanics trial: stationary rejection, cabin blackout, timed rear r
  await expect(page.locator('#rescue-result')).toContainText('3/3 delivered',{timeout:12000});
  expect(errors).toEqual([]);
 });
+
+test('crowd framing review: fifteen and twenty actual identities with independent face hit targets',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(r.url());});
+ await mkdir('review-captures',{recursive:true});
+ for(const count of [15,20]){
+  await page.goto('http://127.0.0.1:4173/?cast=crowd-preview&count='+count,{waitUntil:'networkidle'});
+  await expect(page.locator('#status')).toHaveText('CROWD FRAMING REVIEW · '+count+' occupants');
+  const data=await page.evaluate(()=>{const {art,state}=window.__eeReview();return {faces:art.passengers.map(p=>({id:p.id,face:p.face,mask:p.mask})),cabin:state.cabin.length};});
+  expect(data.faces.length).toBe(count);expect(data.cabin).toBe(count);expect(data.faces.filter(p=>p.mask===2)).toHaveLength(1);
+  expect(data.faces.every(p=>Number.isFinite(p.face.x)&&Number.isFinite(p.face.y))).toBe(true);
+  await page.locator('#view').screenshot({path:'review-captures/crowd-'+count+'.png'});
+ }
+ expect(errors).toEqual([]);
+});
+
+
+test('ten assembled hostile recipes render on ten identity atlases',async({page})=>{
+ test.setTimeout(60000);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(r.url());});
+ await mkdir('review-captures',{recursive:true});
+ for(let n=1;n<=10;n++){
+  await page.goto('http://127.0.0.1:4173/?cast=recipe-preview&n='+n,{waitUntil:'networkidle'});
+  await expect(page.locator('#status')).toHaveText('HOSTILE RECIPE REVIEW · '+n);
+  const r=await page.evaluate(()=>window.__eeReview().art.drawn[0]);
+  expect(r.mask).toBeGreaterThan(0);expect(r.modules.length).toBeGreaterThan(0);
+  await page.locator('#view').screenshot({path:'review-captures/recipe-'+n+'.png'});
+ }
+ expect(errors).toEqual([]);
+});
+
+test('ten-landing crowd route: real rescue, independent reveal timing and full cabin',async({page})=>{
+ test.setTimeout(240000);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(r.url());});
+ await page.goto('http://127.0.0.1:4173/?cast=crowd',{waitUntil:'networkidle'});
+ await page.getByRole('button',{name:'Start / enable sound'}).click();
+ const poll=(fn,timeout=16000)=>expect.poll(()=>page.evaluate(fn),{timeout,intervals:[60]});
+ const counts=[1,2,1,3,1,2,1,2,2,2];let boarded=0;
+ for(let stage=1;stage<=10;stage++){
+  await expect(page.locator('#status')).toHaveText('ENCOUNTER · B'+String(11-stage).padStart(2,'0'),{timeout:14000});
+  if(stage===1){
+   await poll(()=>window.__eeReview().state.runners.some(r=>r.motion.mutationMask&&r.motion.remainingMs<1800)).toBe(true);
+   await page.keyboard.press('e');await expect(page.locator('#status')).toHaveText('SEALED · B10');
+   await poll(()=>window.__eeReview().state.heldActors.some(r=>r.waiting)&&!window.__eeReview().state.heldActors.some(r=>r.contact)).toBe(true);
+   await page.keyboard.press('r');
+  }
+  boarded+=counts[stage-1];
+  await expect.poll(()=>page.evaluate(()=>window.__eeReview().state.cabin.length),{timeout:18000,intervals:[50]}).toBe(boarded);
+  await page.keyboard.press('e');
+  await expect(page.locator('#status')).toHaveText('SEALED · B'+String(11-stage).padStart(2,'0'));
+  await page.keyboard.press('d');
+  await expect(page.locator('#turn')).toBeEnabled();
+  await page.keyboard.press('q');
+  if(stage===3||stage===9){
+   const target=await page.evaluate(()=>new Promise((resolve,reject)=>{
+    const start=performance.now();
+    function check(){
+     const {art,state}=window.__eeReview(),p=art.passengers.find(p=>p.mask>0);
+     if(state.cameraAngle>=160&&p){const c=document.querySelector('#view'),r=c.getBoundingClientRect(),f=p.face??{x:p.x+p.w*.5,y:p.y+p.h*.25};resolve({x:r.left+f.x*r.width/c.width,y:r.top+f.y*r.height/c.height});}
+     else if(performance.now()-start>5700)reject(Error('Mimic reveal not visible'));
+     else requestAnimationFrame(check);
+    }check();
+   }));
+   await page.mouse.click(target.x,target.y);boarded--;
+   await expect.poll(()=>page.evaluate(()=>window.__eeReview().state.cabin.length),{timeout:2000}).toBe(boarded);
+  }
+ }
+ await expect(page.locator('#rescue-result')).toContainText('15/15 delivered',{timeout:12000});
+ expect(errors).toEqual([]);
+});
