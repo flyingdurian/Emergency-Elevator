@@ -64,14 +64,15 @@ jobs:
           branch="review/part2-${short}"
           mkdir -p "$RUNNER_TEMP/part2"
           gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n part-two-visual-review -D "$RUNNER_TEMP/part2"
+          # Review branches contain only evidence, never development workflows.
+          git switch --orphan "$branch"
           dest="docs/review/part2-${short}"
           mkdir -p "$dest"
-          for f in crawler-cling crawler-drop crawler-ground crawler-recovery peek-right peek-left peek-enter peek-right-silhouette peek-right-reveal peek-right-threshold peek-left-silhouette peek-left-reveal peek-left-threshold floor-50 floor-roll floor-46 floor-42 doll-stop-a doll-stop-b headbang-ready headbang-strike headbang-recoil ram-ready ram-strike ram-recoil follower-overlap follower-exposed tight-follower tight-reveal harmless-followers fast-knife fast-crawler fixture-right fixture-left fixture-flicker fixture-burnout fixture-residual-glow aged-mannequin painted-doll backturned-walker corrected-mirror mirror-empty mirror-anomaly lanes-open lanes-sealed voice-wheel; do
+          for f in crawler-cling crawler-drop crawler-ground crawler-recovery peek-right peek-left peek-enter peek-right-silhouette peek-right-reveal peek-right-threshold peek-left-silhouette peek-left-reveal peek-left-threshold floor-50 floor-roll floor-46 floor-42 doll-stop-a doll-stop-b headbang-ready headbang-strike headbang-recoil ram-ready ram-strike ram-recoil follower-overlap follower-exposed tight-follower tight-reveal harmless-followers fast-knife fast-crawler fixture-right fixture-left fixture-flicker fixture-burnout fixture-residual-glow school-swing school-burnout aged-mannequin painted-doll backturned-walker corrected-mirror mirror-empty mirror-anomaly lanes-open lanes-sealed voice-wheel; do
             test -s "$RUNNER_TEMP/part2/part2-$f.jpg"
             cp "$RUNNER_TEMP/part2/part2-$f.jpg" "$dest/"
           done
           printf '# Part 2 actual browser review\n\nSource commit: %s\nWorkflow run: %s\n\nCaptured by the real game compositor. Visual sign-off pending.\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" > "$dest/README.md"
-          git switch -c "$branch"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -- "$dest"

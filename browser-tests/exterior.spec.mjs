@@ -99,6 +99,11 @@ test('part two review: real ingress, contact, mannequin pauses and corrected mir
   if(name==='fixture-right')expect(q.art.fixture.angle).toBeGreaterThan(0);if(name==='fixture-left')expect(q.art.fixture.angle).toBeLessThan(0);if(name==='fixture-burnout'){expect(q.art.fixture.power).toBeLessThan(.1);expect(q.art.fixture.sparkCount).toBeGreaterThan(100);}
   const data=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-'+name+'.jpg',Buffer.from(data.split(',')[1],'base64'));
  }
+ for(const [name,style,time] of [['school-swing','swinging-light',650],['school-burnout','burnout',2500]]){
+  await page.goto('http://127.0.0.1:4173/?cast=fixture-preview&hall=school&style='+style+'&time='+time,{waitUntil:'networkidle'});await expect(page.locator('#status')).toHaveText('FIXTURE REVIEW · '+style+' · '+time);
+  const q=await page.evaluate(()=>window.__eeReview());expect(q.art.fixture.asset).toBe('school.webp');if(style==='burnout')expect(q.art.fixture.sparkCount).toBeGreaterThan(100);
+  const data=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-'+name+'.jpg',Buffer.from(data.split(',')[1],'base64'));
+ }
  for(const [name,time] of [['floor-50',0],['floor-roll',2170],['floor-46',3500],['floor-42',7000]]){
   await page.goto('http://127.0.0.1:4173/?cast=floor-preview&time='+time,{waitUntil:'networkidle'});await expect(page.locator('#status')).toContainText('FLOOR TICK REVIEW');const shot=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-'+name+'.jpg',Buffer.from(shot.split(',')[1],'base64'));
  }

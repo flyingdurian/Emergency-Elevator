@@ -130,7 +130,7 @@ async function initialize(){
  }
  if(fixturePreview){
   const params=new URLSearchParams(location.search),style=['swinging-light','flicker','burnout'].includes(params.get('style'))?params.get('style'):'swinging-light',elapsed=Math.max(0,Math.min(5000,Number(params.get('time'))||0));
-  state={...state,now:elapsed,extendedWorld:true,phase:'encounter',doorProgress:1,cabinPower:params.get('cabin')==='off'?0:1,cameraAngle:0,travel:null,exterior:{...state.exterior,hallId:'patient-ward',encounterLighting:style,lightElapsedMs:elapsed},runners:[{id:'fixture-review',appearance:'retiree',lane:.35,distance:1.5,motion:{mutationMask:0,cueProgress:1,frame:2,remainingMs:1600}}],heldActors:[]};
+  state={...state,now:elapsed,extendedWorld:true,phase:'encounter',doorProgress:1,cabinPower:params.get('cabin')==='off'?0:1,cameraAngle:0,travel:null,exterior:{...state.exterior,hallId:params.get('hall')==='school'?'school':'patient-ward',encounterLighting:style,lightElapsedMs:elapsed},runners:[{id:'fixture-review',appearance:'retiree',lane:.35,distance:1.5,motion:{mutationMask:0,cueProgress:1,frame:2,remainingMs:1600}}],heldActors:[]};
   compositor.render(state,{modular:true,playable:true,atmosphere:true});status.value='FIXTURE REVIEW · '+style+' · '+elapsed;start.disabled=true;
  }
  if(followerPreview){

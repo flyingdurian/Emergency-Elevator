@@ -19,7 +19,10 @@ export function hallLight(style,elapsedMs,reduced=false){
 }
 // First registered fixture: the foreground fluorescent housing in the original
 // patient ward photograph. No replacement drawing or baked animation frame.
-export const HALL_FIXTURES=Object.freeze({'patient-ward.webp':Object.freeze({box:[234,82,204,27],patch:[234,54,204,27],pivot:[336,48],size:[678,665]})});
+export const HALL_FIXTURES=Object.freeze({
+ 'patient-ward.webp':Object.freeze({box:[234,82,204,27],patch:[234,54,204,27],pivot:[336,48],size:[678,665]}),
+ 'school.webp':Object.freeze({box:[230,86,218,29],patch:[230,54,218,29],pivot:[339,56],size:[678,665]})
+});
 const layers=new WeakMap();
 export function fixtureLayers(image,asset){
  const f=HALL_FIXTURES[asset];if(!f)return null;
