@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "enabled": true,
   "atlases": {
     "athletic-man": {
@@ -267,6 +267,140 @@
           35,
           173,
           428
+        ]
+      ]
+    },
+    "delivery-man": {
+      "role": "delivery-man",
+      "file": "delivery-man-hq-walk.webp",
+      "width": 896,
+      "height": 896,
+      "cellWidth": 224,
+      "cellHeight": 448,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.9575892857142857,
+      "bodyHeightFraction": 0.9126674107142857,
+      "sha256": "f2c39b2a659592a476a6f4d490e1309b7b291b9d7785fd02619dbb556191d3f3",
+      "bytes": 437710,
+      "nativeAlpha": true,
+      "idleFrame": 0,
+      "sourceTask": "Owner Gemini JPEG sheet; white matte extracted; originals retained",
+      "sourceBounds": [
+        [
+          38,
+          19,
+          185,
+          429
+        ],
+        [
+          43,
+          20,
+          181,
+          429
+        ],
+        [
+          43,
+          23,
+          181,
+          429
+        ],
+        [
+          39,
+          19,
+          185,
+          429
+        ],
+        [
+          39,
+          20,
+          185,
+          429
+        ],
+        [
+          42,
+          20,
+          182,
+          429
+        ],
+        [
+          41,
+          20,
+          183,
+          429
+        ],
+        [
+          40,
+          20,
+          183,
+          429
+        ]
+      ]
+    },
+    "japanese-schoolboy": {
+      "role": "japanese-schoolboy",
+      "file": "japanese-schoolboy-hq-walk.webp",
+      "width": 896,
+      "height": 896,
+      "cellWidth": 224,
+      "cellHeight": 448,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.9575892857142857,
+      "bodyHeightFraction": 0.9123883928571429,
+      "sha256": "8f7e5ca608fcd04b9b0e180e9b960722d807c65fdfcac59a7b9b33aa7ff80549",
+      "bytes": 394724,
+      "nativeAlpha": true,
+      "idleFrame": 0,
+      "sourceTask": "Owner Gemini JPEG sheet; white matte extracted; originals retained",
+      "sourceBounds": [
+        [
+          43,
+          20,
+          181,
+          429
+        ],
+        [
+          47,
+          20,
+          177,
+          429
+        ],
+        [
+          47,
+          22,
+          177,
+          429
+        ],
+        [
+          43,
+          19,
+          181,
+          429
+        ],
+        [
+          44,
+          20,
+          180,
+          429
+        ],
+        [
+          45,
+          20,
+          178,
+          429
+        ],
+        [
+          45,
+          20,
+          179,
+          429
+        ],
+        [
+          43,
+          21,
+          180,
+          429
         ]
       ]
     }
