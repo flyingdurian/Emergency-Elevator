@@ -94,3 +94,5 @@ for(let seed=1;seed<=5;seed++)for(let stage=1;stage<=10;stage++)for(const r of s
  assert.equal(approachPresentation(r,0,r.crossingMs).distance,0);
 }
 console.log('All standalone routes use role-specific root motion and contact choices.');
+
+assert.equal(mirrorState({...preview,cabin:[{...preview.cabin[0],mirrorMutationMask:2048}]}).cabin[0].mutationMask,2048);

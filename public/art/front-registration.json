@@ -107,6 +107,10 @@
     "mirror-glass.webp": {
       "sha256": "784ff8b4e6eab5683efb254b583f000b412a2ac1b95067c28ad21323d1b7edc8",
       "bytes": 328
+    },
+    "mirror-housing-v2.webp": {
+      "sha256": "c144ebed1ad2037dad0c4c174a4bda11c342f316e8ea58e5070ee82a215fdba5",
+      "bytes": 1964
     }
   },
   "notes": [
@@ -133,15 +137,30 @@
     "sourceNotes": "New shaft generated independently and overlap-blended; two separately generated corridor plates; one alpha-cutout stationary watcher. Aliases are explicit development reuse, not additional art."
   },
   "mirror": {
-    "rim": "mirror-rim.webp",
+    "rim": "mirror-housing-v2.webp",
     "glass": "mirror-glass.webp",
     "rect": [
-      1255,
-      72,
-      160,
-      140
+      1215,
+      49,
+      213,
+      198
     ],
-    "sourceTask": "ef9be847-9c7f-4e7b-b1aa-2153be678fc1",
-    "mount": "upper right, closer to doorway per owner's green-circle markup; skewed rim and glass; visual verification pending"
+    "sourceTask": "imagegen ffc7fed9-7411-4b61-9a63-1aa5d842109d",
+    "mount": "Photographic corner-mounted housing, independent alpha opening and curved live reflection; no static people or digits."
+  },
+  "intercom": {
+    "source": [
+      1482,
+      151,
+      76,
+      75
+    ],
+    "rect": [
+      254,
+      80,
+      76,
+      75
+    ],
+    "notes": "Independent crop of existing photographed speaker grille; upper-left wall. Original panel grille retained."
   }
 }

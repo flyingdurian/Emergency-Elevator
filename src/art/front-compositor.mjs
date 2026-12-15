@@ -117,6 +117,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
    ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.rect(x,y,w,h);ctx.rect(dx-3,dy-3,dw+6,dh+6);ctx.rect(bx-4,by-4,bw+8,bh+8);ctx.clip('evenodd');
    ctx.fillStyle='rgba(1,3,4,'+(.92*(1-s.cabinPower))+')';ctx.fillRect(0,0,W,H);ctx.restore();
   }
+  if(reg.intercom&&s.extendedWorld){const q=reg.intercom,[sx,sy,sw,sh]=q.source,[ix,iy,iw,ih]=q.rect;ctx.save();ctx.translate(ix,iy);ctx.transform(1,.12,-.10,1,0,0);ctx.filter='brightness('+(.43+.36*(s.cabinPower??1))+')';ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=4;ctx.drawImage(images['front-cabin.png'],sx,sy,sw,sh,0,0,iw,ih);ctx.restore();}
   if(mirror&&s.extendedWorld&&s.cameraAngle<.001){mirror.draw(ctx,s);mirrorInfo=mirror.inspect();}
   if(s.cameraAngle>=179.999){ctx.drawImage(views.rear,0,0,W,H);}
   else if(s.cameraAngle>0){

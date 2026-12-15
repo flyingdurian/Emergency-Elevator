@@ -30,11 +30,11 @@ export function createFloorVoice(ctx,pack,destination){
    let shaper;
    if(distorted){shaper=ctx.createWaveShaper();shaper.curve=Float32Array.from({length:257},(_,i)=>Math.tanh((i-128)/128*5)*.8);shaper.oversample='2x';filter.connect(shaper).connect(gain);}
    else filter.connect(gain);
-   gain.connect(destination);
+   const panner=ctx.createStereoPanner?.();if(panner){panner.pan.value=-.38;gain.connect(panner).connect(destination);}else gain.connect(destination);
    const duration=segment.duration/source.playbackRate.value;
    if(distorted){gain.gain.setValueAtTime(.40,at);gain.gain.setValueAtTime(.08,at+duration*.43);gain.gain.setValueAtTime(.40,at+duration*.53);}
    source.start(at,segment.start,segment.duration);active.add(source);
-   source.onended=()=>{active.delete(source);source.disconnect();filter.disconnect();shaper?.disconnect();gain.disconnect();};
+   source.onended=()=>{active.delete(source);source.disconnect();filter.disconnect();shaper?.disconnect();gain.disconnect();panner?.disconnect();};
    at+=duration+.075;
   }
   return {floor,words,distorted};

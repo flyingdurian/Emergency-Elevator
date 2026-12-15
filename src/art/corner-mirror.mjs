@@ -1,32 +1,28 @@
 import {drawPassengers} from './cabin-passengers.mjs';
-// Reflection consumes only public passenger state, never encounter truth or RNG.
+// Only a public scheduled mirror reveal carries anomaly artwork; never use hidden truth.
 export function mirrorState(state){
- return {...state,cameraAngle:180,mirrorView:true,crowdMode:true,inspectionBeat:'quiet',ejection:null,cabin:state.cabin.map(p=>({...p,clue:null,mutationMask:0}))};
+ return {...state,cameraAngle:180,mirrorView:true,crowdMode:true,ejection:null,cabin:state.cabin.map(p=>({...p,clue:p.mirrorMutationMask?'eyes':null,mutationMask:p.mirrorMutationMask??0}))};
 }
 export function createCornerMirror(rear,rim,glass,rect,atlases,parts){
  const scene=document.createElement('canvas');scene.width=672;scene.height=378;
- const g=scene.getContext('2d'),pane=document.createElement('canvas');pane.width=rim.naturalWidth;pane.height=rim.naturalHeight;
- const p=pane.getContext('2d');let key='',count=0;
+ const g=scene.getContext('2d'),pane=document.createElement('canvas');pane.width=213;pane.height=198;
+ const p=pane.getContext('2d');let key='',count=0,reveals=0;
+ const opening=new Path2D('M33 90 C37 62 75 42 118 35 C154 28 177 32 187 53 C196 73 190 116 175 143 C156 171 134 181 106 177 C70 172 43 142 33 90 Z');
  return {draw(ctx,state){
-  const view=mirrorState(state),signature=JSON.stringify([view.cabin.map(o=>[o.id,o.slot,o.appearance,o.benign]),Math.round((state.cabinPower??1)*8),Math.floor((state.now??0)/100)]);
+  const view=mirrorState(state),signature=JSON.stringify([view.cabin.map(o=>[o.id,o.slot,o.appearance,o.benign,o.mutationMask]),Math.round((state.cabinPower??1)*8),Math.floor((state.now??0)/100)]);
   if(signature!==key){
    key=signature;g.clearRect(0,0,scene.width,scene.height);g.drawImage(rear,0,0,scene.width,scene.height);
-   count=drawPassengers(g,view,atlases,scene.width,scene.height,parts).length;
-   p.clearRect(0,0,pane.width,pane.height);p.save();p.translate(pane.width,0);p.scale(-1,1);
-   p.filter='brightness(.76) saturate(.70)';
-   // Off-center, slightly downward view; preserve same passenger positions as rear view.
-   // A two-dimensional perspective approximation, not a ray-traced room.
-   const strips=24;
-   for(let i=0;i<strips;i++){
-    const u=i/strips,sy=scene.height*(.018+.91*u),sh=scene.height*.91/strips;
-    const inset=(1-u)*pane.width*.045,dx=pane.width*.015+inset,dw=pane.width*.97-inset*2;
-    p.drawImage(scene,0,sy,scene.width,sh,dx,pane.height*i/strips,dw,pane.height/strips+.7);
-   }p.restore();
-   p.globalCompositeOperation='destination-in';p.drawImage(glass,0,0,pane.width,pane.height);p.globalCompositeOperation='source-over';
+   const frames=drawPassengers(g,view,atlases,scene.width,scene.height,parts);count=frames.length;reveals=frames.filter(f=>f.mask&&view.cabin.find(o=>o.id===f.id)?.mirrorMutationMask).length;
+   p.clearRect(0,0,pane.width,pane.height);p.save();p.clip(opening);p.fillStyle='#161715';p.fillRect(0,0,213,198);
+   p.filter='brightness(.64) saturate(.67)';p.translate(213,0);p.scale(-1,1);
+   for(let i=0;i<44;i++){
+    const u=(i+.5)/44,x=2*u-1,curve=Math.sqrt(Math.max(0,1-x*x)),sy=scene.height*(.035+.08*x*x),sh=scene.height*(.92-.13*x*x);
+    p.drawImage(scene,i*scene.width/44,sy,scene.width/44,sh,20+i*173/44,25+(1-curve)*18,173/44+.8,161-(1-curve)*28);
+   }p.restore();p.save();p.clip(opening);
+   const tint=p.createRadialGradient(107,86,30,107,98,108);tint.addColorStop(0,'rgba(28,25,18,.04)');tint.addColorStop(.65,'rgba(30,26,21,.18)');tint.addColorStop(1,'rgba(9,8,7,.73)');p.fillStyle=tint;p.fillRect(0,0,213,198);p.restore();
   }
-  ctx.save();ctx.filter='brightness('+(.28+.72*(state.cabinPower??1))+')';const [x,y,w,h]=rect;
-  // Wall-mounted skew, shared by the frame and reflection.
-  ctx.translate(x,y);ctx.transform(1,-.12,.13,1,0,0);
-  ctx.drawImage(pane,0,0,w,h);ctx.drawImage(rim,0,0,w,h);ctx.restore();
- },inspect:()=>({visible:true,count,rect:[...rect]})};
+  ctx.save();const [x,y,w,h]=rect;ctx.filter='brightness('+(.28+.72*(state.cabinPower??1))+')';
+  ctx.shadowColor='rgba(0,0,0,.65)';ctx.shadowBlur=9;ctx.shadowOffsetX=4;ctx.shadowOffsetY=7;ctx.drawImage(rim,x,y,w,h);
+  ctx.shadowColor='transparent';ctx.drawImage(pane,x,y,w,h);ctx.drawImage(rim,x,y,w,h);ctx.restore();
+ },inspect:()=>({visible:true,count,reveals,rect:[...rect],live:true})};
 }

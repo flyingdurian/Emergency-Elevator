@@ -53,7 +53,7 @@ test('part two review: real ingress, contact, mannequin pauses and corrected mir
  }
  await page.goto('http://127.0.0.1:4173/?cast=mirror-preview&count=5',{waitUntil:'networkidle'});
  await expect(page.locator('#status')).toHaveText('MIRROR REVIEW · 5');
- expect(await page.evaluate(()=>window.__eeReview().art.mirror.rect)).toEqual([1255,72,160,140]);
+ expect(await page.evaluate(()=>window.__eeReview().art.mirror.rect)).toEqual([1215,49,213,198]);
  const data=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));
  await writeFile('review-captures/part2-corrected-mirror.jpg',Buffer.from(data.split(',')[1],'base64'));
  expect(errors).toEqual([]);
