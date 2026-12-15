@@ -10,7 +10,9 @@ export function undeadPixels(data,width,meta,anchors){
    const weight=clamp((r-g-3)/14)*clamp((g-b-2)/13)*clamp((r-68)/55);
    if(!data[i+3]||!weight)continue;
    const l=.2126*r+.7152*g+.0722*b;
-   const target=[l*.79,l*.85,l*.82];
+   // Uneven pallor in existing skin pixels; preserve the actual face, texture and ink.
+   const mottling=.83+.12*Math.sin(x*.47+y*.16)*Math.sin(y*.39-x*.12);
+   const target=[l*.67*mottling,l*.75*mottling,l*.72*mottling];
    for(let k=0;k<3;k++)out[i+k]=Math.round(data[i+k]+(target[k]-data[i+k])*weight);
   }
  }

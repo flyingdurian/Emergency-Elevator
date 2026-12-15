@@ -367,11 +367,11 @@ test('crowd framing review: fifteen and twenty actual identities with independen
 });
 
 
-test('ten assembled hostile recipes render on ten identity atlases',async({page})=>{
- test.setTimeout(60000);
+test('twenty assembled hostile recipes render on fifteen identity atlases',async({page})=>{
+ test.setTimeout(120000);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(r.url());});
  await mkdir('review-captures',{recursive:true});
- for(let n=1;n<=10;n++){
+ for(let n=1;n<=20;n++){
   await page.goto('http://127.0.0.1:4173/?cast=recipe-preview&n='+n,{waitUntil:'networkidle'});
   await expect(page.locator('#status')).toHaveText('HOSTILE RECIPE REVIEW · '+n);
   const r=await page.evaluate(()=>window.__eeReview().art.drawn[0]);
@@ -418,5 +418,20 @@ test('ten-landing crowd route: real rescue, independent reveal timing and full c
   }
  }
  await expect(page.locator('#rescue-result')).toContainText('15/15 delivered',{timeout:12000});
+ expect(errors).toEqual([]);
+});
+
+
+test('close rear face registration: actual assembled sprites at native resolution',async({page})=>{
+ test.setTimeout(70000);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await mkdir('review-captures',{recursive:true});
+ for(const n of [2,4,6,7,8,13]){
+  await page.goto('http://127.0.0.1:4173/?cast=face-preview&n='+n,{waitUntil:'networkidle'});
+  await expect(page.locator('#status')).toHaveText('FACE REGISTRATION REVIEW · '+n);
+  const r=await page.evaluate(()=>({p:window.__eeReview().art.passengers[0],data:document.querySelector('#view').toDataURL('image/jpeg',.93)}));
+  expect(r.p.mask).toBeGreaterThan(0);
+  await writeFile('review-captures/face-'+n+'.jpg',Buffer.from(r.data.split(',')[1],'base64'));
+ }
  expect(errors).toEqual([]);
 });

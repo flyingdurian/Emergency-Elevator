@@ -6,12 +6,12 @@ import {localDetail} from './hall-depth.mjs';
 const cache=new Map(),limit=72;
 let scratch;
 const quantize=(v,n)=>Math.round(Math.max(0,Math.min(1,v))*n)/n;
-export function composeCharacter(ctx,atlas,frame,rect,{parts=null,mask=0,progress=1,dim=false,rear=false,visibility=null}={}){
+export function composeCharacter(ctx,atlas,frame,rect,{parts=null,mask=0,progress=1,dim=false,rear=false,visibility=null,pose=0,contactPose=null}={}){
  const detail=visibility?.detail??1,alpha=visibility?.alpha??1;
  if(alpha<.001)return [];
  const cw=atlas.cellWidth,ch=atlas.cellHeight,W=cw*3,H=ch*2;
  const d=quantize(detail,visibility?.enhanced?64:24),p=mask?quantize(progress,24):1;
- const key=[atlas.role,frame,mask,p,d,dim,rear,visibility?.enhanced??false].join(':');
+ const key=[atlas.role,frame,mask,p,d,dim,rear,visibility?.enhanced??false,mask&(1|32|64|512)?pose:0,mask&1?contactPose:null].join(':');
  let entry=cache.get(key);
  if(entry){cache.delete(key);cache.set(key,entry);}
  else{
@@ -19,25 +19,62 @@ export function composeCharacter(ctx,atlas,frame,rect,{parts=null,mask=0,progres
   if(scratch.width!==W||scratch.height!==H){scratch.width=W;scratch.height=H;}
   const g=scratch.getContext('2d');g.clearRect(0,0,W,H);g.globalAlpha=1;g.filter='none';
   const r={x:cw,y:ch*.5,w:cw,h:ch};
-  const behind=drawMutationLayer(g,atlas,frame,r,mask,p,parts,'behind');
+  const behind=drawMutationLayer(g,atlas,frame,r,mask,p,parts,'behind',0,pose,contactPose);
   const sx=(frame%atlas.columns)*cw,sy=Math.floor(frame/atlas.columns)*ch;
-  const lift=neckLift(atlas,frame,mask,p,parts),a=atlas.anchors[frame];
+  const a=atlas.anchors[frame],cut=a.neckCut,px=r.x+a.head.x,py=r.y+cut;
+  const lift=neckLift(atlas,frame,mask,p,parts);
+  const bent=!!(mask&32),droop=!!(mask&64),hair=!!(mask&2)&&!!parts?.['face-hair'];
+  const wave=Math.sin(pose*Math.PI/4),sign=atlas.role.length%2?1:-1;
+  const dx=droop?sign*a.h*(.24+.035*wave)*p:bent?sign*a.h*.025*p:0;
+  const dy=droop?a.h*(.12+.025*wave)*p:-lift;
+  const rot=(bent?sign*(.93+.14*wave):droop?sign*(1.55+.28*wave):0)*p;
+  function connector(){
+   if(!droop||!parts?.['long-neck']||p<.03)return;
+   const n=parts['long-neck'],steps=18,nw=a.head.w*.54;
+   const curve=t=>({x:px+dx*t,y:py+dy*t-a.h*.095*p*Math.sin(Math.PI*t)});
+   for(let i=0;i<steps;i++){
+    const u=curve(i/steps),v=curve((i+1)/steps),len=Math.hypot(v.x-u.x,v.y-u.y);
+    g.save();g.translate(u.x,u.y);g.rotate(Math.atan2(v.y-u.y,v.x-u.x)-Math.PI/2);
+    g.drawImage(n.image,0,n.height*i/steps,n.width,n.height/steps,nw*-.5,-1,nw,len+3);g.restore();
+   }
+  }
   function body(image){
-   if(!lift){g.drawImage(image,sx,sy,cw,ch,r.x,r.y,cw,ch);return;}
-   const cut=a.neckCut,n=parts['long-neck'],nh=lift+a.h*.05,nw=Math.min(a.head.w*.63,nh*n.width/n.height);
-   // The authored neck is behind both the lifted original head and the untouched collar/body.
-   g.drawImage(n.image,r.x+a.head.x-nw/2,r.y+cut-lift-a.h*.022,nw,nh);
+   if(!lift&&!bent&&!droop&&!hair){g.drawImage(image,sx,sy,cw,ch,r.x,r.y,cw,ch);return;}
+   if(lift){
+    const n=parts['long-neck'],nh=lift+a.h*.05,nw=Math.min(a.head.w*.63,nh*n.width/n.height);
+    g.drawImage(n.image,px-nw/2,py-lift-a.h*.022,nw,nh);
+   }
+   connector();
    g.drawImage(image,sx,sy+cut,cw,ch-cut,r.x,r.y+cut,cw,ch-cut);
-   g.drawImage(image,sx,sy,cw,cut,r.x,r.y-lift,cw,cut);
+   g.save();g.translate(px+dx,py+dy);g.rotate(rot);g.translate(-px,-py);
+   if(hair)g.globalAlpha*=1-Math.min(1,p*2.5);
+   g.drawImage(image,sx,sy,cw,cut,r.x,r.y,cw,cut);g.restore();
   }
   body(atlas.image);
   if((mask&4)&&atlas.undead){
-   // Crossfade the recoloured original without adding a second silhouette.
-   g.save();g.globalAlpha=moduleProgress(4,mask,p);body(atlas.undead);g.restore();
-   behind.push('undead-skin');
+   g.save();g.globalAlpha=moduleProgress(4,mask,p);body(atlas.undead);g.restore();behind.push('undead-skin');
   }
-  if(lift)behind.push('long-neck');
-  const front=drawMutationLayer(g,atlas,frame,r,mask,p,parts,'front',lift);
+  if(lift)behind.push('long-neck');if(bent)behind.push('tilted-head');if(droop)behind.push('drooping-neck');
+  g.save();g.translate(px+dx,py+dy);g.rotate(rot);g.translate(-px,-py);
+  if(hair){
+   const part=parts['face-hair'],w=a.head.w*1.42,h=Math.max(w*part.height/part.width,a.h*.31);
+   g.save();g.globalAlpha=Math.min(1,p*2.5);g.drawImage(part.image,px-w/2,r.y+a.top-2,w,h);g.restore();
+   behind.push('veiled-eyes');
+  }
+  const front=drawMutationLayer(g,atlas,frame,r,mask,p,parts,'front',0,pose);g.restore();
+  if(mask&512){
+   // Warp original face pixels only, preserving the real hair and surrounding silhouette.
+   const f=a.face,x=Math.round(r.x+f.x-f.w/2),y=Math.round(r.y+f.y),w=Math.max(2,Math.round(f.w)),h=Math.max(2,Math.round(f.h));
+   const im=g.getImageData(x,y,w,h),original=new Uint8ClampedArray(im.data);
+   for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){
+    const u=(xx+.5)/w*2-1,v=(yy+.5)/h*2-1,rad=Math.hypot(u,v);
+    if(rad>=1)continue;
+    const ang=Math.atan2(v,u)+p*(5.2+.5*wave)*(1-rad)**1.6;
+    const X=Math.max(0,Math.min(w-1,Math.round((Math.cos(ang)*rad+1)*w/2-.5))),Y=Math.max(0,Math.min(h-1,Math.round((Math.sin(ang)*rad+1)*h/2-.5)));
+    for(let k=0;k<3;k++)im.data[(yy*w+xx)*4+k]=original[(Y*w+X)*4+k];
+   }
+   g.putImageData(im,x,y);behind.push('face-twist');
+  }
   if(d<1){
    g.save();g.globalCompositeOperation='source-atop';
    if(visibility?.enhanced){

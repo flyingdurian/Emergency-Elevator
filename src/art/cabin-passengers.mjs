@@ -5,12 +5,18 @@ export function passengerSlot(slot){
  const col=slot%3,row=Math.floor(slot/3);
  return {x:(col-1)*.65,z:-1.65+row*.31};
 }
-export function crowdFace(slot,width,height){
- const col=[2,1,3,0,4][slot%5],row=Math.floor(slot/5),jitter=((slot*13)%7-3)*.004;
- return {x:width*(.16+col*.162+(row%2)*.048+jitter),y:height*(.20+row*.136+jitter),depth:4-row};
+export function crowdFace(slot,width,height,packed=false){
+ const col=[2,1,3,0,4][slot%5],row=Math.floor(slot/5),jitter=((slot*13)%7-3)*.003;
+ if(packed&&row===0){
+  // Four heads between the shoulders of the back visible row, fifth beside the front row.
+  if(slot===4)return {x:width*.072,y:height*.64,depth:.8,scale:1.04};
+  const order=[1,0,2,3][slot];
+  return {x:width*(.208+(order+.5)*.162+jitter),y:height*(.291+(slot%2)*.018),depth:4.2,scale:.78};
+ }
+ return {x:width*(.16+col*.162+(row%2)*.048+jitter),y:height*((packed?.20:.238)+row*.136+jitter),depth:4-row,scale:.76+row*.105};
 }
 export function passengerFrames(state,atlases,width,height,parts=null){
- const out=[];
+ const out=[],packed=state.cabin.some(o=>o.slot>=15)||state.ejection?.slot>=15;
  for(const o of [...state.cabin,...(state.ejection?[{...state.ejection,ghost:true}]:[])]){
   const {x,z}=passengerSlot(o.slot);
   const crowded=state.crowdMode&&state.cabin.length>6&&state.cameraAngle>=160;
@@ -23,8 +29,8 @@ export function passengerFrames(state,atlases,width,height,parts=null){
   const frame=atlas.role.endsWith('-hostile')?5:3,sh=1.68*p.scale/atlas.bodyHeightFraction,sw=sh*atlas.cellWidth/atlas.cellHeight;
   let x0=p.x-sw/2,y0=p.y-sh*atlas.footAnchor,ww=sw,hh=sh,depth=p.depth,face=null;
   if(crowded){
-   const f=crowdFace(o.slot,width,height),a=atlas.anchors[frame];
-   hh=height*(.76+Math.floor(o.slot/5)*.105);ww=hh*atlas.cellWidth/atlas.cellHeight;
+   const f=crowdFace(o.slot,width,height,packed),a=atlas.anchors[frame];
+   hh=height*f.scale;ww=hh*atlas.cellWidth/atlas.cellHeight;
    x0=f.x-a.head.x/atlas.cellWidth*ww;y0=f.y-(a.head.y+a.h*.065)/atlas.cellHeight*hh;
    depth=f.depth;face={x:f.x,y:f.y,r:height*.065};
   }
@@ -44,7 +50,7 @@ export function drawPassengers(ctx,state,atlases,width,height,parts=null){
   ctx.save();ctx.globalAlpha=.29;ctx.filter='brightness(0) blur(5px)';
   ctx.drawImage(a.image,sx,sy,a.cellWidth,a.cellHeight,p.x+p.w*.08,foot-p.h*.018,p.w*.84,p.h*.052);
   ctx.restore();
-  composeCharacter(ctx,a,p.frame,p,{parts,mask:p.mask,rear:true});ctx.restore();
+  composeCharacter(ctx,a,p.frame,p,{parts,mask:p.mask,rear:true,pose:Math.floor((state.now??0)/130)%8});ctx.restore();
  }
  return frames.filter(p=>!p.ghost).map(({atlas,...p})=>({...p,atlas:atlas.role}));
 }

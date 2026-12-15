@@ -23,7 +23,7 @@
       "height": 260,
       "sha256": "2ec5b370d962023140bfacd4a2412e308b8a92e1ae50ce72e40810613dbe0eac",
       "bytes": 13762,
-      "active": true
+      "active": false
     },
     "withered-hand": {
       "file": "withered-hand.webp",
@@ -48,7 +48,7 @@
       "height": 256,
       "sha256": "bfc27e9b3d928d70ee9b10bc76550ecc919510501c961b4d629af0f3850dbdb0",
       "bytes": 14222,
-      "active": true,
+      "active": false,
       "sourceTask": "d0edf529-37eb-4605-946e-5d48a59ad5f7"
     },
     "undead-hand": {
@@ -68,6 +68,42 @@
       "bytes": 17274,
       "active": false,
       "sourceTask": "d0edf529-37eb-4605-946e-5d48a59ad5f7"
+    },
+    "face-hair": {
+      "file": "face-hair.webp",
+      "width": 196,
+      "height": 260,
+      "sha256": "ae5b7da0b74839926a610248f68192da7b552414b2a9a66e931a0bf122f285b8",
+      "bytes": 14788,
+      "active": true,
+      "sourceTask": "9bf01c80-c54b-40b7-bdb3-fc6f7bcfbfd7"
+    },
+    "wide-eyes": {
+      "file": "wide-eyes.webp",
+      "width": 260,
+      "height": 91,
+      "sha256": "9ab0ef280ec62ab1e7e936cf226d9dee16e093bf058c65640221eac8c0f4479c",
+      "bytes": 9350,
+      "active": true,
+      "sourceTask": "9bf01c80-c54b-40b7-bdb3-fc6f7bcfbfd7"
+    },
+    "uncanny-grin": {
+      "file": "uncanny-grin.webp",
+      "width": 260,
+      "height": 127,
+      "sha256": "20967f19467d7104c2f8d1437d74883a3dd4d8955ae0ceffc243bbef538807d4",
+      "bytes": 9544,
+      "active": true,
+      "sourceTask": "9bf01c80-c54b-40b7-bdb3-fc6f7bcfbfd7"
+    },
+    "hollow-eyes": {
+      "file": "hollow-eyes.webp",
+      "width": 260,
+      "height": 88,
+      "sha256": "578c406371aa7c70e6f29b5e4d9642ad70ed57de1e3baff0c72d6766917e089b",
+      "bytes": 7966,
+      "active": true,
+      "sourceTask": "9bf01c80-c54b-40b7-bdb3-fc6f7bcfbfd7"
     }
   }
 }

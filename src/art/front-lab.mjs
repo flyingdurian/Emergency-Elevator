@@ -18,6 +18,7 @@ async function initialize(){
  const crowdMode=castMode==='crowd';
  const crowdPreview=castMode==='crowd-preview';
  const recipePreview=castMode==='recipe-preview';
+ const facePreview=castMode==='face-preview';
  const trialMode=castMode==='trial'||crowdMode;
  const holdMode=castMode==='hold'||trialMode;
  const holdReview=new URLSearchParams(location.search).get('scenario')==='review';
@@ -96,11 +97,16 @@ async function initialize(){
  start.onclick=begin;canvas.addEventListener('pointerup',e=>{if(inspectMode&&state.cameraAngle>=160){const id=compositor.hitPassenger(e.clientX,e.clientY);if(id)action('select',id);}else if(state.cameraAngle<1&&compositor.closeHit(e.clientX,e.clientY))requestClose();});close.onclick=requestClose;document.querySelector('#reset').onclick=()=>{cancelAnimationFrame(raf);if(running){reset();raf=requestAnimationFrame(frame);}else reset();};newRun.onclick=()=>{demoSeed=newSeed();cancelAnimationFrame(raf);reset();if(running)raf=requestAnimationFrame(frame);};vol.oninput=()=>sound.setVolume(vol.value);window.addEventListener('keydown',e=>{if(e.repeat)return;if(e.key.toLowerCase()==='e')requestClose();if(holdMode&&e.key.toLowerCase()==='r')action('reopen');if(holdMode&&e.key.toLowerCase()==='d')action('depart');if(inspectMode&&e.key.toLowerCase()==='q')action('turn');});reset();
  if(crowdPreview){
   const size=Number(new URLSearchParams(location.search).get('count'))===20?20:15;
-  state={...state,crowdMode:true,urgentInspection:true,cabinPower:1,inspectionBeat:'reveal',cameraAngle:180,cabin:Array.from({length:size},(_,slot)=>({id:'preview-'+slot,slot,appearance:CROWD_ROLES[slot%10],variant:0,mutationMask:slot===size-2?2:0,clue:slot===size-2?'eyes':null}))};
+  state={...state,crowdMode:true,urgentInspection:true,cabinPower:1,inspectionBeat:'reveal',cameraAngle:180,cabin:Array.from({length:size},(_,slot)=>({id:'preview-'+slot,slot,appearance:CROWD_ROLES[slot%CROWD_ROLES.length],variant:0,mutationMask:slot===size-2?2:0,clue:slot===size-2?'eyes':null}))};
   compositor.render(state,{showPassengers:true,modular:true});status.value='CROWD FRAMING REVIEW · '+size+' occupants';start.disabled=true;
  }
+ if(facePreview){
+  const n=Math.max(1,Math.min(20,Number(new URLSearchParams(location.search).get('n'))||2)),r=recipeEncounter(1,n).runners[0];
+  state={...state,crowdMode:true,urgentInspection:true,cabinPower:1,inspectionBeat:'reveal',cameraAngle:180,cabin:[{id:'face-'+n,slot:1,appearance:r.appearance,variant:0,mutationMask:r.profile.mutationMask,clue:'eyes'}]};
+  compositor.render(state,{showPassengers:true,modular:true});status.value='FACE REGISTRATION REVIEW · '+n;start.disabled=true;
+ }
  if(recipePreview){
-  const n=Math.max(1,Math.min(10,Number(new URLSearchParams(location.search).get('n'))||1)),r=recipeEncounter(1,n).runners[0];
+  const n=Math.max(1,Math.min(20,Number(new URLSearchParams(location.search).get('n'))||1)),r=recipeEncounter(1,n).runners[0];
   state={...state,phase:'encounter',doorProgress:1,runners:[{id:r.id,appearance:r.appearance,lane:0,distance:1.1,silhouette:'distorted',motion:{mutationMask:r.profile.mutationMask,cueProgress:1,frame:3,remainingMs:900}}]};
   compositor.render(state,{modular:true,playable:true,atmosphere:true});status.value='HOSTILE RECIPE REVIEW · '+n;start.disabled=true;
  }

@@ -1,5 +1,5 @@
 {
-  "status": "ten civilian walk identities; selected reaction/hostile atlases remain provisional",
+  "status": "fifteen civilian walk identities; selected reaction/hostile atlases remain provisional",
   "atlases": {
     "nurse": {
       "role": "nurse",
@@ -908,6 +908,331 @@
           51,
           432,
           841
+        ]
+      ]
+    },
+    "grandmother": {
+      "role": "grandmother",
+      "sourceTask": "0245de68-8260-4439-9fdd-4dc4353244dd",
+      "file": "grandmother-walk.webp",
+      "width": 576,
+      "height": 560,
+      "cellWidth": 144,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.955,
+      "bodyHeightFraction": 0.885,
+      "sha256": "a0aad70d3f2e99820030e7ef3b5a827fe0d88352158402d5c402083874c5670d",
+      "bytes": 61918,
+      "sourceBounds": [
+        [
+          154,
+          52,
+          432,
+          840
+        ],
+        [
+          155,
+          53,
+          428,
+          846
+        ],
+        [
+          155,
+          52,
+          428,
+          844
+        ],
+        [
+          153,
+          52,
+          431,
+          839
+        ],
+        [
+          156,
+          51,
+          430,
+          840
+        ],
+        [
+          155,
+          51,
+          428,
+          844
+        ],
+        [
+          153,
+          51,
+          429,
+          846
+        ],
+        [
+          153,
+          50,
+          429,
+          839
+        ]
+      ]
+    },
+    "courier": {
+      "role": "courier",
+      "sourceTask": "2866a731-0fa8-42da-876d-627ca55e80db",
+      "file": "courier-walk.webp",
+      "width": 576,
+      "height": 560,
+      "cellWidth": 144,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.955,
+      "bodyHeightFraction": 0.885,
+      "sha256": "98926222857444894853542d9dcb39ea2aa15c52adb66b17a6624648d3107f7b",
+      "bytes": 85018,
+      "sourceBounds": [
+        [
+          153,
+          51,
+          434,
+          840
+        ],
+        [
+          153,
+          52,
+          430,
+          846
+        ],
+        [
+          153,
+          50,
+          430,
+          844
+        ],
+        [
+          151,
+          52,
+          431,
+          839
+        ],
+        [
+          154,
+          49,
+          433,
+          840
+        ],
+        [
+          152,
+          49,
+          429,
+          845
+        ],
+        [
+          151,
+          50,
+          431,
+          846
+        ],
+        [
+          151,
+          48,
+          431,
+          839
+        ]
+      ]
+    },
+    "commuter": {
+      "role": "commuter",
+      "sourceTask": "5b9160d1-2864-4c0a-b3d4-60a21711138c",
+      "file": "commuter-walk.webp",
+      "width": 576,
+      "height": 560,
+      "cellWidth": 144,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.955,
+      "bodyHeightFraction": 0.885,
+      "sha256": "89eade78de84359aa664639848060666454df704e97dd126e1842e24af48e4ca",
+      "bytes": 63290,
+      "sourceBounds": [
+        [
+          153,
+          51,
+          430,
+          839
+        ],
+        [
+          155,
+          52,
+          427,
+          845
+        ],
+        [
+          157,
+          52,
+          428,
+          844
+        ],
+        [
+          155,
+          52,
+          431,
+          839
+        ],
+        [
+          155,
+          50,
+          428,
+          839
+        ],
+        [
+          157,
+          51,
+          427,
+          844
+        ],
+        [
+          156,
+          51,
+          429,
+          845
+        ],
+        [
+          155,
+          50,
+          430,
+          838
+        ]
+      ]
+    },
+    "retiree": {
+      "role": "retiree",
+      "sourceTask": "85e231ea-23c6-4a66-b29a-85944d3e4233",
+      "file": "retiree-walk.webp",
+      "width": 576,
+      "height": 560,
+      "cellWidth": 144,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.955,
+      "bodyHeightFraction": 0.885,
+      "sha256": "733d76ec0b61aabcc33245c0ff620860879c729fa28e4da317cccb2c1c41e748",
+      "bytes": 61036,
+      "sourceBounds": [
+        [
+          153,
+          58,
+          433,
+          840
+        ],
+        [
+          154,
+          58,
+          429,
+          846
+        ],
+        [
+          154,
+          58,
+          429,
+          844
+        ],
+        [
+          151,
+          59,
+          431,
+          839
+        ],
+        [
+          155,
+          58,
+          432,
+          840
+        ],
+        [
+          153,
+          57,
+          428,
+          845
+        ],
+        [
+          152,
+          57,
+          431,
+          846
+        ],
+        [
+          151,
+          57,
+          430,
+          839
+        ]
+      ]
+    },
+    "student": {
+      "role": "student",
+      "sourceTask": "6b543b6d-4ced-4a52-9a84-88798de77ec2",
+      "file": "student-walk.webp",
+      "width": 576,
+      "height": 560,
+      "cellWidth": 144,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.955,
+      "bodyHeightFraction": 0.885,
+      "sha256": "5fde6447ab5986061c79cf5412ee482adc49fba0a93b831ade218db498391b7b",
+      "bytes": 66408,
+      "sourceBounds": [
+        [
+          151,
+          48,
+          433,
+          839
+        ],
+        [
+          153,
+          48,
+          429,
+          846
+        ],
+        [
+          154,
+          48,
+          430,
+          844
+        ],
+        [
+          151,
+          48,
+          433,
+          839
+        ],
+        [
+          154,
+          47,
+          432,
+          840
+        ],
+        [
+          153,
+          47,
+          429,
+          845
+        ],
+        [
+          151,
+          47,
+          431,
+          846
+        ],
+        [
+          150,
+          47,
+          431,
+          838
         ]
       ]
     }

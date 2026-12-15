@@ -50,7 +50,7 @@ export function drawRunner(ctx,atlas,r,aperture,portalY,now,{parts=null,mask=0,d
  const sh=body/atlas.bodyHeightFraction,sw=sh*atlas.cellWidth/atlas.cellHeight;
  const rect={x:cx-sw/2,y:feet-sh*atlas.footAnchor,w:sw,h:sh},progress=r.motion?.cueProgress??1;
  const visibility=depthVisibility(r.distance,lighting,r.motion?.remainingMs,enhanced);
- const modules=composeCharacter(ctx,atlas,frame,rect,{parts,mask,progress,dim,visibility});
+ const modules=composeCharacter(ctx,atlas,frame,rect,{parts,mask,progress,dim,visibility,pose:Math.floor(now/130)%8,contactPose:r.contactPose??null});
  onModules?.(modules);
  return frame;
 }
