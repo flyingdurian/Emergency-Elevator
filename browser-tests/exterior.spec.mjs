@@ -19,7 +19,7 @@ async function captureWhen(page,predicate,name){
 for(const [name,viewport] of Object.entries({desktop:{width:1440,height:900},phone:{width:390,height:844}})){
  test(name+' photographic exterior and mechanical audio',async({browser})=>{
   const page=await browser.newPage({viewport,deviceScaleFactor:1,hasTouch:name==='phone'});
-  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push({status:r.status(),url:r.url()});});page.on('console',m=>{if(m.type()==='error')errors.push({message:m.text(),url:m.location().url});});
   await page.goto('http://127.0.0.1:4173/',{waitUntil:'networkidle'});
   await expect(page.locator('#status')).toHaveText('B09 / READY');
   await mkdir('review-captures',{recursive:true});
@@ -44,8 +44,9 @@ for(const [name,viewport] of Object.entries({desktop:{width:1440,height:900},pho
   expect(peak).toBeGreaterThan(.00001);expect(peak).toBeLessThanOrEqual(1);
   await page.locator('#volume').fill('0');await page.waitForTimeout(700);
   const silent=await page.evaluate(()=>window.__eeReview().sound.peak);expect(silent).toBeLessThan(.001);
-  await expect(page.locator('#error')).toHaveText('');expect(errors).toEqual([]);
+  await expect(page.locator('#error')).toHaveText('');
   await writeFile('review-captures/'+name+'-verification.json',JSON.stringify({sound,peak,silent,errors},null,2));
+  expect(errors).toEqual([]);
   await page.close();
  });
 }
