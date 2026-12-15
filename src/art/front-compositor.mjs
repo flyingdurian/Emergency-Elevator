@@ -1,3 +1,4 @@
+import {mergeHallExpansion,selectHall} from './hall-expansion.mjs';
 import {createCornerMirror} from './corner-mirror.mjs';
 import {cabinMotion} from './cabin-motion.mjs';
 import {createHallHaze,HAZE_PLANES} from './hall-haze.mjs';
@@ -14,20 +15,22 @@ import {frontFraming,unframePoint} from './front-framing.mjs';
 export function exteriorFrame(s,reg,shaftImageHeight){
  const [x,y,w,h]=reg.aperture,scale=h/2.23;
  const p=Math.max(0,Math.min(1,s.doorProgress)),[lw,rw]=reg.doorWidths;
- const resolve=id=>reg.exterior.halls[id]??reg.exterior.halls[reg.exterior.aliases[id]]??reg.exterior.halls['patient-ward'];
+ const resolve=f=>selectHall(reg,f.hallId,f.floor??s.floor,s.extendedWorld);
  const portals=(s.travel?s.travel.portals:[{...s.exterior,offsetY:0,sighting:null}]).map(f=>{
   const dy=(f.offsetY??0)*scale,kind=f.sighting?.kind;
   // Static sprite for all current sighting types. Placement favors a clear window, not the central seam.
   const side=(f.sighting?.lane??0)<0?-1:1,near=kind==='near-glass',sh=h*(near?.73:.47),sw=sh*220/700;
   const center=x+w*(side<0?.25:.75)+(f.sighting?.lane??0)*w*.09;
-  return {...f,asset:resolve(f.hallId),y:y+dy,watcher:f.sighting?{x:center-sw/2,y:y+dy+h*.91-sh,w:sw,h:sh,opacity:f.lighting==='dim'?.72:.92}:null};
+  return {...f,asset:resolve(f),y:y+dy,watcher:f.sighting?{x:center-sw/2,y:y+dy+h*.91-sh,w:sw,h:sh,opacity:f.lighting==='dim'?.72:.92}:null};
  });
  const repeat=shaftImageHeight*w/678,shaftOffset=s.travel?((s.travel.position*3.6*scale)%repeat+repeat)%repeat:0;
  return {portals,repeat,shaftOffset,left:x-lw*p,right:x+lw+rw*p};
 }
 const loadImage=src=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('Missing photographic asset: '+src));im.src=src;});
 export async function createFrontCompositor(canvas,root='/art/',provided=null){
- const reg=provided?.registration??await fetch(root+'front-registration.json').then(r=>{if(!r.ok)throw Error('Missing registration');return r.json();});
+ const base=provided?.registration??await fetch(root+'front-registration.json').then(r=>{if(!r.ok)throw Error('Missing registration');return r.json();});
+ const expansion=provided?null:await fetch(root+'hall-expansion.json').then(r=>{if(!r.ok)throw Error('Missing expansion registration');return r.json();});
+ const reg=mergeHallExpansion(base,expansion);
  const names=['front-cabin.png','door-left.png','door-right.png','glass-left.png','glass-right.png','close-pressed.png',reg.exterior.shaft,reg.exterior.watcher,...Object.values(reg.exterior.halls),...(!provided&&reg.mirror?[reg.mirror.rim,reg.mirror.glass]:[])];
  const images=Object.fromEntries(await Promise.all(names.map(async n=>[n,await loadImage(provided?.assets[n]??root+n)])));
  const atlases=provided?{}:await loadCharacterAtlases(root+'characters/');

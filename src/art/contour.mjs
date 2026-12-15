@@ -25,7 +25,7 @@ export function clearKeyPockets(data,w,h){
 export function reconstructContour(data,w,h,{solid=true}={}){
  const src=new Uint8ClampedArray(data);
  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
-  const p=y*w+x,i=p*4,a=src[i+3];let lo=255,hi=0,sum=0,weight=0,red=0,green=0,blue=0,opaque=0;
+  const p=y*w+x,i=p*4,a=src[i+3];if(!a)continue;let lo=255,hi=0,sum=0,weight=0,red=0,green=0,blue=0,opaque=0;
   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
    const j=(p+dy*w+dx)*4,aa=src[j+3],k=(dx===0?2:1)*(dy===0?2:1);
    lo=Math.min(lo,aa);hi=Math.max(hi,aa);sum+=aa*k;weight+=k;
@@ -33,15 +33,14 @@ export function reconstructContour(data,w,h,{solid=true}={}){
    const q=aa*k;red+=src[j]*q;green+=Math.min(src[j+1],Math.max(src[j],src[j+2])+8)*q;blue+=src[j+2]*q;
   }
   if(!hi||hi-lo<36||lo>208)continue;
-  // A genuine empty passage remains empty; only round single-pixel concavities.
-  if(!a&&(!solid||opaque<6))continue;
+  // Never grow coverage into an originally transparent passage.
   const coverage=solid?Math.round(.40*a+.60*sum/weight):a;
   if(!coverage||!sum)continue;
   const mix=a?.35:1;
   data[i]=Math.round(src[i]*(1-mix)+red/sum*mix);
   data[i+1]=Math.round(Math.min(src[i+1],Math.max(src[i],src[i+2]))*(1-mix)+green/sum*mix);
   data[i+2]=Math.round(src[i+2]*(1-mix)+blue/sum*mix);
-  data[i+3]=a?coverage:Math.min(64,coverage);
+  data[i+3]=coverage;
  }
  return data;
 }

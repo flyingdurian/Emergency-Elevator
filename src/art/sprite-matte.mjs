@@ -47,7 +47,7 @@ export function repairSpriteMatte(data,w,h,{solid=true}={}){
    if(interior)data[i+3]=255;
   }
  }
- return reconstructContour(polishSpriteEdge(data,w,h,solid),w,h,{solid});
+ return reconstructContour(polishSpriteEdge(data,w,h,false),w,h,{solid});
 }
 // Two-pixel boundary distance, including actual holes. No global blur or tint.
 export function polishSpriteEdge(data,w,h,solid=true){

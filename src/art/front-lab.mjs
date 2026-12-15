@@ -29,6 +29,7 @@ async function initialize(){
  const floorPreview=castMode==='floor-preview';
  const followerPreview=castMode==='follower-preview';
  const fixturePreview=castMode==='fixture-preview';
+ const hallPreview=castMode==='hall-preview';
  const crowdMode=castMode==='crowd'||extendedMode;
  const crowdPreview=castMode==='crowd-preview';
  const recipePreview=castMode==='recipe-preview'||castMode==='new-recipe-preview';
@@ -128,6 +129,12 @@ async function initialize(){
   state={...state,now:elapsedMs,extendedWorld:true,phase:'descent',doorProgress:0,travel,displayFloor:travel.displayFloor,departurePending:false};
   compositor.render(state,{modular:true,playable:true,atmosphere:true});status.value='FLOOR TICK REVIEW · '+travel.displayFloor;readout.value=overlayText(state);start.disabled=true;
  }
+ if(hallPreview){
+  const params=new URLSearchParams(location.search),hall=params.get('hall');
+  if(!compositor.registration.exterior.halls[hall])throw Error('Unregistered hall '+hall);
+  state={...state,now:0,floor:1,extendedWorld:true,phase:'encounter',doorProgress:1,cabinPower:1,cameraAngle:0,travel:null,exterior:{...state.exterior,floor:1,hallId:hall,encounterLighting:'steady',lightElapsedMs:0},runners:[],heldActors:[]};
+  compositor.render(state,{modular:true,playable:true,atmosphere:true});status.value='HALL REVIEW · '+hall;start.disabled=true;
+ }
  if(fixturePreview){
   const params=new URLSearchParams(location.search),style=['swinging-light','flicker','burnout'].includes(params.get('style'))?params.get('style'):'swinging-light',elapsed=Math.max(0,Math.min(5000,Number(params.get('time'))||0));
   state={...state,now:elapsed,extendedWorld:true,phase:'encounter',doorProgress:1,cabinPower:params.get('cabin')==='off'?0:1,cameraAngle:0,travel:null,exterior:{...state.exterior,hallId:params.get('hall')==='school'?'school':'patient-ward',encounterLighting:style,lightElapsedMs:elapsed},runners:[{id:'fixture-review',appearance:'retiree',lane:.35,distance:1.5,motion:{mutationMask:0,cueProgress:1,frame:2,remainingMs:1600}}],heldActors:[]};
@@ -182,7 +189,7 @@ async function initialize(){
   compositor.render(state,{modular:true,playable:true,atmosphere:true});status.value='HOSTILE RECIPE REVIEW · '+n;start.disabled=true;
  }
  // Internal inspection only: allows browser smoke tests to inspect event delivery without modifying simulation.
- if(!crowdPreview&&!recipePreview&&!facePreview&&!entityPreview&&!mirrorPreview&&!behaviorPreview&&!lanePreview&&!floorPreview&&!followerPreview&&!fixturePreview)start.disabled=false;
+ if(!crowdPreview&&!recipePreview&&!facePreview&&!entityPreview&&!mirrorPreview&&!behaviorPreview&&!lanePreview&&!floorPreview&&!followerPreview&&!fixturePreview&&!hallPreview)start.disabled=false;
  globalThis.__eeReview=()=>({state, sound:sound.inspect(),art:compositor.inspect()});
  window.addEventListener('pagehide',()=>{running=false;cancelAnimationFrame(raf);sound.dispose();wheel.dispose();},{once:true});
 }

@@ -12,3 +12,19 @@ assert.ok(frames.some(f=>f.portals.some(p=>p.asset==='maintenance.webp')));
 assert.ok(frames.some(f=>f.portals.some(p=>p.watcher?.h>400)));
 const next=game.advanceTo(7850);assert.equal(next.floor,6);assert.equal(exteriorFrame(next,reg,1256).portals[0].asset,'maintenance.webp');
 console.log('Exterior layer mapping, independent doors, continuous shaft offset and seeded watcher checks passed.');
+
+import {mergeHallExpansion,selectHall} from '../src/art/hall-expansion.mjs';
+import {floorAppearance} from '../src/core/transit.mjs';
+const extra={version:1,enabled:true,halls:{},variants:{},assets:{}};
+for(const base of Object.keys(reg.exterior.halls)){
+ const id='new-'+base,file=id+'.webp';extra.halls[id]=file;extra.variants[base]=id;extra.assets[file]={width:678,height:665};
+}
+const full=mergeHallExpansion(reg,extra);
+assert.equal(Object.keys(full.exterior.halls).length,12);
+assert.equal(mergeHallExpansion(reg,{enabled:false}),reg);
+for(let seed=1;seed<=20;seed++){
+ const chosen=Array.from({length:12},(_,i)=>{const p=floorAppearance(seed,i+1,true);return selectHall(full,p.hallId,p.floor,true)});
+ assert.equal(new Set(chosen).size,12);assert.equal(new Set(Array.from({length:12},(_,i)=>{const p=floorAppearance(seed,i+1,true);return selectHall(reg,p.hallId,p.floor,true)})).size,6);
+}
+assert.throws(()=>mergeHallExpansion(reg,{...extra,halls:{}}),/Invalid hallway expansion/);
+console.log('Optional hall bank retains six without binaries and rotates twelve distinct plates when installed.');
