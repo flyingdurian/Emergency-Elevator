@@ -184,8 +184,8 @@ async function initialize(){
   const e={lighting:'steady',runners:[{id:'glass-contact',nature:'hostile',appearance,lane:params.get('edge')==='1'?.99:.70,speed:1.2,crossingMs:4000,visibleFromMs:0,impactMode:mode,postReject:'camp',profile:{...characterProfile(6,1,0,'hostile'),appearance,alreadyHostile:true,mutationMask:0}}]};
   const review=createSession({seed:6,stages:1,startFloor:1,holdMode:true,extendedWorld:true,encounterFactory:()=>e});
   review.input({type:'close'},3800);
-  const end=params.get('expired')==='1'?16500:params.get('seep')==='1'?11300:params.get('dust')==='1'?4350:5500;
-  for(let t=4000;t<=end;t+=50){state=review.advanceTo(t);compositor.sampleGlassBlood(state);}
+  const seekDust=params.get('dust')==='1',seekSeep=params.get('seep')==='1',end=params.get('expired')==='1'?17500:seekSeep?15000:seekDust?7000:5500;
+  for(let t=4000;t<=end;t+=50){state=review.advanceTo(t);compositor.sampleGlassBlood(state);const q=compositor.inspect();if(seekDust&&state.doorThreats.some(d=>d.hit&&t-d.hit.at>=100&&t-d.hit.at<230))break;if(seekSeep&&!q.glassBlood.length&&q.glassSeep.some(d=>d.alpha>.2))break;}
   state={...state,exterior:{...state.exterior,floor:1,hallId:'patient-ward'}};
   compositor.render(state,{modular:true,playable:true,atmosphere:true});status.value='GLASS BLOOD REVIEW';start.disabled=true;
  }

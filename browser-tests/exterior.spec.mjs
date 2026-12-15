@@ -149,6 +149,16 @@ test('part two review: real ingress, contact, mannequin pauses and corrected mir
   const q=await page.evaluate(()=>window.__eeReview());expect(q.art.glassBlood.length===0).toBe(expired);
   const data=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-glass-blood-'+label+'.jpg',Buffer.from(data.split(',')[1],'base64'));
  }
+ // Physical impact coverage, independent leak lifetime, actual hit-driven dust.
+ for(const [label,query] of [['head','mode=headbang'],['hand','mode=punch'],['body','mode=ram'],['scratch','mode=scratch'],['seep','edge=1&seep=1'],['dust','dust=1'],['all-clear','edge=1&expired=1']]){
+  await page.goto('http://127.0.0.1:4173/?cast=glass-blood-preview&'+query,{waitUntil:'networkidle'});await expect(page.locator('#status')).toHaveText('GLASS BLOOD REVIEW');
+  const q=await page.evaluate(()=>window.__eeReview());
+  if(label==='seep'){expect(q.art.glassBlood).toHaveLength(0);expect(q.art.glassSeep.some(m=>m.alpha>.2)).toBe(true);}
+  else if(label==='dust'){expect(q.art.impactDust.length).toBeGreaterThan(0);expect(Math.abs(q.art.mechanical.x)+Math.abs(q.art.mechanical.y)).toBeGreaterThan(0);}
+  else if(label==='all-clear'){expect(q.art.glassBlood).toHaveLength(0);expect(q.art.glassSeep).toHaveLength(0);}
+  else expect(q.art.glassBlood.some(m=>m.kind==={head:'headbang',hand:'punch',body:'ram',scratch:'scratch'}[label])).toBe(true);
+  const shot=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-glass-blood-'+label+'.jpg',Buffer.from(shot.split(',')[1],'base64'));
+ }
  const civilianExtension=JSON.parse(await readFile('public/art/characters/civilian-expansion.json','utf8'));
  // Sample every installed civilian in real sealed-door encounters. One group
  // per page to keep the actual browser capture and compositor deterministic.

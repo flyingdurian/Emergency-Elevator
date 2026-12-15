@@ -33,8 +33,13 @@ export function createGlassBlood(reg){
    const actor=(s.heldActors??[]).find(a=>a.id===threat.id&&a.contact&&!a.retreating);
    if(!actor||actor.bloodEffects===false)continue;
    const id=[s.stage,s.floor,threat.id,hit.at,hit.index].join(':');if(seen.has(id))continue;seen.add(id);
-   const m=impactOnGlass(reg,project(actor),hit);if(!m)continue;
-   marks.push({...m,id});const leak=sealLeak(reg,m);if(leak)seep.push({...leak,id});
+   const p=project(actor),m=impactOnGlass(reg,p,hit);
+   if(m){marks.push({...m,id});const leak=sealLeak(reg,m);if(leak)seep.push({...leak,id});}
+   else if(p&&hit.strength>=.8&&hit.index%2===0){
+    const [x,y]=reg.aperture,[lw]=reg.doorWidths,seam=x+lw;
+    if(Math.abs(p.cx-seam)<30){const py=clamp(p.feet-y-p.body*(hit.kind==='headbang'?.90:.70),35,reg.aperture[3]-30);
+     seep.push({id,side:hit.side,x:hit.side<0?lw-4:4,y:py,kind:'seep',at:hit.at+350,strength:hit.strength,index:hit.index});}
+   }
    if(marks.length>18)marks.shift();if(seep.length>12)seep.shift();
   }
  }
