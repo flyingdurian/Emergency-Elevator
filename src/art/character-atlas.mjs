@@ -13,7 +13,7 @@ export function runnerProjection(r,aperture,portalY=aperture[1]){
  const feet=portalY+h*(.94-.43*d/(d+2.2)-.75*(r.motion?.heightOffset??0));
  const side=r.motion?.entry==='side-left'?-1:r.motion?.entry==='side-right'?1:0;
  const t=r.motion?.entryProgress??1,ease=t*t*(3-2*t);
- const cx=x+w*.5+(side?(side*w*.53*(1-ease)+(r.motion.targetLane??0)*w*.36*perspective*ease):r.lane*w*.36*perspective);
+ const cx=x+w*.5+(side?(side*w*.53*(1-ease)+(r.motion.targetLane??0)*w*.36*perspective*ease):(r.motion?.projectionLane??r.lane)*w*.36*perspective);
  const ingress=ingressPose(r.motion,{x,w,h,portalY,distance:d,body,cx,feet});
  return ingress?{body,...ingress}:{cx,feet,body};
 }
@@ -30,11 +30,26 @@ export function despillRgba(data){
  }
  return data;
 }
-function cleanAtlas(image){
+// Exported chroma-keyed atlases contain fractional alpha even inside clothing.
+// Restore solid interiors only; preserve genuine cutouts and antialiased edges.
+export function solidMatteRgba(data,width,height,original=new Uint8ClampedArray(data)){
+ for(let y=1;y<height-1;y++)for(let x=1;x<width-1;x++){
+  const i=(y*width+x)*4;if(original[i+3]<32)continue;
+  let interior=true;
+  for(let dy=-1;dy<=1&&interior;dy++)for(let dx=-1;dx<=1;dx++)if(original[i+(dy*width+dx)*4+3]<32){interior=false;break;}
+  if(!interior)continue;
+  const excess=original[i+1]-Math.max(original[i],original[i+2]);
+  // Remove green spill from solid cloth without cutting holes in it.
+  data[i]=original[i];data[i+1]=excess>22?Math.round(original[i+1]-(excess-7)*Math.min(1,(excess-22)/20)):original[i+1];data[i+2]=original[i+2];
+  data[i+3]=255;
+ }
+ return data;
+}
+function cleanAtlas(image,solid){
  const c=document.createElement('canvas');c.width=image.naturalWidth;c.height=image.naturalHeight;
  const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0);
  const rgba=ctx.getImageData(0,0,c.width,c.height);
- despillRgba(rgba.data);ctx.putImageData(rgba,0,0);return {image:c,rgba:rgba.data};
+ if(solid){const original=new Uint8ClampedArray(rgba.data);despillRgba(rgba.data);solidMatteRgba(rgba.data,c.width,c.height,original);}else despillRgba(rgba.data);ctx.putImageData(rgba,0,0);return {image:c,rgba:rgba.data};
 }
 export async function loadCharacterAtlases(root='/art/characters/'){
  const manifest=await fetch(root+'manifest.json').then(r=>{if(!r.ok)throw Error('Missing anime atlas manifest');return r.json();});
@@ -42,7 +57,8 @@ export async function loadCharacterAtlases(root='/art/characters/'){
  await Promise.all(Object.entries(manifest.atlases).map(async ([role,m])=>{
   const image=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('Missing anime atlas '+m.file));im.src=root+m.file;});
   if(image.naturalWidth!==m.width||image.naturalHeight!==m.height)throw Error('Anime atlas dimensions differ');
-  const clean=cleanAtlas(image),anchors=atlasAnchors(clean.rgba,m.width,m.height,m);
+  const solid=!/^(entity-(apparition|plague|shadow|shadow-bare|tongue))$/.test(role);
+  const clean=cleanAtlas(image,solid),anchors=atlasAnchors(clean.rgba,m.width,m.height,m);
   const undead=document.createElement('canvas');undead.width=m.width;undead.height=m.height;
   undead.getContext('2d').putImageData(new ImageData(undeadPixels(clean.rgba,m.width,m,anchors),m.width,m.height),0,0);
   atlases[role]={image:clean.image,undead,anchors,...m};

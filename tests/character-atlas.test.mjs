@@ -10,3 +10,8 @@ for(const a of Object.values(m.atlases)){
 const rect=[497,210,678,665],near=runnerProjection({distance:.1,lane:0},rect),far=runnerProjection({distance:4,lane:0},rect);
 assert.ok(near.body>far.body&&near.feet>far.feet);assert.equal(near.cx,836);
 console.log('Anime atlas hashes, dimensions and perspective projection passed.');
+
+import {solidMatteRgba} from '../src/art/character-atlas.mjs';
+const matte=new Uint8ClampedArray(9*9*4);for(let y=1;y<8;y++)for(let x=1;x<8;x++){const i=(y*9+x)*4;matte.set([35,110,40,185],i);}matte[(4*9+4)*4+3]=0;
+solidMatteRgba(matte,9,9);assert.equal(matte[(2*9+2)*4+3],255);assert.equal(matte[(1*9+1)*4+3],185);assert.equal(matte[(4*9+4)*4+3],0);assert.equal(matte[3],0);assert(matte[(2*9+2)*4+1]<110);
+console.log('Solid sprite interiors restored without filling genuine transparent cutouts.');

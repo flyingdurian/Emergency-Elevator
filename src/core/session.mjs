@@ -71,6 +71,7 @@ export function validateEncounter(e,closeMs=350,marginMs=250,independent=false) 
     if(!independent&&r.nature==="hostile"&&previous>=0&&r.crossingMs-previous<closeMs+marginMs)throw Error("Unfair closure window");
     previous=r.crossingMs;
   }
+  for(const r of e.runners)if(r.followId){const leader=e.runners.find(a=>a.id===r.followId);if(!leader||leader.nature!=='human'||leader.crossingMs>=r.crossingMs)throw Error('Invalid follower relationship');if(r.nature==='hostile'&&r.crossingMs-leader.crossingMs<closeMs+Math.max(1000,marginMs))throw Error('Unfair concealed follower window');}
   return e;
 }
 
@@ -117,7 +118,7 @@ export function createSession(options={}) {
     const pending=encounter.runners.slice(cursor),start=now+openingMs;
     function reschedule(r,at,returning=false){
       const crossingMs=at-openedAt;
-      return {...r,crossingMs,visibleFromMs:returning?start-openedAt:Math.min(r.visibleFromMs??0,start-openedAt),...(returning?{profile:{...r.profile,alreadyHostile:true,tellLeadMs:Math.max(2800,r.profile?.tellLeadMs??0)},reentry:true}: {})};
+      return {...r,followId:undefined,followStyle:undefined,crossingMs,visibleFromMs:returning?start-openedAt:Math.min(r.visibleFromMs??0,start-openedAt),...(returning?{profile:{...r.profile,alreadyHostile:true,tellLeadMs:Math.max(2800,r.profile?.tellLeadMs??0)},reentry:true}: {})};
     }
     const queued=waiting.map((r,i)=>reschedule(r,start+650+i*450));waiting=[];
     for(const r of pending){

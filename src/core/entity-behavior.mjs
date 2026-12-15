@@ -26,6 +26,7 @@ export const ENTITY_BEHAVIOR=Object.freeze({
 // Linear velocity envelopes, integrated exactly; a zero plateau is a real stop.
 // The integral is normalized to the original distance and crossing deadline.
 const curves={
+ 'ground-charge':[[0,1.05],[.15,1.35],[.55,1.5],[1,1.8]],
  crawl:[[0,.75],[.30,1],[.40,.15],[.52,.15],[.65,1],[1,2.2]],
  stalk:[[0,.9],[.6,.7],[.85,1.2],[1,1.9]],
  glide:[[0,1],[1,1]],
@@ -48,9 +49,9 @@ export function entityApproach(r,remainingMs){
  const behavior=ENTITY_BEHAVIOR[r.appearance];if(!behavior)return null;
  const duration=Math.max(1,r.crossingMs-(r.visibleFromMs??0));
  if(!Number.isFinite(duration))return null;
- const t=clamp(1-Math.max(0,remainingMs)/duration),points=curves[behavior.motion];
+ const t=clamp(1-Math.max(0,remainingMs)/duration),points=curves[r.profile?.pace]??curves[behavior.motion];
  const progress=clamp(integral(points,t)/integral(points,1));
- const total=['peek-left','peek-right'].includes(r.entry)?.45:r.speed*(duration/1000+(r.profile?.morph==='sudden-rush'?.81:0));
+ const total=['peek-left','peek-right'].includes(r.entry)?.45:r.profile?.pace==='ground-charge'?Math.min(5.0,r.speed*duration/1000):r.speed*(duration/1000+(r.profile?.morph==='sudden-rush'?.81:0));
  const cycle=progress*duration/1000*(r.profile?.cadence??1.5)+(r.profile?.phase??0);
  const frame=Math.floor(((cycle%1+1)%1)*8);
  const direction=(r.lane??0)<0?-1:1;

@@ -66,7 +66,7 @@ jobs:
           gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n part-two-visual-review -D "$RUNNER_TEMP/part2"
           dest="docs/review/part2-${short}"
           mkdir -p "$dest"
-          for f in crawler-cling crawler-drop crawler-ground peek-right peek-left peek-enter peek-right-silhouette peek-right-reveal peek-right-threshold peek-left-silhouette peek-left-reveal peek-left-threshold floor-50 floor-roll floor-46 floor-42 doll-stop-a doll-stop-b headbang-ready headbang-strike headbang-recoil ram-ready ram-strike ram-recoil follower-overlap follower-exposed aged-mannequin painted-doll corrected-mirror mirror-empty mirror-anomaly lanes-open lanes-sealed voice-wheel; do
+          for f in crawler-cling crawler-drop crawler-ground peek-right peek-left peek-enter peek-right-silhouette peek-right-reveal peek-right-threshold peek-left-silhouette peek-left-reveal peek-left-threshold floor-50 floor-roll floor-46 floor-42 doll-stop-a doll-stop-b headbang-ready headbang-strike headbang-recoil ram-ready ram-strike ram-recoil follower-overlap follower-exposed tight-follower tight-reveal harmless-followers fast-knife fast-crawler aged-mannequin painted-doll corrected-mirror mirror-empty mirror-anomaly lanes-open lanes-sealed voice-wheel; do
             test -s "$RUNNER_TEMP/part2/part2-$f.jpg"
             cp "$RUNNER_TEMP/part2/part2-$f.jpg" "$dest/"
           done

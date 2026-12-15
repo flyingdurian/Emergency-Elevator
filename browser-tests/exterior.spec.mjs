@@ -68,7 +68,7 @@ test('part two review: real ingress, contact, mannequin pauses and corrected mir
  await page.goto('http://127.0.0.1:4173/?cast=mirror-preview&count=5',{waitUntil:'networkidle'});
  await expect(page.locator('#status')).toHaveText('MIRROR REVIEW · 5');
  expect(await page.evaluate(()=>window.__eeReview().art.mirror.rect)).toEqual([1215,49,213,198]);
- expect(await page.evaluate(()=>window.__eeReview().art.framing)).toBe(1.025);
+ expect(await page.evaluate(()=>window.__eeReview().art.framing)).toBe(1.065);
  const data=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));
  await writeFile('review-captures/part2-corrected-mirror.jpg',Buffer.from(data.split(',')[1],'base64'));
  for(const [name,url] of [['mirror-empty','?cast=mirror-preview&count=0'],['mirror-anomaly','?cast=mirror-preview&count=5&anomaly=1'],['lanes-open','?cast=lane-preview'],['lanes-sealed','?cast=lane-preview&sealed=1']]){
@@ -80,6 +80,13 @@ test('part two review: real ingress, contact, mannequin pauses and corrected mir
   await page.goto('http://127.0.0.1:4173/?cast=follower-preview&time='+time,{waitUntil:'networkidle'});await expect(page.locator('#status')).toHaveText('FOLLOWER REVIEW · '+time);
   const q=await page.evaluate(()=>window.__eeReview()),lead=q.state.runners.find(a=>a.id==='crowd-10-1'),tail=q.state.runners.find(a=>a.id==='crowd-10-4');expect(tail).toBeTruthy();expect(q.art.drawn.some(a=>a.id===tail.id)).toBe(true);
   if(name==='follower-overlap'){expect(lead).toBeTruthy();expect(tail.lane).toBe(lead.lane);expect(tail.distance).toBeGreaterThan(lead.distance);expect(tail.motion.frame).toBe(lead.motion.frame);expect(q.art.drawn.findIndex(a=>a.id===tail.id)).toBeLessThan(q.art.drawn.findIndex(a=>a.id===lead.id));}else{expect(lead).toBeUndefined();expect(q.state.cabin.some(a=>a.id==='crowd-10-1')).toBe(true);}
+  const data=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-'+name+'.jpg',Buffer.from(data.split(',')[1],'base64'));
+ }
+ for(const [name,stage,time] of [['tight-follower',10,7750],['tight-reveal',10,9250],['harmless-followers',2,6800],['fast-knife',1,1550],['fast-crawler',6,10300]]){
+  await page.goto('http://127.0.0.1:4173/?cast=follower-preview&route=5&stage='+stage+'&time='+time,{waitUntil:'networkidle'});await expect(page.locator('#status')).toHaveText('FOLLOWER REVIEW · '+time);
+  const q=await page.evaluate(()=>window.__eeReview());expect(q.state.phase).toBe('encounter');expect(q.art.drawn.length).toBeGreaterThan(0);
+  if(stage===10)expect(q.art.drawn.some(a=>a.id==='crowd-10-4')).toBe(true);
+  if(stage===2)expect(q.state.runners.length).toBe(2);
   const data=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-'+name+'.jpg',Buffer.from(data.split(',')[1],'base64'));
  }
  for(const [name,time] of [['floor-50',0],['floor-roll',2170],['floor-46',3500],['floor-42',7000]]){

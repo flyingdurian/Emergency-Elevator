@@ -50,8 +50,15 @@ export function supernaturalEncounter(seed,stage){
  // Two authored late landings deliberately break the distinct-lane rule.
  if(stage===10&&[2,5].includes(((seed-1)%6+6)%6+1)){
   const leader=runners.filter(r=>r.nature==='human').at(-1),follower=runners.find(r=>r.nature==='hostile');
-  if(leader&&follower){follower.followId=leader.id;follower.lane=leader.lane;follower.entry='shadow-follow';follower.profile={...follower.profile,cadence:leader.profile.cadence,phase:leader.profile.phase};}
+  if(leader&&follower){follower.followId=leader.id;follower.followStyle=((seed-1)%6+6)%6===4?'tight':'loose';follower.lane=leader.lane;follower.entry='shadow-follow';follower.profile={...follower.profile,cadence:leader.profile.cadence,phase:leader.profile.phase};}
  }
+ // Harmless lookalike formation: proximity alone cannot identify a hostile.
+ const route=(seed-1)%6+1;
+ if(stage===2&&route===5){const [leader,follower]=runners;follower.followId=leader.id;follower.followStyle='tight';follower.lane=leader.lane;follower.entry='shadow-follow';follower.profile={...follower.profile,cadence:leader.profile.cadence,phase:leader.profile.phase};}
+ // A fast ground crawler is distinct from the approved ceiling-drop encounter.
+ if(stage===6&&route===5){const r=runners.find(a=>a.appearance==='entity-crawler');r.entry='corridor';r.visibleFromMs=r.crossingMs-1900;r.speed=2.6;r.profile={...r.profile,speed:2.6,cadence:3.6,tellLeadMs:1900,pace:'ground-charge'};}
+ // An early rush from the opening door, followed by rescue opportunities.
+ if(stage===1&&route===5){const r=runners.find(a=>a.appearance==='entity-red-knife');r.crossingMs=2400;r.visibleFromMs=0;r.speed=2.4;r.profile={...r.profile,speed:2.4,cadence:3.2,tellLeadMs:2400,pace:'ground-charge'};runners.sort((a,b)=>a.crossingMs-b.crossingMs);}
  return {...e,runners};
 }
 export function supernaturalOptions(seed=1){return {...crowdOptions(seed),extendedWorld:true,encounterFactory:supernaturalEncounter};}

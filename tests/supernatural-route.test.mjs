@@ -44,7 +44,7 @@ for(const seed of [1,2,3,4,5,6]){
  const g=createSession(supernaturalOptions(seed));let t=0;
  for(let stage=1;stage<=10;stage++){
   const e=validateEncounter(supernaturalEncounter(seed,stage),350,250,true),open=t+500;
-  if(stage===1){g.input({type:'close'},open+4500);g.advanceTo(open+9500);assert(g.input({type:'reopen'}));t=open+10700;g.advanceTo(t);}
+  if(stage===1){g.input({type:'close'},open+Math.min(4500,e.runners.find(r=>r.nature==='hostile').crossingMs-500));g.advanceTo(open+9500);assert(g.input({type:'reopen'}));t=open+10700;g.advanceTo(t);}
   else{t=open+Math.max(900,...e.runners.filter(r=>r.nature!=='hostile').map(r=>r.crossingMs))+80;g.advanceTo(t);}
   assert(g.input({type:'close'},t));t+=350;g.advanceTo(t);assert(g.input({type:'depart'}));g.input({type:'turn'},t+200);
   for(let dt=1700;dt<5800;dt+=100){g.advanceTo(t+dt);for(const p of g.snapshot().cabin.filter(p=>p.clue))assert(g.input({type:'select',id:p.id}));}
@@ -107,7 +107,21 @@ for(const seed of [2,5]){
  assert.equal(f.lane,l.lane);
  const g=createSession({seed,stages:1,startFloor:10,holdMode:true,extendedWorld:true,encounterFactory:()=>e});
  for(let t=500;t<500+l.crossingMs;t+=25){g.advanceTo(t);const a=g.snapshot().runners,lead=a.find(r=>r.id===l.id),tail=a.find(r=>r.id===f.id);assert(tail.distance>lead.distance);assert.equal(tail.motion.frame,lead.motion.frame);assert.equal(tail.lane,lead.lane);assert(!('followId' in tail));}
- g.advanceTo(500+l.crossingMs);assert(!g.snapshot().runners.some(r=>r.id===l.id));assert(Math.abs(g.snapshot().runners.find(r=>r.id===f.id).distance-.65)<1e-8);
+ g.advanceTo(500+l.crossingMs);assert(!g.snapshot().runners.some(r=>r.id===l.id));assert(Math.abs(g.snapshot().runners.find(r=>r.id===f.id).distance-(f.followStyle==='tight'?.28:.65))<1e-8);
  g.input({type:'close'},500+l.crossingMs+80);g.advanceTo(500+f.crossingMs);assert.equal(g.snapshot().phase,'sealed');assert(g.snapshot().heldActors.some(r=>r.id===f.id&&r.contact));
 }
 console.log('Two authored hidden-follower encounters preserve positive depth, shared cadence, privacy, rescue and latch.');
+
+// Tight concealment remains fair even if the player waits to identify the follower.
+const tight=supernaturalEncounter(5,10),tail=tight.runners.find(r=>r.followId),lead=tight.runners.find(r=>r.id===tail.followId);
+assert.equal(tail.followStyle,'tight');assert.equal(tail.crossingMs-lead.crossingMs,2250);
+const openPair=()=>createSession({seed:5,stages:1,startFloor:10,holdMode:true,extendedWorld:true,encounterFactory:()=>tight});
+let pair=openPair();pair.advanceTo(500+lead.crossingMs-1000);
+const l=pair.snapshot().runners.find(r=>r.id===lead.id),f=pair.snapshot().runners.find(r=>r.id===tail.id);
+assert(Math.abs(runnerProjection(l,rect).cx-runnerProjection(f,rect).cx)<1e-8);
+pair.advanceTo(500+lead.crossingMs);pair.input({type:'close'},500+lead.crossingMs+1500);pair.advanceTo(500+tail.crossingMs);assert.equal(pair.snapshot().phase,'sealed');assert(pair.snapshot().heldActors.some(r=>r.id===tail.id));
+pair=openPair();pair.advanceTo(500+tail.crossingMs);assert.equal(pair.snapshot().reason,'hostile-breach');
+assert.throws(()=>validateEncounter({...tight,runners:tight.runners.map(r=>r.id===tail.id?{...r,crossingMs:lead.crossingMs+500}:r)},350,250,true),/Unfair concealed follower/);
+const benign=supernaturalEncounter(5,2),safe=createSession({seed:5,stages:1,startFloor:10,holdMode:true,extendedWorld:true,encounterFactory:()=>benign});safe.advanceTo(10000);assert.equal(safe.snapshot().cabin.length,2);assert.equal(safe.snapshot().phase,'encounter');
+for(const stage of [1,6]){const e=supernaturalEncounter(5,stage),r=e.runners.find(r=>r.nature==='hostile'),s=createSession({seed:5,stages:1,startFloor:10,holdMode:true,extendedWorld:true,encounterFactory:()=>e});assert.equal(r.profile.pace,'ground-charge');const start=500+r.visibleFromMs,end=500+r.crossingMs;s.advanceTo(start);assert(s.snapshot().runners.some(a=>a.id===r.id));s.input({type:'close'},end-500);s.advanceTo(end);assert.equal(s.snapshot().phase,'sealed');}
+console.log('Tight and harmless followers, late safe recognition, impossible-window rejection and two ground charges passed.');

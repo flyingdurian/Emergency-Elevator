@@ -48,9 +48,14 @@ export function inspectionPresentation(profile,revealed,elapsedMs,brownout){
 // cadence. Keep a positive depth gap so painter ordering never flips.
 export function followingPresentation(motion,leader,follower,elapsed){
  if(!leader||follower.reentry||leader.crossingMs>=follower.crossingMs)return motion;
- const before=leader.crossingMs-elapsed,gap=.65;
+ const before=leader.crossingMs-elapsed,tight=follower.followStyle==='tight',gap=tight?.28:.65;
  const lead=approachPresentation(leader,Math.max(0,before),elapsed);
  const smooth=x=>{const t=Math.max(0,Math.min(1,x));return t*t*(3-2*t);};
  const distance=before>=0?gap+lead.distance*smooth(lead.distance/.8):gap*(1-smooth((elapsed-leader.crossingMs)/(follower.crossingMs-leader.crossingMs)));
- return {...motion,distance,lane:lead.lane,frame:before>=0?lead.frame:motion.frame};
+ // Same physical lane alone projects the distant actor toward the vanishing point.
+ // Tight pairs align screen-space silhouettes, then smoothly expose a shoulder.
+ const reveal=smooth((elapsed-leader.crossingMs+650)/650);
+ const aligned=lead.lane*(1+.5*distance)/(1+.5*lead.distance);
+ const projectionLane=tight?lead.lane+(aligned-lead.lane)*(1-reveal):lead.lane;
+ return {...motion,distance,lane:lead.lane,projectionLane,frame:before>=0?lead.frame:motion.frame};
 }

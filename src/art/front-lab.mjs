@@ -128,9 +128,10 @@ async function initialize(){
   compositor.render(state,{modular:true,playable:true,atmosphere:true});status.value='FLOOR TICK REVIEW · '+travel.displayFloor;readout.value=overlayText(state);start.disabled=true;
  }
  if(followerPreview){
-  const encounter=supernaturalEncounter(2,10);
-  const elapsed=Math.max(0,Math.min(10999,Number(new URLSearchParams(location.search).get('time'))||8000));
-  const review=createSession({seed:2,stages:1,startFloor:10,holdMode:true,extendedWorld:true,encounterFactory:()=>encounter});
+  const params=new URLSearchParams(location.search),seed=params.get('route')==='5'?5:2,stage=[1,2,6].includes(Number(params.get('stage')))?Number(params.get('stage')):10;
+  const encounter=supernaturalEncounter(seed,stage);
+  const elapsed=Math.max(0,Math.min(10999,Number(params.get('time'))||8000));
+  const review=createSession({seed,stages:1,startFloor:10,holdMode:true,extendedWorld:true,encounterFactory:()=>encounter});
   state=review.advanceTo(500+elapsed);
   compositor.render(state,{showPassengers:true,modular:true,playable:true,atmosphere:true});status.value='FOLLOWER REVIEW · '+elapsed;start.disabled=true;
  }
