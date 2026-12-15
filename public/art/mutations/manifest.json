@@ -32,6 +32,42 @@
       "sha256": "1f5abae05e629134ab19cb87b55c85a3feb6d4ad62b687d7a844a9e6ebdf44b4",
       "bytes": 8674,
       "active": false
+    },
+    "long-neck": {
+      "file": "long-neck.webp",
+      "width": 190,
+      "height": 260,
+      "sha256": "2017347c9e7a52b8b73d316e12f065ef9800c424c75a3fb29b43ce44c3317c04",
+      "bytes": 9034,
+      "active": true,
+      "sourceTask": "d0edf529-37eb-4605-946e-5d48a59ad5f7"
+    },
+    "sunken-face": {
+      "file": "sunken-face.webp",
+      "width": 260,
+      "height": 256,
+      "sha256": "bfc27e9b3d928d70ee9b10bc76550ecc919510501c961b4d629af0f3850dbdb0",
+      "bytes": 14222,
+      "active": true,
+      "sourceTask": "d0edf529-37eb-4605-946e-5d48a59ad5f7"
+    },
+    "undead-hand": {
+      "file": "undead-hand.webp",
+      "width": 118,
+      "height": 260,
+      "sha256": "9841b5642b44792b148f85551a19950ab736179abc6650293d6c99796c8bcbb5",
+      "bytes": 9756,
+      "active": false,
+      "sourceTask": "d0edf529-37eb-4605-946e-5d48a59ad5f7"
+    },
+    "hanging-hair": {
+      "file": "hanging-hair.webp",
+      "width": 162,
+      "height": 260,
+      "sha256": "b086b19b941969e5da405f07d403fc25602ab6d6759c98141b24a2a317126f63",
+      "bytes": 17274,
+      "active": false,
+      "sourceTask": "d0edf529-37eb-4605-946e-5d48a59ad5f7"
     }
   }
 }

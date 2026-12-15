@@ -1,3 +1,4 @@
+import {undeadPixels} from './undead-material.mjs';
 import {atlasAnchors} from './mutation-art.mjs';
 import {composeCharacter} from './character-composite.mjs';
 import {depthVisibility} from './hall-depth.mjs';
@@ -36,16 +37,20 @@ export async function loadCharacterAtlases(root='/art/characters/'){
  await Promise.all(Object.entries(manifest.atlases).map(async ([role,m])=>{
   const image=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('Missing anime atlas '+m.file));im.src=root+m.file;});
   if(image.naturalWidth!==m.width||image.naturalHeight!==m.height)throw Error('Anime atlas dimensions differ');
-  const clean=cleanAtlas(image);atlases[role]={image:clean.image,anchors:atlasAnchors(clean.rgba,m.width,m.height,m),...m};
+  const clean=cleanAtlas(image),anchors=atlasAnchors(clean.rgba,m.width,m.height,m);
+  const undead=document.createElement('canvas');undead.width=m.width;undead.height=m.height;
+  undead.getContext('2d').putImageData(new ImageData(undeadPixels(clean.rgba,m.width,m,anchors),m.width,m.height),0,0);
+  atlases[role]={image:clean.image,undead,anchors,...m};
  }));
  return atlases;
 }
-export function drawRunner(ctx,atlas,r,aperture,portalY,now,{parts=null,mask=0,dim=false,lighting="steady",enhanced=false}={}){
+export function drawRunner(ctx,atlas,r,aperture,portalY,now,{parts=null,mask=0,dim=false,lighting="steady",enhanced=false,onModules=null}={}){
  const {cx,feet,body}=runnerProjection(r,aperture,portalY);
  const frame=Number.isInteger(r.impactPose)?r.impactPose:atlas.role.endsWith("-hostile")?Math.min(atlas.frames-1,Math.floor((r.motion?.cueProgress??1)*atlas.frames)):(r.motion?.frame??Math.floor(now/90)%atlas.frames);
  const sh=body/atlas.bodyHeightFraction,sw=sh*atlas.cellWidth/atlas.cellHeight;
  const rect={x:cx-sw/2,y:feet-sh*atlas.footAnchor,w:sw,h:sh},progress=r.motion?.cueProgress??1;
  const visibility=depthVisibility(r.distance,lighting,r.motion?.remainingMs,enhanced);
- composeCharacter(ctx,atlas,frame,rect,{parts,mask,progress,dim,visibility});
+ const modules=composeCharacter(ctx,atlas,frame,rect,{parts,mask,progress,dim,visibility});
+ onModules?.(modules);
  return frame;
 }

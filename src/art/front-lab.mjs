@@ -13,7 +13,8 @@ async function initialize(){
  const fixture=(_seed,stage)=>({runners:[{id:'unrendered-safe-fixture-'+stage,nature:'human',appearance:'doctor',variant:0,speed:4,lane:0,crossingMs:1000}],brownout:false});
  const castMode=new URLSearchParams(location.search).get('cast');
  const demoMode=castMode==='demo';
- const shadowMode=castMode==='shadow';
+ const undeadMode=castMode==='undead';
+ const shadowMode=castMode==='shadow'||undeadMode;
  const matrixMode=castMode==='matrix'||shadowMode||demoMode;
  const impactMode=castMode==='impact';
  const inspectMode=castMode==='inspect'||impactMode||matrixMode;
@@ -51,7 +52,7 @@ async function initialize(){
   const appearance=stage===1?'doctor':'janitor',human=stage===1?'patient':'visitor';
   return {runners:[
    {id:'cast-shadow-human-'+stage,nature:'human',appearance:human,variant:0,speed:1.2,lane:-.35,crossingMs:7600,profile:{...characterProfile(seed,stage,0,'human'),appearance:human,speed:1.2}},
-   {id:'cast-shadow-threat-'+stage,nature:'hostile',appearance,variant:0,speed:1.2,lane:.45,crossingMs:12500,profile:{...characterProfile(seed,stage,1,'hostile'),appearance,morph:'face-warp',alreadyHostile:stage===1,mutationMask:stage===1?1:3,tellLeadMs:3000,cadence:1.4,phase:0}}
+   {id:'cast-shadow-threat-'+stage,nature:'hostile',appearance,variant:0,speed:1.2,lane:.45,crossingMs:12500,profile:{...characterProfile(seed,stage,1,'hostile'),appearance,morph:'face-warp',alreadyHostile:stage===1,mutationMask:undeadMode?(stage===1?12:20):(stage===1?1:3),tellLeadMs:3000,cadence:1.4,phase:0}}
   ],lighting:stage===1?'steady':'low-light',brownout:false};
  };
  const passengerControls=document.querySelector('#passenger-controls');
@@ -62,7 +63,7 @@ async function initialize(){
  let demoSeed=seedParam!==null&&/^\d{1,10}$/.test(seedParam)?Number(seedParam)>>>0:newSeed();
  if(demoMode){document.querySelector('#demo-link').hidden=true;seedField.hidden=false;newRun.hidden=false;demoHelp.hidden=false;document.querySelector('header span').textContent='EMERGENCY ELEVATOR / TECHNICAL DEMO';document.title='Emergency Elevator — technical demo';}
  if(inspectMode){turn.hidden=false;purge.hidden=false;selection.hidden=false;}
- if(castReview)document.querySelector('footer span').textContent=demoMode?'Three landings · randomized encounters · manual close and rear inspection':shadowMode?'Shadow review · distant silhouettes and gradual recognition':matrixMode?'Mutation review · reusable parts, same base identities':impactMode?'Impact review · sealed doors · turn to hear threat behind you':inspectMode?'Interior review · turn, select passenger, confirm purge':castMode==='wait'?'Waiting review · delayed arrival and follower · rear not installed':castMode==='dread'?'Dread review · staged threat and lighting · rear not installed':'Front cast review · nurse and doctor · rear not installed';
+ if(castReview)document.querySelector('footer span').textContent=demoMode?'Three landings · randomized encounters · manual close and rear inspection':undeadMode?'Undead review · neck replacement and sunken face':shadowMode?'Shadow review · distant silhouettes and gradual recognition':matrixMode?'Mutation review · reusable parts, same base identities':impactMode?'Impact review · sealed doors · turn to hear threat behind you':inspectMode?'Interior review · turn, select passenger, confirm purge':castMode==='wait'?'Waiting review · delayed arrival and follower · rear not installed':castMode==='dread'?'Dread review · staged threat and lighting · rear not installed':'Front cast review · nurse and doctor · rear not installed';
  let game,epoch,state,running=false,raf=0;
  function reset(){sound.reset();game=createSession(demoMode?demoOptions(demoSeed):{seed:100,stages:impactMode?1:inspectMode?2:castMode==='wait'?1:3,startFloor:impactMode?3:inspectMode?6:castMode==='wait'?3:9,confirmPurge:inspectMode,doorImpactHoldMs:impactMode?2200:0,encounterFactory:shadowMode?shadowFixture:matrixMode?matrixFixture:impactMode?impactFixture:inspectMode?inspectFixture:castMode==='wait'?waitFixture:castMode==='dread'?dreadFixture:castReview?castFixture:fixture});state=game.snapshot();epoch=performance.now();seedField.textContent='Run '+demoSeed;compositor.render(state,{showPassengers:inspectMode,modular:matrixMode,playable:demoMode,atmosphere:demoMode||shadowMode});status.value=floorLabel(state.displayFloor)+' / READY';readout.value=overlayText(state);result.hidden=true;result.textContent='';close.disabled=true;turn.disabled=true;purge.disabled=true;selection.textContent='No passenger selected';passengerControls.hidden=true;passengerKey='';}
  function update(t){state=game.advanceTo(Math.max(state.now,Math.floor(t-epoch)));const events=game.drainEvents();sound.update(state,events);compositor.render(state,{showPassengers:inspectMode,modular:matrixMode,playable:demoMode,atmosphere:demoMode||shadowMode});status.value=state.phase.toUpperCase()+' · '+(state.displayFloor===0?'G':'B'+String(state.displayFloor).padStart(2,'0'));readout.value=overlayText(state);close.disabled=state.phase!=='encounter';

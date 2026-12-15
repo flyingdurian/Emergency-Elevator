@@ -1,3 +1,4 @@
+import {demoMutationMask} from './mutation-matrix.mjs';
 // Restrict the randomized technical demo to artwork that is actually available.
 import {generateEncounter,validateEncounter} from './session.mjs';
 import {floorSeed} from './transit.mjs';
@@ -20,6 +21,7 @@ export function demoEncounter(seed,stage){
   if(r.nature==='hostile'){
    profile.morph=r.profile.morph==='sudden-rush'?'sudden-rush':'face-warp';
    if(!profile.mutationMask)profile.mutationMask=1;
+   profile.mutationMask=demoMutationMask(seed,stage,i,profile.mutationMask);
    // No authored ceiling-drop pose/vent yet; use delayed shadow emergence instead.
    if(r.entry==='ceiling'){next.entry='corridor';next.reveal='shadow-emergence';}
    // Early technical demo keeps a readable >=2.4s warning at each landing.

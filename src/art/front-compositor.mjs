@@ -68,9 +68,9 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
       const visibility=depthVisibility(r.distance,s.exterior.encounterLighting,r.motion?.remainingMs,atmosphere);
       const projection=runnerProjection(r,reg.aperture,p.y);
       if(atmosphere)haze.wake(ctx,projection,r.distance,visibility,s.now,r.id,false);
-      const frame=drawRunner(ctx,atlas,r,reg.aperture,p.y,s.now,{parts,mask,dim:p.lighting==='dim'||s.exterior.encounterLighting!=='steady',lighting:s.exterior.encounterLighting,enhanced:atmosphere});
+      let modules=[];const frame=drawRunner(ctx,atlas,r,reg.aperture,p.y,s.now,{parts,mask,onModules:v=>{modules=v;},dim:p.lighting==='dim'||s.exterior.encounterLighting!=='steady',lighting:s.exterior.encounterLighting,enhanced:atmosphere});
       if(atmosphere)haze.wake(ctx,projection,r.distance,visibility,s.now,r.id,true);
-      drawn.push({id:r.id,role:r.appearance,atlas:atlas.role,frame,mask,visibility});}
+      drawn.push({id:r.id,role:r.appearance,atlas:atlas.role,frame,mask,visibility,modules});}
     }
    }
    if(s.travel&&p.floor===s.travel.fromFloor){

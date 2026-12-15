@@ -1,11 +1,14 @@
 // Stable binary feature IDs, independent of character identity and encounter type.
-// Only the two first attachments are enabled after art registration. Other concepts are catalogued, not faked.
+// Stable IDs: material, replacement, and attachment channels remain independent.
 import {floorSeed} from './transit.mjs';
-export const MUTATION_BITS=Object.freeze({extraArm:1,veiledEyes:2});
-export const ACTIVE_MASK=3;
+export const MUTATION_BITS=Object.freeze({extraArm:1,veiledEyes:2,undeadSkin:4,longNeck:8,sunkenFace:16});
+export const ACTIVE_MASK=31;
 export const MUTATION_MODULES=Object.freeze([
  {id:'extra-arm',bit:1,socket:'shoulder-right',layer:'behind',asset:'extra-arm',family:'anatomy'},
- {id:'veiled-eyes',bit:2,socket:'head',layer:'front',asset:'veiled-eyes',family:'possession'}
+ {id:'veiled-eyes',bit:2,socket:'head',layer:'front',asset:'veiled-eyes',family:'possession'},
+ {id:'undead-skin',bit:4,socket:'skin',layer:'material',family:'undead'},
+ {id:'long-neck',bit:8,socket:'neck',layer:'replacement',asset:'long-neck',family:'anatomy'},
+ {id:'sunken-face',bit:16,socket:'head',layer:'front',asset:'sunken-face',family:'undead'}
 ]);
 export function mutationMask(seed,stage,index,nature){
  if(nature==='human')return 0;
@@ -15,5 +18,12 @@ export function mutationMask(seed,stage,index,nature){
 }
 export function activeModules(mask,progress=1){
  if(!Number.isInteger(mask)||mask<0||(mask&~ACTIVE_MASK)!==0)throw Error('Unknown mutation mask');
+ if((mask&2)&&(mask&16))throw Error("Conflicting face modules");
  return MUTATION_MODULES.filter(m=>(mask&m.bit)!==0&&progress>0);
+}
+
+// Keep the original generator and review fixtures stable; select vetted recipes for the integrated demo.
+export function demoMutationMask(seed,stage,index,original){
+ const recipes=[original,4|16,4|8,8,4|1];
+ return recipes[Math.floor(floorSeed(seed,stage,0x712c+index*131)*recipes.length)];
 }

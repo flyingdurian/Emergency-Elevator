@@ -1,4 +1,4 @@
-import {drawMutationLayer} from './mutation-art.mjs';
+import {drawMutationLayer,neckLift,moduleProgress} from './mutation-art.mjs';
 import {characterGrade} from './character-grade.mjs';
 import {localDetail} from './hall-depth.mjs';
 // Cache small graded actor layers rather than filter scaled sprites on the main canvas every frame.
@@ -20,8 +20,24 @@ export function composeCharacter(ctx,atlas,frame,rect,{parts=null,mask=0,progres
   const g=scratch.getContext('2d');g.clearRect(0,0,W,H);g.globalAlpha=1;g.filter='none';
   const r={x:cw,y:ch*.5,w:cw,h:ch};
   const behind=drawMutationLayer(g,atlas,frame,r,mask,p,parts,'behind');
-  g.drawImage(atlas.image,(frame%atlas.columns)*cw,Math.floor(frame/atlas.columns)*ch,cw,ch,r.x,r.y,cw,ch);
-  const front=drawMutationLayer(g,atlas,frame,r,mask,p,parts,'front');
+  const sx=(frame%atlas.columns)*cw,sy=Math.floor(frame/atlas.columns)*ch;
+  const lift=neckLift(atlas,frame,mask,p,parts),a=atlas.anchors[frame];
+  function body(image){
+   if(!lift){g.drawImage(image,sx,sy,cw,ch,r.x,r.y,cw,ch);return;}
+   const cut=a.neckCut,n=parts['long-neck'],nh=lift+a.h*.05,nw=Math.min(a.head.w*.63,nh*n.width/n.height);
+   // The authored neck is behind both the lifted original head and the untouched collar/body.
+   g.drawImage(n.image,r.x+a.head.x-nw/2,r.y+cut-lift-a.h*.022,nw,nh);
+   g.drawImage(image,sx,sy+cut,cw,ch-cut,r.x,r.y+cut,cw,ch-cut);
+   g.drawImage(image,sx,sy,cw,cut,r.x,r.y-lift,cw,cut);
+  }
+  body(atlas.image);
+  if((mask&4)&&atlas.undead){
+   // Crossfade the recoloured original without adding a second silhouette.
+   g.save();g.globalAlpha=moduleProgress(4,mask,p);body(atlas.undead);g.restore();
+   behind.push('undead-skin');
+  }
+  if(lift)behind.push('long-neck');
+  const front=drawMutationLayer(g,atlas,frame,r,mask,p,parts,'front',lift);
   if(d<1){
    g.save();g.globalCompositeOperation='source-atop';
    if(visibility?.enhanced){

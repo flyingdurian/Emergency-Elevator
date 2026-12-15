@@ -237,3 +237,22 @@ test('randomized technical demo: layered haze, real roster, rear mimic and safe 
  await page.getByRole('button',{name:'New randomized run'}).click();
  await expect(page.locator('#demo-seed')).not.toHaveText('Run 30');
 });
+
+test('undead modules: actual neck replacement and sunken-face overlays on original identities',async({page})=>{
+ test.setTimeout(75000);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(r.url());});
+ await page.goto('http://127.0.0.1:4173/?cast=undead',{waitUntil:'networkidle'});
+ await page.getByRole('button',{name:'Start / enable sound'}).click();
+ const poll=(fn,timeout=18000)=>expect.poll(()=>page.evaluate(fn),{timeout,intervals:[75]});
+ await poll(()=>window.__eeReview().state.cabin.length).toBe(1);
+ await poll(()=>window.__eeReview().art.drawn.some(r=>r.role==='doctor'&&r.atlas==='doctor'&&r.modules?.includes('long-neck')&&r.visibility.detail>.90)).toBe(true);
+ await page.locator('#view').screenshot({path:'review-captures/undead-neck.png'});
+ await page.keyboard.press('e');
+ await expect(page.locator('#status')).toHaveText('ENCOUNTER · B03',{timeout:12000});
+ await poll(()=>window.__eeReview().state.cabin.length).toBe(2);
+ await poll(()=>window.__eeReview().art.drawn.some(r=>r.role==='janitor'&&r.atlas==='janitor'&&r.modules?.includes('sunken-face')&&r.visibility.detail>.9)).toBe(true);
+ await page.locator('#view').screenshot({path:'review-captures/undead-face.png'});
+ await page.keyboard.press('e');
+ await expect(page.locator('#rescue-result')).toContainText('2/2 delivered',{timeout:12000});
+ expect(errors).toEqual([]);
+});

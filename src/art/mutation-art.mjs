@@ -21,7 +21,7 @@ export const ROLE_PALETTES=Object.freeze({
  visitor:{cuff:[78,65,57],skin:[142,123,113]}
 });
 export function moduleProgress(bit,mask,progress){
- const t=bit===2&&mask===3?(progress-.40)/.60:progress;
+ const t=bit===2&&mask===3?(progress-.40)/.60:bit===16&&(mask&4)?(progress-.28)/.72:progress;
  return clamp(t,0,1);
 }
 export function atlasAnchors(imageData,width,height,meta){
@@ -36,7 +36,7 @@ export function atlasAnchors(imageData,width,height,meta){
    return l<=r?[l,r]:[minX,maxX];
   }
   const [hl,hr]=rowBounds(.09),[sl,sr]=rowBounds(.22);
-  return {top:minY,h,head:{x:(hl+hr)/2,y:minY+h*.035,w:Math.max(8,hr-hl+1)},shoulder:{x:sr-(sr-sl)*.18,y:minY+h*.21}};
+  return {top:minY,h,neckCut:Math.round(minY+h*.178),head:{x:(hl+hr)/2,y:minY+h*.035,w:Math.max(8,hr-hl+1)},shoulder:{x:sr-(sr-sl)*.18,y:minY+h*.21}};
  });
 }
 export async function loadMutationArt(root='/art/mutations/'){
@@ -54,7 +54,8 @@ export async function loadMutationArt(root='/art/mutations/'){
  }));
  return out;
 }
-export function drawMutationLayer(ctx,atlas,frame,rect,mask,progress,parts,layer){
+export function neckLift(atlas,frame,mask,progress,parts){return (mask&8)&&parts?.['long-neck']?Math.round(atlas.anchors[frame].h*.15*moduleProgress(8,mask,progress)):0;}
+export function drawMutationLayer(ctx,atlas,frame,rect,mask,progress,parts,layer,lift=0){
  const a=atlas.anchors?.[frame];if(!a||!mask||!parts)return [];
  const scaleX=rect.w/atlas.cellWidth,scaleY=rect.h/atlas.cellHeight,body=a.h*scaleY,applied=[];
  for(const m of activeModules(mask,progress)){
@@ -69,8 +70,9 @@ export function drawMutationLayer(ctx,atlas,frame,rect,mask,progress,parts,layer
    ctx.save();ctx.translate(x,y);ctx.rotate(.27+.13*(1-t));
    ctx.globalAlpha*=Math.min(1,t*4);ctx.drawImage(image,-w*.17,-h*.10,w,h);ctx.restore();
   }else{
-   const w=a.head.w*scaleX*1.10,h=w*part.height/part.width;
-   ctx.save();ctx.globalAlpha*=Math.min(1,t*2.5);ctx.drawImage(part.image,rect.x+a.head.x*scaleX-w*.5,rect.y+a.head.y*scaleY,w,h);ctx.restore();
+   const w=a.head.w*scaleX*(m.bit===16?.92:1.10),h=w*part.height/part.width;
+   const y=rect.y+(a.head.y+(m.bit===16?a.h*.043:0)-lift)*scaleY;
+   ctx.save();ctx.globalAlpha*=Math.min(1,t*2.5);ctx.drawImage(part.image,rect.x+a.head.x*scaleX-w*.5,y,w,h);ctx.restore();
   }
   applied.push(m.id);
  }
