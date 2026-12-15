@@ -1,3 +1,4 @@
+import {HEAVY_BLADE} from './heavy-blade.mjs';
 import {bloodDecalImage} from './blood-decal-tone.mjs';
 import {reconstructContour} from './contour.mjs';
 import {polishSpriteEdge} from './sprite-matte.mjs';
@@ -67,9 +68,8 @@ export function composeCharacter(ctx,atlas,frame,rect,{parts=null,blood=true,mas
   if(atlas.reactionRig)behind.push('articulated-reaction');
   if(atlas.role==='entity-heavy'&&blood&&parts?.['blood-streaks']){
    // Blade-only registered stain, sampled from the existing blood texture.
-   const blades=[[27,180,23,34],[27,182,23,34],[54,165,23,35],[65,163,23,35],[26,182,24,34],[57,174,25,34],[53,165,25,34],[53,163,25,34]];
-   const [bx,by,bw,bh]=blades[frame%8],part=parts['blood-streaks'];
-   g.save();g.globalCompositeOperation='source-atop';g.globalAlpha=.98;const stain=bloodDecalImage(part);g.drawImage(stain,part.width*.25,part.height*.45,part.width*.14,part.height*.15,r.x+bx,r.y+by,bw,bh);g.restore();behind.push('axe-blood');
+   const [bx,by,bw,bh]=HEAVY_BLADE[frame%8],part=parts['blood-streaks'];
+   g.save();g.globalCompositeOperation='source-atop';g.globalAlpha=.77;const stain=bloodDecalImage(part);g.drawImage(stain,part.width*.25,part.height*.45,part.width*.14,part.height*.15,r.x+bx,r.y+by,bw,bh);g.restore();behind.push('axe-blood');
   }
   if(atlas.role==='entity-chorus')behind.push(...animateChorusFaces(g,frame,r.x,r.y,Math.floor(chorusTime/50)*50));
   if((mask&4)&&atlas.undead){

@@ -191,8 +191,8 @@ async function initialize(){
  }
  if(bloodPreview){
   const e=supernaturalEncounter(3,8),review=createSession({seed:3,stages:1,startFloor:10,holdMode:true,extendedWorld:true,encounterFactory:()=>e});
-  for(let t=500;t<=10600;t+=150){state=review.advanceTo(t);state={...state,runners:state.runners.map(r=>({...r,bloodEffects:true}))};compositor.sampleBlood(state);}
-  state={...state,exterior:{...state.exterior,floor:1,hallId:'patient-ward',encounterLighting:'steady'}};compositor.render(state,{modular:true,playable:true,atmosphere:true});
+  const bloodTime=Math.max(8000,Math.min(10600,Number(new URLSearchParams(location.search).get('time')??10600)));for(let t=500;t<=bloodTime;t+=50){state=review.advanceTo(t);state={...state,runners:state.runners.map(r=>({...r,bloodEffects:true}))};compositor.sampleBlood(state);}
+  state={...state,exterior:{...state.exterior,floor:1,hallId:'patient-ward',encounterLighting:new URLSearchParams(location.search).get('dim')==='1'?'dim':'steady'}};compositor.render(state,{modular:true,playable:true,atmosphere:true});
   status.value='BLOOD TRAIL REVIEW';start.disabled=true;
  }
  if(entrancePreview){

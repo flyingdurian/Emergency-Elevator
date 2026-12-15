@@ -100,11 +100,10 @@ assert(walkerRow(7,48).y-walkerRow(2,48).y>25);
 assert.equal(nativePose({nativeAlpha:true,reactionRig:true,role:'entity-backturned-impact'},{contactMotion:{strike:.95}},0),7);
 assert.equal(nativePose({nativeAlpha:true,reactionRig:true,role:'entity-backturned-impact'},{contactMotion:{wind:.9}},0),2);
 const ledger=createBloodTrail(),actor={id:'heavy',appearance:'entity-heavy',motion:{frame:0}};
-const proj=r=>({cx:100+r.motion.frame*5,feet:400+r.motion.frame*3,body:250});
-ledger.update('1',100,[actor],proj);ledger.update('1',500,[{...actor,motion:{frame:4}}],proj);
-assert.equal(ledger.inspect().length,2);assert.equal(ledger.inspect()[0].kind,'foot');assert.equal(ledger.inspect()[1].kind,'drip');
-ledger.update('1',600,[],proj);assert.equal(ledger.inspect().length,2);
-ledger.update('2',700,[],proj);assert.equal(ledger.inspect().length,0);assert(!bloodEligible({appearance:'schoolgirl'}));
+const proj=r=>({cx:100+r.motion.frame*5,feet:400+(r.motion.frame*3)+(r.motion.offset??0),body:250});
+for(let i=0;i<40;i++){const a={...actor,motion:{frame:i%2?4:0,offset:i*20}};ledger.update('1',100+i*400,[a],proj);}
+assert(ledger.stats().skipped>0&&ledger.stats().skipped<ledger.stats().steps);assert(ledger.inspect().some(m=>m.kind==='foot'));assert(ledger.inspect().some(m=>m.kind==='drip'));assert(ledger.stats().landed>0);
+ledger.update('2',17000,[],proj);assert.equal(ledger.inspect().length,0);assert.equal(ledger.inspectDrops().length,0);assert(!bloodEligible({appearance:'schoolgirl'}));
 console.log('Articulated hand endpoints, head-led strike, fixed feet and floor decal lifetime passed.');
 
 for(let i=0;i<8;i++){const [x,y]=handEndpoint(i);assert(x>28&&x<196&&y>100&&y<250);}
@@ -147,13 +146,23 @@ assert(rgba[0]>rgba[1]*3&&rgba[0]<154&&rgba[4]<rgba[0]);assert.equal(rgba[3],180
 const stale=createGlassBlood(glassReg);stale.update({...sample,now:7600},()=>good);assert.equal(stale.inspect().length,0);stale.update({...sample,now:900},()=>good);assert.equal(stale.inspect().length,0);
 console.log('Blood decal luminance and alpha preserved; stale/future impacts cannot create marks.');
 
-// Heavy trail uses visibly larger, concentrated deposits; ordinary modular
-// tracks remain subtle and the seeded opt-out is preserved.
-const heavyLedger=createBloodTrail(),plainLedger=createBloodTrail();
-const subtle={...actor,appearance:'visitor',motion:{frame:0,mutationMask:262144}};
-for(const [l,a] of [[heavyLedger,actor],[plainLedger,subtle]]){l.update('test',100,[a],proj);l.update('test',500,[{...a,motion:{...a.motion,frame:4}}],proj);}
-assert(heavyLedger.inspect()[0].w>plainLedger.inspect()[0].w*1.4);assert(heavyLedger.inspect()[0].h>plainLedger.inspect()[0].h*1.4);assert(heavyLedger.inspect()[1].w>=10);assert.equal(plainLedger.inspect().length,1);
-
+// Independent dripping and directional, intermittent ground transfers.
+import {heavyBladeTip} from '../src/art/heavy-blade.mjs';
+import {printHeading} from '../src/art/blood-trail.mjs';
+assert.equal(printHeading(0,1),0);assert(Math.abs(printHeading(1,0)+Math.PI/2)<1e-9);
+const dripping=createBloodTrail(),fixed=()=>({cx:300,feet:500,body:250});
+dripping.update('x',0,[actor],fixed);dripping.update('x',600,[actor],fixed);
+assert.equal(dripping.inspectDrops().length,1);const first=dripping.inspectDrops()[0];assert.equal(first.x,heavyBladeTip(fixed(),0).x);
+dripping.update('x',700,[actor],()=>({cx:350,feet:500,body:250}));const falling=dripping.inspectDrops()[0];assert.equal(first.x,falling.x);assert(falling.drawY>first.drawY);
+dripping.update('x',1200,[],fixed);assert(dripping.inspect().some(m=>m.kind==='drip'&&m.x===first.x));assert.equal(dripping.inspectDrops().length,0);
+const subtle={...actor,appearance:'visitor',motion:{frame:0,mutationMask:262144}},plain=createBloodTrail();
+for(let i=0;i<40;i++)plain.update('x',i*400,[{...subtle,motion:{...subtle.motion,frame:i%2?4:0,offset:i*20}}],proj);
+assert(plain.inspect().length>0&&plain.inspect().every(m=>m.kind==='foot'));assert.equal(plain.stats().emitted,0);
+import {mergeDistressExpansion} from '../src/art/distress-expansion.mjs';
+const authored=JSON.parse(readFileSync(new URL('../public/art/characters/distress-expansion.json',import.meta.url)));
+const authoredBank=mergeDistressExpansion(all,authored);
+for(const [role,a] of Object.entries(authored.atlases)){const b=readFileSync(new URL('../public/art/characters/'+a.file,import.meta.url));assert.equal(b.length,a.bytes);assert.equal(createHash('sha256').update(b).digest('hex'),a.sha256);assert.equal(authoredBank.atlases[role].poseSource,'authored');}
+assert.throws(()=>mergeDistressExpansion(all,{version:1,atlases:{'patient-distress':{}}}));
 import {CONTINUOUS_DISTRESS,continuousRows,continuousPoint} from '../src/art/continuous-distress.mjs';
 assert.deepEqual(Object.keys(CONTINUOUS_DISTRESS).sort(),['athletic-man','athletic-woman','salaryman','delivery-man','japanese-schoolboy'].sort());
 for(const [role,m] of Object.entries(CONTINUOUS_DISTRESS)){

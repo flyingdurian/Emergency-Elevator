@@ -137,7 +137,7 @@ test('part two review: real ingress, contact, mannequin pauses and corrected mir
   const data=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-'+name+'.jpg',Buffer.from(data.split(',')[1],'base64'));
  }
  await page.goto('http://127.0.0.1:4173/?cast=blood-preview',{waitUntil:'networkidle'});await expect(page.locator('#status')).toHaveText('BLOOD TRAIL REVIEW');
- const blood=await page.evaluate(()=>window.__eeReview());expect(blood.art.blood.some(m=>m.kind==='foot')).toBe(true);expect(blood.art.blood.some(m=>m.kind==='drip')).toBe(true);expect(blood.art.drawn.some(a=>a.modules.includes('axe-blood'))).toBe(true);
+ const blood=await page.evaluate(()=>window.__eeReview());expect(blood.art.blood.some(m=>m.kind==='foot')).toBe(true);expect(blood.art.blood.some(m=>m.kind==='drip')).toBe(true);expect(blood.art.bloodStats.skipped).toBeGreaterThan(0);expect(blood.art.bloodStats.landed).toBeGreaterThan(0);expect(blood.art.drawn.some(a=>a.modules.includes('axe-blood'))).toBe(true);
  const bs=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-blood-trail.jpg',Buffer.from(bs.split(',')[1],'base64'));
  for(const [label,expired] of [['fresh',false],['expired',true]]){
   await page.goto('http://127.0.0.1:4173/?cast=glass-blood-preview&expired='+(expired?1:0),{waitUntil:'networkidle'});await expect(page.locator('#status')).toHaveText('GLASS BLOOD REVIEW');
@@ -151,7 +151,7 @@ test('part two review: real ingress, contact, mannequin pauses and corrected mir
  for(let group=0;group<Math.ceil(civilianCount/3);group++){
   await page.goto('http://127.0.0.1:4173/?cast=distress-preview&group='+group+'&age=220',{waitUntil:'networkidle'});await expect(page.locator('#status')).toHaveText('DISTRESS REVIEW · '+group+' · 220');
   const q=await page.evaluate(()=>window.__eeReview());expect(q.state.phase).toBe('sealed');expect(q.art.drawn.length).toBe(Math.min(3,civilianCount-group*3));
-  for(const a of q.art.drawn){expect(a.atlas).toBe(a.role+'-distress');expect(a.waiting).toBe(true);if(a.role!=='patient')expect(a.reactionRig).toBe(true);}
+  for(const a of q.art.drawn){expect(a.atlas).toBe(a.role+'-distress');expect(a.waiting).toBe(true);if(a.role!=='patient'&&a.poseSource!=='authored')expect(a.reactionRig).toBe(true);}
   const shot=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-distress-group-'+group+'.jpg',Buffer.from(shot.split(',')[1],'base64'));
  }
  // Capture distinct states for the newest installed group, in the real compositor.
@@ -166,7 +166,7 @@ test('part two review: real ingress, contact, mannequin pauses and corrected mir
  if(civilianExtension.enabled)for(const role of ['athletic-man','athletic-woman','salaryman','delivery-man','japanese-schoolboy'].filter(r=>civilianExtension.atlases[r])){
   for(const [label,age] of [['contact',220],['plea',680]]){
    await page.goto('http://127.0.0.1:4173/?cast=distress-preview&role='+role+'&age='+age,{waitUntil:'networkidle'});await expect(page.locator('#status')).toHaveText('DISTRESS REVIEW · 0 · '+age);
-   const q=await page.evaluate(()=>window.__eeReview());expect(q.art.drawn.length).toBe(1);expect(q.art.drawn[0].role).toBe(role);expect(q.art.drawn[0].poseSource).toBe('continuous-mesh-pilot');
+   const q=await page.evaluate(()=>window.__eeReview());expect(q.art.drawn.length).toBe(1);expect(q.art.drawn[0].role).toBe(role);expect(['continuous-mesh-pilot','authored']).toContain(q.art.drawn[0].poseSource);
    const shot=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-distress-'+role+'-'+label+'.jpg',Buffer.from(shot.split(',')[1],'base64'));
   }
  }

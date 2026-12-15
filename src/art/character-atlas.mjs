@@ -1,3 +1,4 @@
+import {mergeDistressExpansion} from './distress-expansion.mjs';
 import {CONTINUOUS_DISTRESS} from './continuous-distress.mjs';
 import {ENTITIES} from '../core/supernatural-route.mjs';
 import {undeadPixels} from './undead-material.mjs';
@@ -66,7 +67,8 @@ export async function loadCharacterAtlases(root='/art/characters/'){
  const base=await fetch(root+'manifest.json').then(r=>{if(!r.ok)throw Error('Missing anime atlas manifest');return r.json();});
  const ext=await fetch(root+'character-expansion.json').then(r=>{if(!r.ok)throw Error('Missing character expansion manifest');return r.json();});
  const extra=await fetch(root+'civilian-expansion.json').then(r=>{if(!r.ok)throw Error('Missing civilian expansion manifest');return r.json();});
- const manifest=mergeCivilianExpansion(mergeCharacterExpansion(base,ext),extra);
+ const reactions=await fetch(root+'distress-expansion.json').then(r=>{if(!r.ok)throw Error('Missing authored distress manifest');return r.json();});
+ const manifest=mergeDistressExpansion(mergeCivilianExpansion(mergeCharacterExpansion(base,ext),extra),reactions);
  const atlases={};
  await Promise.all(Object.entries(manifest.atlases).map(async ([role,m])=>{
   const image=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('Missing anime atlas '+m.file));im.src=root+m.file;});
@@ -82,7 +84,7 @@ export async function loadCharacterAtlases(root='/art/characters/'){
   atlases[role]={...a,image:ageMannequin(a,false)};
  }
  for(const [role,baseRole] of [['schoolgirl-distress','schoolgirl'],['entity-backturned-impact','entity-backturned']]){
-  const a=atlases[role],walk=atlases[baseRole];if(!a||!walk)continue;
+  const a=atlases[role],walk=atlases[baseRole];if(!a||!walk||a.poseSource==='authored')continue;
   const image=buildNativeReactionAtlas(walk,role);if(!image)continue;
   const pixels=image.getContext('2d').getImageData(0,0,image.width,image.height);
   atlases[role]={...a,image,anchors:atlasAnchors(pixels.data,image.width,image.height,a),bodyHeightFraction:walk.bodyHeightFraction,reactionRig:true};

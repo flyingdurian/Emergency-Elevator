@@ -65,3 +65,7 @@ Athletic man, athletic woman, salaryman generic distress poses rejected (elbow d
 
 ## Continuous arm pilot — 2026-12-15 PST
 Five rejected/similarly affected native roles (athletic man/woman, salaryman, delivery-man, Japanese schoolboy) use individually traced sleeve and hand rows, a continuous shared source-pixel mesh with blended shoulder/elbow instead of independently rotated cutouts. Preserve full neutral art and original props/other arm; Russian schoolgirl and previously approved native/authored reactions unchanged. Not a new drawn pose or face. Individual actual contact/plea captures and vertex bounds checks added; pending visual proof, remaining generic bank unaudited. No new binary import.
+
+
+## Final procedural verdict and authored replacement
+Owner supersedes all prior non-patient acceptance: 26 civilian identities need independently authored distress. Final five-role mesh passed tests but actual capture still looks like waving, with no expressive faces. Stop rigging experiments. See docs/DISTRESS_REPLACEMENT.md for first three tasks and 23-role backlog, exact registration and acceptance contract. New independently versioned distress-expansion.json can override only non-patient distress atlases; no new art installed at this checkpoint. Keep walk assets and patient unchanged. No new walking-only identities.
