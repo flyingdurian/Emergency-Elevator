@@ -17,3 +17,7 @@ console.log('Sealed waiting reactions, deterministic knock/plea timing, cancel o
 const {doorThreatPlan,impactPose}=await import('../src/core/door-threat.mjs');
 const scratch=doorThreatPlan({seed:1,stage:1,hostile:{id:'scratch',thresholdAt:1200,impactMode:'scratch',lane:1},latchAt:1000});
 assert.equal(scratch.hits.length,3);assert(scratch.hits.every(h=>h.kind==='scratch'&&h.strength<.3));assert.equal(impactPose('scratch',scratch.hits[0],scratch.hits[0].at+140),3);
+
+import {distressVibration} from '../src/core/door-distress.mjs';
+assert.equal(distressVibration(0),0);assert(Math.abs(distressVibration(195))>.5);assert.equal(distressVibration(680),0);assert.equal(distressVibration(6400+195),distressVibration(195));
+console.log('Civilian knock vibration is event synchronized and stops outside contact.');

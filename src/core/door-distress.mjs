@@ -20,3 +20,13 @@ export function distressPose(age){
  if(t<5100)return 2;
  return 7;
 }
+
+// Visible small tap impulse follows the exact same clock as the knock event.
+// Shared by humans and mimics; never changes latch or rescue timing.
+export function distressVibration(age){
+ const t=Math.max(0,age)%DISTRESS_CYCLE_MS;
+ const last=events.filter(e=>e.type==='knock'&&e.at<=t).at(-1);
+ if(!last||t-last.at>240)return 0;
+ const dt=(t-last.at)/1000;
+ return 1.8*Math.exp(-dt*13)*Math.sin(dt*95);
+}

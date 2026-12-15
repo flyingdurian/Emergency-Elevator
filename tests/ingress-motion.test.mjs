@@ -87,3 +87,9 @@ assert.equal(sideEarly.cx,sideLate.cx);assert(sideLate.body>sideEarly.body&&side
 assert.equal(ingressVisibility({entry:'environment-side',ingressAgeMs:400},{}).detail,0);
 assert.equal(ingressVisibility({entry:'environment-side',ingressAgeMs:1800},{}).detail,1);
 console.log('Near-side lane, silhouette for both identities, and civilian boarding passed.');
+
+for(const entry of ['environment-hatch','environment-grate']){
+ const sample=t=>environmentProjection({entry,ingressAgeMs:t,remainingMs:3800-t},{cx:340,feet:400,body:100},{x:0,w:678,h:665,portalY:0,heightScale:.58});
+ assert(sample(3500).feet>sample(1600).feet);assert(sample(3500).body>sample(1600).body);assert(sample(3500).feet<665);
+}
+console.log('Hatch landing and grate exit remain grounded and grow toward threshold.');

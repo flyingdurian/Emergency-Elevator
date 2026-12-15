@@ -9,6 +9,6 @@ export function nativePose(atlas,r,frame){
  }
  if(Number.isInteger(r.impactPose))return r.impactPose;
  if(r.waiting||r.contact&&!r.retreating)return atlas.idleFrame??0;
- if(r.appearance==='schoolgirl'&&!r.retreating&&Number.isFinite(r.motion?.remainingMs)&&r.motion.remainingMs<=100)return atlas.idleFrame??0;
+ if(!r.appearance?.startsWith('entity-')&&!r.retreating&&Number.isFinite(r.motion?.remainingMs)&&r.motion.remainingMs<=100)return atlas.idleFrame??0;
  return frame;
 }

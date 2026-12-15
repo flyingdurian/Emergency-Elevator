@@ -48,7 +48,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
  const draw=(n,...a)=>ctx.drawImage(images[n],...a);
  const sampleBlood=s=>blood.update([s.seed,s.stage,s.floor].join(':'),s.now,s.runners,r=>runnerProjection(r,reg.aperture,y));
  function render(s,{reducedFlash=true,showPassengers=false,modular=false,playable=false,atmosphere=false}={}){
-  passengers=[];hazePlanes=0;mirrorInfo=null;fixtureInfo=null;entranceInfo=null;doorMotion=(s.doorThreats??(s.doorThreat?[s.doorThreat]:[])).reduce((sum,t)=>sum+t.vibration,0);
+  passengers=[];hazePlanes=0;mirrorInfo=null;fixtureInfo=null;entranceInfo=null;doorMotion=(s.doorThreats??(s.doorThreat?[s.doorThreat]:[])).reduce((sum,t)=>sum+t.vibration,0)+(s.heldActors??[]).reduce((sum,r)=>sum+(r.distressVibration??0),0);
   if(s.cameraAngle>0&&!interior)throw Error('Interior artwork unavailable');
   const f=exteriorFrame(s,reg,images[reg.exterior.shaft].naturalHeight);drawn=[];
   ctx.fillStyle='#101311';ctx.fillRect(0,0,W,H);
@@ -117,7 +117,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
    ctx.restore();
   }
   // Leaves and their corresponding glass move together; extend edges so a vibration never exposes a gap.
-  function leaf(side,px,pw){const dy=Math.max(-8,Math.min(8,(s.doorThreats??(s.doorThreat?[s.doorThreat]:[])).reduce((sum,t)=>sum+t.vibration*(t.hit?.side===side?1:.43),0))),extra=Math.abs(dy);const suffix=side<0?'left':'right';
+  function leaf(side,px,pw){const dy=Math.max(-8,Math.min(8,(s.doorThreats??(s.doorThreat?[s.doorThreat]:[])).reduce((sum,t)=>sum+t.vibration*(t.hit?.side===side?1:.43),0)+(s.heldActors??[]).reduce((sum,r)=>sum+(r.distressVibration??0)*((r.lane<0?-1:1)===side?1:.25),0))),extra=Math.abs(dy);const suffix=side<0?'left':'right';
    draw('door-'+suffix+'.png',px,y+dy-extra,pw,h+2*extra);
    draw('glass-'+suffix+'.png',px,y+dy-extra,pw,h+2*extra);
   }
