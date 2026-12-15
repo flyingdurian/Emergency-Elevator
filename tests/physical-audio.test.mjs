@@ -28,3 +28,16 @@ assert.equal(stopped.motor,0);assert.equal(stopped.shaft,0);assert.equal(dark.ba
 const mid=mechanicalMix({phase:'descent',travel:{progress:.5,portals:[{offsetY:0}]}}),end=mechanicalMix({phase:'descent',travel:{progress:1,portals:[{offsetY:0}]}}),pending=mechanicalMix({phase:'descent',departurePending:true,travel:{progress:.5,portals:[]}});
 assert(mid.motor>end.motor&&mid.motorHz>end.motorHz&&mid.shaft>end.shaft);assert.equal(pending.shaft,0);assert.equal(pending.motor,0);
 console.log('Mechanical airflow, ballast power loss, shaft pass-by and acceleration/braking envelopes checked.');
+
+import {validateVoiceManifest} from '../src/audio/character-voices.mjs';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+const vm=validateVoiceManifest(JSON.parse(readFileSync(new URL('../public/audio/character-voices.json',import.meta.url))));
+for(const c of [...Object.values(vm.roles).flat(),...Object.values(vm.player)]){const b=readFileSync(new URL('../public/audio/'+c.file,import.meta.url));assert.equal(b.length,c.bytes);assert.equal(createHash('sha256').update(b).digest('hex'),c.sha256);}
+assert.throws(()=>validateVoiceManifest({version:1,roles:{patient:[]},player:{}}));assert.throws(()=>validateVoiceManifest({version:1,roles:{},player:{9:{}}}));
+const clip={file:'civilian-doctor-plea-0.wav',line:'Please!',source:'test-only',license:'test-only',bytes:42,sha256:'a'.repeat(64)};
+assert.equal(validateVoiceManifest({version:1,roles:{doctor:[clip]},player:{}}).roles.doctor[0],clip);
+assert.throws(()=>validateVoiceManifest({version:1,roles:{doctor:[{...clip,file:'../x.wav'}]},player:{}}));
+const slow=createPhysicalCues();slow.update(state);
+for(let i=1;i<=12;i++){const got=slow.update({...state,now:i*16,runners:[{...actor,distance:3-i*.003,motion:{frame:i===12?4:0}}]});if(i<12)assert.equal(got.length,0);else assert.equal(got[0].kind,'step');}
+console.log('Role-specific approved voice metadata, no Patient replacement and accumulated sub-frame step travel checked.');

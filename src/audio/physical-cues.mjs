@@ -23,7 +23,7 @@ export function createPhysicalCues(){
  function reset(){key=null;lastTime=-Infinity;actors.clear();entrance=null;}
  function update(s){
   const current=[s.seed,s.stage,s.floor].join(':'),dt=s.now-lastTime,out=[];
-  if(current!==key||dt<0||dt>500){actors.clear();entrance=null;key=current;}
+  if(current!==key||dt<0){actors.clear();entrance=null;key=current;}else if(dt>500)actors.clear();
   lastTime=s.now;
   if(!s.extendedWorld||s.travel||!['opening','encounter','closing','sealed','reopening'].includes(s.phase)){actors.clear();entrance=null;return out;}
   const opening=s.exterior?.entrance;
@@ -38,12 +38,12 @@ export function createPhysicalCues(){
    const ingress=r.motion.entry,age=r.motion.ingressAgeMs??0;
    const air=ingress==='environment-hatch'&&age<900||ingress==='environment-grate'&&age<850||ingress==='ceiling-crawl'&&age<900;
    const d=Math.max(0,r.distance??0),lane=r.motion.projectionLane??r.lane??0;
-   const current={half,d,lane,age,index:old?.index??0,air,lastStep:old?.lastStep??-Infinity};
+   const current={half,d,lane,age,index:old?.index??0,air,lastStep:old?.lastStep??-Infinity,travelled:old?.travelled??0};
    if(old&&dt>0&&dt<=500){
-    const moved=Math.hypot(old.d-d,(old.lane-lane)*.7);
-    if(old.air&&!air){out.push({kind:'landing',material:ingress==='environment-grate'?'grate':'boot',variant:current.index%3,...corridorAcoustics(s,r)});current.lastStep=s.now;}
-    else if(!air&&material&&half!==old.half&&moved>.012&&s.now-old.lastStep>=90){
-     current.index++;current.lastStep=s.now;
+    const moved=Math.hypot(old.d-d,(old.lane-lane)*.7);current.travelled+=moved;
+    if(old.air&&!air){out.push({kind:'landing',material:ingress==='environment-grate'?'grate':'boot',variant:current.index%3,...corridorAcoustics(s,r)});current.lastStep=s.now;current.travelled=0;}
+    else if(!air&&material&&half!==old.half&&moved>.0001&&current.travelled>.012&&s.now-old.lastStep>=90){
+     current.index++;current.lastStep=s.now;current.travelled=0;
      const a=corridorAcoustics(s,r),hall=s.exterior?.hallId??'';
      out.push({kind:'step',material,variant:current.index%3,...a,gain:a.gain*(hall==='school'||hall==='library'?.78:1)});
     }
