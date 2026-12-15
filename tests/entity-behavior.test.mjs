@@ -30,3 +30,7 @@ assert(entityContactMotion(999,0,{at:1000},null).strike>.99);
 assert.deepEqual(entityContactMotion(1500,0,null,{at:1000}),{wind:0,strike:0});
 assert.equal(entityContactPose('entity-apparition','stare',{wind:1,strike:1}).scale,1);
 console.log('19 standalone profiles, 64,600 motion samples, seven locomotion envelopes, six contact styles and deterministic stops passed.');
+
+import {contactRow} from '../src/art/contact-deform.mjs';
+for(const mode of ['headbang','ram'])for(const beat of [{strike:1,wind:0},{strike:0,wind:1},{strike:.5,wind:.5}]){let last=-Infinity;for(let i=-100;i<=1500;i++){const t=i/1000,q=contactRow(mode,beat,t);assert(q.y>last&&q.scale>.8&&q.scale<1.3);if(t>=.65)assert.deepEqual(q,{y:t,scale:1});last=q.y;}assert.notEqual(contactRow(mode,beat,0).scale,1);}
+console.log('Continuous head/shoulder contact mapping; stable lower body and no inverted rows.');

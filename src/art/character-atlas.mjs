@@ -66,7 +66,7 @@ export function drawRunner(ctx,atlas,r,aperture,portalY,now,{parts=null,mask=0,d
  ctx.save();
  try{
   if(rotation){ctx.translate(cx,feet);ctx.rotate(rotation);ctx.translate(-cx,-feet);}
-  const modules=composeCharacter(ctx,atlas,frame,rect,{parts,mask,progress,dim,visibility,pose:Math.floor(now/130)%8,contactPose:r.contactPose??null});
+  const modules=composeCharacter(ctx,atlas,frame,rect,{parts,mask,progress,dim,visibility,pose:Math.floor(now/130)%8,contactPose:r.contactPose??null,contact:{mode:r.contactMode,beat:r.contactMotion}});
   onModules?.(modules);
  }finally{ctx.restore();}
  return frame;

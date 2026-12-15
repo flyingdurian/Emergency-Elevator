@@ -47,6 +47,11 @@ export function supernaturalEncounter(seed,stage){
   }
   return {...r,profile:{...r.profile,mutationMask:32768|2048,tellLeadMs:3400,alreadyHostile:false}};
  });
+ // Two authored late landings deliberately break the distinct-lane rule.
+ if(stage===10&&[2,5].includes(((seed-1)%6+6)%6+1)){
+  const leader=runners.filter(r=>r.nature==='human').at(-1),follower=runners.find(r=>r.nature==='hostile');
+  if(leader&&follower){follower.followId=leader.id;follower.lane=leader.lane;follower.entry='shadow-follow';follower.profile={...follower.profile,cadence:leader.profile.cadence,phase:leader.profile.phase};}
+ }
  return {...e,runners};
 }
 export function supernaturalOptions(seed=1){return {...crowdOptions(seed),extendedWorld:true,encounterFactory:supernaturalEncounter};}

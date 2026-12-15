@@ -1,3 +1,4 @@
+import {drawContactDeform} from './contact-deform.mjs';
 import {drawMutationLayer,neckLift,moduleProgress} from './mutation-art.mjs';
 import {characterGrade} from './character-grade.mjs';
 import {localDetail} from './hall-depth.mjs';
@@ -6,7 +7,7 @@ import {localDetail} from './hall-depth.mjs';
 const cache=new Map(),limit=72;
 let scratch;
 const quantize=(v,n)=>Math.round(Math.max(0,Math.min(1,v))*n)/n;
-export function composeCharacter(ctx,atlas,frame,rect,{parts=null,mask=0,progress=1,dim=false,rear=false,visibility=null,pose=0,contactPose=null}={}){
+export function composeCharacter(ctx,atlas,frame,rect,{parts=null,mask=0,progress=1,dim=false,rear=false,visibility=null,pose=0,contactPose=null,contact=null}={}){
  const detail=visibility?.detail??1,alpha=visibility?.alpha??1;
  if(alpha<.001)return [];
  const cw=atlas.cellWidth,ch=atlas.cellHeight,W=cw*3,H=ch*2;
@@ -107,6 +108,6 @@ export function composeCharacter(ctx,atlas,frame,rect,{parts=null,mask=0,progres
   if(cache.size>limit)cache.delete(cache.keys().next().value);
  }
  ctx.save();ctx.globalAlpha*=alpha;ctx.filter='none';
- ctx.drawImage(entry.image,rect.x-rect.w,rect.y-rect.h*.5,rect.w*3,rect.h*2);ctx.restore();
+ if(!drawContactDeform(ctx,entry.image,rect,atlas,frame,contact))ctx.drawImage(entry.image,rect.x-rect.w,rect.y-rect.h*.5,rect.w*3,rect.h*2);ctx.restore();
  return entry.modules;
 }

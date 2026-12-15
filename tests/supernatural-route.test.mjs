@@ -98,6 +98,16 @@ console.log('All standalone routes use role-specific root motion and contact cho
 assert.equal(mirrorState({...preview,cabin:[{...preview.cabin[0],mirrorMutationMask:2048}]}).cabin[0].mutationMask,2048);
 
 import {APPROACH_LANES} from '../src/core/supernatural-route.mjs';
-const seen=new Set();for(let seed=1;seed<=6;seed++)for(let stage=1;stage<=10;stage++){const e=supernaturalEncounter(seed,stage);assert.equal(new Set(e.runners.map(r=>r.lane)).size,e.runners.length);for(const r of e.runners){assert(APPROACH_LANES.includes(r.lane));seen.add(r.lane);}}
+const seen=new Set();for(let seed=1;seed<=6;seed++)for(let stage=1;stage<=10;stage++){const e=supernaturalEncounter(seed,stage);assert.equal(new Set(e.runners.map(r=>r.lane)).size,e.runners.length-e.runners.filter(r=>r.followId).length);for(const r of e.runners){assert(APPROACH_LANES.includes(r.lane));seen.add(r.lane);}}
 assert.equal(seen.size,4);
 console.log('Four occupied lanes verified.');
+
+for(const seed of [2,5]){
+ const e=supernaturalEncounter(seed,10),f=e.runners.find(r=>r.followId),l=e.runners.find(r=>r.id===f.followId);
+ assert.equal(f.lane,l.lane);
+ const g=createSession({seed,stages:1,startFloor:10,holdMode:true,extendedWorld:true,encounterFactory:()=>e});
+ for(let t=500;t<500+l.crossingMs;t+=25){g.advanceTo(t);const a=g.snapshot().runners,lead=a.find(r=>r.id===l.id),tail=a.find(r=>r.id===f.id);assert(tail.distance>lead.distance);assert.equal(tail.motion.frame,lead.motion.frame);assert.equal(tail.lane,lead.lane);assert(!('followId' in tail));}
+ g.advanceTo(500+l.crossingMs);assert(!g.snapshot().runners.some(r=>r.id===l.id));assert(Math.abs(g.snapshot().runners.find(r=>r.id===f.id).distance-.65)<1e-8);
+ g.input({type:'close'},500+l.crossingMs+80);g.advanceTo(500+f.crossingMs);assert.equal(g.snapshot().phase,'sealed');assert(g.snapshot().heldActors.some(r=>r.id===f.id&&r.contact));
+}
+console.log('Two authored hidden-follower encounters preserve positive depth, shared cadence, privacy, rescue and latch.');

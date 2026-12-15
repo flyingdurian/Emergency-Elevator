@@ -3,7 +3,7 @@ import {distressEvent,distressPose} from './door-distress.mjs';
 import {doorThreatPlan,landingCoupling,impactDisplacement,impactPose} from './door-threat.mjs';
 import {rescueResult} from './rescue-score.mjs';
 import {routeFloor,floorAppearance,transitView,floorSeed} from './transit.mjs';
-import {characterProfile,approachPresentation,inspectionPresentation} from './character-profile.mjs';
+import {characterProfile,approachPresentation,inspectionPresentation,followingPresentation} from './character-profile.mjs';
 import {entityContactMotion} from './entity-behavior.mjs';
 
 function rng(seed) {
@@ -245,7 +245,8 @@ export function createSession(options={}) {
     return false;
   }
   function presentRunner(r,remaining,elapsed,debug=false){
-    const motion=approachPresentation(r,remaining,elapsed);
+    const base=approachPresentation(r,remaining,elapsed);
+    const motion=r.followId?followingPresentation(base,encounter.runners.find(a=>a.id===r.followId),r,elapsed):base;
     return {id:r.id,appearance:r.appearance,variant:r.variant,lane:motion.lane,speed:r.speed,distance:motion.distance,silhouette:r.profile?(motion.cue?"distorted":"normal"):(r.nature==="hostile"?"distorted":"normal"),motion,benign:r.benign,...(debug?{nature:r.nature,clue:r.clue,crossingAt:openedAt+r.crossingMs}:{})};
   }
   function travelAt(t){return transitView({seed,fromFloor:routeFloor(startFloor,stages,stage),toFloor:routeFloor(startFloor,stages,stage+1),elapsedMs:Math.max(0,t-departureAt),durationMs:transitMs,extended:extendedWorld});}
