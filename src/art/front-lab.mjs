@@ -2,7 +2,7 @@ import {createSession} from '../core/session.mjs';
 import {createFrontCompositor} from './front-compositor.mjs';
 import {createExteriorSound} from '../audio/exterior-sound.mjs';
 const canvas=document.querySelector('#view'),status=document.querySelector('#status'),close=document.querySelector('#close'),error=document.querySelector('#error'),start=document.querySelector('#start'),vol=document.querySelector('#volume');
-try{
+async function initialize(){
  const compositor=await createFrontCompositor(canvas,'/art/',globalThis.__EE_ASSETS??null),sound=createExteriorSound({volume:Number(vol.value)});
  // Empty visual review, not rescue gameplay. Fixed seed ensures a near-glass sighting in first leg.
  const fixture=(_seed,stage)=>({runners:[{id:'unrendered-safe-fixture-'+stage,nature:'human',appearance:'doctor',variant:0,speed:4,lane:0,crossingMs:1000}],brownout:false});
@@ -16,4 +16,5 @@ try{
  // Internal inspection only: allows browser smoke tests to inspect event delivery without modifying simulation.
  globalThis.__eeReview=()=>({state, sound:sound.inspect()});
  window.addEventListener('pagehide',()=>{running=false;cancelAnimationFrame(raf);sound.dispose();},{once:true});
-}catch(e){error.textContent=e.message;throw e;}
+}
+initialize().catch(e=>{error.textContent=e.message;console.error(e);});
