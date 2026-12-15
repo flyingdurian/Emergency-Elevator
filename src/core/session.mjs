@@ -109,6 +109,7 @@ export function createSession(options={}) {
         for(const o of cabin)if(o.nature==="mimic")o.seenReveal=true;
         break;
       case "arrive":{
+        log("arrival",{floor:routeFloor(startFloor,stages,stage+1)});
         if(selected!==null){
           const i=cabin.findIndex(o=>o.id===selected);
           if(i>=0){const [o]=cabin.splice(i,1);if(o.nature==="mimic")stats.purgedMimics++;else stats.purgedHumans++;log("ejected",{id:o.id});}

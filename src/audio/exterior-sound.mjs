@@ -33,12 +33,13 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
    case 'latch':cue([1400,1.8],.12,.19,0,0,'noise');cue([[72,35],[183,122],[515,279]],.25,.16);break;
    case 'drip':cue([[1140,630],[740,320]],.12,.023,-.52);cue([[650,210]],.23,.012,-.29,.04);break;
    case 'creak':cue([[264,170],[378,241],[628,488]],.68,.021,.47);cue([480,4],.51,.018,.33,.05,'noise');break;
+   case 'arrival':cue([ [880,879],[1760,1758],[2641,2638] ],.72,.14,.15);cue([[1320,1319]],.40,.035,.15,.015);break;
    case 'relay':cue([2200,2],.06,.045,0,0,'noise');break;
   }
  }
  function update(s,events=[]){
   if(!ctx||disposed||ctx.state!=='running')return;
-  for(const e of events){if(e.type==='phase'){if(e.phase==='opening')event('opening');else if(e.phase==='closing')event('closing');else if(e.phase==='descent')event('latch');}}
+  for(const e of events){if(e.type==='arrival')event('arrival');if(e.type==='phase'){if(e.phase==='opening')event('opening');else if(e.phase==='closing')event('closing');else if(e.phase==='descent')event('latch');}}
   const travelling=s.phase==='descent',travel=s.travel,velocity=travel?Math.sin(Math.PI*travel.progress):0;
   const near=travel?Math.max(0,...travel.portals.map(p=>1-Math.abs(p.offsetY)/1.0)):0;
   if(previous?.phase!==s.phase||Math.abs((previous?.doorProgress??0)-s.doorProgress)>.03||travelling){

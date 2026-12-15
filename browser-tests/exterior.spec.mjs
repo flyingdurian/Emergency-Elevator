@@ -22,6 +22,7 @@ for(const [name,viewport] of Object.entries({desktop:{width:1440,height:900},pho
   const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push({status:r.status(),url:r.url()});});page.on('console',m=>{if(m.type()==='error')errors.push({message:m.text(),url:m.location().url});});
   await page.goto('http://127.0.0.1:4173/',{waitUntil:'networkidle'});
   await expect(page.locator('#status')).toHaveText('B09 / READY');
+  await expect(page.locator('#floor-readout')).toHaveText('B09 · STOPPED');
   await mkdir('review-captures',{recursive:true});
   await page.getByRole('button',{name:'Start / enable sound'}).click();
   await expect(page.locator('#status')).toHaveText('ENCOUNTER · B09');
@@ -32,14 +33,16 @@ for(const [name,viewport] of Object.entries({desktop:{width:1440,height:900},pho
    await page.mouse.click(b.x+b.width*(1540/1672),b.y+b.height*(608/941));
   }else await page.getByRole('button',{name:'Close doors / E'}).click();
   await expect(page.locator('#status')).toContainText('DESCENT');
+  await expect(page.locator('#floor-readout')).toContainText('▼  B06');
   await captureWhen(page,'s=>s.phase==="descent"&&s.travel.progress<.20',name+'-latched');
   // Capture at the middle of a gap, then the near-glass figure on the next passing floor.
   await captureWhen(page,'s=>s.phase==="descent"&&s.travel.position<8.52&&s.travel.position>8.35',name+'-shaft');
   await captureWhen(page,'s=>s.phase==="descent"&&s.travel.portals.some(p=>p.floor===7&&p.sighting&&Math.abs(p.offsetY)<.11)',name+'-watcher');
   await expect(page.locator('#status')).toHaveText('ENCOUNTER · B06',{timeout:10000});
   await captureWhen(page,'s=>s.phase==="encounter"&&s.floor===6',name+'-maintenance');
+  await expect(page.locator('#floor-readout')).toHaveText('B06 · STOPPED');
   const sound=await page.evaluate(()=>window.__eeReview().sound);
-  expect(sound.state).toBe('running');expect(sound.counts.opening).toBeGreaterThanOrEqual(2);expect(sound.counts.closing).toBe(1);expect(sound.counts.latch).toBe(1);
+  expect(sound.state).toBe('running');expect(sound.counts.opening).toBeGreaterThanOrEqual(2);expect(sound.counts.closing).toBe(1);expect(sound.counts.latch).toBe(1);expect(sound.counts.arrival).toBe(1);
   const peak=await page.evaluate(async()=>{let max=0;for(let i=0;i<20;i++){max=Math.max(max,window.__eeReview().sound.peak);await new Promise(r=>setTimeout(r,30));}return max;});
   expect(peak).toBeGreaterThan(.00001);expect(peak).toBeLessThanOrEqual(1);
   await page.locator('#volume').fill('0');await page.waitForTimeout(700);

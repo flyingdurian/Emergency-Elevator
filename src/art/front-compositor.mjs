@@ -1,3 +1,4 @@
+import {floorDisplay} from './floor-display.mjs';
 // Visible scenery is registered photographic imagery; no drawn environment or character substitutes.
 export function exteriorFrame(s,reg,shaftImageHeight){
  const [x,y,w,h]=reg.aperture,scale=h/2.23;
@@ -42,7 +43,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
   draw('door-right.png',f.right,y,rw,h);draw('glass-right.png',f.right,y,rw,h);ctx.restore();
   draw('front-cabin.png',0,0,W,H);
   if(s.phase==='closing')draw('close-pressed.png',bx,by,bw,bh);
-  ctx.save();ctx.beginPath();ctx.rect(dx,dy,dw,dh);ctx.clip();ctx.fillStyle='#110e0b';ctx.fillRect(dx,dy,dw,dh);ctx.font='600 '+Math.round(dh*.73)+'px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='#ff622f';ctx.shadowBlur=6;ctx.fillStyle='#f69b59';ctx.fillText((s.travel?(s.travel.direction==='down'?'▼ ':'▲ '):'')+(s.displayFloor===0?'G':String(s.displayFloor).padStart(2,'0')),dx+dw/2,dy+dh/2,dw-8);ctx.restore();
+  ctx.save();ctx.beginPath();ctx.rect(dx,dy,dw,dh);ctx.clip();ctx.fillStyle='#110e0b';ctx.fillRect(dx,dy,dw,dh);ctx.font='600 '+Math.round(dh*.73)+'px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='#ff622f';ctx.shadowBlur=6;ctx.fillStyle='#f69b59';ctx.fillText(floorDisplay(s).diegetic,dx+dw/2,dy+dh/2,dw-8);ctx.restore();
   if(s.brownout){ctx.fillStyle=s.brownout==='red'?'rgba(105,7,5,.25)':reducedFlash?'rgba(0,0,0,.23)':'rgba(0,0,0,.75)';ctx.fillRect(0,0,W,H);}
  }
  function closeHit(clientX,clientY){const r=canvas.getBoundingClientRect(),u=(clientX-r.left)*W/r.width,v=(clientY-r.top)*H/r.height;return u>=bx-10&&u<=bx+bw+10&&v>=by-10&&v<=by+bh+10;}
