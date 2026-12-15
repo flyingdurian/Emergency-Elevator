@@ -3,7 +3,7 @@ import {characterProfile} from './character-profile.mjs';
 import {ENTITIES} from './supernatural-route.mjs';
 import {ENTITY_BEHAVIOR} from './entity-behavior.mjs';
 // Controlled real-session encounter for inspecting physical ingress before
-// committing these events to the campaign. 3.8s visible crossing window.
+// committing these events to the campaign. Side 3.8s, hatch/grate 2.5s visible.
 export function entranceTrial(kind,{human=false}={}){
  const e=ENVIRONMENT_ENTRANCES[kind];if(!e)throw Error('Unknown physical entrance');
  if(human&&kind!=='side')throw Error('Only side doors allow civilian entrance');

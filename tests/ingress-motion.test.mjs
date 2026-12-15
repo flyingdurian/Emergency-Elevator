@@ -96,3 +96,10 @@ console.log('Hatch landing and grate exit remain grounded and grow toward thresh
 
 for(const kind of ['hatch','grate']){const r=entranceTrial(kind).runners[0];assert.equal(r.crossingMs-r.visibleFromMs,2500);assert.equal(r.profile.pace,'ground-charge');}
 assert.equal(entranceTrial('side').runners[0].crossingMs-1000,3800);
+
+// The front lip is 630/665; after rising, its foot anchor must clear it.
+for(const duration of [2500,3800]){
+ const project=age=>environmentProjection({entry:'environment-grate',ingressAgeMs:age,remainingMs:duration-age},{cx:340,feet:400,body:100},{x:0,w:678,h:665,portalY:0,heightScale:.58});
+ assert(project(850).feet>630);assert(project(duration).feet>project(850).feet);assert(project(duration).feet<665);
+ for(let age=850;age<=duration;age+=25)assert(project(age).feet>630);
+}

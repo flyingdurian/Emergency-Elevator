@@ -1,3 +1,4 @@
+import {bloodDecalImage} from './blood-decal-tone.mjs';
 // Temporary registered pane deposits; never spawn from an off-window hit.
 export const GLASS_BLOOD_MS=6500;
 export function impactOnGlass(reg,projection,hit){
@@ -19,7 +20,7 @@ export function createGlassBlood(reg){
   clock=s.now;marks=marks.filter(m=>s.now-m.at<GLASS_BLOOD_MS);
   if(s.phase!=='sealed'||s.doorProgress>0||s.travel)return;
   for(const threat of s.doorThreats??[]){
-   const hit=threat.hit;if(!hit||hit.coupling<.9)continue;
+   const hit=threat.hit;if(!hit||hit.coupling<.9||hit.at>s.now||s.now-hit.at>=GLASS_BLOOD_MS)continue;
    const actor=(s.heldActors??[]).find(a=>a.id===threat.id&&a.contact&&!a.retreating);
    if(!actor||actor.bloodEffects===false)continue;
    const id=threat.id+':'+hit.at+':'+hit.index;if(seen.has(id))continue;seen.add(id);
@@ -34,9 +35,9 @@ export function createGlassBlood(reg){
    const a=glassBloodAppearance(m,now),part=parts?.[m.kind==='scratch'?'blood-handprint':'blood-streaks'];
    if(!part||a.alpha<=0)continue;
    const size=m.kind==='scratch'?72:m.kind==='headbang'?112:90;
-   ctx.globalAlpha=a.alpha;ctx.filter='brightness(1.12) saturate(1.35)';
-   ctx.drawImage(part.image,m.x-size/2,m.y-size*.42+a.drip*.30,size,size*.84+a.drip*.35);
-   const drip=parts?.['blood-streaks'];if(drip){ctx.globalAlpha=a.alpha*.65;ctx.drawImage(drip.image,drip.width*.25,drip.height*.47,drip.width*.18,drip.height*.19,m.x-5,m.y+size*.13,12,18+a.drip);}
+   ctx.globalAlpha=a.alpha;ctx.filter='none';
+   ctx.drawImage(bloodDecalImage(part),m.x-size/2,m.y-size*.42+a.drip*.30,size,size*.84+a.drip*.35);
+   const drip=parts?.['blood-streaks'];if(drip){ctx.globalAlpha=a.alpha*.65;ctx.drawImage(bloodDecalImage(drip),drip.width*.25,drip.height*.47,drip.width*.18,drip.height*.19,m.x-5,m.y+size*.13,12,18+a.drip);}
   }
   ctx.restore();
  }

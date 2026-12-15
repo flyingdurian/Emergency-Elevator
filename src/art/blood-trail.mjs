@@ -1,3 +1,4 @@
+import {bloodDecalImage} from './blood-decal-tone.mjs';
 // Bounded per-landing footprint/decal ledger. Samples actual grounded
 // movement, does not follow the sprite or reveal hidden encounter truth.
 const BLOODY=new Set(['entity-heavy','entity-red-knife']);
@@ -23,14 +24,14 @@ export function createBloodTrail(){
  }
  function draw(ctx,texture){
   if(!texture)return;
-  ctx.save();ctx.filter='brightness(1.15) saturate(1.30)';ctx.globalCompositeOperation='source-over';
+  ctx.save();ctx.filter='none';ctx.globalCompositeOperation='source-over';
   for(const m of marks){
    ctx.save();ctx.translate(m.x,m.y);ctx.rotate(m.side*.13);
    ctx.globalAlpha=m.kind==='drip'?.77:.83;
    // Blood texture is constrained to a foreshortened shoe contact or drop.
    // This is a decal mask, not new character/environment artwork.
    ctx.beginPath();ctx.ellipse(0,-m.h*.5,m.w*.5,m.h*.5,0,0,Math.PI*2);ctx.clip();
-   const im=texture.image;ctx.drawImage(im,im.width*.25,im.height*.47,im.width*.18,im.height*.19,-m.w*.5,-m.h,m.w,m.h);ctx.restore();
+   const im=bloodDecalImage(texture);ctx.drawImage(im,im.width*.25,im.height*.47,im.width*.18,im.height*.19,-m.w*.5,-m.h,m.w,m.h);ctx.restore();
   }
   ctx.restore();
  }

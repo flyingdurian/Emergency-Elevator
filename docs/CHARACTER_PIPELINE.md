@@ -53,3 +53,7 @@ Owner correctly identified one originally drawn civilian distress sheet (patient
 
 ## Additional owner source and material cue pass
 25 installed civilian identities; delivery-man and Japanese schoolboy add two optional identities with 8 registered walk frames and own behind-glass cutout recipe, target 27. v1 four-role expansion remains valid, v2 six-role manifest preserves prior four. Identity pool can supply ordinary, mimic and modular hostile presentations; trial selection, not dedicated mutant bodies. Environmental blood-trail module 262144 can be a subtle outward tell; clothing stains remain benign-compatible. Glass deposits require an actual hostile hit and projected contact inside the registered pane; drip/fade 6.5s. No seam seep or knife attachment yet. Do not count procedural contact as authored frames.
+
+
+## Installed roster verification — 2026-12-15 PST
+27 installed civilian identities, 20 creature roles, 12 hallways. Owner's bd742b5 manifest and new files passed hosted asset SHA/byte checks. Actual group 8 behind-glass capture inspected: salaryman, delivery-man and Japanese schoolboy preserve their identities; hand gestures remain cutouts, not separately authored facial expressions. Repeated knock windups added, newest group multi-state capture checks pending. Existing contour treatment frozen. No additional binary upload or deployment.

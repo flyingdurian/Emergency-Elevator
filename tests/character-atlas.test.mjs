@@ -140,3 +140,9 @@ glass.update(sample,()=>good);glass.update({...sample,now:1100},()=>good);assert
 assert(glass.inspect()[0].alpha>0);assert(glassBloodAppearance(strike,4000).drip>0);
 glass.update({...sample,now:7600,doorThreats:[]},()=>good);assert.equal(glass.inspect().length,0);
 console.log('Visible glass impact bounds, no off-window deposits, deduplication and lifetime passed.');
+
+import {toneBloodPixels} from '../src/art/blood-decal-tone.mjs';
+const rgba=new Uint8ClampedArray([196,152,40,180,62,40,20,95,9,8,7,0]);toneBloodPixels(rgba);
+assert(rgba[0]>rgba[1]*3&&rgba[0]<154&&rgba[4]<rgba[0]);assert.equal(rgba[3],180);assert.equal(rgba[7],95);assert.deepEqual([...rgba.slice(8)],[9,8,7,0]);
+const stale=createGlassBlood(glassReg);stale.update({...sample,now:7600},()=>good);assert.equal(stale.inspect().length,0);stale.update({...sample,now:900},()=>good);assert.equal(stale.inspect().length,0);
+console.log('Blood decal luminance and alpha preserved; stale/future impacts cannot create marks.');

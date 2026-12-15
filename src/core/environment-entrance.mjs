@@ -35,10 +35,11 @@ export function environmentProjection(motion,base,{x,w,h,portalY,heightScale=1})
   const body=h*mix(.48,.80,advance)*heightScale,ground=portalY+h*mix(.74,.94,advance),recover=age>=900&&age<1120?Math.sin(Math.PI*(age-900)/220)**2*.09:0;
   return {...base,body:body*(1-recover),cx:mix(ox,x+w*.65,t),feet:mix(oy,ground,drop),rotation:Math.PI*(1-drop),phase:age<900?'environment-hatch':'ground'};
  }
- const duration=Math.max(1500,age+(motion.remainingMs??3800)),advance=clamp((age-850)/Math.max(1,duration-850))**.85,body=h*mix(.66,.80,advance)*heightScale,rise=ease(age/800),feet=oy+body*(1-rise);
- // Emerge within the opening first. Once above the lip, move only forward
- // from the actual grate's floor position, never back to the vanishing point.
- return {...base,body,cx:mix(ox,x+w*.65,advance),feet:feet+(portalY+h*.94-oy)*advance,phase:age<850?'environment-grate':'ground'};
+ const duration=Math.max(1500,age+(motion.remainingMs??2500)),advance=clamp((age-850)/Math.max(1,duration-850))**.85,body=h*mix(.66,.80,advance)*heightScale,rise=ease(age/850);
+ // Land beyond the actual front lip, not in the centre of the hole.
+ const lip=portalY+h*(Math.max(...e.closed.map(p=>p[1]))+5)/665;
+ const feet=mix(oy,lip,rise)+body*(1-rise)+(portalY+h*.985-lip)*advance;
+ return {...base,body,cx:mix(ox,x+w*.65,advance),feet,phase:age<850?'environment-grate':'ground'};
 }
 // Actor appears only within the physical opening initially, then emerges into
 // the corridor. The grate and hatch clip the below/above-floor portion.

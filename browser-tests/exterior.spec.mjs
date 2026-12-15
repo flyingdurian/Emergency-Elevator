@@ -154,6 +154,14 @@ test('part two review: real ingress, contact, mannequin pauses and corrected mir
   for(const a of q.art.drawn){expect(a.atlas).toBe(a.role+'-distress');expect(a.waiting).toBe(true);if(a.role!=='patient')expect(a.reactionRig).toBe(true);}
   const shot=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-distress-group-'+group+'.jpg',Buffer.from(shot.split(',')[1],'base64'));
  }
+ // Capture distinct states for the newest installed group, in the real compositor.
+ const lastGroup=Math.ceil(civilianCount/3)-1;
+ for(const [label,age,frame] of [['ready',120,3],['plea',680,6],['recoil',1540,5]]){
+  await page.goto('http://127.0.0.1:4173/?cast=distress-preview&group='+lastGroup+'&age='+age,{waitUntil:'networkidle'});await expect(page.locator('#status')).toHaveText('DISTRESS REVIEW · '+lastGroup+' · '+age);
+  const q=await page.evaluate(()=>window.__eeReview());expect(q.state.phase).toBe('sealed');expect(q.art.drawn.length).toBeGreaterThan(0);
+  for(const actor of q.art.drawn){expect(actor.waiting).toBe(true);expect(actor.frame).toBe(frame);}
+  const shot=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-distress-state-'+label+'.jpg',Buffer.from(shot.split(',')[1],'base64'));
+ }
  const extension=JSON.parse(await readFile('public/art/hall-expansion.json','utf8'));
  for(const kind of (extension.enabled?['side','hatch','grate']:['side']))for(const [label,time] of [['opening',650],['emerge',1500],['approach',3000]]){
   await page.goto('http://127.0.0.1:4173/?cast=entrance-preview&kind='+kind+'&time='+time,{waitUntil:'networkidle'});await expect(page.locator('#status')).toHaveText('ENTRANCE REVIEW · '+kind+' · '+time);

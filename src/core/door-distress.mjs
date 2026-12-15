@@ -11,9 +11,11 @@ export function distressPose(age){
  if(t<180)return 3;
  if(t<285)return 4;
  if(t<420)return 5;
- if(t<1420)return 6;
+ if(t<1310)return 6;
+ if(t<1420)return 3;
  if(t<1530)return 4;
- if(t<1770)return 5;
+ if(t<1660)return 5;
+ if(t<1770)return 3;
  if(t<1880)return 4;
  if(t<2300)return 5;
  if(t<3700)return 6;

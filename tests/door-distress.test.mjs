@@ -21,3 +21,7 @@ assert.equal(scratch.hits.length,3);assert(scratch.hits.every(h=>h.kind==='scrat
 import {distressVibration} from '../src/core/door-distress.mjs';
 assert.equal(distressVibration(0),0);assert(Math.abs(distressVibration(195))>.5);assert.equal(distressVibration(680),0);assert.equal(distressVibration(6400+195),distressVibration(195));
 console.log('Civilian knock vibration is event synchronized and stops outside contact.');
+
+// Each knock has a distinct preparation, contact and recoil, including repeats.
+for(const at of [180,1420,1770]){assert.equal(distressPose(at-50),3);assert.equal(distressPose(at),4);assert.equal(distressPose(at+120),5);}
+assert.equal(distressPose(680),6);assert.equal(distressPose(4200),2);assert.equal(distressPose(5300),7);
