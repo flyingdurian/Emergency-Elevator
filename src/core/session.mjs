@@ -200,7 +200,10 @@ export function createSession(options={}) {
       arrivalRemainingMs:phase==="descent"?Math.max(0,arrival-now):0,selected,purgeConfirmed,
       brownout:phase==="descent"&&encounter.brownout&&now>=revealAt&&now<revealAt+800?(now<revealAt+400?"blackout":"red"):null,
       runners:["encounter","closing"].includes(phase)?encounter.runners.slice(cursor).filter(r=>now-openedAt>=(r.visibleFromMs??0)).map(r=>presentRunner(r,openedAt+r.crossingMs-now,now-openedAt,debug)):[],
-      cabin:cabin.map(o=>({id:o.id,slot:o.slot,appearance:o.appearance,variant:o.variant,benign:o.benign,clue:rear&&o.seenReveal?(o.profile?inspectionPresentation(o.profile,true,now-(revealAt??now),encounter.brownout&&now>=revealAt+400&&now<revealAt+800?"red":null)?.cue??null:o.clue):null,...(debug?{nature:o.nature,boardedStage:o.boardedStage}:{})})),
+      cabin:cabin.map(o=>{
+        const clue=rear&&o.seenReveal?(o.profile?inspectionPresentation(o.profile,true,now-(revealAt??now),encounter.brownout&&now>=revealAt+400&&now<revealAt+800?"red":null)?.cue??null:o.clue):null;
+        return {id:o.id,slot:o.slot,appearance:o.appearance,variant:o.variant,benign:o.benign,clue,mutationMask:clue==="eyes"?(o.profile?.mutationMask??0):0,...(debug?{nature:o.nature,boardedStage:o.boardedStage}:{})};
+      }),
       stats:{...stats},capacity,result:rescueResult({phase,opportunities,delivered:cabin.filter(o=>o.nature==="human").length,missed:stats.abandoned,lateMissed,purged:stats.purgedHumans})};
   }
   function drainEvents(){const out=events;events=[];return out;}

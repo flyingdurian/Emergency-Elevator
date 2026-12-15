@@ -1,0 +1,37 @@
+{
+  "sourceTask": "ccbaa006-0cb2-4e4d-a7ea-d678c7ee95a3",
+  "parts": {
+    "extra-arm": {
+      "file": "extra-arm.webp",
+      "width": 239,
+      "height": 260,
+      "sha256": "61914a9747a045c7b4314c4086f8d52038b003e58d6c162f408f45047986d6b8",
+      "bytes": 9008,
+      "active": true
+    },
+    "reptilian-foot": {
+      "file": "reptilian-foot.webp",
+      "width": 105,
+      "height": 260,
+      "sha256": "fb2a0533fb8e9188881d9201f400e531210f0958e9c1bd1713a393088ac2e0c0",
+      "bytes": 5876,
+      "active": false
+    },
+    "veiled-eyes": {
+      "file": "veiled-eyes.webp",
+      "width": 208,
+      "height": 260,
+      "sha256": "2ec5b370d962023140bfacd4a2412e308b8a92e1ae50ce72e40810613dbe0eac",
+      "bytes": 13762,
+      "active": true
+    },
+    "withered-hand": {
+      "file": "withered-hand.webp",
+      "width": 117,
+      "height": 260,
+      "sha256": "1f5abae05e629134ab19cb87b55c85a3feb6d4ad62b687d7a844a9e6ebdf44b4",
+      "bytes": 8674,
+      "active": false
+    }
+  }
+}

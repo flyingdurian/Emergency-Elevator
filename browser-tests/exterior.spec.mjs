@@ -165,3 +165,21 @@ test('sealed door impact review: approach, registered vibration, rear-relative s
  await expect(page.locator('#rescue-result')).toContainText('1/1 delivered',{timeout:10000});
  expect(errors).toEqual([]);
 });
+
+test('mutation review: same base identities, reusable layered parts and delayed reveal',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(r.url());});
+ await page.goto('http://127.0.0.1:4173/?cast=matrix',{waitUntil:'networkidle'});
+ await page.getByRole('button',{name:'Start / enable sound'}).click();
+ await expect.poll(()=>page.evaluate(()=>window.__eeReview().art.drawn.some(r=>r.role==='doctor'&&r.atlas==='doctor'&&r.mask===0))).toBe(true);
+ await expect.poll(()=>page.evaluate(()=>window.__eeReview().art.drawn.some(r=>r.role==='doctor'&&r.atlas==='doctor'&&r.mask===3)),{timeout:7000}).toBe(true);
+ await mkdir('review-captures',{recursive:true});
+ await captureWhen(page,'s=>s.runners.some(r=>r.motion?.cueProgress>.56&&r.motion?.mutationMask===3)','matrix-doctor');
+ await expect.poll(()=>page.evaluate(()=>window.__eeReview().state.cabin.length)).toBe(1);
+ await page.getByRole('button',{name:'Close doors / E'}).click();
+ await expect(page.locator('#status')).toHaveText('ENCOUNTER · B03',{timeout:10000});
+ await expect.poll(()=>page.evaluate(()=>window.__eeReview().art.drawn.some(r=>r.role==='janitor'&&r.atlas==='janitor'&&r.mask===1)),{timeout:7000}).toBe(true);
+ await captureWhen(page,'s=>s.runners.some(r=>r.motion?.cueProgress>.56&&r.motion?.mutationMask===1)','matrix-janitor');
+ await page.getByRole('button',{name:'Close doors / E'}).click();
+ await expect(page.locator('#rescue-result')).toContainText('2/2 delivered',{timeout:10000});
+ expect(errors).toEqual([]);
+});

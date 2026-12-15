@@ -1,3 +1,5 @@
+import {atlasAnchors,drawMutationLayer} from './mutation-art.mjs';
+import {characterGrade} from './character-grade.mjs';
 // Actual anime artwork, not procedural silhouette substitutes.
 export function runnerProjection(r,aperture,portalY=aperture[1]){
  const [x,,w,h]=aperture,d=Math.max(0,r.distance);
@@ -25,7 +27,7 @@ function cleanAtlas(image){
  const c=document.createElement('canvas');c.width=image.naturalWidth;c.height=image.naturalHeight;
  const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0);
  const rgba=ctx.getImageData(0,0,c.width,c.height);
- despillRgba(rgba.data);ctx.putImageData(rgba,0,0);return c;
+ despillRgba(rgba.data);ctx.putImageData(rgba,0,0);return {image:c,rgba:rgba.data};
 }
 export async function loadCharacterAtlases(root='/art/characters/'){
  const manifest=await fetch(root+'manifest.json').then(r=>{if(!r.ok)throw Error('Missing anime atlas manifest');return r.json();});
@@ -33,14 +35,18 @@ export async function loadCharacterAtlases(root='/art/characters/'){
  await Promise.all(Object.entries(manifest.atlases).map(async ([role,m])=>{
   const image=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('Missing anime atlas '+m.file));im.src=root+m.file;});
   if(image.naturalWidth!==m.width||image.naturalHeight!==m.height)throw Error('Anime atlas dimensions differ');
-  atlases[role]={image:cleanAtlas(image),...m};
+  const clean=cleanAtlas(image);atlases[role]={image:clean.image,anchors:atlasAnchors(clean.rgba,m.width,m.height,m),...m};
  }));
  return atlases;
 }
-export function drawRunner(ctx,atlas,r,aperture,portalY,now){
+export function drawRunner(ctx,atlas,r,aperture,portalY,now,{parts=null,mask=0,dim=false}={}){
  const {cx,feet,body}=runnerProjection(r,aperture,portalY);
  const frame=Number.isInteger(r.impactPose)?r.impactPose:atlas.role.endsWith("-hostile")?Math.min(atlas.frames-1,Math.floor((r.motion?.cueProgress??1)*atlas.frames)):(r.motion?.frame??Math.floor(now/90)%atlas.frames);
  const sh=body/atlas.bodyHeightFraction,sw=sh*atlas.cellWidth/atlas.cellHeight;
- ctx.drawImage(atlas.image,(frame%atlas.columns)*atlas.cellWidth,Math.floor(frame/atlas.columns)*atlas.cellHeight,atlas.cellWidth,atlas.cellHeight,cx-sw/2,feet-sh*atlas.footAnchor,sw,sh);
+ const rect={x:cx-sw/2,y:feet-sh*atlas.footAnchor,w:sw,h:sh},progress=r.motion?.cueProgress??1;
+ ctx.save();ctx.filter=characterGrade({dim});
+ drawMutationLayer(ctx,atlas,frame,rect,mask,progress,parts,'behind');
+ ctx.drawImage(atlas.image,(frame%atlas.columns)*atlas.cellWidth,Math.floor(frame/atlas.columns)*atlas.cellHeight,atlas.cellWidth,atlas.cellHeight,rect.x,rect.y,rect.w,rect.h);
+ drawMutationLayer(ctx,atlas,frame,rect,mask,progress,parts,'front');ctx.restore();
  return frame;
 }

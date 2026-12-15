@@ -1,3 +1,4 @@
+import {loadMutationArt} from './mutation-art.mjs';
 import {createCabinYaw} from './cabin-yaw.mjs';
 import {drawPassengers,passengerAt} from './cabin-passengers.mjs';
 import {applyHallLight} from './hall-light.mjs';
@@ -24,13 +25,14 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
  const names=['front-cabin.png','door-left.png','door-right.png','glass-left.png','glass-right.png','close-pressed.png',reg.exterior.shaft,reg.exterior.watcher,...Object.values(reg.exterior.halls)];
  const images=Object.fromEntries(await Promise.all(names.map(async n=>[n,await loadImage(provided?.assets[n]??root+n)])));
  const atlases=provided?{}:await loadCharacterAtlases(root+'characters/');
+ const parts=provided?{}:await loadMutationArt(root+'mutations/');
  let drawn=[],passengers=[],yawRenderer=null,doorMotion=0;
  const interior=provided?null:await fetch(root+'interior/manifest.json').then(r=>{if(!r.ok)throw Error('Missing interior registration');return r.json();});
  const views=interior?Object.fromEntries(await Promise.all(Object.entries(interior.views).map(async ([key,v])=>{const im=await loadImage(root+'interior/'+v.file);if(im.naturalWidth!==v.width||im.naturalHeight!==v.height)throw Error('Interior asset dimensions differ');return [key,im];}))):{};
  const {width:W,height:H,aperture:[x,y,w,h],doorWidths:[lw,rw],display:[dx,dy,dw,dh],closeButton:[bx,by,bw,bh]}=reg;
  canvas.width=W;canvas.height=H;const ctx=canvas.getContext('2d',{alpha:false});
  const draw=(n,...a)=>ctx.drawImage(images[n],...a);
- function render(s,{reducedFlash=true,showPassengers=false}={}){
+ function render(s,{reducedFlash=true,showPassengers=false,modular=false}={}){
   passengers=[];doorMotion=s.doorThreat?.vibration??0;
   if(s.cameraAngle>0&&!interior)throw Error('Interior artwork unavailable');
   const f=exteriorFrame(s,reg,images[reg.exterior.shaft].naturalHeight);drawn=[];
@@ -47,19 +49,21 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
    draw(p.asset,x,p.y,w,h);
    if(!s.travel&&['encounter','closing'].includes(s.phase)){
     for(const r of [...s.runners].sort((a,b)=>b.distance-a.distance)){
-     const atlas=r.silhouette==='distorted'?atlases[r.appearance+'-hostile']:atlases[r.appearance];
+     const mask=modular?(r.motion?.mutationMask??0):0;
+     const atlas=mask?atlases[r.appearance]:r.silhouette==='distorted'?atlases[r.appearance+'-hostile']:atlases[r.appearance];
      // Distorted poses require identity-matched art; do not pass a normal atlas off as a finished threat.
-     if(atlas&&r.id.startsWith('cast-')){const frame=drawRunner(ctx,atlas,r,reg.aperture,p.y,s.now);drawn.push({id:r.id,role:r.appearance,atlas:atlas.role,frame});}
+     if(atlas&&r.id.startsWith('cast-')){const frame=drawRunner(ctx,atlas,r,reg.aperture,p.y,s.now,{parts,mask,dim:p.lighting==='dim'||s.exterior.encounterLighting!=='steady'});drawn.push({id:r.id,role:r.appearance,atlas:atlas.role,frame,mask});}
     }
    }
    if(s.travel&&p.floor===s.travel.fromFloor){
     for(const r of [...s.blockedRunners].sort((a,b)=>b.distance-a.distance)){
      if(!r.id.startsWith('cast-'))continue;
      const contact=s.doorThreat?.id===r.id?s.doorThreat:null;
-     const atlas=contact?atlases[r.appearance+'-impact']??atlases[r.appearance+'-hostile']:r.silhouette==='distorted'?atlases[r.appearance+'-hostile']:atlases[r.appearance];
+     const mask=modular?(r.motion?.mutationMask??0):0;
+     const atlas=mask?atlases[r.appearance]:contact?atlases[r.appearance+'-impact']??atlases[r.appearance+'-hostile']:r.silhouette==='distorted'?atlases[r.appearance+'-hostile']:atlases[r.appearance];
      if(!atlas)continue;
      const actor=contact?{...r,distance:.18,impactPose:atlas.role.endsWith('-impact')?contact.pose:undefined}:r;
-     const frame=drawRunner(ctx,atlas,actor,reg.aperture,p.y,s.now);drawn.push({id:r.id,role:r.appearance,atlas:atlas.role,frame,blocked:true});
+     const frame=drawRunner(ctx,atlas,actor,reg.aperture,p.y,s.now,{parts,mask,dim:p.lighting==='dim'});drawn.push({id:r.id,role:r.appearance,atlas:atlas.role,frame,mask,blocked:true});
     }
    }
    if(!s.travel)applyHallLight(ctx,reg.aperture,p.y,s.exterior.encounterLighting,s.exterior.lightElapsedMs);
@@ -81,7 +85,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
    yawRenderer.render(canvas,s.cameraAngle);
    ctx.drawImage(yawRenderer.canvas,0,0,W,H);
   }
-  if(showPassengers&&s.cameraAngle>0)passengers=drawPassengers(ctx,s,atlases,W,H);
+  if(showPassengers&&s.cameraAngle>0)passengers=drawPassengers(ctx,s,atlases,W,H,modular?parts:null);
   if(s.brownout){ctx.fillStyle=s.brownout==='red'?'rgba(105,7,5,.25)':reducedFlash?'rgba(0,0,0,.23)':'rgba(0,0,0,.75)';ctx.fillRect(0,0,W,H);}
  }
  function closeHit(clientX,clientY){const r=canvas.getBoundingClientRect(),u=(clientX-r.left)*W/r.width,v=(clientY-r.top)*H/r.height;return u>=bx-10&&u<=bx+bw+10&&v>=by-10&&v<=by+bh+10;}

@@ -1,3 +1,4 @@
+import {mutationMask} from './mutation-matrix.mjs';
 // Seeded character presentation. State contains no hidden truth until a visible cue fires.
 import {floorSeed} from './transit.mjs';
 export const ROLES=Object.freeze(['doctor','nurse','patient','orderly','security','janitor','visitor','administrator']);
@@ -15,7 +16,7 @@ export function characterProfile(seed,stage,index,nature,clue=null){
  const cadence=1.35+roll(206)*.30;
  const phase=roll(207);
  const inspection=nature==='mimic'?{clue,mode:pick(['persistent','brief','brownout','subtle'],roll(208)),offsetMs:Math.floor(roll(209)*500)}:null;
- return {appearance,variant,speed,morph,tellLeadMs,cadence,phase,inspection};
+ return {appearance,variant,speed,morph,tellLeadMs,cadence,phase,inspection,mutationMask:mutationMask(seed,stage,index,nature)};
 }
 export function approachPresentation(r,remainingMs,elapsedMs){
  const p=r.profile,remaining=Math.max(0,remainingMs);
@@ -31,7 +32,7 @@ export function approachPresentation(r,remainingMs,elapsedMs){
  const visibleLane=side?side*2.1*(1-smooth)+lane*smooth:lane;
  const heightOffset=entry==="ceiling"?1-entryProgress*entryProgress:0;
  const cycle=((Math.max(0,elapsedMs)/1000*(p?.cadence??1.5)+(p?.phase??0))%1+1)%1;
- return {distance,lane:visibleLane,targetLane:lane,entry,entryProgress,heightOffset,gait:active&&['backward-gait','crawl','sudden-rush'].includes(cue)?cue:'walk',frame:Math.floor(cycle*8),cue,cueProgress:active?(p.alreadyHostile?1:Math.max(0,1-remaining/p.tellLeadMs)):0};
+ return {distance,lane:visibleLane,targetLane:lane,entry,entryProgress,heightOffset,gait:active&&['backward-gait','crawl','sudden-rush'].includes(cue)?cue:'walk',frame:Math.floor(cycle*8),mutationMask:active?(p.mutationMask??0):0,cue,cueProgress:active?(p.alreadyHostile?1:Math.max(0,1-remaining/p.tellLeadMs)):0};
 }
 export function inspectionPresentation(profile,revealed,elapsedMs,brownout){
  const i=profile?.inspection;if(!revealed||!i)return null;
