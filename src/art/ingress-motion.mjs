@@ -19,6 +19,9 @@ export function ingressPose(motion,{x,w,h,portalY,distance,body,cx,feet}){
  // The compositor already clips to the portal; show only part of the sprite
  // during the peek, then move its root into the usual lane without teleporting.
  const lean=smooth(age/320),release=smooth((age-800)/900);
- const edgeCx=edge+side*body*lerp(.23,.02,lean);
- return {cx:lerp(edgeCx,cx,release),feet,rotation:-side*.19*lean*(1-release),phase:age<800?'peripheral-peek':age<1700?'peripheral-entry':'ground'};
+ const nearBody=Math.max(body,h*.84),peekBody=lerp(nearBody,body,release);
+ const edgeCx=edge+side*peekBody*lerp(.55,.17,lean);
+ // Body stays behind the opaque cabin wall, legs below the opening during peek.
+ const peekFeet=lerp(Math.max(feet,portalY+h*1.18),feet,release);
+ return {cx:lerp(edgeCx,cx,release),feet:peekFeet,body:peekBody,rotation:-side*.48*lean*(1-release),phase:age<800?'peripheral-peek':age<1700?'peripheral-entry':'ground'};
 }

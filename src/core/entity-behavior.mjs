@@ -20,7 +20,8 @@ export const ENTITY_BEHAVIOR=Object.freeze({
  'entity-nurse':style('rush','punch',.095),
  'entity-tongue':style('stalk','headbang',.14),
  'entity-red-knife':style('rush','scratch',.10),
- 'entity-dragger':style('drag','ram',.12)
+ 'entity-dragger':style('drag','ram',.12),
+ 'entity-painted-doll':style('stutter','tap',.07)
 });
 // Linear velocity envelopes, integrated exactly; a zero plateau is a real stop.
 // The integral is normalized to the original distance and crossing deadline.
@@ -49,7 +50,7 @@ export function entityApproach(r,remainingMs){
  if(!Number.isFinite(duration))return null;
  const t=clamp(1-Math.max(0,remainingMs)/duration),points=curves[behavior.motion];
  const progress=clamp(integral(points,t)/integral(points,1));
- const total=r.speed*(duration/1000+(r.profile?.morph==='sudden-rush'?.81:0));
+ const total=['peek-left','peek-right'].includes(r.entry)?1.05:r.speed*(duration/1000+(r.profile?.morph==='sudden-rush'?.81:0));
  const cycle=progress*duration/1000*(r.profile?.cadence??1.5)+(r.profile?.phase??0);
  const frame=Math.floor(((cycle%1+1)%1)*8);
  const direction=(r.lane??0)<0?-1:1;

@@ -80,7 +80,7 @@ async function initialize(){
  let demoSeed=seedParam!==null&&/^\d{1,10}$/.test(seedParam)?Number(seedParam)>>>0:newSeed();
  if(demoMode){document.querySelector('#demo-link').hidden=true;document.querySelector('#trial-link').hidden=true;seedField.hidden=false;newRun.hidden=false;demoHelp.hidden=false;document.querySelector('header span').textContent='EMERGENCY ELEVATOR / TECHNICAL DEMO';document.title='Emergency Elevator — technical demo';}
  if(inspectMode){turn.hidden=false;purge.hidden=trialMode;selection.hidden=trialMode;}
- if(trialMode){document.querySelector('#demo-help').textContent='Close (E), reopen (R), depart (D). Turn (Q) early during descent; tap a passenger to eject immediately. No confirmation. Observe before acting.';newRun.hidden=true;demoSeed=1;if(extendedMode)demoSeed=Math.max(1,Math.min(5,Number(new URLSearchParams(location.search).get('route'))||1));if(crowdMode)document.querySelector('#demo-help').textContent='Ten landings. Close (E), reopen (R), depart (D). Look back (Q) every descent; lighting can reveal a mimic independently of your turn. Tap a passenger to eject.';}
+ if(trialMode){document.querySelector('#demo-help').textContent='Close (E), reopen (R), depart (D). Turn (Q) early during descent; tap a passenger to eject immediately. No confirmation. Observe before acting.';newRun.hidden=true;demoSeed=1;if(extendedMode)demoSeed=Math.max(1,Math.min(ENTITY_ROUTES.length,Number(new URLSearchParams(location.search).get('route'))||1));if(crowdMode)document.querySelector('#demo-help').textContent='Ten landings. Close (E), reopen (R), depart (D). Look back (Q) every descent; lighting can reveal a mimic independently of your turn. Tap a passenger to eject.';}
  if(castReview)document.querySelector('footer span').textContent=holdMode?'Experimental stationary hold · reopen or depart':demoMode?'Three landings · randomized encounters · manual close and rear inspection':undeadMode?'Undead review · neck replacement and sunken face':shadowMode?'Shadow review · distant silhouettes and gradual recognition':matrixMode?'Mutation review · reusable parts, same base identities':impactMode?'Impact review · sealed doors · turn to hear threat behind you':inspectMode?'Interior review · turn, select passenger, confirm purge':castMode==='wait'?'Waiting review · delayed arrival and follower · rear not installed':castMode==='dread'?'Dread review · staged threat and lighting · rear not installed':'Front cast review · nurse and doctor · rear not installed';
  let game,epoch,state,running=false,raf=0;
  function reset(){sound.reset();game=createSession(extendedMode?supernaturalOptions(demoSeed):crowdMode?crowdOptions(demoSeed):trialMode?trialOptions(demoSeed):holdMode?holdOptions(demoSeed,holdReview):demoMode?demoOptions(demoSeed):{seed:100,stages:impactMode?1:inspectMode?2:castMode==='wait'?1:3,startFloor:impactMode?3:inspectMode?6:castMode==='wait'?3:9,confirmPurge:inspectMode,doorImpactHoldMs:impactMode?2200:0,encounterFactory:shadowMode?shadowFixture:matrixMode?matrixFixture:impactMode?impactFixture:inspectMode?inspectFixture:castMode==='wait'?waitFixture:castMode==='dread'?dreadFixture:castReview?castFixture:fixture});state=game.snapshot();epoch=performance.now();seedField.textContent='Run '+demoSeed;compositor.render(state,{showPassengers:inspectMode,modular:matrixMode,playable:demoMode,atmosphere:demoMode||shadowMode});status.value=floorLabel(state.displayFloor)+' / READY';readout.value=overlayText(state);result.hidden=true;result.textContent='';close.disabled=true;reopen.disabled=true;depart.disabled=true;turn.disabled=true;purge.disabled=true;selection.textContent='No passenger selected';passengerControls.hidden=true;passengerKey='';}
@@ -112,7 +112,7 @@ async function initialize(){
   compositor.render(state,{showPassengers:true,modular:true,playable:true,atmosphere:true});status.value='MIRROR REVIEW · '+count;start.disabled=true;
  }
  if(entityPreview){
-  const n=Math.max(1,Math.min(18,Number(new URLSearchParams(location.search).get('n'))||1)),r=entityReview(1,n);
+  const n=Math.max(1,Math.min(Object.keys(ENTITIES).length,Number(new URLSearchParams(location.search).get('n'))||1)),r=entityReview(1,n);
   state={...state,extendedWorld:true,phase:'encounter',doorProgress:1,runners:[{id:r.id,appearance:r.appearance,lane:0,distance:.55,silhouette:'distorted',motion:{mutationMask:0,cueProgress:1,frame:3,remainingMs:900}}]};
   compositor.render(state,{modular:true,playable:true,atmosphere:true});status.value='SUPERNATURAL BODY REVIEW · '+n;start.disabled=true;
  }
@@ -120,7 +120,7 @@ async function initialize(){
   // Deterministic still-frame inspection of the real session and compositor,
   // not a mock scene. Use the same actor configuration as the authored route.
   const params=new URLSearchParams(location.search);
-  const role=Object.keys(ENTITIES)[Math.max(0,Math.min(17,(Number(params.get('n'))||1)-1))];
+  const role=Object.keys(ENTITIES)[Math.max(0,Math.min(Object.keys(ENTITIES).length-1,(Number(params.get('n'))||1)-1))];
   const routeIndex=ENTITY_ROUTES.findIndex(r=>Object.values(r).includes(role));
   const stage=Number(Object.keys(ENTITY_ROUTES[routeIndex]).find(k=>ENTITY_ROUTES[routeIndex][k]===role));
   const encounter=supernaturalEncounter(routeIndex+1,stage);

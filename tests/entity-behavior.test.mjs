@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {ENTITY_BEHAVIOR,entityApproach,entityContactMotion,entityContactPose} from '../src/core/entity-behavior.mjs';
-assert.equal(Object.keys(ENTITY_BEHAVIOR).length,18);
+assert.equal(Object.keys(ENTITY_BEHAVIOR).length,19);
 assert.equal(entityApproach({appearance:'nurse'},500),null);
 assert.equal(entityContactPose('nurse','ram',{wind:0,strike:1}),null);
 const motions=new Set(),contacts=new Set();
@@ -29,4 +29,4 @@ assert.equal(entityContactMotion(1000,0,null,{at:1000}).strike,1);
 assert(entityContactMotion(999,0,{at:1000},null).strike>.99);
 assert.deepEqual(entityContactMotion(1500,0,null,{at:1000}),{wind:0,strike:0});
 assert.equal(entityContactPose('entity-apparition','stare',{wind:1,strike:1}).scale,1);
-console.log('18 standalone profiles, 61,200 motion samples, seven locomotion envelopes, six contact styles and deterministic stops passed.');
+console.log('19 standalone profiles, 64,600 motion samples, seven locomotion envelopes, six contact styles and deterministic stops passed.');

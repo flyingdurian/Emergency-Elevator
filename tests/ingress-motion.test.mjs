@@ -14,7 +14,7 @@ assert.equal(pose('ceiling-crawl',1750).rotation,0);
 for(const entry of ['peek-left','peek-right']){
  const side=entry==='peek-left'?-1:1,edge=side===-1?base.x:base.x+base.w;
  assert((pose(entry,0).cx-edge)*side>0);
- assert(Math.abs(pose(entry,500).cx-edge)<base.body*.03);
+ assert(pose(entry,500).body>=base.h*.84);assert(pose(entry,500).feet>base.portalY+base.h);assert(Math.abs(pose(entry,500).rotation)>.4);
  assert.equal(pose(entry,799).phase,'peripheral-peek');
  assert.equal(pose(entry,800).phase,'peripheral-entry');
  assert.equal(pose(entry,1700).cx,base.cx);
@@ -24,7 +24,7 @@ for(const entry of INGRESS_ENTRIES){
  let prev=pose(entry,0);
  for(let t=1;t<=3400;t++){
   const q=pose(entry,t);assert(Number.isFinite(q.cx)&&Number.isFinite(q.feet)&&Number.isFinite(q.rotation));
-  assert(Math.abs(q.cx-prev.cx)<2&&Math.abs(q.feet-prev.feet)<2&&Math.abs(q.rotation-prev.rotation)<.01);prev=q;
+  assert(Math.abs(q.cx-prev.cx)<3&&Math.abs(q.feet-prev.feet)<2&&Math.abs(q.rotation-prev.rotation)<.01);prev=q;
  }
  assert.equal(prev.phase,'ground');assert.equal(prev.cx,base.cx);assert.equal(prev.feet,base.feet);
 }

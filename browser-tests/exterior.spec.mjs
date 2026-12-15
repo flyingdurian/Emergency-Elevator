@@ -19,7 +19,7 @@ async function captureWhen(page,predicate,name){
 // Run the latest visual checkpoint first: its evidence survives even when a
 // lengthy legacy regression reaches the CI job time limit.
 test('part two review: real ingress, contact, mannequin pauses and corrected mirror',async({page})=>{
- test.setTimeout(150000);
+ test.setTimeout(200000);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(r.url());});
  await mkdir('review-captures',{recursive:true});
  const samples=[
@@ -33,7 +33,9 @@ test('part two review: real ingress, contact, mannequin pauses and corrected mir
   ['doll-stop-b',14,1000,false,'entity-display-doll'],
   ['headbang-ready',2,100,true,'entity-tall'],
   ['headbang-strike',2,180,true,'entity-tall'],
-  ['ram-strike',5,180,true,'entity-heavy']
+  ['ram-strike',5,180,true,'entity-heavy'],
+  ['aged-mannequin',6,2800,false,'entity-mannequin'],
+  ['painted-doll',19,2800,false,'entity-painted-doll']
  ];
  let stop=null;
  for(const [name,n,time,contact,role] of samples){

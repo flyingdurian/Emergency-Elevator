@@ -34,13 +34,13 @@ console.log('Supernatural body types, authored warnings, six distinct halls, mot
 import {mirrorState} from '../src/art/corner-mirror.mjs';
 const preview={cameraAngle:0,cabin:[{id:'x',appearance:'nurse',mutationMask:2048,clue:'eyes'}],ejection:{id:'y'}};
 const mirror=mirrorState(preview);assert.equal(mirror.cameraAngle,180);assert.equal(mirror.cabin[0].mutationMask,0);assert.equal(mirror.cabin[0].clue,null);assert.equal(mirror.ejection,null);assert.equal(preview.cabin[0].mutationMask,2048);
-assert.equal(Object.keys(ENTITIES).length,18);assert.throws(()=>activeModules(8192));assert.throws(()=>activeModules(4096|32));assert(activeModules(32768|2048).length===2);
+assert.equal(Object.keys(ENTITIES).length,19);assert.throws(()=>activeModules(8192));assert.throws(()=>activeModules(4096|32));assert(activeModules(32768|2048).length===2);
 assert.equal(route[1].runners.find(r=>r.benign==='blood-stain').nature,'human');
 console.log('Neutral mirror privacy, retired slit bit, incompatible hair/neck exclusions, eighteen entity types and benign blood stain passed.');
 
 import {ENTITY_ROUTES} from '../src/core/supernatural-route.mjs';
-assert.equal(new Set(ENTITY_ROUTES.flatMap(Object.values)).size,18);
-for(const seed of [1,2,3,4,5]){
+assert.equal(new Set(ENTITY_ROUTES.flatMap(Object.values)).size,19);
+for(const seed of [1,2,3,4,5,6]){
  const g=createSession(supernaturalOptions(seed));let t=0;
  for(let stage=1;stage<=10;stage++){
   const e=validateEncounter(supernaturalEncounter(seed,stage),350,250,true),open=t+500;
@@ -52,7 +52,7 @@ for(const seed of [1,2,3,4,5]){
  }
  assert.equal(g.snapshot().result.delivered,15);
 }
-console.log('Five authored routes include every standalone creature, with 15/15 safe rescue achievable.');
+console.log('Six authored routes include every standalone creature, with 15/15 safe rescue achievable.');
 
 import {idlePose} from '../src/art/passenger-idle.mjs';
 import {passengerFrames} from '../src/art/cabin-passengers.mjs';
@@ -70,7 +70,7 @@ console.log('Independent idle timing, all occupants and shared mirror/rear layou
 
 import {approachPresentation} from '../src/core/character-profile.mjs';
 const ingressKinds=new Set();
-for(let seed=1;seed<=5;seed++)for(let stage=1;stage<=10;stage++){
+for(let seed=1;seed<=6;seed++)for(let stage=1;stage<=10;stage++){
  for(const r of supernaturalEncounter(seed,stage).runners){
   if(!['ceiling-crawl','peek-left','peek-right'].includes(r.entry))continue;
   ingressKinds.add(r.entry);
@@ -86,7 +86,7 @@ console.log('All three new ingress paths are wired into authored routes and sett
 
 import {ENTITY_BEHAVIOR} from '../src/core/entity-behavior.mjs';
 assert.deepEqual(Object.keys(ENTITY_BEHAVIOR).sort(),Object.keys(ENTITIES).sort());
-for(let seed=1;seed<=5;seed++)for(let stage=1;stage<=10;stage++)for(const r of supernaturalEncounter(seed,stage).runners){
+for(let seed=1;seed<=6;seed++)for(let stage=1;stage<=10;stage++)for(const r of supernaturalEncounter(seed,stage).runners){
  if(!r.appearance.startsWith('entity-'))continue;
  assert.equal(r.impactMode,ENTITY_BEHAVIOR[r.appearance].contact);
  const motion=approachPresentation(r,r.crossingMs-r.visibleFromMs,r.visibleFromMs);
@@ -96,3 +96,8 @@ for(let seed=1;seed<=5;seed++)for(let stage=1;stage<=10;stage++)for(const r of s
 console.log('All standalone routes use role-specific root motion and contact choices.');
 
 assert.equal(mirrorState({...preview,cabin:[{...preview.cabin[0],mirrorMutationMask:2048}]}).cabin[0].mutationMask,2048);
+
+import {APPROACH_LANES} from '../src/core/supernatural-route.mjs';
+const seen=new Set();for(let seed=1;seed<=6;seed++)for(let stage=1;stage<=10;stage++){const e=supernaturalEncounter(seed,stage);assert.equal(new Set(e.runners.map(r=>r.lane)).size,e.runners.length);for(const r of e.runners){assert(APPROACH_LANES.includes(r.lane));seen.add(r.lane);}}
+assert.equal(seen.size,4);
+console.log('Four occupied lanes verified.');

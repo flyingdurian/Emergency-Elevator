@@ -5,6 +5,7 @@ import {composeCharacter} from './character-composite.mjs';
 import {depthVisibility} from './hall-depth.mjs';
 import {ingressPose} from './ingress-motion.mjs';
 import {entityContactPose} from '../core/entity-behavior.mjs';
+import {ageMannequin} from './mannequin-material.mjs';
 // Actual anime artwork, not procedural silhouette substitutes.
 export function runnerProjection(r,aperture,portalY=aperture[1]){
  const [x,,w,h]=aperture,d=Math.max(0,r.distance);
@@ -14,7 +15,7 @@ export function runnerProjection(r,aperture,portalY=aperture[1]){
  const t=r.motion?.entryProgress??1,ease=t*t*(3-2*t);
  const cx=x+w*.5+(side?(side*w*.53*(1-ease)+(r.motion.targetLane??0)*w*.36*perspective*ease):r.lane*w*.36*perspective);
  const ingress=ingressPose(r.motion,{x,w,h,portalY,distance:d,body,cx,feet});
- return ingress?{...ingress,body}:{cx,feet,body};
+ return ingress?{body,...ingress}:{cx,feet,body};
 }
 // Remove residual chroma-key spill left by source compression and resampling.
 // Do this once at load time, not per frame. Muted teal fabric stays intact.
@@ -46,6 +47,10 @@ export async function loadCharacterAtlases(root='/art/characters/'){
   undead.getContext('2d').putImageData(new ImageData(undeadPixels(clean.rgba,m.width,m,anchors),m.width,m.height),0,0);
   atlases[role]={image:clean.image,undead,anchors,...m};
  }));
+ for(const role of ['entity-mannequin','entity-display-doll'])if(atlases[role]){
+  const a=atlases[role];if(role==='entity-display-doll')atlases['entity-painted-doll']={...a,role:'entity-painted-doll',image:ageMannequin(a,true)};
+  atlases[role]={...a,image:ageMannequin(a,false)};
+ }
  return atlases;
 }
 export function drawRunner(ctx,atlas,r,aperture,portalY,now,{parts=null,mask=0,dim=false,lighting="steady",enhanced=false,onModules=null}={}){
