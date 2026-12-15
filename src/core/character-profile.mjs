@@ -25,8 +25,13 @@ export function approachPresentation(r,remainingMs,elapsedMs){
  const active=Boolean(p?.morph&&(p.alreadyHostile||remaining<=p.tellLeadMs));
  const cue=active?p.morph:null;
  // Frames are independent of actual rendering frame rate. No animation asset is implied.
+ const entry=r.entry??"corridor",since=Math.max(0,elapsedMs-(r.visibleFromMs??0));
+ const entryProgress=Math.min(1,since/(entry==="ceiling"?650:1050)),smooth=entryProgress*entryProgress*(3-2*entryProgress);
+ const lane=r.lane??0,side=entry==="side-left"?-1:entry==="side-right"?1:0;
+ const visibleLane=side?side*2.1*(1-smooth)+lane*smooth:lane;
+ const heightOffset=entry==="ceiling"?1-entryProgress*entryProgress:0;
  const cycle=((Math.max(0,elapsedMs)/1000*(p?.cadence??1.5)+(p?.phase??0))%1+1)%1;
- return {distance,gait:active&&['backward-gait','crawl','sudden-rush'].includes(cue)?cue:'walk',frame:Math.floor(cycle*8),cue,cueProgress:active?(p.alreadyHostile?1:Math.max(0,1-remaining/p.tellLeadMs)):0};
+ return {distance,lane:visibleLane,targetLane:lane,entry,entryProgress,heightOffset,gait:active&&['backward-gait','crawl','sudden-rush'].includes(cue)?cue:'walk',frame:Math.floor(cycle*8),cue,cueProgress:active?(p.alreadyHostile?1:Math.max(0,1-remaining/p.tellLeadMs)):0};
 }
 export function inspectionPresentation(profile,revealed,elapsedMs,brownout){
  const i=profile?.inspection;if(!revealed||!i)return null;

@@ -8,7 +8,7 @@ for(let seed=0;seed<100;seed++)for(let stage=1;stage<=100;stage++){
  if(!e.runners.length)empty++;if(h&&!people.length)only++;
  if(h){reveals.add(h.reveal);assert(h.profile.tellLeadMs>=1450);assert(h.crossingMs-(h.visibleFromMs??0)>=1450);if(people.length)assert(h.crossingMs-people.at(-1).crossingMs>=1800);}
 }
-assert.deepEqual([...counts].sort(),[0,1,2,3]);assert.equal(styles.size,3);assert.equal(reveals.size,3);assert(empty>0&&only>0);
+assert.deepEqual([...counts].sort(),[0,1,2,3]);assert.equal(styles.size,3);assert.equal(reveals.size,5);assert(empty>0&&only>0);
 const g=createSession({stages:1,encounterFactory:()=>({runners:[],brownout:false})});g.advanceTo(60000);assert.equal(g.snapshot().phase,'encounter');g.input({type:'close'},60000);g.advanceTo(66350);assert.equal(g.snapshot().phase,'extracted');
 const e={runners:[{id:'x',nature:'hostile',appearance:'nurse',variant:0,lane:0,speed:1.2,crossingMs:4000,visibleFromMs:1500,profile:{morph:'dark-emergence',tellLeadMs:2500}}],lighting:'low-light',brownout:false};
 const shadow=createSession({stages:1,encounterFactory:()=>e});shadow.advanceTo(1999);assert.equal(shadow.snapshot().runners.length,0);shadow.advanceTo(2000);assert.equal(shadow.snapshot().runners[0].motion.cue,'dark-emergence');shadow.input({type:'close'},3000);shadow.advanceTo(9350);assert.equal(shadow.snapshot().phase,'extracted');

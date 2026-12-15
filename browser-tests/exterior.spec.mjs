@@ -85,3 +85,25 @@ test('dread review reveals trailing nurse transformation under moving light, man
  await expect.poll(()=>page.evaluate(()=>window.__eeReview().art.drawn.map(r=>r.role).sort())).toEqual(['patient','visitor']);
  expect(errors).toEqual([]);
 });
+
+test('waiting review: early departure misses hidden passenger; patience earns delivery stars',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(r.url());});
+ await page.goto('http://127.0.0.1:4173/?cast=wait',{waitUntil:'networkidle'});
+ await page.getByRole('button',{name:'Start / enable sound'}).click();
+ await expect(page.locator('#status')).toHaveText('ENCOUNTER · B03');
+ await expect(page.locator('#rescue-result')).toBeHidden();
+ expect(await page.evaluate(()=>window.__eeReview().state.runners.length)).toBe(0);
+ await page.getByRole('button',{name:'Close doors / E'}).click();
+ await expect(page.locator('#rescue-result')).toContainText('0/1 delivered',{timeout:10000});
+ await expect(page.locator('#rescue-result')).toContainText('1 not yet visible');
+ await page.getByRole('button',{name:'Restart lab'}).click();
+ await expect(page.locator('#status')).toHaveText('ENCOUNTER · B03');
+ await expect(page.locator('#rescue-result')).toBeHidden();
+ await expect.poll(()=>page.evaluate(()=>window.__eeReview().state.runners[0]?.motion.entry),{timeout:8000}).toBe('side-left');
+ await expect.poll(()=>page.evaluate(()=>window.__eeReview().state.cabin.length),{timeout:8000}).toBe(1);
+ await expect.poll(()=>page.evaluate(()=>window.__eeReview().art.drawn.some(r=>r.atlas==='nurse-hostile')),{timeout:4000}).toBe(true);
+ await page.getByRole('button',{name:'Close doors / E'}).click();
+ await expect(page.locator('#rescue-result')).toContainText('1/1 delivered',{timeout:10000});
+ await expect(page.locator('#rescue-result')).toContainText('3/3 stars');
+ expect(errors).toEqual([]);
+});
