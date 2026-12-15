@@ -1,5 +1,276 @@
 {
-  "version": 1,
-  "enabled": false,
-  "atlases": {}
+  "version": 2,
+  "enabled": true,
+  "atlases": {
+    "entity-backturned": {
+      "role": "entity-backturned",
+      "file": "entity-backturned-hq-walk.webp",
+      "width": 896,
+      "height": 896,
+      "cellWidth": 224,
+      "cellHeight": 448,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.9553571428571429,
+      "bodyHeightFraction": 0.8833705357142857,
+      "sha256": "ec616cc233bf189a48bd87a1451587141d683032a20be2ab42926d3f98b9d1bd",
+      "bytes": 470290,
+      "sourceBounds": [
+        [
+          46,
+          36,
+          181,
+          428
+        ],
+        [
+          46,
+          30,
+          182,
+          428
+        ],
+        [
+          48,
+          33,
+          180,
+          428
+        ],
+        [
+          50,
+          29,
+          177,
+          428
+        ],
+        [
+          47,
+          38,
+          182,
+          428
+        ],
+        [
+          42,
+          30,
+          178,
+          428
+        ],
+        [
+          44,
+          33,
+          176,
+          428
+        ],
+        [
+          47,
+          29,
+          174,
+          428
+        ]
+      ],
+      "nativeAlpha": true,
+      "idleFrame": 0,
+      "sourceTask": "revised registered source pixels; balanced walk phases"
+    },
+    "schoolgirl": {
+      "role": "schoolgirl",
+      "file": "schoolgirl-hq-walk.webp",
+      "width": 896,
+      "height": 896,
+      "cellWidth": 224,
+      "cellHeight": 448,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.9553571428571429,
+      "bodyHeightFraction": 0.8814174107142857,
+      "sha256": "45ef671c4724f3a131bced4be74ecdce8816c5abfcb6226a720c20211b7e1ba7",
+      "bytes": 441338,
+      "sourceBounds": [
+        [
+          53,
+          29,
+          172,
+          428
+        ],
+        [
+          54,
+          31,
+          177,
+          427
+        ],
+        [
+          53,
+          29,
+          174,
+          429
+        ],
+        [
+          49,
+          30,
+          174,
+          428
+        ],
+        [
+          54,
+          35,
+          172,
+          427
+        ],
+        [
+          41,
+          38,
+          182,
+          429
+        ],
+        [
+          45,
+          40,
+          169,
+          429
+        ],
+        [
+          52,
+          35,
+          167,
+          429
+        ]
+      ],
+      "nativeAlpha": true,
+      "idleFrame": 0,
+      "sourceTask": "revised registered source pixels; balanced walk phases"
+    }
+  },
+  "specialized": {
+    "schoolgirl-distress": {
+      "role": "schoolgirl-distress",
+      "file": "schoolgirl-distress-hq.webp",
+      "width": 896,
+      "height": 896,
+      "cellWidth": 224,
+      "cellHeight": 448,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.9553571428571429,
+      "bodyHeightFraction": 0.8872767857142857,
+      "sha256": "f8cf8dc98d0ef36e99834e2b74fb3d5ef8f40b3b954f3f3641939b406bd69262",
+      "bytes": 271768,
+      "sourceBounds": [
+        [
+          53,
+          29,
+          172,
+          428
+        ],
+        [
+          53,
+          27,
+          172,
+          428
+        ],
+        [
+          53,
+          32,
+          172,
+          428
+        ],
+        [
+          53,
+          33,
+          172,
+          428
+        ],
+        [
+          53,
+          37,
+          172,
+          428
+        ],
+        [
+          53,
+          31,
+          172,
+          428
+        ],
+        [
+          53,
+          26,
+          172,
+          428
+        ],
+        [
+          53,
+          29,
+          172,
+          428
+        ]
+      ],
+      "nativeAlpha": true,
+      "idleFrame": 0,
+      "sourceTask": "revised registered source pixels; derived reaction poses"
+    },
+    "entity-backturned-impact": {
+      "role": "entity-backturned-impact",
+      "file": "entity-backturned-impact-hq.webp",
+      "width": 896,
+      "height": 896,
+      "cellWidth": 224,
+      "cellHeight": 448,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.9553571428571429,
+      "bodyHeightFraction": 0.8708147321428571,
+      "sha256": "8fa8ef5536d6183299ca28b147cce79a58c1598f366e68cb95be4a75bc156a30",
+      "bytes": 339454,
+      "sourceBounds": [
+        [
+          46,
+          36,
+          181,
+          428
+        ],
+        [
+          46,
+          33,
+          181,
+          428
+        ],
+        [
+          46,
+          29,
+          181,
+          428
+        ],
+        [
+          46,
+          40,
+          182,
+          428
+        ],
+        [
+          46,
+          43,
+          182,
+          428
+        ],
+        [
+          46,
+          38,
+          181,
+          428
+        ],
+        [
+          46,
+          32,
+          181,
+          428
+        ],
+        [
+          46,
+          52,
+          182,
+          428
+        ]
+      ],
+      "nativeAlpha": true,
+      "idleFrame": 0,
+      "sourceTask": "revised registered source pixels; derived reaction poses"
+    }
+  }
 }
