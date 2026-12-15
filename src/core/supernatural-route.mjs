@@ -64,7 +64,7 @@ export function supernaturalEncounter(seed,stage,{schoolgirl=false}={}){
  // Keep rescue and reaction windows intact; no new role or random punishment.
  if(stage===7&&route===6){
   for(const [i,role,at,postReject] of [[0,'entity-heavy',9900,'camp'],[1,'entity-crawler',11200,'return']]){
-   const a=ENTITIES[role],lane=APPROACH_LANES[(shift+i+1)%4];
+   const a=ENTITIES[role],occupied=new Set(runners.map(r=>r.lane)),lane=APPROACH_LANES.find(l=>!occupied.has(l)&&(i===0?l<0:l>0));
    runners.push({id:'dual-7-'+i,nature:'hostile',appearance:role,variant:0,speed:a.speed,lane,crossingMs:at,visibleFromMs:at-3400,entry:'corridor',postReject,impactMode:ENTITY_BEHAVIOR[role].contact,profile:{...characterProfile(seed,stage,4+i,'hostile'),appearance:role,speed:a.speed,cadence:a.cadence,morph:a.morph,alreadyHostile:true,tellLeadMs:3400,mutationMask:0}});
   }
   runners.sort((a,b)=>a.crossingMs-b.crossingMs);

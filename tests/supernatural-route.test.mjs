@@ -136,7 +136,7 @@ for(let seed=1;seed<=6;seed++){
 console.log('Schoolgirl boards as an actual human, never a hostile or mimic in the installed trial routes.');
 
 const dualRoute=supernaturalEncounter(6,7),dualHostiles=dualRoute.runners.filter(r=>r.nature==='hostile');
-assert.equal(dualHostiles.length,2);assert.equal(new Set(dualRoute.runners.map(r=>r.lane)).size,3);
+assert.equal(dualHostiles.length,2);assert.equal(new Set(dualRoute.runners.map(r=>r.lane)).size,3);assert(dualHostiles[0].lane<0&&dualHostiles[1].lane>0);
 assert.throws(()=>validateEncounter(dualRoute,350,250,false),/Invalid encounter composition/);
 const dgame=createSession({seed:6,stages:1,startFloor:7,holdMode:true,extendedWorld:true,encounterFactory:()=>dualRoute});
 dgame.advanceTo(8200);assert.equal(dgame.snapshot().cabin.length,1);dgame.input({type:'close'},8300);dgame.advanceTo(11800);assert.equal(dgame.snapshot().doorThreats.length,2);assert.equal(dgame.snapshot().phase,'sealed');
