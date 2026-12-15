@@ -27,6 +27,7 @@ async function initialize(){
  const mirrorPreview=castMode==='mirror-preview';
  const lanePreview=castMode==='lane-preview';
  const floorPreview=castMode==='floor-preview';
+ const followerPreview=castMode==='follower-preview';
  const crowdMode=castMode==='crowd'||extendedMode;
  const crowdPreview=castMode==='crowd-preview';
  const recipePreview=castMode==='recipe-preview'||castMode==='new-recipe-preview';
@@ -126,6 +127,13 @@ async function initialize(){
   state={...state,now:elapsedMs,extendedWorld:true,phase:'descent',doorProgress:0,travel,displayFloor:travel.displayFloor,departurePending:false};
   compositor.render(state,{modular:true,playable:true,atmosphere:true});status.value='FLOOR TICK REVIEW · '+travel.displayFloor;readout.value=overlayText(state);start.disabled=true;
  }
+ if(followerPreview){
+  const encounter=supernaturalEncounter(2,10);
+  const elapsed=Math.max(0,Math.min(10999,Number(new URLSearchParams(location.search).get('time'))||8000));
+  const review=createSession({seed:2,stages:1,startFloor:10,holdMode:true,extendedWorld:true,encounterFactory:()=>encounter});
+  state=review.advanceTo(500+elapsed);
+  compositor.render(state,{showPassengers:true,modular:true,playable:true,atmosphere:true});status.value='FOLLOWER REVIEW · '+elapsed;start.disabled=true;
+ }
  if(lanePreview){
   const encounter=supernaturalEncounter(1,4),sealed=new URLSearchParams(location.search).get('sealed')==='1';
   const review=createSession({seed:1,stages:1,startFloor:7,holdMode:true,extendedWorld:true,encounterFactory:()=>encounter});
@@ -167,7 +175,7 @@ async function initialize(){
   compositor.render(state,{modular:true,playable:true,atmosphere:true});status.value='HOSTILE RECIPE REVIEW · '+n;start.disabled=true;
  }
  // Internal inspection only: allows browser smoke tests to inspect event delivery without modifying simulation.
- if(!crowdPreview&&!recipePreview&&!facePreview&&!entityPreview&&!mirrorPreview&&!behaviorPreview&&!lanePreview&&!floorPreview)start.disabled=false;
+ if(!crowdPreview&&!recipePreview&&!facePreview&&!entityPreview&&!mirrorPreview&&!behaviorPreview&&!lanePreview&&!floorPreview&&!followerPreview)start.disabled=false;
  globalThis.__eeReview=()=>({state, sound:sound.inspect(),art:compositor.inspect()});
  window.addEventListener('pagehide',()=>{running=false;cancelAnimationFrame(raf);sound.dispose();wheel.dispose();},{once:true});
 }

@@ -39,7 +39,10 @@ test('part two review: real ingress, contact, mannequin pauses and corrected mir
   ['doll-stop-b',14,1000,false,'entity-display-doll'],
   ['headbang-ready',2,100,true,'entity-tall'],
   ['headbang-strike',2,180,true,'entity-tall'],
+  ['headbang-recoil',2,320,true,'entity-tall'],
+  ['ram-ready',5,100,true,'entity-heavy'],
   ['ram-strike',5,180,true,'entity-heavy'],
+  ['ram-recoil',5,320,true,'entity-heavy'],
   ['aged-mannequin',6,2800,false,'entity-mannequin'],
   ['painted-doll',19,2800,false,'entity-painted-doll']
  ];
@@ -55,6 +58,7 @@ test('part two review: real ingress, contact, mannequin pauses and corrected mir
   if(contact){expect(q.state.phase).toBe('sealed');expect(q.state.doorProgress).toBe(0);
    expect(q.state.doorThreat.id).toBe(actor.id);
    if(name.endsWith('strike'))expect(q.state.doorThreat.motion.strike).toBe(1);
+   if(name.endsWith('recoil'))expect(q.state.doorThreat.motion.strike).toBeCloseTo(.5,5);
   }
   if(name==='doll-stop-a')stop={distance:actor.distance,frame:actor.motion.frame};
   if(name==='doll-stop-b'){expect(actor.distance).toBeCloseTo(stop.distance,8);expect(actor.motion.frame).toBe(stop.frame);}
@@ -64,12 +68,19 @@ test('part two review: real ingress, contact, mannequin pauses and corrected mir
  await page.goto('http://127.0.0.1:4173/?cast=mirror-preview&count=5',{waitUntil:'networkidle'});
  await expect(page.locator('#status')).toHaveText('MIRROR REVIEW · 5');
  expect(await page.evaluate(()=>window.__eeReview().art.mirror.rect)).toEqual([1215,49,213,198]);
+ expect(await page.evaluate(()=>window.__eeReview().art.framing)).toBe(1.025);
  const data=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));
  await writeFile('review-captures/part2-corrected-mirror.jpg',Buffer.from(data.split(',')[1],'base64'));
  for(const [name,url] of [['mirror-empty','?cast=mirror-preview&count=0'],['mirror-anomaly','?cast=mirror-preview&count=5&anomaly=1'],['lanes-open','?cast=lane-preview'],['lanes-sealed','?cast=lane-preview&sealed=1']]){
   await page.goto('http://127.0.0.1:4173/'+url,{waitUntil:'networkidle'});await expect(page.locator('#status')).toContainText(name.startsWith('mirror')?'MIRROR REVIEW':'LANE REVIEW');
   const r=await page.evaluate(()=>window.__eeReview());if(name==='mirror-empty')expect(r.art.mirror.count).toBe(0);if(name==='mirror-anomaly')expect(r.art.mirror.reveals).toBe(1);if(name==='lanes-open')expect(new Set(r.state.runners.map(a=>a.lane)).size).toBe(4);if(name==='lanes-sealed'){expect(r.state.doorProgress).toBe(0);expect(new Set(r.state.heldActors.filter(a=>a.waiting).map(a=>a.lane)).size).toBe(3);}
   const shot=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-'+name+'.jpg',Buffer.from(shot.split(',')[1],'base64'));
+ }
+ for(const [name,time] of [['follower-overlap',8000],['follower-exposed',9000]]){
+  await page.goto('http://127.0.0.1:4173/?cast=follower-preview&time='+time,{waitUntil:'networkidle'});await expect(page.locator('#status')).toHaveText('FOLLOWER REVIEW · '+time);
+  const q=await page.evaluate(()=>window.__eeReview()),lead=q.state.runners.find(a=>a.id==='crowd-10-1'),tail=q.state.runners.find(a=>a.id==='crowd-10-4');expect(tail).toBeTruthy();expect(q.art.drawn.some(a=>a.id===tail.id)).toBe(true);
+  if(name==='follower-overlap'){expect(lead).toBeTruthy();expect(tail.lane).toBe(lead.lane);expect(tail.distance).toBeGreaterThan(lead.distance);expect(tail.motion.frame).toBe(lead.motion.frame);expect(q.art.drawn.findIndex(a=>a.id===tail.id)).toBeLessThan(q.art.drawn.findIndex(a=>a.id===lead.id));}else{expect(lead).toBeUndefined();expect(q.state.cabin.some(a=>a.id==='crowd-10-1')).toBe(true);}
+  const data=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-'+name+'.jpg',Buffer.from(data.split(',')[1],'base64'));
  }
  for(const [name,time] of [['floor-50',0],['floor-roll',2170],['floor-46',3500],['floor-42',7000]]){
   await page.goto('http://127.0.0.1:4173/?cast=floor-preview&time='+time,{waitUntil:'networkidle'});await expect(page.locator('#status')).toContainText('FLOOR TICK REVIEW');const shot=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-'+name+'.jpg',Buffer.from(shot.split(',')[1],'base64'));
