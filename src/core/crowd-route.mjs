@@ -1,6 +1,6 @@
 import {trialOptions} from './trial-route.mjs';
 import {characterProfile} from './character-profile.mjs';
-export const CROWD_ROLES=['nurse','doctor','patient','janitor','visitor','orderly','security','administrator','relative','technician','grandmother','courier','commuter','retiree','student'];
+export const CROWD_ROLES=['nurse','doctor','patient','janitor','visitor','orderly','security','administrator','relative','technician','grandmother','courier','commuter','retiree','student','teacher','businessman','mechanic','young-woman','young-man'];
 // Ten compatible hostile presentations. Distinct combinations, not ten bespoke monsters.
 export const HOSTILE_RECIPES=[1,2,32,4|16,64,128,256,512,1|4|16,8,32|128,64|256,128|256,1|32,4|128,1|512,4|256,2|32,64|16,1|128];
 const counts=[1,2,0,3,1,2,1,2,1,2]; // 15 human opportunities; two additional concealed mimics.

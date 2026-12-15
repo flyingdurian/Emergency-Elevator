@@ -8,9 +8,10 @@ export function floorSeed(seed,floor,salt=0){
  x=Math.imul(x^(x>>>16),0x21f0aaad);x=Math.imul(x^(x>>>15),0x735a2d97);return ((x^(x>>>15))>>>0)/4294967296;
 }
 
-export function floorAppearance(seed,floor){
+export function floorAppearance(seed,floor,extended=false){
  const halls=["patient-ward","isolation-wing","surgical-ward","maintenance","utility"];
- return {floor,hallId:floor===0?"extraction":halls[Math.floor(floorSeed(seed,floor,17)*halls.length)],lighting:floorSeed(seed,floor,29)<.18?"dim":"normal"};
+ const bank=["school","patient-ward","library","maintenance","basement","surgical-ward"];
+ return {floor,hallId:floor===0?"extraction":extended?bank[(floor+Math.floor(floorSeed(seed,0,17)*bank.length))%bank.length]:halls[Math.floor(floorSeed(seed,floor,17)*halls.length)],lighting:floorSeed(seed,floor,29)<.18?"dim":"normal"};
 }
 
 export function passingSight(seed,floor){
@@ -20,7 +21,7 @@ export function passingSight(seed,floor){
  return {id:`pass-${floor}`,kind:kinds[Math.floor(floorSeed(seed,floor,181)*kinds.length)],lane:floorSeed(seed,floor,192)*.9-.45};
 }
 
-export function transitView({seed,fromFloor,toFloor,elapsedMs,durationMs,floorHeight=3.6}){
+export function transitView({seed,fromFloor,toFloor,elapsedMs,durationMs,floorHeight=3.6,extended=false}){
  if(!Number.isInteger(fromFloor)||!Number.isInteger(toFloor)||fromFloor===toFloor||fromFloor<0||toFloor<0||!Number.isFinite(elapsedMs)||!Number.isFinite(durationMs)||durationMs<=0||!Number.isFinite(floorHeight)||floorHeight<=0)throw Error("Invalid transit");
  const p=Math.max(0,Math.min(1,elapsedMs/durationMs)), eased=p*p*(3-2*p), position=fromFloor+(toFloor-fromFloor)*eased;
  const direction=toFloor<fromFloor?"down":"up",displayFloor=direction==="down"?Math.ceil(position-1e-9):Math.floor(position+1e-9);
@@ -32,7 +33,7 @@ export function transitView({seed,fromFloor,toFloor,elapsedMs,durationMs,floorHe
   const offsetY=(position-floor)*floorHeight;
   if(Math.abs(offsetY)>floorHeight)continue;
   const passing=floor!==fromFloor&&floor!==toFloor;
-  portals.push({...floorAppearance(seed,floor),offsetY,passing,sighting:passing?passingSight(seed,floor):null});
+  portals.push({...floorAppearance(seed,floor,extended),offsetY,passing,sighting:passing?passingSight(seed,floor):null});
  }
  return {direction,fromFloor,toFloor,progress:p,position,displayFloor,portals};
 }

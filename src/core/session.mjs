@@ -77,8 +77,8 @@ export function createSession(options={}) {
   const seed=(options.seed??1)>>>0, stages=options.stages??10, capacity=options.capacity??15;
   const startFloor=options.startFloor??stages;
   routeFloor(startFloor,stages,1);
-  const urgent=!!options.urgentInspection,scheduled=!!options.scheduledInspection;
-  const closeMs=350, openingMs=500, transitMs=urgent?INSPECTION.transitMs:6000, turnMs=scheduled?950:550, returnMs=650;
+  const urgent=!!options.urgentInspection,scheduled=!!options.scheduledInspection,extendedWorld=!!options.extendedWorld;
+  const closeMs=350, openingMs=500, transitMs=urgent?INSPECTION.transitMs:6000, turnMs=extendedWorld?1250:scheduled?950:550, returnMs=650;
   const factory=options.encounterFactory??generateEncounter,holdMode=!!options.holdMode;
   if(!Number.isInteger(stages)||stages<1||stages>100||!Number.isInteger(capacity)||capacity<1||capacity>(scheduled?20:15))throw Error("Invalid session options");
   let now=0, stage=1, phase="opening", openedAt=openingMs, closingAt=null, latchAt=null, arrival=null;
@@ -247,7 +247,7 @@ export function createSession(options={}) {
     const motion=approachPresentation(r,remaining,elapsed);
     return {id:r.id,appearance:r.appearance,variant:r.variant,lane:motion.lane,speed:r.speed,distance:motion.distance,silhouette:r.profile?(motion.cue?"distorted":"normal"):(r.nature==="hostile"?"distorted":"normal"),motion,benign:r.benign,...(debug?{nature:r.nature,clue:r.clue,crossingAt:openedAt+r.crossingMs}:{})};
   }
-  function travelAt(t){return transitView({seed,fromFloor:routeFloor(startFloor,stages,stage),toFloor:routeFloor(startFloor,stages,stage+1),elapsedMs:Math.max(0,t-departureAt),durationMs:transitMs});}
+  function travelAt(t){return transitView({seed,fromFloor:routeFloor(startFloor,stages,stage),toFloor:routeFloor(startFloor,stages,stage+1),elapsedMs:Math.max(0,t-departureAt),durationMs:transitMs,extended:extendedWorld});}
   function couplingAt(t){const p=travelAt(t);return landingCoupling((p.position-p.fromFloor)*3.6);}
   function snapshot(debug=false){
     const rear=angle()>=160;
@@ -258,10 +258,11 @@ export function createSession(options={}) {
     const interaction=threat&&(travel||phase==="sealed")&&coupling>.035&&now>=threat.contact?{id:threat.id,mode:threat.mode,pose:impactPose(threat.mode,lastImpact,now),coupling,hit:lastImpact&&now-lastImpact.at<=450?lastImpact:null,vibration:impactDisplacement(lastImpact,now,coupling)}:null;
     const heldActors=phase==="sealed"?[...waiting.map(r=>({...presentRunner(r,0,now-openedAt,debug),distance:.30,lane:r.lane<0?-.8:.8,waiting:true,distressPose:distressPose(now-r.waitingAt)})),...(contactActor?[{...presentRunner(contactActor,0,now-openedAt,debug),distance:retreatEnd!==null&&retreatAt===null?.18+8*Math.min(1,Math.max(0,1-(retreatEnd-now)/1400)):.18,retreating:retreatEnd!==null&&retreatAt===null,contact:true}]:[])]:[];
     const originVisible=travel?.portals.some(p=>p.floor===floor&&Math.abs(p.offsetY)<2.23);
-    return {seed,stage,stages,floor,displayFloor:travel?.displayFloor??(phase==="extracted"?0:floor),exterior:{...floorAppearance(seed,floor),encounterLighting:encounter.lighting??"steady",lightElapsedMs:Math.max(0,now-openedAt)},travel,
+    return {seed,stage,stages,floor,displayFloor:travel?.displayFloor??(phase==="extracted"?0:floor),exterior:{...floorAppearance(seed,floor,extendedWorld),encounterLighting:encounter.lighting??"steady",lightElapsedMs:Math.max(0,now-openedAt)},travel,
       blockedRunners:originVisible?blocked.filter(r=>now-openedAt>=(r.visibleFromMs??0)).map(r=>{const p=presentRunner(r,r.thresholdAt-now,now-openedAt,debug);return {...p,distance:Math.max(.18,p.distance)};}):[],
-      now,phase,reason,holdMode,heldActors,urgentInspection:urgent,crowdMode:scheduled,
-      stress:scheduled?Math.max(.15,phase==="descent"?(angle()>0?.65:.35):phase==="sealed"?.5:.25):0,
+      now,phase,reason,holdMode,heldActors,extendedWorld,
+      inspectionBlink:extendedWorld&&phase==="descent"&&firstTurnAt!==null&&beat==="quiet"?Math.max(0,1-Math.abs(now-firstTurnAt-turnMs-90)/90)*.72:0,urgentInspection:urgent,crowdMode:scheduled,
+      stress:scheduled?Math.min(1,Math.max(.15,(phase==="descent"?(angle()>0?.65:.35):phase==="sealed"?.5:.25)+(extendedWorld?(encounter.cabinFaultMs!=null&&now-openedAt>encounter.cabinFaultMs?.18:0)+(interaction?.hit?.strength??0)*.25:0))):0,
       cabinPower:urgent?cabinPower(now,openedAt,encounter.cabinFaultMs):1,inspectionBeat:beat,
       canTurn:phase==="descent"&&now<arrival-returnMs&&(!urgent||scheduled||firstTurnAt!==null||now<=departureAt+INSPECTION.latestStartMs),
       ejection:urgent&&ejection&&now-ejection.at<INSPECTION.fadeMs?{...ejection,alpha:Math.max(0,1-(now-ejection.at)/INSPECTION.fadeMs)}:null,departurePending:phase==="descent"&&!departed,doorThreat:interaction,doorProgress:phase==="opening"?Math.max(0,Math.min(1,1-(openedAt-now)/openingMs)):phase==="reopening"?Math.max(0,Math.min(1,1-(reopenAt-now)/openingMs)):phase==="encounter"?1:phase==="closing"?Math.max(0,closeFrom-(now-closingAt)/closeMs):0,

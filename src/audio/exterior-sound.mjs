@@ -41,6 +41,8 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
    case 'motor-stop':cue([[105,36],[210,73]],.48,.10,0);cue([730,2.8],.16,.09,0,.14,'noise');break;
    case 'intercom-static':cue([1800,1.2],.23,.07,.25,.38,'noise');break;
    case 'inspection-start':cue([[74,46],[123,79],[213,151]],1.25,.095,0);cue([580,1.4],.65,.037,0,.18,'noise');cue([[395,253],[527,333]],.75,.045,0,.48);break;
+   case 'inspection-breath':cue([450,1.3],.6,.038,0,.05,'noise');cue([330,1.7],.7,.024,0,.65,'noise');break;
+   case 'discovery':cue([[415,190],[622,290],[831,390]],.48,.070,0);cue([1850,2.2],.22,.045,0,0,'noise');break;
    case 'inspection-reveal':cue([[211,145],[263,178],[311,202]],.65,.055,0);cue([970,2.2],.26,.035,0,0,'noise');break;
    case 'cabin-power-loss':cue([1450,1.8],.20,.08,0,0,'noise');cue([[108,32]],.35,.075);break;
    case 'ejection':cue([470,1.1],.42,.046,0,0,'noise');cue([[140,38]],.48,.06);break;
@@ -68,11 +70,13 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
  }
  function update(s,events=[]){
   if(!ctx||disposed||ctx.state!=='running')return;
-  for(const e of events){if(e.type==='inspection-start')event('inspection-start');if(e.type==='ejected'&&s.urgentInspection)event('ejection');if((e.type==='door-knock'||e.type==='door-plea')&&s.phase==='sealed'&&s.now-e.at<500)distress(e,s);if(e.type==='door-impact'&&s.now-e.at<500)impact(e,s);if(e.type==='departure')event('motor-start');if(e.type==='arrival'){event('motor-stop');event('arrival');if(voice){const distorted=voiceDistorted(s.seed,e.floor,s.stage);if(distorted)event('intercom-static');lastAnnouncement=voice.speak(e.floor,distorted);counts.announcement=(counts.announcement??0)+1;if(distorted)counts.distorted=(counts.distorted??0)+1;}}if(e.type==='phase'){if(e.phase==='opening'||e.phase==='reopening')event('opening');else if(e.phase==='closing')event('closing');else if(e.phase==='sealed')event('latch');else if(e.phase==='descent'){if(!s.holdMode)event('latch');if(!s.departurePending)event('motor-start');}}}
+  for(const e of events){if(e.type==='inspection-start'){event('inspection-start');if(s.extendedWorld)event('inspection-breath');}if(e.type==='ejected'&&s.urgentInspection)event('ejection');if((e.type==='door-knock'||e.type==='door-plea')&&s.phase==='sealed'&&s.now-e.at<500)distress(e,s);if(e.type==='door-impact'&&s.now-e.at<500)impact(e,s);if(e.type==='departure')event('motor-start');if(e.type==='arrival'){event('motor-stop');event('arrival');if(voice){const distorted=voiceDistorted(s.seed,e.floor,s.stage);if(distorted)event('intercom-static');lastAnnouncement=voice.speak(e.floor,distorted);counts.announcement=(counts.announcement??0)+1;if(distorted)counts.distorted=(counts.distorted??0)+1;}}if(e.type==='phase'){if(e.phase==='opening'||e.phase==='reopening')event('opening');else if(e.phase==='closing')event('closing');else if(e.phase==='sealed')event('latch');else if(e.phase==='descent'){if(!s.holdMode)event('latch');if(!s.departurePending)event('motor-start');}}}
   if(s.urgentInspection){
    if(s.cabinPower<.5&&(previous?.cabinPower??1)>=.5)event('cabin-power-loss');
    if(s.inspectionBeat==='reveal'&&previous?.inspectionBeat!=='reveal')event('inspection-reveal');
   }
+  const visibleAnomaly=s.cameraAngle>=160&&s.cabin.some(p=>p.clue);
+  if(s.extendedWorld&&visibleAnomaly&&!previous?.visibleAnomaly)event('discovery');
   if(s.phase!=='sealed')cancelPleas();
   const travelling=s.phase==='descent'&&!s.departurePending,travel=s.travel,velocity=travel?Math.sin(Math.PI*travel.progress):0;
   const near=travel?Math.max(0,...travel.portals.map(p=>1-Math.abs(p.offsetY)/1.0)):0;
@@ -87,7 +91,7 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
   if(s.crowdMode)smooth(ambientFilter.frequency,s.cameraAngle>0?240:travelling?280:230+1800*s.doorProgress,.25);
   if(t-lastDrip>nextDrip){lastDrip=t;nextDrip=4.3+2*Math.sin(t*.37)**2;event('drip');}
   if(travelling&&t-lastCreak>nextCreak){lastCreak=t;nextCreak=1.9+1.6*Math.sin(t*.81)**2;event('creak');}
-  previous={phase:s.phase,doorProgress:s.doorProgress,cabinPower:s.cabinPower,inspectionBeat:s.inspectionBeat};
+  previous={phase:s.phase,doorProgress:s.doorProgress,cabinPower:s.cabinPower,inspectionBeat:s.inspectionBeat,visibleAnomaly};
  }
  function setVolume(v){volume=clamp(Number(v)||0,0,1);if(ctx&&!disposed)smooth(master.gain,volume,.08);}
  function reset(){cancelPleas();lastPlea=null;voice?.cancel();lastAnnouncement=null;lastImpact=null;previous=null;if(ctx&&!disposed)smooth(motorGain.gain,0,.05);}

@@ -11,7 +11,7 @@ export function composeCharacter(ctx,atlas,frame,rect,{parts=null,mask=0,progres
  if(alpha<.001)return [];
  const cw=atlas.cellWidth,ch=atlas.cellHeight,W=cw*3,H=ch*2;
  const d=quantize(detail,visibility?.enhanced?64:24),p=mask?quantize(progress,24):1;
- const key=[atlas.role,frame,mask,p,d,dim,rear,visibility?.enhanced??false,mask&(1|32|64|512)?pose:0,mask&1?contactPose:null].join(':');
+ const key=[atlas.role,frame,mask,p,d,dim,rear,visibility?.enhanced??false,mask&(1|32|64|512|1024|2048)?pose:0,mask&1?contactPose:null].join(':');
  let entry=cache.get(key);
  if(entry){cache.delete(key);cache.set(key,entry);}
  else{
@@ -23,9 +23,9 @@ export function composeCharacter(ctx,atlas,frame,rect,{parts=null,mask=0,progres
   const sx=(frame%atlas.columns)*cw,sy=Math.floor(frame/atlas.columns)*ch;
   const a=atlas.anchors[frame],cut=a.neckCut,px=r.x+a.head.x,py=r.y+cut;
   const lift=neckLift(atlas,frame,mask,p,parts);
-  const bent=!!(mask&32),droop=!!(mask&64),hair=!!(mask&2)&&!!parts?.['face-hair'];
+  const bent=!!(mask&32),droop=!!(mask&64),headAsset=mask&4096?'waist-hair':mask&8192?'slit-head':mask&2?'face-hair':null, hair=!!headAsset&&!!parts?.[headAsset];
   const wave=Math.sin(pose*Math.PI/4),sign=atlas.role.length%2?1:-1;
-  const dx=droop?sign*a.h*(.24+.035*wave)*p:bent?sign*a.h*.025*p:0;
+  const dx=droop?sign*a.h*(.24+.035*wave)*p:bent?sign*a.h*.004*p:0;
   const dy=droop?a.h*(.12+.025*wave)*p:-lift;
   const rot=(bent?sign*(.93+.14*wave):droop?sign*(1.55+.28*wave):0)*p;
   function connector(){
@@ -57,9 +57,9 @@ export function composeCharacter(ctx,atlas,frame,rect,{parts=null,mask=0,progres
   if(lift)behind.push('long-neck');if(bent)behind.push('tilted-head');if(droop)behind.push('drooping-neck');
   g.save();g.translate(px+dx,py+dy);g.rotate(rot);g.translate(-px,-py);
   if(hair){
-   const part=parts['face-hair'],w=a.head.w*1.42,h=Math.max(w*part.height/part.width,a.h*.31);
+   const part=parts[headAsset],w=a.head.w*(mask&8192?1.03:1.42),h=mask&8192?cut-a.top:Math.max(w*part.height/part.width,a.h*(mask&4096?.49:.31));
    g.save();g.globalAlpha=Math.min(1,p*2.5);g.drawImage(part.image,px-w/2,r.y+a.top-2,w,h);g.restore();
-   behind.push('veiled-eyes');
+   behind.push(mask&4096?'waist-hair':mask&8192?'slit-head':'veiled-eyes');
   }
   const front=drawMutationLayer(g,atlas,frame,r,mask,p,parts,'front',0,pose);g.restore();
   if(mask&512){

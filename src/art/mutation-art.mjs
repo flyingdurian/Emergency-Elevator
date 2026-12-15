@@ -19,7 +19,8 @@ export const ROLE_PALETTES=Object.freeze({
  janitor:{cuff:[83,88,78],skin:[138,121,106]},
  patient:{cuff:[142,143,132],skin:[151,131,119]},
  visitor:{cuff:[78,65,57],skin:[142,123,113]},
- orderly:{cuff:[70,87,102],skin:[143,126,114]},security:{cuff:[54,60,63],skin:[145,127,116]},administrator:{cuff:[111,111,103],skin:[150,133,121]},relative:{cuff:[127,104,68],skin:[147,125,114]},technician:{cuff:[82,91,67],skin:[143,124,110]},grandmother:{cuff:[109,101,112],skin:[151,131,119]},courier:{cuff:[111,66,65],skin:[146,127,115]},commuter:{cuff:[64,75,92],skin:[149,130,116]},retiree:{cuff:[106,83,68],skin:[151,132,120]},student:{cuff:[138,114,64],skin:[145,125,111]}
+ orderly:{cuff:[70,87,102],skin:[143,126,114]},security:{cuff:[54,60,63],skin:[145,127,116]},administrator:{cuff:[111,111,103],skin:[150,133,121]},relative:{cuff:[127,104,68],skin:[147,125,114]},technician:{cuff:[82,91,67],skin:[143,124,110]},grandmother:{cuff:[109,101,112],skin:[151,131,119]},courier:{cuff:[111,66,65],skin:[146,127,115]},commuter:{cuff:[64,75,92],skin:[149,130,116]},retiree:{cuff:[106,83,68],skin:[151,132,120]},student:{cuff:[138,114,64],skin:[145,125,111]},teacher:{cuff:[109,117,83],skin:[149,131,117]},businessman:{cuff:[60,62,66],skin:[147,129,116]},mechanic:{cuff:[58,76,94],skin:[143,124,110]},
+ "young-woman":{cuff:[100,73,89],skin:[149,131,117]},"young-man":{cuff:[70,96,69],skin:[146,128,114]}
 });
 export function moduleProgress(bit,mask,progress){
  const t=bit===2&&mask===3?(progress-.40)/.60:bit===16&&(mask&4)?(progress-.28)/.72:progress;
@@ -81,13 +82,17 @@ export function drawMutationLayer(ctx,atlas,frame,rect,mask,progress,parts,layer
    ctx.rotate(.27+.13*(1-t)+Math.sin(pose*Math.PI/4)*.22+reach*.95);
    ctx.globalAlpha*=Math.min(1,t*4);ctx.drawImage(image,-w*.17,-h*.10,w*(1+reach*.12),h*(1+reach*.14));ctx.restore();
   }else{
-   if(m.bit===2)continue; // Full head replacement is handled by the assembled head pass.
+   if([2,4096,8192].includes(m.bit))continue; // Full head replacement is handled by the assembled head pass.
    const f=a.face,eye=m.bit===16||m.bit===128;
-   const w=f.w*scaleX*(eye?1.01:1.04),h=Math.min(w*part.height/part.width,f.h*scaleY*(eye?.46:.43));
-   const y=rect.y+(f.y+f.h*(eye?.20:.66)-lift)*scaleY;
+   const tentacle=m.bit===1024,mouth=m.bit===2048;
+   const w=f.w*scaleX*(tentacle?1.55:mouth?.84:eye?1.01:1.04),h=tentacle?body*.28*(.55+.45*t):mouth?f.h*scaleY*(.48+.63*t):Math.min(w*part.height/part.width,f.h*scaleY*(eye?.46:.43));
+   const y=rect.y+(f.y+f.h*(eye?.20:tentacle?.43:mouth?.48:.66)-lift)*scaleY;
    ctx.save();ctx.globalAlpha*=Math.min(1,t*2.5);
    // Feature artwork has no independent skull or hair outline; align within exposed face.
-   ctx.drawImage(part.image,rect.x+f.x*scaleX-w*.5,y,w,h);ctx.restore();
+   if(tentacle){
+    const slices=16;
+    for(let i=0;i<slices;i++){const u=i/slices,sy=part.height*u;const sway=Math.sin(pose*Math.PI/4+u*3)*w*.09*u*t;ctx.drawImage(part.image,0,sy,part.width,part.height/slices,rect.x+f.x*scaleX-w*.5+sway,y+h*u,w,h/slices+.5);}
+   }else ctx.drawImage(part.image,rect.x+f.x*scaleX-w*.5,y,w,h);ctx.restore();
   }
   applied.push(m.id);
  }

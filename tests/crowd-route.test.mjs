@@ -8,7 +8,7 @@ for(let seed=0;seed<100;seed++){
  const plans=Array.from({length:10},(_,i)=>scheduledFlicker(seed,i+1,10));
  assert.equal(plans.filter(Boolean).length,5);assert(plans[9]);
 }
-assert.equal(new Set(CROWD_ROLES).size,15);assert.equal(new Set(HOSTILE_RECIPES).size,20);
+assert.equal(new Set(CROWD_ROLES).size,20);assert.equal(new Set(HOSTILE_RECIPES).size,20);
 for(let i=1;i<=20;i++)assert(activeModules(recipeEncounter(1,i).runners[0].profile.mutationMask).length);
 assert.equal(Array.from({length:10},(_,i)=>crowdEncounter(1,i+1)).flatMap(e=>e.runners).filter(r=>r.nature==='human').length,15);
 const fake=Object.fromEntries(CROWD_ROLES.map(role=>[role,{role,cellWidth:144,cellHeight:280,footAnchor:.955,bodyHeightFraction:.885,anchors:Array.from({length:8},()=>({h:248,head:{x:72,y:12,w:40}}))}]));

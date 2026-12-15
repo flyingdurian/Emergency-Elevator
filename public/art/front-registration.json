@@ -87,6 +87,18 @@
     "watcher.webp": {
       "sha256": "bf162355401d85e79635e604040e2d483cc958f083ab169e87fb561aedfb6a85",
       "bytes": 44286
+    },
+    "school.webp": {
+      "sha256": "2af2ee697eadc8cdc27abedf3110de58428e414e099b666f3fce8b56bdbd46b8",
+      "bytes": 37650
+    },
+    "library.webp": {
+      "sha256": "29d2670efc9774ba0c1dc66c11b5a8aa384ee89c453abbe558d96f818e7785cc",
+      "bytes": 42686
+    },
+    "basement.webp": {
+      "sha256": "d8312582448fd6f352b159746871747afeefa16569b5a1fd7c08f48948e890fc",
+      "bytes": 52824
     }
   },
   "notes": [
@@ -99,7 +111,10 @@
     "halls": {
       "patient-ward": "patient-ward.webp",
       "surgical-ward": "surgical-ward.webp",
-      "maintenance": "maintenance.webp"
+      "maintenance": "maintenance.webp",
+      "school": "school.webp",
+      "library": "library.webp",
+      "basement": "basement.webp"
     },
     "aliases": {
       "isolation-wing": "patient-ward",

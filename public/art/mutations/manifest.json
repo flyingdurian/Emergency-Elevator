@@ -104,6 +104,42 @@
       "bytes": 7966,
       "active": true,
       "sourceTask": "9bf01c80-c54b-40b7-bdb3-fc6f7bcfbfd7"
+    },
+    "face-tendrils": {
+      "file": "face-tendrils.webp",
+      "width": 162,
+      "height": 260,
+      "sha256": "515aa40dec29b62ea5307df783633a4ba9d3a808a5064b05fe36d32cd5ee1bf3",
+      "bytes": 13326,
+      "active": true,
+      "sourceTask": "e85cb499-3a28-43ec-8864-e387763b08bb"
+    },
+    "open-mouth": {
+      "file": "open-mouth.webp",
+      "width": 125,
+      "height": 260,
+      "sha256": "ca0027953c5e56c11331b79c31d9458e7f1c7db2269172f83b68e610186ef4c2",
+      "bytes": 8316,
+      "active": true,
+      "sourceTask": "e85cb499-3a28-43ec-8864-e387763b08bb"
+    },
+    "waist-hair": {
+      "file": "waist-hair.webp",
+      "width": 157,
+      "height": 260,
+      "sha256": "7b527f7d782a10dcabb52ec3d30733ab7b2957eac9cd2525095c88d11811326e",
+      "bytes": 8678,
+      "active": true,
+      "sourceTask": "e85cb499-3a28-43ec-8864-e387763b08bb"
+    },
+    "slit-head": {
+      "file": "slit-head.webp",
+      "width": 177,
+      "height": 260,
+      "sha256": "5883e5af05049bdebfbf8ecd991164639f5500b5a634a3c487bccda2a2d82941",
+      "bytes": 6154,
+      "active": true,
+      "sourceTask": "e85cb499-3a28-43ec-8864-e387763b08bb"
     }
   }
 }

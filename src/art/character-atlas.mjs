@@ -1,3 +1,4 @@
+import {ENTITIES} from '../core/supernatural-route.mjs';
 import {undeadPixels} from './undead-material.mjs';
 import {atlasAnchors} from './mutation-art.mjs';
 import {composeCharacter} from './character-composite.mjs';
@@ -5,7 +6,7 @@ import {depthVisibility} from './hall-depth.mjs';
 // Actual anime artwork, not procedural silhouette substitutes.
 export function runnerProjection(r,aperture,portalY=aperture[1]){
  const [x,,w,h]=aperture,d=Math.max(0,r.distance);
- const perspective=1/(1+.50*d),body=h*.80*perspective;
+ const perspective=1/(1+.50*d),body=h*.80*perspective*(ENTITIES[r.appearance]?.height??1);
  const feet=portalY+h*(.94-.43*d/(d+2.2)-.75*(r.motion?.heightOffset??0));
  const side=r.motion?.entry==='side-left'?-1:r.motion?.entry==='side-right'?1:0;
  const t=r.motion?.entryProgress??1,ease=t*t*(3-2*t);

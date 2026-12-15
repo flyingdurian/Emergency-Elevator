@@ -435,3 +435,63 @@ test('close rear face registration: actual assembled sprites at native resolutio
  }
  expect(errors).toEqual([]);
 });
+
+test('supernatural route: ten landings and actual ejections',async({page})=>{
+ test.setTimeout(240000);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(r.url());});
+ await page.goto('http://127.0.0.1:4173/?cast=supernatural',{waitUntil:'networkidle'});
+ await page.getByRole('button',{name:'Start / enable sound'}).click();
+ const poll=(fn,timeout=16000)=>expect.poll(()=>page.evaluate(fn),{timeout,intervals:[60]});
+ const counts=[1,2,1,3,1,2,1,2,2,2];let boarded=0;
+ for(let stage=1;stage<=10;stage++){
+  await expect(page.locator('#status')).toHaveText('ENCOUNTER · B'+String(11-stage).padStart(2,'0'),{timeout:14000});
+  if(stage===1){
+   await poll(()=>window.__eeReview().state.runners.some(r=>r.appearance==='entity-tall'&&r.motion.remainingMs<1800)).toBe(true);
+   await page.keyboard.press('e');await expect(page.locator('#status')).toHaveText('SEALED · B10');
+   await poll(()=>window.__eeReview().state.heldActors.some(r=>r.waiting)&&!window.__eeReview().state.heldActors.some(r=>r.contact)).toBe(true);
+   await page.keyboard.press('r');
+  }
+  boarded+=counts[stage-1];
+  await expect.poll(()=>page.evaluate(()=>window.__eeReview().state.cabin.length),{timeout:18000,intervals:[50]}).toBe(boarded);
+  await page.keyboard.press('e');
+  await expect(page.locator('#status')).toHaveText('SEALED · B'+String(11-stage).padStart(2,'0'));
+  await page.keyboard.press('d');
+  await expect(page.locator('#turn')).toBeEnabled();
+  await page.keyboard.press('q');
+  if(stage===3||stage===9){
+   const target=await page.evaluate(()=>new Promise((resolve,reject)=>{
+    const start=performance.now();
+    function check(){
+     const {art,state}=window.__eeReview(),p=art.passengers.find(p=>p.mask>0);
+     if(state.cameraAngle>=160&&p){const c=document.querySelector('#view'),r=c.getBoundingClientRect(),f=p.face??{x:p.x+p.w*.5,y:p.y+p.h*.25};resolve({x:r.left+f.x*r.width/c.width,y:r.top+f.y*r.height/c.height});}
+     else if(performance.now()-start>5700)reject(Error('Mimic reveal not visible'));
+     else requestAnimationFrame(check);
+    }check();
+   }));
+   await page.mouse.click(target.x,target.y);boarded--;
+   await expect.poll(()=>page.evaluate(()=>window.__eeReview().state.cabin.length),{timeout:2000}).toBe(boarded);
+  }
+ }
+ await expect(page.locator('#rescue-result')).toContainText('15/15 delivered',{timeout:12000});
+ expect(errors).toEqual([]);
+});
+
+
+test('supernatural art review: distinct body atlases and new modular expressions',async({page})=>{
+ test.setTimeout(120000);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(r.url());});
+ await mkdir('review-captures',{recursive:true});
+ for(let n=1;n<=5;n++){
+  await page.goto('http://127.0.0.1:4173/?cast=entity-preview&n='+n,{waitUntil:'networkidle'});
+  await expect(page.locator('#status')).toHaveText('SUPERNATURAL BODY REVIEW · '+n);
+  const r=await page.evaluate(()=>window.__eeReview().art.drawn[0]);expect(r.atlas.startsWith('entity-')).toBe(true);
+  await page.locator('#view').screenshot({path:'review-captures/entity-'+n+'.png'});
+ }
+ for(let n=1;n<=12;n++){
+  await page.goto('http://127.0.0.1:4173/?cast=new-recipe-preview&n='+n,{waitUntil:'networkidle'});
+  await expect(page.locator('#status')).toHaveText('HOSTILE RECIPE REVIEW · '+n);
+  const r=await page.evaluate(()=>window.__eeReview().art.drawn[0]);expect(r.modules.length).toBeGreaterThan(0);
+  await page.locator('#view').screenshot({path:'review-captures/new-recipe-'+n+'.png'});
+ }
+ expect(errors).toEqual([]);
+});
