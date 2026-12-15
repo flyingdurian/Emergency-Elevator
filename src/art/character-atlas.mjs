@@ -6,6 +6,7 @@ import {depthVisibility} from './hall-depth.mjs';
 import {ingressPose,ingressVisibility} from './ingress-motion.mjs';
 import {entityContactPose} from '../core/entity-behavior.mjs';
 import {ageMannequin} from './mannequin-material.mjs';
+import {repairSpriteMatte} from './sprite-matte.mjs';
 // Actual anime artwork, not procedural silhouette substitutes.
 export function runnerProjection(r,aperture,portalY=aperture[1]){
  const [x,,w,h]=aperture,d=Math.max(['peek-left','peek-right'].includes(r.motion?.entry)?.18:0,r.distance);
@@ -49,7 +50,7 @@ function cleanAtlas(image,solid){
  const c=document.createElement('canvas');c.width=image.naturalWidth;c.height=image.naturalHeight;
  const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0);
  const rgba=ctx.getImageData(0,0,c.width,c.height);
- if(solid){const original=new Uint8ClampedArray(rgba.data);despillRgba(rgba.data);solidMatteRgba(rgba.data,c.width,c.height,original);}else despillRgba(rgba.data);ctx.putImageData(rgba,0,0);return {image:c,rgba:rgba.data};
+ repairSpriteMatte(rgba.data,c.width,c.height,{solid});ctx.putImageData(rgba,0,0);return {image:c,rgba:rgba.data};
 }
 export async function loadCharacterAtlases(root='/art/characters/'){
  const manifest=await fetch(root+'manifest.json').then(r=>{if(!r.ok)throw Error('Missing anime atlas manifest');return r.json();});

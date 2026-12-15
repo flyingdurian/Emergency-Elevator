@@ -107,7 +107,7 @@ export function composeCharacter(ctx,atlas,frame,rect,{parts=null,mask=0,progres
   entry={image,modules:[...behind,...front]};cache.set(key,entry);
   if(cache.size>limit)cache.delete(cache.keys().next().value);
  }
- ctx.save();ctx.globalAlpha*=alpha;ctx.filter='none';
+ ctx.save();ctx.globalAlpha*=alpha;ctx.filter='none';ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
  if(!drawContactDeform(ctx,entry.image,rect,atlas,frame,contact))ctx.drawImage(entry.image,rect.x-rect.w,rect.y-rect.h*.5,rect.w*3,rect.h*2);ctx.restore();
  return entry.modules;
 }

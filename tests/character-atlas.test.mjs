@@ -15,3 +15,19 @@ import {solidMatteRgba} from '../src/art/character-atlas.mjs';
 const matte=new Uint8ClampedArray(9*9*4);for(let y=1;y<8;y++)for(let x=1;x<8;x++){const i=(y*9+x)*4;matte.set([35,110,40,185],i);}matte[(4*9+4)*4+3]=0;
 solidMatteRgba(matte,9,9);assert.equal(matte[(2*9+2)*4+3],255);assert.equal(matte[(1*9+1)*4+3],185);assert.equal(matte[(4*9+4)*4+3],0);assert.equal(matte[3],0);assert(matte[(2*9+2)*4+1]<110);
 console.log('Solid sprite interiors restored without filling genuine transparent cutouts.');
+
+import {repairSpriteMatte} from '../src/art/sprite-matte.mjs';
+const synthetic=new Uint8ClampedArray(15*15*4);
+for(let y=2;y<13;y++)for(let x=2;x<13;x++){const i=(y*15+x)*4;synthetic.set([68,86,62,195],i);}
+synthetic.set([10,238,12,200],(7*15+1)*4);
+synthetic.set([30,114,32,210],(7*15+2)*4);
+synthetic.fill(0,(7*15+7)*4,(7*15+8)*4);
+const corrected=repairSpriteMatte(synthetic.slice(),15,15);
+assert.equal(corrected[(7*15+1)*4+3],0);
+assert.equal(corrected[(7*15+7)*4+3],0);
+assert.equal(corrected[(4*15+5)*4+3],255);
+assert.deepEqual([...corrected.slice((4*15+5)*4,(4*15+5)*4+3)],[68,86,62]);
+assert(corrected[(7*15+2)*4+3]<210);
+assert(corrected[(7*15+2)*4+1]-corrected[(7*15+2)*4]<35);
+assert.equal(repairSpriteMatte(synthetic.slice(),15,15,{solid:false})[(4*15+5)*4+3],195);
+console.log('Fringe rejection, antialiased coverage, preserved fabric, holes and spectral alpha passed.');

@@ -18,3 +18,13 @@ const {hallLight}=await import('../src/art/hall-light.mjs');
 assert.equal(hallLight('steady',0).ambient,0);
 assert(hallLight('low-light',0).ambient>0);
 assert(hallLight('swinging-light',650).center>hallLight('swinging-light',1950).center);
+
+const {HALL_FIXTURES}=await import('../src/art/hall-light.mjs');
+assert.equal(Object.keys(HALL_FIXTURES).length,1);
+assert(hallLight('swinging-light',650).angle>0&&hallLight('swinging-light',1950).angle<0);
+assert(hallLight('flicker',1780).power<hallLight('flicker',100).power);
+assert(hallLight('flicker',1780,true).power>hallLight('flicker',1780).power);
+assert(hallLight('burnout',2500).power<.1);
+assert(hallLight('burnout',2800).spark>0);
+assert.equal(hallLight('burnout',2800,true).spark,0);
+console.log('Registered fixture swing, periodic dips, burnout and reduced-flash parameters passed.');
