@@ -3,8 +3,9 @@ export function voiceWords(floor){
  if(!Number.isInteger(floor)||floor<0||floor>100)throw Error('Invalid announcement floor');
  return floor===0?['ground']:['basement',...String(floor)];
 }
-export function voiceDistorted(seed,floor,stage){
- return floorSeed(seed,floor,0x713a+stage*109)<.18;
+export function voiceDistorted(seed,floor,stage,stages=10,stress=0){
+ const progress=Math.max(0,Math.min(1,(stage-1)/Math.max(1,stages-1))),pressure=Math.max(0,Math.min(1,stress??0));
+ return floorSeed(seed,floor,0x713a+stage*109)<.12+.28*progress+.10*pressure;
 }
 export async function loadFloorVoice(ctx,root='/audio/'){
  const meta=await fetch(root+'floor-voice.json').then(r=>{if(!r.ok)throw Error('Missing floor voice manifest');return r.json();});

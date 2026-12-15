@@ -71,7 +71,7 @@ test('part two review: real ingress, contact, mannequin pauses and corrected mir
   const r=await page.evaluate(()=>window.__eeReview());if(name==='mirror-empty')expect(r.art.mirror.count).toBe(0);if(name==='mirror-anomaly')expect(r.art.mirror.reveals).toBe(1);if(name==='lanes-open')expect(new Set(r.state.runners.map(a=>a.lane)).size).toBe(4);if(name==='lanes-sealed'){expect(r.state.doorProgress).toBe(0);expect(new Set(r.state.heldActors.filter(a=>a.waiting).map(a=>a.lane)).size).toBe(3);}
   const shot=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-'+name+'.jpg',Buffer.from(shot.split(',')[1],'base64'));
  }
- for(const [name,time] of [['floor-50',0],['floor-roll',1900],['floor-46',3500],['floor-42',7000]]){
+ for(const [name,time] of [['floor-50',0],['floor-roll',2170],['floor-46',3500],['floor-42',7000]]){
   await page.goto('http://127.0.0.1:4173/?cast=floor-preview&time='+time,{waitUntil:'networkidle'});await expect(page.locator('#status')).toContainText('FLOOR TICK REVIEW');const shot=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-'+name+'.jpg',Buffer.from(shot.split(',')[1],'base64'));
  }
  await page.goto('http://127.0.0.1:4173/?cast=supernatural&route=6&startFloor=50',{waitUntil:'networkidle'});

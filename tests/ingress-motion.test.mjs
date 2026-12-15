@@ -34,3 +34,16 @@ for(const entry of INGRESS_ENTRIES){
  assert.equal(prev.phase,'ground');assert.equal(prev.cx,base.cx);assert(Math.abs(prev.feet-base.feet)<1e-8);
 }
 console.log('Ingress projection: legacy isolation, ceiling cling/drop, bilateral peripheral peek, continuous motion and settled threshold passed.');
+
+// Verify timing against real session, not just projection math. Closing before
+// the deadline leaves the creature visible and progressing until sealed contact.
+import {createSession} from '../src/core/session.mjs';
+for(const entry of ['peek-left','peek-right']){
+ const runner={id:'peek',appearance:'entity-chorus',nature:'hostile',variant:0,speed:1.35,lane:entry==='peek-left'?-.42:.42,entry,visibleFromMs:1600,crossingMs:5000,postReject:'camp',profile:{alreadyHostile:true,morph:'sudden-rush',tellLeadMs:3400}};
+ const make=()=>createSession({stages:1,startFloor:10,holdMode:true,extendedWorld:true,encounterFactory:()=>({runners:[runner]})});
+ const open=make();open.advanceTo(2099);assert.equal(open.snapshot().runners.length,0);open.advanceTo(2100);assert.equal(open.snapshot().runners[0].motion.ingressAgeMs,0);
+ open.advanceTo(5499);assert.equal(open.snapshot().phase,'encounter');open.advanceTo(5500);assert.equal(open.snapshot().reason,'hostile-breach');
+ const sealed=make();sealed.input({type:'close'},4500);sealed.advanceTo(5000);assert.equal(sealed.snapshot().phase,'sealed');assert.equal(sealed.snapshot().runners[0].motion.ingressAgeMs,2900);
+ sealed.advanceTo(5500);assert.equal(sealed.snapshot().phase,'sealed');assert.equal(sealed.snapshot().heldActors[0].contact,true);assert.equal(sealed.snapshot().doorProgress,0);
+}
+console.log('Both peripheral approaches breach only at crossing; closed doors reject after full emergence.');
