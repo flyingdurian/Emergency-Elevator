@@ -17,7 +17,7 @@ import {frontFraming,unframePoint} from './front-framing.mjs';
 export function exteriorFrame(s,reg,shaftImageHeight){
  const [x,y,w,h]=reg.aperture,scale=h/2.23;
  const p=Math.max(0,Math.min(1,s.doorProgress)),[lw,rw]=reg.doorWidths;
- const resolve=f=>selectHall(reg,f.hallId,f.floor??s.floor,s.extendedWorld);
+ const resolve=f=>f.entrance?.asset&&Object.values(reg.exterior.halls).includes(f.entrance.asset)?f.entrance.asset:selectHall(reg,f.hallId,f.floor??s.floor,s.extendedWorld);
  const portals=(s.travel?s.travel.portals:[{...s.exterior,offsetY:0,sighting:null}]).map(f=>{
   const dy=(f.offsetY??0)*scale,kind=f.sighting?.kind;
   // Static sprite for all current sighting types. Placement favors a clear window, not the central seam.

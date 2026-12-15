@@ -106,3 +106,6 @@ assert.equal(ledger.inspect().length,2);assert.equal(ledger.inspect()[0].kind,'f
 ledger.update('1',600,[],proj);assert.equal(ledger.inspect().length,2);
 ledger.update('2',700,[],proj);assert.equal(ledger.inspect().length,0);assert(!bloodEligible({appearance:'schoolgirl'}));
 console.log('Articulated hand endpoints, head-led strike, fixed feet and floor decal lifetime passed.');
+
+for(let i=0;i<8;i++){const [x,y]=handEndpoint(i);assert(x>28&&x<196&&y>100&&y<250);}
+console.log('Schoolgirl hand endpoints remain safely within registered sprite cells.');

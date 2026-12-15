@@ -6,7 +6,7 @@ const arm=[[138,120],[151,120],[158,132],[162,162],[168,195],[173,227],[174,251]
 const upper=[[138,120],[151,120],[158,132],[162,162],[168,195],[150,199],[141,177],[137,148]];
 const lower=[[149,180],[165,181],[168,195],[173,227],[174,251],[166,266],[152,260],[150,243],[149,224],[145,204]];
 // 0 neutral; 1 raises; 2 lowers; 3 ready; 4 knock; 5 recoil; 6 plea; 7 rest.
-export const GIRL_REACTION=Object.freeze([[0,0],[-.30,-.80],[-.12,-.42],[-.38,-1.63],[-.48,-1.99],[-.25,-1.34],[-.60,-2.18],[0,0]]);
+export const GIRL_REACTION=Object.freeze([[0,0],[.14,-.9],[.04,.45],[.23,-2.05],[.24,-2.75],[.25,-1.7],[.34,2.15],[0,0]]);
 // Head-led wind-up, neck displacement and recoil, not a whole-body squash.
 export const WALKER_REACTION=Object.freeze([[0,0,1],[-5,-7,.98],[-11,-13,.96],[9,1,1.03],[15,12,1.09],[7,5,1.04],[-5,-3,1.01],[19,19,1.13]]);
 function poly(g,points){g.beginPath();g.moveTo(...points[0]);for(const p of points.slice(1))g.lineTo(...p);g.closePath();}

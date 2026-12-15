@@ -24,7 +24,8 @@ async function initialize(){
  const extendedMode=castMode==='supernatural';
  const startFloorParam=Number(new URLSearchParams(location.search).get('startFloor'));
  const hasSchoolgirl=compositor.inspect().roles.includes('schoolgirl');
- const extendedOptions=seed=>({...supernaturalOptions(seed,{schoolgirl:hasSchoolgirl}),...(Number.isInteger(startFloorParam)&&startFloorParam>=10&&startFloorParam<=100?{startFloor:startFloorParam}:{}),...(new URLSearchParams(location.search).get('scenario')==='controls-review'?{encounterFactory:()=>({runners:[],lighting:'steady'})}:{})});
+ const physicalScenario=new URLSearchParams(location.search).get('scenario')?.match(/^entrance-(side|hatch|grate)(-human)?$/);
+ const extendedOptions=seed=>({...supernaturalOptions(seed,{schoolgirl:hasSchoolgirl}),...(Number.isInteger(startFloorParam)&&startFloorParam>=10&&startFloorParam<=100?{startFloor:startFloorParam}:{}),...(new URLSearchParams(location.search).get('scenario')==='controls-review'?{encounterFactory:()=>({runners:[],lighting:'steady'})}:{}),...(physicalScenario&&compositor.registration.exterior.halls[ENVIRONMENT_ENTRANCES[physicalScenario[1]].hallId]&&(!physicalScenario[2]||physicalScenario[1]==='side')?{stages:1,startFloor:1,encounterFactory:()=>entranceTrial(physicalScenario[1],{human:!!physicalScenario[2]})}:{})});
  const entityPreview=castMode==='entity-preview';
  const behaviorPreview=castMode==='behavior-preview';
  const mirrorPreview=castMode==='mirror-preview';
