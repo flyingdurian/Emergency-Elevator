@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {mkdir,writeFile} from 'node:fs/promises';
+import {mkdir,writeFile,readFile} from 'node:fs/promises';
 
 async function captureWhen(page,predicate,name){
  const shot=await page.evaluate(({predicate})=>new Promise((resolve,reject)=>{
@@ -19,7 +19,7 @@ async function captureWhen(page,predicate,name){
 // Run the latest visual checkpoint first: its evidence survives even when a
 // lengthy legacy regression reaches the CI job time limit.
 test('part two review: real ingress, contact, mannequin pauses and corrected mirror',async({page})=>{
- test.setTimeout(300000);
+ test.setTimeout(420000);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(r.url());});
  await mkdir('review-captures',{recursive:true});
  const samples=[
@@ -103,6 +103,23 @@ test('part two review: real ingress, contact, mannequin pauses and corrected mir
   await page.goto('http://127.0.0.1:4173/?cast=fixture-preview&hall=school&style='+style+'&time='+time,{waitUntil:'networkidle'});await expect(page.locator('#status')).toHaveText('FIXTURE REVIEW · '+style+' · '+time);
   const q=await page.evaluate(()=>window.__eeReview());expect(q.art.fixture.asset).toBe('school.webp');if(style==='burnout')expect(q.art.fixture.sparkCount).toBeGreaterThan(100);
   const data=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-'+name+'.jpg',Buffer.from(data.split(',')[1],'base64'));
+ }
+ // Same actor, camera and location; sample luminance rather than only checking
+ // that an animation parameter changed. Keep normal recognition in lit frames.
+ const exposure={};
+ for(const [name,style,time] of [['swing-on','swinging-light',100],['swing-off','swinging-light',1950],['flicker-on','flicker',100],['flicker-off','flicker',1780],['burnout-dark','burnout',1950],['burnout-sparks','burnout',2500]]){
+  await page.goto('http://127.0.0.1:4173/?cast=fixture-preview&style='+style+'&time='+time,{waitUntil:'networkidle'});await expect(page.locator('#status')).toHaveText('FIXTURE REVIEW · '+style+' · '+time);
+  exposure[name]=await page.locator('#view').evaluate(c=>{const g=c.getContext('2d'),p=g.getImageData(855,415,55,85).data;let sum=0;for(let i=0;i<p.length;i+=4)sum+=.2126*p[i]+.7152*p[i+1]+.0722*p[i+2];return sum/(p.length/4);});
+  const data=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-'+name+'.jpg',Buffer.from(data.split(',')[1],'base64'));
+ }
+ expect(exposure['swing-on']).toBeGreaterThan(exposure['swing-off']*3);
+ expect(exposure['flicker-on']).toBeGreaterThan(exposure['flicker-off']*3);
+ expect(exposure['burnout-dark']).toBeLessThan(exposure['flicker-on']*.35);
+ expect(exposure['burnout-sparks']).toBeGreaterThan(exposure['burnout-dark']+2);
+ const extension=JSON.parse(await readFile('public/art/hall-expansion.json','utf8'));
+ if(extension.enabled)for(const hall of Object.keys(extension.halls)){
+  await page.goto('http://127.0.0.1:4173/?cast=hall-preview&hall='+hall,{waitUntil:'networkidle'});await expect(page.locator('#status')).toHaveText('HALL REVIEW · '+hall);
+  const data=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-hall-'+hall+'.jpg',Buffer.from(data.split(',')[1],'base64'));
  }
  for(const [name,time] of [['floor-50',0],['floor-roll',2170],['floor-46',3500],['floor-42',7000]]){
   await page.goto('http://127.0.0.1:4173/?cast=floor-preview&time='+time,{waitUntil:'networkidle'});await expect(page.locator('#status')).toContainText('FLOOR TICK REVIEW');const shot=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-'+name+'.jpg',Buffer.from(shot.split(',')[1],'base64'));
