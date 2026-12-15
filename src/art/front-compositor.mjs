@@ -58,19 +58,21 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
      haze.draw(ctx,reg.aperture,p.y,hazeIndex++,s.now,s.exterior.encounterLighting);hazePlanes++;
     }
    }
-   if(!s.travel&&['encounter','closing'].includes(s.phase)){
-    for(const r of [...s.runners].sort((a,b)=>b.distance-a.distance)){
+   if(!s.travel&&['encounter','closing','sealed','reopening'].includes(s.phase)){
+    for(const r of [...s.runners,...(s.heldActors??[])].sort((a,b)=>b.distance-a.distance)){
      hazeBefore(r.distance);
      const mask=modular?(r.motion?.mutationMask??0):0;
-     const atlas=mask?atlases[r.appearance]:r.silhouette==='distorted'?atlases[r.appearance+'-hostile']:atlases[r.appearance];
+     const contact=r.contact&&!r.retreating&&s.doorThreat?.id===r.id?s.doorThreat:null;
+     const atlas=contact&&atlases[r.appearance+'-impact']?atlases[r.appearance+'-impact']:mask?atlases[r.appearance]:r.silhouette==='distorted'?atlases[r.appearance+'-hostile']:atlases[r.appearance];
      // Distorted poses require identity-matched art; do not pass a normal atlas off as a finished threat.
      if(atlas&&(playable||r.id.startsWith('cast-'))){
       const visibility=depthVisibility(r.distance,s.exterior.encounterLighting,r.motion?.remainingMs,atmosphere);
       const projection=runnerProjection(r,reg.aperture,p.y);
       if(atmosphere)haze.wake(ctx,projection,r.distance,visibility,s.now,r.id,false);
-      let modules=[];const frame=drawRunner(ctx,atlas,r,reg.aperture,p.y,s.now,{parts,mask,onModules:v=>{modules=v;},dim:p.lighting==='dim'||s.exterior.encounterLighting!=='steady',lighting:s.exterior.encounterLighting,enhanced:atmosphere});
+      const actor=r.retreating?{...r,motion:{...r.motion,remainingMs:Infinity}}:contact&&atlas.role.endsWith('-impact')?{...r,impactPose:contact.pose}:r;
+      let modules=[];const frame=drawRunner(ctx,atlas,actor,reg.aperture,p.y,s.now,{parts,mask:atlas.role.endsWith('-impact')?0:mask,onModules:v=>{modules=v;},dim:p.lighting==='dim'||s.exterior.encounterLighting!=='steady',lighting:s.exterior.encounterLighting,enhanced:atmosphere});
       if(atmosphere)haze.wake(ctx,projection,r.distance,visibility,s.now,r.id,true);
-      drawn.push({id:r.id,role:r.appearance,atlas:atlas.role,frame,mask,visibility,modules});}
+      drawn.push({id:r.id,role:r.appearance,atlas:atlas.role,frame,mask,visibility,modules,waiting:!!r.waiting,contact:!!contact,retreating:!!r.retreating});}
     }
    }
    if(s.travel&&p.floor===s.travel.fromFloor){

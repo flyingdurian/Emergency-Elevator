@@ -256,3 +256,34 @@ test('undead modules: actual neck replacement and sunken-face overlays on origin
  await expect(page.locator('#rescue-result')).toContainText('2/2 delivered',{timeout:12000});
  expect(errors).toEqual([]);
 });
+
+test('stationary rejection route: hostile-first, simultaneous arrivals, retreat, reopening and extraction',async({page})=>{
+ test.setTimeout(100000);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(r.url());});
+ await page.goto('http://127.0.0.1:4173/?cast=hold&scenario=review&seed=1',{waitUntil:'networkidle'});
+ await page.getByRole('button',{name:'Start / enable sound'}).click();
+ const poll=(fn,timeout=14000)=>expect.poll(()=>page.evaluate(fn),{timeout,intervals:[50]});
+ for(let stage=1;stage<=3;stage++){
+  await expect(page.locator('#status')).toHaveText('ENCOUNTER · B0'+(12-stage*3),{timeout:12000});
+  await poll(()=>window.__eeReview().state.runners.some(r=>r.motion.mutationMask&&r.motion.remainingMs<1800)).toBe(true);
+  await page.keyboard.press('e');
+  await expect(page.locator('#status')).toHaveText('SEALED · B0'+(12-stage*3));
+  await poll(()=>window.__eeReview().state.heldActors.some(r=>r.contact)).toBe(true);
+  if(stage===1){
+   await poll(()=>window.__eeReview().sound.counts['impact-punch']??0).toBeGreaterThan(0);
+   await page.locator('#view').screenshot({path:'review-captures/hold-contact.png'});
+  }
+  await poll(()=>{const s=window.__eeReview().state;return s.heldActors.some(r=>r.waiting)&&!s.heldActors.some(r=>r.contact);}).toBe(true);
+  expect(await page.evaluate(()=>window.__eeReview().state.stats.abandoned)).toBe(0);
+  if(stage===1)await page.locator('#view').screenshot({path:'review-captures/hold-waiting.png'});
+  await page.getByRole('button',{name:'Reopen doors / R'}).click();
+  await poll(()=>window.__eeReview().state.cabin.length).toBe(stage);
+  if(stage===2)await poll(()=>window.__eeReview().state.runners.some(r=>r.motion.mutationMask>0)).toBe(true);
+  await page.keyboard.press('e');
+  await expect(page.locator('#status')).toHaveText('SEALED · B0'+(12-stage*3));
+  await page.getByRole('button',{name:'Depart floor / D'}).click();
+ }
+ await expect(page.locator('#rescue-result')).toContainText('3/3 delivered',{timeout:12000});
+ await expect(page.locator('#rescue-result')).toContainText('3/3 stars');
+ expect(errors).toEqual([]);
+});
