@@ -66,8 +66,8 @@ for(const [kind,e] of Object.entries(ENVIRONMENT_ENTRANCES)){
  const base={cx:340,feet:610,body:300},a=[0,0,678,665],p=environmentProjection(r.motion,base,{x:0,w:678,h:665,portalY:0});
  assert(Number.isFinite(p.cx)&&Number.isFinite(p.feet)&&Number.isFinite(p.body));assert(environmentClip(r.motion,a,0));
  g.advanceTo(3200);assert.equal(environmentClip(g.snapshot().runners[0].motion,a,0),null);
- g.input({type:'close'},4700);g.advanceTo(5500);assert.equal(g.snapshot().phase,'sealed');assert.equal(g.snapshot().heldActors.filter(x=>x.contact).length,1);
- const missed=trial();missed.advanceTo(5300);assert.equal(missed.snapshot().reason,'hostile-breach');
+ const deadline=500+entranceTrial(kind).runners[0].crossingMs;g.input({type:'close'},deadline-600);g.advanceTo(deadline+200);assert.equal(g.snapshot().phase,'sealed');assert.equal(g.snapshot().heldActors.filter(x=>x.contact).length,1);
+ const missed=trial();missed.advanceTo(deadline);assert.equal(missed.snapshot().reason,'hostile-breach');
 }
 console.log('Three photographic entrance registrations, reveal clips, timing and unchanged sealed-door defense passed.');
 
@@ -93,3 +93,6 @@ for(const entry of ['environment-hatch','environment-grate']){
  assert(sample(3500).feet>sample(1600).feet);assert(sample(3500).body>sample(1600).body);assert(sample(3500).feet<665);
 }
 console.log('Hatch landing and grate exit remain grounded and grow toward threshold.');
+
+for(const kind of ['hatch','grate']){const r=entranceTrial(kind).runners[0];assert.equal(r.crossingMs-r.visibleFromMs,2500);assert.equal(r.profile.pace,'ground-charge');}
+assert.equal(entranceTrial('side').runners[0].crossingMs-1000,3800);

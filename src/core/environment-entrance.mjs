@@ -31,14 +31,14 @@ export function environmentProjection(motion,base,{x,w,h,portalY,heightScale=1})
   return {...base,body:h*mix(.54,.80,approach)*heightScale,cx:mix(ox,nearLane,lateral),feet:mix(oy,portalY+h*.94,approach),phase:age<850?'environment-side':'ground'};
  }
  if(motion.entry==='environment-hatch'){
-  const drop=ease((age-230)/1050),duration=Math.max(1500,age+(motion.remainingMs??3800)),advance=ease((age-1280)/Math.max(1,duration-1280));
-  const body=h*mix(.48,.80,advance)*heightScale,ground=portalY+h*mix(.74,.94,advance),recover=age>=1280&&age<1580?Math.sin(Math.PI*(age-1280)/300)**2*.09:0;
-  return {...base,body:body*(1-recover),cx:mix(ox,x+w*.65,t),feet:mix(oy,ground,drop),rotation:Math.PI*(1-drop),phase:age<1280?'environment-hatch':'ground'};
+  const drop=ease((age-150)/750),duration=Math.max(1500,age+(motion.remainingMs??2500)),advance=clamp((age-900)/Math.max(1,duration-900))**.85;
+  const body=h*mix(.48,.80,advance)*heightScale,ground=portalY+h*mix(.74,.94,advance),recover=age>=900&&age<1120?Math.sin(Math.PI*(age-900)/220)**2*.09:0;
+  return {...base,body:body*(1-recover),cx:mix(ox,x+w*.65,t),feet:mix(oy,ground,drop),rotation:Math.PI*(1-drop),phase:age<900?'environment-hatch':'ground'};
  }
- const duration=Math.max(1500,age+(motion.remainingMs??3800)),advance=ease((age-1200)/Math.max(1,duration-1200)),body=h*mix(.66,.80,advance)*heightScale,rise=ease(age/1050),feet=oy+body*(1-rise);
+ const duration=Math.max(1500,age+(motion.remainingMs??3800)),advance=clamp((age-850)/Math.max(1,duration-850))**.85,body=h*mix(.66,.80,advance)*heightScale,rise=ease(age/800),feet=oy+body*(1-rise);
  // Emerge within the opening first. Once above the lip, move only forward
  // from the actual grate's floor position, never back to the vanishing point.
- return {...base,body,cx:mix(ox,x+w*.65,advance),feet:feet+(portalY+h*.94-oy)*advance,phase:age<1200?'environment-grate':'ground'};
+ return {...base,body,cx:mix(ox,x+w*.65,advance),feet:feet+(portalY+h*.94-oy)*advance,phase:age<850?'environment-grate':'ground'};
 }
 // Actor appears only within the physical opening initially, then emerges into
 // the corridor. The grate and hatch clip the below/above-floor portion.
