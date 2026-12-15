@@ -47,3 +47,19 @@ for(let y=3;y<10;y++)for(let x=5;x<=7;x++)gap.set([22,170,24,255],(y*13+x)*4);
 clearKeyPockets(gap,13,13);assert.equal(gap[(6*13+6)*4+3],0);assert.equal(gap[(6*13+4)*4+3],255);
 reconstructContour(gap,13,13);assert.equal(gap[(6*13+6)*4+3],0);assert(gap[(6*13+4)*4+3]<255);assert.equal(gap[(6*13+2)*4+3],255);
 console.log('Enclosed key pockets, rounded inner/outer coverage and untouched solid interior checked.');
+
+import {mergeCharacterExpansion} from '../src/art/character-expansion.mjs';
+const native=JSON.parse(readFileSync(new URL('../public/art/characters/character-expansion.json',import.meta.url)));
+const full=mergeCharacterExpansion(m,native);
+if(native.enabled){
+ for(const role of ['entity-backturned','schoolgirl']){
+  const a=full.atlases[role],b=readFileSync(new URL('../public/art/characters/'+a.file,import.meta.url));
+  assert.equal(b.length,a.bytes);assert.equal(createHash('sha256').update(b).digest('hex'),a.sha256);
+ }
+}else assert.equal(full,m);
+assert.throws(()=>mergeCharacterExpansion(m,{version:1,enabled:true,atlases:{}}),/Invalid character expansion/);
+const fringe=new Uint8ClampedArray(15*15*4);
+for(let y=1;y<14;y++)for(let x=1;x<14;x++)fringe.set([50,x<5?74:60,51,255],(y*15+x)*4);
+polishSpriteEdge(fringe,15,15,false);
+assert.equal(fringe[(7*15+3)*4+1],51);assert.equal(fringe[(7*15+7)*4+1],60);
+console.log('Native-alpha expansion integrity, opt-in fallback and extended fringe removal passed.');

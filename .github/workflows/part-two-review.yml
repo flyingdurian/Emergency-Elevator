@@ -72,7 +72,7 @@ jobs:
             test -s "$RUNNER_TEMP/part2/part2-$f.jpg"
             cp "$RUNNER_TEMP/part2/part2-$f.jpg" "$dest/"
           done
-          for f in "$RUNNER_TEMP/part2"/part2-hall-*.jpg; do
+          for f in "$RUNNER_TEMP/part2"/part2-hall-*.jpg "$RUNNER_TEMP/part2"/part2-native-*.jpg; do
             if [ -f "$f" ]; then cp "$f" "$dest/"; fi
           done
           printf '# Part 2 actual browser review\n\nSource commit: %s\nWorkflow run: %s\n\nCaptured by the real game compositor. Visual sign-off pending.\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" > "$dest/README.md"

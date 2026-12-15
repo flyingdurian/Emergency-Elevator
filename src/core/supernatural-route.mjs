@@ -34,12 +34,12 @@ export const ENTITY_ROUTES=Object.freeze([
  {1:'entity-red-knife',4:'entity-dragger',6:'entity-crawler',8:'entity-chorus'},
  {1:'entity-backturned',4:'entity-painted-doll',6:'entity-shadow',8:'entity-nurse'}
 ]);
-export function supernaturalEncounter(seed,stage){
+export function supernaturalEncounter(seed,stage,{schoolgirl=false}={}){
  const e=crowdEncounter(seed,stage),special=ENTITY_ROUTES[((seed-1)%ENTITY_ROUTES.length+ENTITY_ROUTES.length)%ENTITY_ROUTES.length][stage];
  const shift=Math.floor(floorSeed(seed,stage,0x45af)*4);
  const runners=e.runners.map((source,i)=>{
   const r={...source,lane:APPROACH_LANES[(i+shift)%4]};
-  if(r.nature==='human'){const appearance=CROWD_ROLES[(CROWD_ROLES.indexOf(r.appearance)+5)%CROWD_ROLES.length];return {...r,appearance,benign:stage===2&&i===0?'blood-stain':r.benign,profile:{...r.profile,appearance}};}
+  if(r.nature==='human'){const appearance=schoolgirl&&stage===5&&i===0?'schoolgirl':CROWD_ROLES[(CROWD_ROLES.indexOf(r.appearance)+5)%CROWD_ROLES.length];return {...r,appearance,benign:stage===2&&i===0?'blood-stain':r.benign,profile:{...r.profile,appearance}};}
   if(r.nature==='mimic')return {...r,profile:{...r.profile,mutationMask:stage===3?1024:2048|128}};
   if(special){
    const a=ENTITIES[special],late=['ceiling','side-right','side-left'].includes(a.entry);
@@ -62,7 +62,7 @@ export function supernaturalEncounter(seed,stage){
  if(stage===1&&route===5){const r=runners.find(a=>a.appearance==='entity-red-knife');r.crossingMs=2400;r.visibleFromMs=0;r.speed=2.4;r.profile={...r.profile,speed:2.4,cadence:3.2,tellLeadMs:2400,pace:'ground-charge'};runners.sort((a,b)=>a.crossingMs-b.crossingMs);}
  return {...e,runners};
 }
-export function supernaturalOptions(seed=1){return {...crowdOptions(seed),extendedWorld:true,encounterFactory:supernaturalEncounter};}
+export function supernaturalOptions(seed=1,options={}){return {...crowdOptions(seed),extendedWorld:true,encounterFactory:(s,stage)=>supernaturalEncounter(s,stage,options)};}
 export function entityReview(seed,index){
  const role=Object.keys(ENTITIES)[index-1],a=ENTITIES[role];
  return {id:'entity-review-'+index,appearance:role,nature:'hostile',variant:0,lane:0,speed:a.speed,crossingMs:8500,visibleFromMs:0,entry:'corridor',profile:{...characterProfile(seed,1,index,'hostile'),appearance:role,speed:a.speed,morph:a.morph,cadence:a.cadence,alreadyHostile:true,tellLeadMs:3400,mutationMask:0}};

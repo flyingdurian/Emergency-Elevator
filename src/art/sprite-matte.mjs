@@ -47,13 +47,13 @@ export function repairSpriteMatte(data,w,h,{solid=true}={}){
    if(interior)data[i+3]=255;
   }
  }
- return reconstructContour(polishSpriteEdge(data,w,h,false),w,h,{solid});
+ return polishSpriteEdge(reconstructContour(polishSpriteEdge(data,w,h,false),w,h,{solid}),w,h,false);
 }
-// Two-pixel boundary distance, including actual holes. No global blur or tint.
+// Boundary distance including actual holes. Stronger spill can extend four pixels inward.
 export function polishSpriteEdge(data,w,h,solid=true){
  const src=new Uint8ClampedArray(data),n=w*h,band=new Uint8Array(n);
  for(let p=0;p<n;p++)if(src[p*4+3]<24)band[p]=1;
- for(let pass=2;pass<=3;pass++){
+ for(let pass=2;pass<=5;pass++){
   for(let p=0;p<n;p++){
    if(band[p])continue;const x=p%w,y=Math.floor(p/w);
    if((x>0&&band[p-1]===pass-1)||(x<w-1&&band[p+1]===pass-1)||(y>0&&band[p-w]===pass-1)||(y<h-1&&band[p+w]===pass-1))band[p]=pass;
@@ -62,7 +62,7 @@ export function polishSpriteEdge(data,w,h,solid=true){
  for(let p=0;p<n;p++){
   const i=p*4,a=src[i+3],b=band[p];if(!a||!b)continue;
   const x=p%w,y=Math.floor(p/w);
-  const g=excess(src,i);if(g>0)data[i+1]=Math.round(src[i+1]-g*(b===1||b===2?1:.85));
+  const g=excess(src,i);if(g>0&&(b<=3||g>16))data[i+1]=Math.max(src[i],src[i+2]);
   // Subpixel coverage: gently attenuate exposed pixels, never fill cutouts.
   if(solid&&(b===1||b===2)){
    let sum=0,weight=0;

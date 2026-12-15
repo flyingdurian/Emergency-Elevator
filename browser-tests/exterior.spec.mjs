@@ -58,7 +58,7 @@ test('part two review: real ingress, contact, mannequin pauses and corrected mir
   if(name.endsWith('threshold'))expect(actor.motion.remainingMs).toBe(50);
   expect(actor.appearance).toBe(role);expect(q.art.drawn.some(a=>a.atlas===role)).toBe(true);
   if(role==='entity-chorus'&&!name.endsWith('silhouette'))expect(q.art.drawn.find(a=>a.atlas===role).modules).toContain('chorus-center-expression');
-  if(role==='entity-backturned')expect(q.art.drawn.find(a=>a.atlas===role).modules).toContain('back-head');
+  if(role==='entity-backturned'){const modules=q.art.drawn.find(a=>a.atlas===role).modules;if(q.art.roles.includes('schoolgirl'))expect(modules).not.toContain('back-head');else expect(modules).toContain('back-head');}
   if(contact){expect(q.state.phase).toBe('sealed');expect(q.state.doorProgress).toBe(0);
    expect(q.state.doorThreat.id).toBe(actor.id);
    if(name.endsWith('strike'))expect(q.state.doorThreat.motion.strike).toBe(1);
@@ -116,6 +116,13 @@ test('part two review: real ingress, contact, mannequin pauses and corrected mir
  expect(exposure['flicker-on']).toBeGreaterThan(exposure['flicker-off']*3);
  expect(exposure['burnout-dark']).toBeLessThan(exposure['flicker-on']*.35);
  expect(exposure['burnout-sparks']).toBeGreaterThan(exposure['burnout-dark']+2);
+ const characterExtension=JSON.parse(await readFile('public/art/characters/character-expansion.json','utf8'));
+ if(characterExtension.enabled)for(const [name,boarded] of [['native-schoolgirl-approach',false],['native-schoolgirl-boarded',true]]){
+  await page.goto('http://127.0.0.1:4173/?cast=survivor-preview&boarded='+(boarded?1:0),{waitUntil:'networkidle'});await expect(page.locator('#status')).toContainText('SURVIVOR REVIEW');
+  const q=await page.evaluate(()=>window.__eeReview());expect(q.art.roles).toContain('schoolgirl');
+  if(boarded){expect(q.state.cabin.some(a=>a.appearance==='schoolgirl')).toBe(true);expect(q.art.mirror.count).toBe(1);}else expect(q.art.drawn.some(a=>a.atlas==='schoolgirl')).toBe(true);
+  const data=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-'+name+'.jpg',Buffer.from(data.split(',')[1],'base64'));
+ }
  const extension=JSON.parse(await readFile('public/art/hall-expansion.json','utf8'));
  if(extension.enabled)for(const hall of Object.keys(extension.halls)){
   await page.goto('http://127.0.0.1:4173/?cast=hall-preview&hall='+hall,{waitUntil:'networkidle'});await expect(page.locator('#status')).toHaveText('HALL REVIEW · '+hall);

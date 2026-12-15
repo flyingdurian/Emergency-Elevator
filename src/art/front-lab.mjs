@@ -21,7 +21,8 @@ async function initialize(){
  const castMode=new URLSearchParams(location.search).get('cast');
  const extendedMode=castMode==='supernatural';
  const startFloorParam=Number(new URLSearchParams(location.search).get('startFloor'));
- const extendedOptions=seed=>({...supernaturalOptions(seed),...(Number.isInteger(startFloorParam)&&startFloorParam>=10&&startFloorParam<=100?{startFloor:startFloorParam}:{}),...(new URLSearchParams(location.search).get('scenario')==='controls-review'?{encounterFactory:()=>({runners:[],lighting:'steady'})}:{})});
+ const hasSchoolgirl=compositor.inspect().roles.includes('schoolgirl');
+ const extendedOptions=seed=>({...supernaturalOptions(seed,{schoolgirl:hasSchoolgirl}),...(Number.isInteger(startFloorParam)&&startFloorParam>=10&&startFloorParam<=100?{startFloor:startFloorParam}:{}),...(new URLSearchParams(location.search).get('scenario')==='controls-review'?{encounterFactory:()=>({runners:[],lighting:'steady'})}:{})});
  const entityPreview=castMode==='entity-preview';
  const behaviorPreview=castMode==='behavior-preview';
  const mirrorPreview=castMode==='mirror-preview';
@@ -30,6 +31,7 @@ async function initialize(){
  const followerPreview=castMode==='follower-preview';
  const fixturePreview=castMode==='fixture-preview';
  const hallPreview=castMode==='hall-preview';
+ const survivorPreview=castMode==='survivor-preview';
  const crowdMode=castMode==='crowd'||extendedMode;
  const crowdPreview=castMode==='crowd-preview';
  const recipePreview=castMode==='recipe-preview'||castMode==='new-recipe-preview';
@@ -155,6 +157,14 @@ async function initialize(){
   else state=review.advanceTo(500+7000);
   compositor.render(state,{showPassengers:true,modular:true,playable:true,atmosphere:true});status.value='LANE REVIEW · '+(sealed?'SEALED':'OPEN');start.disabled=true;
  }
+ if(survivorPreview){
+  if(!hasSchoolgirl)throw Error('Install the native-alpha character expansion first');
+  const boarded=new URLSearchParams(location.search).get('boarded')==='1';
+  const encounter=supernaturalEncounter(6,5,{schoolgirl:true});
+  const review=createSession({seed:6,stages:1,startFloor:10,holdMode:true,extendedWorld:true,encounterFactory:()=>encounter});
+  state=review.advanceTo(boarded?8300:6800);
+  compositor.render(state,{showPassengers:true,modular:true,playable:true,atmosphere:true});status.value='SURVIVOR REVIEW · '+(boarded?'BOARDED':'APPROACH');start.disabled=true;
+ }
  if(entityPreview){
   const n=Math.max(1,Math.min(Object.keys(ENTITIES).length,Number(new URLSearchParams(location.search).get('n'))||1)),r=entityReview(1,n);
   state={...state,extendedWorld:true,phase:'encounter',doorProgress:1,runners:[{id:r.id,appearance:r.appearance,lane:0,distance:.55,silhouette:'distorted',motion:{mutationMask:0,cueProgress:1,frame:3,remainingMs:900}}]};
@@ -189,7 +199,7 @@ async function initialize(){
   compositor.render(state,{modular:true,playable:true,atmosphere:true});status.value='HOSTILE RECIPE REVIEW · '+n;start.disabled=true;
  }
  // Internal inspection only: allows browser smoke tests to inspect event delivery without modifying simulation.
- if(!crowdPreview&&!recipePreview&&!facePreview&&!entityPreview&&!mirrorPreview&&!behaviorPreview&&!lanePreview&&!floorPreview&&!followerPreview&&!fixturePreview&&!hallPreview)start.disabled=false;
+ if(!crowdPreview&&!recipePreview&&!facePreview&&!entityPreview&&!mirrorPreview&&!behaviorPreview&&!lanePreview&&!floorPreview&&!followerPreview&&!fixturePreview&&!hallPreview&&!survivorPreview)start.disabled=false;
  globalThis.__eeReview=()=>({state, sound:sound.inspect(),art:compositor.inspect()});
  window.addEventListener('pagehide',()=>{running=false;cancelAnimationFrame(raf);sound.dispose();wheel.dispose();},{once:true});
 }

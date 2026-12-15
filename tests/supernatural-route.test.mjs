@@ -125,3 +125,12 @@ assert.throws(()=>validateEncounter({...tight,runners:tight.runners.map(r=>r.id=
 const benign=supernaturalEncounter(5,2),safe=createSession({seed:5,stages:1,startFloor:10,holdMode:true,extendedWorld:true,encounterFactory:()=>benign});safe.advanceTo(10000);assert.equal(safe.snapshot().cabin.length,2);assert.equal(safe.snapshot().phase,'encounter');
 for(const stage of [1,6]){const e=supernaturalEncounter(5,stage),r=e.runners.find(r=>r.nature==='hostile'),s=createSession({seed:5,stages:1,startFloor:10,holdMode:true,extendedWorld:true,encounterFactory:()=>e});assert.equal(r.profile.pace,'ground-charge');const start=500+r.visibleFromMs,end=500+r.crossingMs;s.advanceTo(start);assert(s.snapshot().runners.some(a=>a.id===r.id));s.input({type:'close'},end-500);s.advanceTo(end);assert.equal(s.snapshot().phase,'sealed');}
 console.log('Tight and harmless followers, late safe recognition, impossible-window rejection and two ground charges passed.');
+
+for(let seed=1;seed<=6;seed++){
+ const e=supernaturalEncounter(seed,5,{schoolgirl:true}),r=e.runners.find(a=>a.appearance==='schoolgirl');
+ assert(r);assert.equal(r.nature,'human');assert.equal(r.profile.mutationMask,0);assert.equal(r.clue,null);
+ const g=createSession({seed,stages:1,startFloor:5,extendedWorld:true,holdMode:true,encounterFactory:()=>e});
+ g.advanceTo(8300);assert(g.snapshot().cabin.some(a=>a.appearance==='schoolgirl'));assert.equal(g.snapshot().phase,'encounter');
+ assert(!supernaturalEncounter(seed,5).runners.some(a=>a.appearance==='schoolgirl'));
+}
+console.log('Schoolgirl boards as an actual human, never a hostile or mimic in the installed trial routes.');

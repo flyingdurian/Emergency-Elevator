@@ -7,6 +7,7 @@ import {ingressPose,ingressVisibility} from './ingress-motion.mjs';
 import {entityContactPose} from '../core/entity-behavior.mjs';
 import {ageMannequin} from './mannequin-material.mjs';
 import {repairSpriteMatte} from './sprite-matte.mjs';
+import {mergeCharacterExpansion} from './character-expansion.mjs';
 // Actual anime artwork, not procedural silhouette substitutes.
 export function runnerProjection(r,aperture,portalY=aperture[1]){
  const [x,,w,h]=aperture,d=Math.max(['peek-left','peek-right'].includes(r.motion?.entry)?.18:0,r.distance);
@@ -46,20 +47,22 @@ export function solidMatteRgba(data,width,height,original=new Uint8ClampedArray(
  }
  return data;
 }
-function cleanAtlas(image,solid){
+function cleanAtlas(image,solid,nativeAlpha=false){
  const c=document.createElement('canvas');c.width=image.naturalWidth;c.height=image.naturalHeight;
  const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0);
  const rgba=ctx.getImageData(0,0,c.width,c.height);
- repairSpriteMatte(rgba.data,c.width,c.height,{solid});ctx.putImageData(rgba,0,0);return {image:c,rgba:rgba.data};
+ if(!nativeAlpha)repairSpriteMatte(rgba.data,c.width,c.height,{solid});ctx.putImageData(rgba,0,0);return {image:c,rgba:rgba.data};
 }
 export async function loadCharacterAtlases(root='/art/characters/'){
- const manifest=await fetch(root+'manifest.json').then(r=>{if(!r.ok)throw Error('Missing anime atlas manifest');return r.json();});
+ const base=await fetch(root+'manifest.json').then(r=>{if(!r.ok)throw Error('Missing anime atlas manifest');return r.json();});
+ const ext=await fetch(root+'character-expansion.json').then(r=>{if(!r.ok)throw Error('Missing character expansion manifest');return r.json();});
+ const manifest=mergeCharacterExpansion(base,ext);
  const atlases={};
  await Promise.all(Object.entries(manifest.atlases).map(async ([role,m])=>{
   const image=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('Missing anime atlas '+m.file));im.src=root+m.file;});
   if(image.naturalWidth!==m.width||image.naturalHeight!==m.height)throw Error('Anime atlas dimensions differ');
   const solid=!/^(entity-(apparition|plague|shadow|shadow-bare|tongue))$/.test(role);
-  const clean=cleanAtlas(image,solid),anchors=atlasAnchors(clean.rgba,m.width,m.height,m);
+  const clean=cleanAtlas(image,solid,m.nativeAlpha),anchors=atlasAnchors(clean.rgba,m.width,m.height,m);
   const undead=document.createElement('canvas');undead.width=m.width;undead.height=m.height;
   undead.getContext('2d').putImageData(new ImageData(undeadPixels(clean.rgba,m.width,m,anchors),m.width,m.height),0,0);
   atlases[role]={image:clean.image,undead,anchors,...m};
@@ -68,7 +71,7 @@ export async function loadCharacterAtlases(root='/art/characters/'){
   const a=atlases[role];if(role==='entity-display-doll')atlases['entity-painted-doll']={...a,role:'entity-painted-doll',image:ageMannequin(a,true)};
   atlases[role]={...a,image:ageMannequin(a,false)};
  }
- if(atlases['entity-tall'])atlases['entity-backturned']={...atlases['entity-tall'],role:'entity-backturned',intrinsicMask:16384|4};
+ if(!atlases['entity-backturned']&&atlases['entity-tall'])atlases['entity-backturned']={...atlases['entity-tall'],role:'entity-backturned',intrinsicMask:16384|4};
  return atlases;
 }
 export function drawRunner(ctx,atlas,r,aperture,portalY,now,{parts=null,mask=0,dim=false,lighting="steady",enhanced=false,onModules=null}={}){
