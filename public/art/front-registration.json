@@ -1,6 +1,6 @@
 {
-  "version": 3,
-  "status": "internal candidate; front view only; not approved or deployed",
+  "version": 4,
+  "status": "internal exterior review, not release",
   "width": 1672,
   "height": 941,
   "aperture": [
@@ -71,11 +71,42 @@
     "shaft.webp": {
       "sha256": "915c418204db658c51e40df10d8ad9b31ae85a9591a1b7aa84b5f605e692f628",
       "bytes": 47216
+    },
+    "shaft-v2.webp": {
+      "sha256": "29c015538e6ba733904906b81baeef168a2cd9552743382fe6d56241aecfee83",
+      "bytes": 229074
+    },
+    "surgical-ward.webp": {
+      "sha256": "1f937024bd064781dd6a3f5381f87ef645089cfdeebcb552f47b42322fa5aff6",
+      "bytes": 83640
+    },
+    "maintenance.webp": {
+      "sha256": "09906409a3ec9b0ba2cf46d4536ed8791875329adcc54068ee09ed03e5dcc112",
+      "bytes": 106218
+    },
+    "watcher.webp": {
+      "sha256": "bf162355401d85e79635e604040e2d483cc958f083ab169e87fb561aedfb6a85",
+      "bytes": 44286
     }
   },
   "notes": [
     "Cabin has real alpha; original numbered buttons are decorative, only Close is actionable.",
     "Door leaves and glass are separate crops from generated photographic source; large windows retain actual transparency.",
-    "Single hallway and derived provisional shaft, no rear or characters. No final art signoff."
-  ]
+    "Three distinct corridors, dedicated shaft texture and one stationary watcher; no rear, runner or cabin occupant artwork. No final art signoff."
+  ],
+  "exterior": {
+    "shaft": "shaft-v2.webp",
+    "halls": {
+      "patient-ward": "patient-ward.webp",
+      "surgical-ward": "surgical-ward.webp",
+      "maintenance": "maintenance.webp"
+    },
+    "aliases": {
+      "isolation-wing": "patient-ward",
+      "utility": "maintenance",
+      "extraction": "patient-ward"
+    },
+    "watcher": "watcher.webp",
+    "sourceNotes": "New shaft generated independently and overlap-blended; two separately generated corridor plates; one alpha-cutout stationary watcher. Aliases are explicit development reuse, not additional art."
+  }
 }

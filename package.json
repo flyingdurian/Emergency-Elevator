@@ -1,10 +1,10 @@
 {
   "name": "emergency-elevator",
-  "version": "0.0.4",
+  "version": "0.0.6",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/session.test.mjs && node tests/visual-layout.test.mjs && node tests/art-projection.test.mjs && node tests/transit.test.mjs",
+    "test": "node tests/session.test.mjs && node tests/visual-layout.test.mjs && node tests/art-projection.test.mjs && node tests/transit.test.mjs && node tests/exterior.test.mjs && node scripts/verify-front-art.mjs",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",

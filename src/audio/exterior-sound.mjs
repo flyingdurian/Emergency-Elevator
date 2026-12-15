@@ -1,0 +1,58 @@
+// Real-time original synthesis, not final recorded Foley. No automatic speech or music.
+export function createExteriorSound({volume=.48,contextFactory=()=>new (window.AudioContext||window.webkitAudioContext)()}={}){
+ let ctx,master,limiter,ambient,ambientFilter,motor,motorGain,motorFilter,room,roomGain,noise,analyser,disposed=false,previous=null,lastDrip=-Infinity,lastCreak=-Infinity;
+ const active=new Set(),counts={};let nextDrip=3.7,nextCreak=1.5;
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ const gain=v=>{const g=ctx.createGain();g.gain.value=v;return g;};
+ const filter=(type,f,q=.7)=>{const x=ctx.createBiquadFilter();x.type=type;x.frequency.value=f;x.Q.value=q;return x;};
+ const pan=v=>{const p=ctx.createStereoPanner();p.pan.value=clamp(v,-1,1);return p;};
+ function smooth(p,v,t=.15){p.cancelScheduledValues(ctx.currentTime);p.setTargetAtTime(v,ctx.currentTime,t);}
+ function cue(freqs,duration,level,position=0,delay=0,kind='metal'){
+  if(!ctx||disposed||ctx.state!=='running')return;const t=ctx.currentTime+delay,g=gain(.0001),p=pan(position),nodes=[];
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,level),t+Math.min(.018,duration*.2));g.gain.exponentialRampToValueAtTime(.0001,t+duration);g.connect(p).connect(master);g.connect(roomGain);
+  if(kind==='noise'){
+   const source=ctx.createBufferSource(),f=filter('bandpass',freqs[0],freqs[1]??1);source.buffer=noise;source.loop=true;source.connect(f).connect(g);nodes.push(source,f);source.start(t,(ctx.currentTime*0.47)%1.5);source.stop(t+duration+.015);active.add(source);source.onended=()=>{active.delete(source);nodes.forEach(n=>n.disconnect());g.disconnect();p.disconnect();};
+  }else{
+   for(let i=0;i<freqs.length;i++){const [start,end]=Array.isArray(freqs[i])?freqs[i]:[freqs[i],freqs[i]*.92];const o=ctx.createOscillator(),part=gain(1/(i+1)/freqs.length);o.type='sine';o.frequency.setValueAtTime(start,t);o.frequency.exponentialRampToValueAtTime(Math.max(12,end),t+duration);o.connect(part).connect(g);o.start(t);o.stop(t+duration+.015);nodes.push(o,part);active.add(o);o.onended=()=>{active.delete(o);o.disconnect();part.disconnect();if(i===freqs.length-1){g.disconnect();p.disconnect();}};}
+  }
+ }
+ async function unlock(){
+  if(disposed)throw Error('Audio disposed');if(!ctx){
+   ctx=contextFactory();noise=ctx.createBuffer(1,ctx.sampleRate*4,ctx.sampleRate);const d=noise.getChannelData(0);let n=1234567,b=0;for(let i=0;i<d.length;i++){n=(Math.imul(n,1664525)+1013904223)>>>0;const x=n/4294967296*2-1;b=.985*b+.015*x;d[i]=.48*x+2*b;}
+   master=gain(volume);limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-16;limiter.knee.value=10;limiter.ratio.value=12;limiter.attack.value=.004;limiter.release.value=.17;analyser=ctx.createAnalyser();analyser.fftSize=1024;master.connect(limiter).connect(analyser).connect(ctx.destination);
+   room=ctx.createConvolver();const ir=ctx.createBuffer(2,Math.round(ctx.sampleRate*.65),ctx.sampleRate);for(let c=0;c<2;c++){let z=9876+c*179;const a=ir.getChannelData(c);for(let i=0;i<a.length;i++){z=(Math.imul(z,1664525)+1013904223)>>>0;a[i]=(z/4294967296*2-1)*Math.pow(1-i/a.length,3)*.14;}}room.buffer=ir;roomGain=gain(.08);roomGain.connect(room).connect(master);
+   ambient=ctx.createBufferSource();ambient.buffer=noise;ambient.loop=true;ambientFilter=filter('lowpass',350);const ag=gain(.055);ambient.connect(ambientFilter).connect(ag).connect(master);ambient.start();
+   motor=ctx.createBufferSource();motor.buffer=noise;motor.loop=true;motor.playbackRate.value=.72;motorFilter=filter('lowpass',120);motorGain=gain(0);motor.connect(motorFilter).connect(motorGain).connect(master);motor.start();
+  }await ctx.resume();return ctx.state==='running';
+ }
+ function event(name){
+  if(!ctx||disposed||ctx.state!=='running')return;counts[name]=(counts[name]??0)+1;
+  switch(name){
+   case 'opening':cue([540,1.8],.48,.13,0,0,'noise');cue([[135,89],[281,221],[472,337]],.48,.10,.06);cue([1700,3],.10,.045,0,.37,'noise');break;
+   case 'closing':cue([390,2.1],.34,.17,0,0,'noise');cue([[112,78],[241,190],[600,335]],.34,.11,-.06);break;
+   case 'latch':cue([1400,1.8],.12,.19,0,0,'noise');cue([[72,35],[183,122],[515,279]],.25,.16);break;
+   case 'drip':cue([[1140,630],[740,320]],.12,.023,-.52);cue([[650,210]],.23,.012,-.29,.04);break;
+   case 'creak':cue([[264,170],[378,241],[628,488]],.68,.021,.47);cue([480,4],.51,.018,.33,.05,'noise');break;
+   case 'relay':cue([2200,2],.06,.045,0,0,'noise');break;
+  }
+ }
+ function update(s,events=[]){
+  if(!ctx||disposed||ctx.state!=='running')return;
+  for(const e of events){if(e.type==='phase'){if(e.phase==='opening')event('opening');else if(e.phase==='closing')event('closing');else if(e.phase==='descent')event('latch');}}
+  const travelling=s.phase==='descent',travel=s.travel,velocity=travel?Math.sin(Math.PI*travel.progress):0;
+  const near=travel?Math.max(0,...travel.portals.map(p=>1-Math.abs(p.offsetY)/1.0)):0;
+  if(previous?.phase!==s.phase||Math.abs((previous?.doorProgress??0)-s.doorProgress)>.03||travelling){
+   smooth(ambientFilter.frequency,travelling?170+near*400:230+1800*s.doorProgress,.12);
+   smooth(motorGain.gain,travelling?.11+.16*velocity:0,.20);
+   smooth(motorFilter.frequency,travelling?75+80*velocity:75,.22);
+   smooth(motor.playbackRate,travelling?.58+.21*velocity:.58,.25);
+  }
+  const t=ctx.currentTime;if(t-lastDrip>nextDrip){lastDrip=t;nextDrip=4.3+2*Math.sin(t*.37)**2;event('drip');}
+  if(travelling&&t-lastCreak>nextCreak){lastCreak=t;nextCreak=1.9+1.6*Math.sin(t*.81)**2;event('creak');}
+  previous={phase:s.phase,doorProgress:s.doorProgress};
+ }
+ function setVolume(v){volume=clamp(Number(v)||0,0,1);if(ctx&&!disposed)smooth(master.gain,volume,.08);}
+ function inspect(){if(!analyser)return {state:'locked',counts:{...counts},peak:0};const samples=new Float32Array(analyser.fftSize);analyser.getFloatTimeDomainData(samples);return {state:ctx.state,counts:{...counts},peak:Math.max(...samples.map(Math.abs))};}
+ async function dispose(){disposed=true;if(!ctx)return;for(const o of active)try{o.stop();}catch{}await ctx.close();}
+ return {unlock,update,event,setVolume,inspect,dispose};
+}

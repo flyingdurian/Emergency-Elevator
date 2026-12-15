@@ -1,26 +1,45 @@
-// All visible environment art is photographic. Coordinates are registration/clipping only.
+// Visible scenery is registered photographic imagery; no drawn environment or character substitutes.
+export function exteriorFrame(s,reg,shaftImageHeight){
+ const [x,y,w,h]=reg.aperture,scale=h/2.23;
+ const p=Math.max(0,Math.min(1,s.doorProgress)),[lw,rw]=reg.doorWidths;
+ const resolve=id=>reg.exterior.halls[id]??reg.exterior.halls[reg.exterior.aliases[id]]??reg.exterior.halls['patient-ward'];
+ const portals=(s.travel?s.travel.portals:[{...s.exterior,offsetY:0,sighting:null}]).map(f=>{
+  const dy=(f.offsetY??0)*scale,kind=f.sighting?.kind;
+  // Static sprite for all current sighting types. Placement favors a clear window, not the central seam.
+  const side=(f.sighting?.lane??0)<0?-1:1,near=kind==='near-glass',sh=h*(near?.73:.47),sw=sh*220/700;
+  const center=x+w*(side<0?.25:.75)+(f.sighting?.lane??0)*w*.09;
+  return {...f,asset:resolve(f.hallId),y:y+dy,watcher:f.sighting?{x:center-sw/2,y:y+dy+h*.91-sh,w:sw,h:sh,opacity:f.lighting==='dim'?.72:.92}:null};
+ });
+ const repeat=shaftImageHeight*w/678,shaftOffset=s.travel?((s.travel.position*3.6*scale)%repeat+repeat)%repeat:0;
+ return {portals,repeat,shaftOffset,left:x-lw*p,right:x+lw+rw*p};
+}
 const loadImage=src=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('Missing photographic asset: '+src));im.src=src;});
-export async function createFrontCompositor(canvas,root='/art/'){
- const reg=await fetch(root+'front-registration.json').then(r=>{if(!r.ok)throw Error('Missing registration');return r.json();});
- const names=['front-cabin.png','door-left.png','door-right.png','glass-left.png','glass-right.png','patient-ward.webp','shaft.webp','close-pressed.png'];
- const images=Object.fromEntries(await Promise.all(names.map(async n=>[n,await loadImage(root+n)])));
+export async function createFrontCompositor(canvas,root='/art/',provided=null){
+ const reg=provided?.registration??await fetch(root+'front-registration.json').then(r=>{if(!r.ok)throw Error('Missing registration');return r.json();});
+ const names=['front-cabin.png','door-left.png','door-right.png','glass-left.png','glass-right.png','close-pressed.png',reg.exterior.shaft,reg.exterior.watcher,...Object.values(reg.exterior.halls)];
+ const images=Object.fromEntries(await Promise.all(names.map(async n=>[n,await loadImage(provided?.assets[n]??root+n)])));
  const {width:W,height:H,aperture:[x,y,w,h],doorWidths:[lw,rw],display:[dx,dy,dw,dh],closeButton:[bx,by,bw,bh]}=reg;
  canvas.width=W;canvas.height=H;const ctx=canvas.getContext('2d',{alpha:false});
  const draw=(n,...a)=>ctx.drawImage(images[n],...a);
- const hall=(offset=0,dim=false)=>{ctx.save();ctx.filter=dim?'brightness(.65)':'none';draw('patient-ward.webp',x,y+offset,w,h);ctx.restore();};
  function render(s,{reducedFlash=true}={}){
   if(s.cameraAngle>1)throw Error('Rear plate not installed; front compositor cannot render rotation');
+  const f=exteriorFrame(s,reg,images[reg.exterior.shaft].naturalHeight);
   ctx.fillStyle='#101311';ctx.fillRect(0,0,W,H);
   ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
   if(s.travel){
-   const metresToPx=h/2.23,repeat=2*h,offset=((s.travel.position*3.6*metresToPx)%repeat+repeat)%repeat;
-   draw('shaft.webp',x,y+offset-repeat,w,repeat);draw('shaft.webp',x,y+offset,w,repeat);
-   for(const p of s.travel.portals)hall(p.offsetY*metresToPx,p.lighting==='dim');
-  }else hall(0,s.exterior?.lighting==='dim');
-  // No characters or sighting sprites are installed yet. Never present this lab as a rescue game.
-  const p=Math.max(0,Math.min(1,s.doorProgress)),lx=x-lw*p,rx=x+lw+rw*p;
-  draw('door-left.png',lx,y,lw,h);draw('glass-left.png',lx,y,lw,h);
-  draw('door-right.png',rx,y,rw,h);draw('glass-right.png',rx,y,rw,h);ctx.restore();
+   const start=y+f.shaftOffset-f.repeat;
+   for(let sy=start;sy<y+h;sy+=f.repeat)draw(reg.exterior.shaft,x,sy,w,f.repeat+.5);
+  }
+  for(const p of f.portals){
+   if(p.y>=y+h||p.y+h<=y)continue;
+   ctx.save();ctx.beginPath();ctx.rect(x,p.y,w,h);ctx.clip();
+   ctx.filter=p.lighting==='dim'?'brightness(.69)':'none';
+   draw(p.asset,x,p.y,w,h);
+   if(p.watcher){const q=p.watcher;ctx.globalAlpha=q.opacity;draw(reg.exterior.watcher,q.x,q.y,q.w,q.h);}
+   ctx.restore();
+  }
+  draw('door-left.png',f.left,y,lw,h);draw('glass-left.png',f.left,y,lw,h);
+  draw('door-right.png',f.right,y,rw,h);draw('glass-right.png',f.right,y,rw,h);ctx.restore();
   draw('front-cabin.png',0,0,W,H);
   if(s.phase==='closing')draw('close-pressed.png',bx,by,bw,bh);
   ctx.save();ctx.beginPath();ctx.rect(dx,dy,dw,dh);ctx.clip();ctx.fillStyle='#110e0b';ctx.fillRect(dx,dy,dw,dh);ctx.font='600 '+Math.round(dh*.73)+'px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='#ff622f';ctx.shadowBlur=6;ctx.fillStyle='#f69b59';ctx.fillText((s.travel?(s.travel.direction==='down'?'▼ ':'▲ '):'')+(s.displayFloor===0?'G':String(s.displayFloor).padStart(2,'0')),dx+dw/2,dy+dh/2,dw-8);ctx.restore();
