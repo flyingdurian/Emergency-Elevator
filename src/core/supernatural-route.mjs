@@ -23,7 +23,7 @@ export const ENTITIES=Object.freeze({
  'entity-red-knife':{height:1,cadence:1.65,morph:'sudden-rush',speed:1.3,entry:'corridor'},
  'entity-dragger':{height:1.25,cadence:1.65,morph:'sudden-rush',speed:1.35,entry:'corridor'},
  'entity-painted-doll':{height:1,cadence:1.5,morph:'dark-emergence',speed:1.1,entry:'corridor'},
- 'entity-backturned':{height:1.19,cadence:1.10,morph:'dark-emergence',speed:1.12,entry:'corridor'}
+ 'entity-backturned':{height:1.428,cadence:1.10,morph:'dark-emergence',speed:1.12,entry:'corridor'}
 });
 export const NEW_RECIPES=[1024,2048,4096,16384,1024|128,2048|128,32|256,32768,1024|1,2048|4|16,32768|65536,4096|4,65536,131072|16,32768|2048,16384|1];
 export const ENTITY_ROUTES=Object.freeze([

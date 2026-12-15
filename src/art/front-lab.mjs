@@ -32,6 +32,7 @@ async function initialize(){
  const fixturePreview=castMode==='fixture-preview';
  const hallPreview=castMode==='hall-preview';
  const survivorPreview=castMode==='survivor-preview';
+ const nativeReactionPreview=castMode==='native-reaction-preview';
  const dualPreview=castMode==='dual-preview';
  const crowdMode=castMode==='crowd'||extendedMode;
  const crowdPreview=castMode==='crowd-preview';
@@ -163,6 +164,15 @@ async function initialize(){
   review.input({type:'close'},8300);state=review.advanceTo(11800);
   compositor.render(state,{showPassengers:true,modular:true,playable:true,atmosphere:true});status.value='DUAL THREAT REVIEW';start.disabled=true;
  }
+ if(nativeReactionPreview){
+  if(!hasSchoolgirl)throw Error('Install the native-alpha character expansion first');
+  const walker=new URLSearchParams(location.search).get('role')==='walker';
+  const e=walker?supernaturalEncounter(6,1,{schoolgirl:true}):supernaturalEncounter(6,5,{schoolgirl:true});
+  const review=createSession({seed:6,stages:1,startFloor:10,holdMode:true,extendedWorld:true,encounterFactory:()=>e});
+  review.input({type:'close'},900);
+  state=review.advanceTo(walker?5680:8350);
+  compositor.render(state,{showPassengers:true,modular:true,playable:true,atmosphere:true});status.value='NATIVE REACTION REVIEW · '+(walker?'WALKER':'SCHOOLGIRL');start.disabled=true;
+ }
  if(survivorPreview){
   if(!hasSchoolgirl)throw Error('Install the native-alpha character expansion first');
   const boarded=new URLSearchParams(location.search).get('boarded')==='1';
@@ -205,7 +215,7 @@ async function initialize(){
   compositor.render(state,{modular:true,playable:true,atmosphere:true});status.value='HOSTILE RECIPE REVIEW · '+n;start.disabled=true;
  }
  // Internal inspection only: allows browser smoke tests to inspect event delivery without modifying simulation.
- if(!crowdPreview&&!recipePreview&&!facePreview&&!entityPreview&&!mirrorPreview&&!behaviorPreview&&!lanePreview&&!floorPreview&&!followerPreview&&!fixturePreview&&!hallPreview&&!survivorPreview&&!dualPreview)start.disabled=false;
+ if(!crowdPreview&&!recipePreview&&!facePreview&&!entityPreview&&!mirrorPreview&&!behaviorPreview&&!lanePreview&&!floorPreview&&!followerPreview&&!fixturePreview&&!hallPreview&&!survivorPreview&&!dualPreview&&!nativeReactionPreview)start.disabled=false;
  globalThis.__eeReview=()=>({state, sound:sound.inspect(),art:compositor.inspect()});
  window.addEventListener('pagehide',()=>{running=false;cancelAnimationFrame(raf);sound.dispose();wheel.dispose();},{once:true});
 }

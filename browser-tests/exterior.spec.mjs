@@ -126,6 +126,11 @@ test('part two review: real ingress, contact, mannequin pauses and corrected mir
   if(boarded){expect(q.state.cabin.some(a=>a.appearance==='schoolgirl')).toBe(true);expect(q.art.mirror.count).toBe(1);}else expect(q.art.drawn.some(a=>a.atlas==='schoolgirl')).toBe(true);
   const data=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-'+name+'.jpg',Buffer.from(data.split(',')[1],'base64'));
  }
+ if(characterExtension.enabled&&characterExtension.version===2)for(const [name,role,atlas] of [['native-walker-impact','walker','entity-backturned-impact'],['native-schoolgirl-distress','schoolgirl','schoolgirl-distress']]){
+  await page.goto('http://127.0.0.1:4173/?cast=native-reaction-preview&role='+role,{waitUntil:'networkidle'});await expect(page.locator('#status')).toContainText('NATIVE REACTION REVIEW');
+  const q=await page.evaluate(()=>window.__eeReview());expect(q.state.phase).toBe('sealed');expect(q.art.drawn.some(a=>a.atlas===atlas)).toBe(true);
+  const data=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-'+name+'.jpg',Buffer.from(data.split(',')[1],'base64'));
+ }
  const extension=JSON.parse(await readFile('public/art/hall-expansion.json','utf8'));
  if(extension.enabled)for(const hall of Object.keys(extension.halls)){
   await page.goto('http://127.0.0.1:4173/?cast=hall-preview&hall='+hall,{waitUntil:'networkidle'});await expect(page.locator('#status')).toHaveText('HALL REVIEW · '+hall);

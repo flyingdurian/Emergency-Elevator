@@ -52,7 +52,7 @@ import {mergeCharacterExpansion} from '../src/art/character-expansion.mjs';
 const native=JSON.parse(readFileSync(new URL('../public/art/characters/character-expansion.json',import.meta.url)));
 const full=mergeCharacterExpansion(m,native);
 if(native.enabled){
- for(const role of ['entity-backturned','schoolgirl']){
+ for(const role of Object.keys({...native.atlases,...(native.specialized??{})})){
   const a=full.atlases[role],b=readFileSync(new URL('../public/art/characters/'+a.file,import.meta.url));
   assert.equal(b.length,a.bytes);assert.equal(createHash('sha256').update(b).digest('hex'),a.sha256);
  }
@@ -63,3 +63,18 @@ for(let y=1;y<14;y++)for(let x=1;x<14;x++)fringe.set([50,x<5?82:60,51,255],(y*15
 polishSpriteEdge(fringe,15,15,false);
 assert.equal(fringe[(7*15+3)*4+1],51);assert.equal(fringe[(7*15+7)*4+1],60);
 console.log('Native-alpha expansion integrity, opt-in fallback and extended fringe removal passed.');
+
+import {refineLegacyOutline} from '../src/art/contour.mjs';
+import {nativePose} from '../src/art/native-pose.mjs';
+const target=new Uint8ClampedArray(15*15*4);
+for(let y=2;y<13;y++)for(let x=2;x<13;x++)target.set([50,50,49,170],(y*15+x)*4);
+for(let y=4;y<11;y++)target.fill(0,(y*15+7)*4,(y*15+8)*4);
+target.set([45,58,46,170],(7*15+6)*4);
+const refined=refineLegacyOutline(target.slice(),15,15,'entity-apparition');
+assert.equal(refined[(7*15+7)*4+3],0);assert(refined[(7*15+6)*4+1]<=Math.max(refined[(7*15+6)*4],refined[(7*15+6)*4+2]));assert(refined[(7*15+6)*4+3]<170);assert.equal(refined[(7*15+3)*4+3],170);
+for(let i=3;i<target.length;i+=4)assert(refined[i]<=target[i]);
+const na={nativeAlpha:true,idleFrame:0};
+assert.equal(nativePose(na,{appearance:'schoolgirl',motion:{remainingMs:600}},5),5);
+assert.equal(nativePose(na,{appearance:'schoolgirl',motion:{remainingMs:50}},5),0);
+assert.equal(nativePose(na,{contact:true},5),0);assert.equal(nativePose(na,{impactPose:7,contact:true},5),7);
+console.log('Targeted inner contour, spectral coverage preservation and native state-based poses passed.');

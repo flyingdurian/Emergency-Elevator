@@ -8,6 +8,8 @@ import {entityContactPose} from '../core/entity-behavior.mjs';
 import {ageMannequin} from './mannequin-material.mjs';
 import {repairSpriteMatte} from './sprite-matte.mjs';
 import {mergeCharacterExpansion} from './character-expansion.mjs';
+import {nativePose} from './native-pose.mjs';
+import {refineLegacyOutline} from './contour.mjs';
 // Actual anime artwork, not procedural silhouette substitutes.
 export function runnerProjection(r,aperture,portalY=aperture[1]){
  const [x,,w,h]=aperture,d=Math.max(['peek-left','peek-right'].includes(r.motion?.entry)?.18:0,r.distance);
@@ -47,11 +49,11 @@ export function solidMatteRgba(data,width,height,original=new Uint8ClampedArray(
  }
  return data;
 }
-function cleanAtlas(image,solid,nativeAlpha=false){
+function cleanAtlas(image,solid,nativeAlpha=false,role=''){
  const c=document.createElement('canvas');c.width=image.naturalWidth;c.height=image.naturalHeight;
  const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0);
  const rgba=ctx.getImageData(0,0,c.width,c.height);
- if(!nativeAlpha)repairSpriteMatte(rgba.data,c.width,c.height,{solid});ctx.putImageData(rgba,0,0);return {image:c,rgba:rgba.data};
+ if(!nativeAlpha){repairSpriteMatte(rgba.data,c.width,c.height,{solid});refineLegacyOutline(rgba.data,c.width,c.height,role);}ctx.putImageData(rgba,0,0);return {image:c,rgba:rgba.data};
 }
 export async function loadCharacterAtlases(root='/art/characters/'){
  const base=await fetch(root+'manifest.json').then(r=>{if(!r.ok)throw Error('Missing anime atlas manifest');return r.json();});
@@ -62,7 +64,7 @@ export async function loadCharacterAtlases(root='/art/characters/'){
   const image=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('Missing anime atlas '+m.file));im.src=root+m.file;});
   if(image.naturalWidth!==m.width||image.naturalHeight!==m.height)throw Error('Anime atlas dimensions differ');
   const solid=!/^(entity-(apparition|plague|shadow|shadow-bare|tongue))$/.test(role);
-  const clean=cleanAtlas(image,solid,m.nativeAlpha),anchors=atlasAnchors(clean.rgba,m.width,m.height,m);
+  const clean=cleanAtlas(image,solid,m.nativeAlpha,role),anchors=atlasAnchors(clean.rgba,m.width,m.height,m);
   const undead=document.createElement('canvas');undead.width=m.width;undead.height=m.height;
   undead.getContext('2d').putImageData(new ImageData(undeadPixels(clean.rgba,m.width,m,anchors),m.width,m.height),0,0);
   atlases[role]={image:clean.image,undead,anchors,...m};
@@ -76,11 +78,12 @@ export async function loadCharacterAtlases(root='/art/characters/'){
 }
 export function drawRunner(ctx,atlas,r,aperture,portalY,now,{parts=null,mask=0,dim=false,lighting="steady",enhanced=false,onModules=null}={}){
  const projection=runnerProjection(r,aperture,portalY),{cx,feet,body}=projection;
- const contact=entityContactPose(atlas.role,r.contactMode,r.contactMotion,r.lane);
+ const contact=entityContactPose(r.appearance??atlas.role,r.contactMode,r.contactMotion,r.lane);
  const rotation=(projection.rotation??0)+(contact?.rotation??((!projection.phase||projection.phase==='ground')&&!r.retreating?(r.motion?.entityLean??0):0));
  let frame=Number.isInteger(r.impactPose)?r.impactPose:atlas.role.endsWith("-hostile")?Math.min(atlas.frames-1,Math.floor((r.motion?.cueProgress??1)*atlas.frames)):(r.motion?.frame??Math.floor(now/90)%atlas.frames);
  if(["entity-mannequin","entity-display-doll"].includes(atlas.role)&&!Number.isInteger(r.impactPose)&&!r.motion?.entityStyle)frame=[0,0,2,2,4,4,6,6][Math.floor(now/210)%8];
  if(r.retreating&&r.motion?.entityStyle)frame=atlas.frames-1-Math.floor(now/160)%atlas.frames;
+ frame=nativePose(atlas,r,frame);
  const sh=body*(contact?.scale??1)/atlas.bodyHeightFraction,sw=sh*atlas.cellWidth/atlas.cellHeight;
  const rect={x:cx-sw/2,y:feet-sh*atlas.footAnchor,w:sw,h:sh},progress=r.benign==="blood-stain"?1:(r.motion?.cueProgress??1);
  const visibility=ingressVisibility(r.motion,depthVisibility(r.distance,lighting,r.motion?.remainingMs,enhanced));
