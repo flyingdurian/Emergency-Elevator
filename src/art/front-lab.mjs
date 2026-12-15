@@ -191,8 +191,8 @@ async function initialize(){
  }
  if(bloodPreview){
   const e=supernaturalEncounter(3,8),review=createSession({seed:3,stages:1,startFloor:10,holdMode:true,extendedWorld:true,encounterFactory:()=>e});
-  const bloodTime=Math.max(8000,Math.min(10600,Number(new URLSearchParams(location.search).get('time')??10600)));for(let t=500;t<=bloodTime;t+=50){state=review.advanceTo(t);state={...state,runners:state.runners.map(r=>({...r,bloodEffects:true}))};compositor.sampleBlood(state);}
-  state={...state,exterior:{...state.exterior,floor:1,hallId:'patient-ward',encounterLighting:new URLSearchParams(location.search).get('dim')==='1'?'dim':'steady'}};compositor.render(state,{modular:true,playable:true,atmosphere:true});
+  const params=new URLSearchParams(location.search),bloodTime=Math.max(8000,Math.min(10600,Number(params.get('time')??10600))),seekDrop=params.get('drip')==='1';for(let t=500;t<=bloodTime;t+=50){state=review.advanceTo(t);state={...state,runners:state.runners.map(r=>({...r,bloodEffects:true}))};compositor.sampleBlood(state);if(seekDrop&&t>=8500&&compositor.inspect().bloodDrops.some(d=>t-d.at>=120&&t-d.at<d.duration))break;}
+  state={...state,exterior:{...state.exterior,floor:1,hallId:'patient-ward',encounterLighting:params.get('dim')==='1'?'low-light':'steady'}};compositor.render(state,{modular:true,playable:true,atmosphere:true});
   status.value='BLOOD TRAIL REVIEW';start.disabled=true;
  }
  if(entrancePreview){
