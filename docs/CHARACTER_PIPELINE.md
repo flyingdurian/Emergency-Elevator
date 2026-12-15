@@ -69,3 +69,7 @@ Five rejected/similarly affected native roles (athletic man/woman, salaryman, de
 
 ## Final procedural verdict and authored replacement
 Owner supersedes all prior non-patient acceptance: 26 civilian identities need independently authored distress. Final five-role mesh passed tests but actual capture still looks like waving, with no expressive faces. Stop rigging experiments. See docs/DISTRESS_REPLACEMENT.md for first three tasks and 23-role backlog, exact registration and acceptance contract. New independently versioned distress-expansion.json can override only non-patient distress atlases; no new art installed at this checkpoint. Keep walk assets and patient unchanged. No new walking-only identities.
+
+
+## Owner deferral
+All procedural civilian distress rendering removed (including native schoolgirl), neutral waiting fallback; preserve Patient and any future independently authored bank entries. No new paid generation. Hostile Walker remains separate. Eight-frame Gemini prompts and staging instructions in docs/DISTRESS_REPLACEMENT.md. Art backlog deferred; not represented as complete.

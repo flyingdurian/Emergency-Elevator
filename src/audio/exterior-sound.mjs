@@ -58,6 +58,7 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
   else if(e.kind==='punch'){cue([[102,43],[230,115]],.25,.20*a,q.pan);cue([q.rear?480:1100,1.8],.14,.14*a,q.pan,0,'noise');}
   else if(e.kind==='headbang'){cue([[92,35],[185,77]],.29,.23*a,q.pan);cue([q.rear?420:980,1.4],.19,.13*a,q.pan,0,'noise');}
   else{cue([[67,25],[131,66],[282,143]],.46,.26*a,q.pan);cue([q.rear?400:850,1.3],.28,.17*a,q.pan,0,'noise');}
+  if(e.strength>=.6){cue([[58,24],[128,55]],.32,.17*a*e.strength,q.pan);cue([q.rear?360:680,1.1],.19,.11*a,q.pan,.006,'noise');}
   cue([q.rear?650:2100,3],.24,.045*a,q.pan,.045,'noise');
  }
  function cancelPleas(){for(const source of activePleas.keys())try{source.stop();}catch{}activePleas.clear();}

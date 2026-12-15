@@ -1,5 +1,4 @@
 import {mergeDistressExpansion} from './distress-expansion.mjs';
-import {CONTINUOUS_DISTRESS} from './continuous-distress.mjs';
 import {ENTITIES} from '../core/supernatural-route.mjs';
 import {undeadPixels} from './undead-material.mjs';
 import {atlasAnchors} from './mutation-art.mjs';
@@ -12,9 +11,7 @@ import {repairSpriteMatte} from './sprite-matte.mjs';
 import {mergeCharacterExpansion} from './character-expansion.mjs';
 import {nativePose} from './native-pose.mjs';
 import {buildNativeReactionAtlas} from './native-reaction-rig.mjs';
-import {buildCivilianDistress} from './civilian-distress-rig.mjs';
 import {mergeCivilianExpansion} from './civilian-expansion.mjs';
-import {CIVILIAN_ROLES} from '../core/civilian-roster.mjs';
 import {environmentProjection,environmentClip} from '../core/environment-entrance.mjs';
 import {refineLegacyOutline,recoverSoftKeyGaps} from './contour.mjs';
 // Actual anime artwork, not procedural silhouette substitutes.
@@ -71,6 +68,7 @@ export async function loadCharacterAtlases(root='/art/characters/'){
  const manifest=mergeDistressExpansion(mergeCivilianExpansion(mergeCharacterExpansion(base,ext),extra),reactions);
  const atlases={};
  await Promise.all(Object.entries(manifest.atlases).map(async ([role,m])=>{
+  if(role.endsWith('-distress')&&role!=='patient-distress'&&m.poseSource!=='authored')return;
   const image=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('Missing anime atlas '+m.file));im.src=root+m.file;});
   if(image.naturalWidth!==m.width||image.naturalHeight!==m.height)throw Error('Anime atlas dimensions differ');
   const solid=!/^(entity-(apparition|plague|shadow|shadow-bare|tongue))$/.test(role);
@@ -83,20 +81,13 @@ export async function loadCharacterAtlases(root='/art/characters/'){
   const a=atlases[role];if(role==='entity-display-doll')atlases['entity-painted-doll']={...a,role:'entity-painted-doll',image:ageMannequin(a,true)};
   atlases[role]={...a,image:ageMannequin(a,false)};
  }
- for(const [role,baseRole] of [['schoolgirl-distress','schoolgirl'],['entity-backturned-impact','entity-backturned']]){
+ for(const [role,baseRole] of [['entity-backturned-impact','entity-backturned']]){
   const a=atlases[role],walk=atlases[baseRole];if(!a||!walk||a.poseSource==='authored')continue;
   const image=buildNativeReactionAtlas(walk,role);if(!image)continue;
   const pixels=image.getContext('2d').getImageData(0,0,image.width,image.height);
   atlases[role]={...a,image,anchors:atlasAnchors(pixels.data,image.width,image.height,a),bodyHeightFraction:walk.bodyHeightFraction,reactionRig:true};
  }
  if(!atlases['entity-backturned']&&atlases['entity-tall'])atlases['entity-backturned']={...atlases['entity-tall'],role:'entity-backturned',intrinsicMask:16384|4};
- for(const role of CIVILIAN_ROLES){
-  const walk=atlases[role],id=role+'-distress';if(!walk||atlases[id])continue;
-  const image=buildCivilianDistress(walk);if(!image)throw Error('Missing civilian distress registration '+role);
-  const pixels=image.getContext('2d').getImageData(0,0,image.width,image.height),anchors=atlasAnchors(pixels.data,image.width,image.height,walk);
-  const undead=document.createElement('canvas');undead.width=image.width;undead.height=image.height;undead.getContext('2d').putImageData(new ImageData(undeadPixels(pixels.data,image.width,walk,anchors),image.width,image.height),0,0);
-  atlases[id]={...walk,role:id,image,undead,anchors,reactionRig:true,poseSource:CONTINUOUS_DISTRESS[role]?'continuous-mesh-pilot':'identity-cutout'};
- }
  return atlases;
 }
 export function drawRunner(ctx,atlas,r,aperture,portalY,now,{parts=null,mask=0,dim=false,lighting="steady",enhanced=false,onModules=null}={}){
@@ -106,7 +97,7 @@ export function drawRunner(ctx,atlas,r,aperture,portalY,now,{parts=null,mask=0,d
  let frame=Number.isInteger(r.impactPose)?r.impactPose:atlas.role.endsWith("-hostile")?Math.min(atlas.frames-1,Math.floor((r.motion?.cueProgress??1)*atlas.frames)):(r.motion?.frame??Math.floor(now/90)%atlas.frames);
  if(["entity-mannequin","entity-display-doll"].includes(atlas.role)&&!Number.isInteger(r.impactPose)&&!r.motion?.entityStyle)frame=[0,0,2,2,4,4,6,6][Math.floor(now/210)%8];
  if(r.retreating&&r.motion?.entityStyle)frame=atlas.frames-1-Math.floor(now/160)%atlas.frames;
- frame=nativePose(atlas,r,frame);
+ frame=r.waiting&&!atlas.role.endsWith('-distress')?(atlas.idleFrame??0):nativePose(atlas,r,frame);
  const sh=body*(contact?.scale??1)/atlas.bodyHeightFraction,sw=sh*atlas.cellWidth/atlas.cellHeight;
  const rect={x:cx-sw/2,y:feet-sh*atlas.footAnchor,w:sw,h:sh},progress=r.benign==="blood-stain"?1:(r.motion?.cueProgress??1);
  const visibility=ingressVisibility(r.motion,depthVisibility(r.distance,lighting,r.motion?.remainingMs,enhanced));

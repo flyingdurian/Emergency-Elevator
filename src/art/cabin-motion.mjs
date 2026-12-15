@@ -7,6 +7,10 @@ export function cabinMotion(s,reduced=false){
   const stop=Math.max(0,(p-.9)/.1);
   return {x:Math.sin(t*37)*.75*envelope,y:Math.sin(t*49)*1.6*envelope+Math.sin(t*78)*2*stop,warp:0};
  }
+ if(s.phase==='sealed'){
+  let x=0,y=0;for(const q of s.doorThreats??[]){const hit=q.hit,age=s.now-(hit?.at??Infinity);if(!hit||hit.strength<.6||age<0||age>360)continue;const t=age/1000,k=hit.strength*hit.coupling*Math.exp(-t*13);x+=hit.side*k*2.5*Math.sin(t*90);y+=k*3.8*Math.sin(t*110);}
+  return {x:Math.max(-5,Math.min(5,x)),y:Math.max(-6,Math.min(6,y)),warp:0};
+ }
  if(s.phase==='opening'){
   const k=1-s.doorProgress;
   return {x:Math.sin(t*44)*1.3*k,y:Math.sin(t*63)*3.1*k,warp:2.2*k};

@@ -91,10 +91,8 @@ repairSpriteMatte(soft,11,11);assert.equal(soft[(5*11+5)*4+3],0);assert.equal(so
 const genuine=new Uint8ClampedArray([68,90,65,255]);recoverSoftKeyGaps(genuine,1,1,'young-man');assert.deepEqual([...genuine],[68,90,65,255]);
 console.log('Enclosed partial-alpha key slivers survive solid interior recovery as real cutouts.');
 
-import {handEndpoint,walkerRow} from '../src/art/native-reaction-rig.mjs';
+import {walkerRow} from '../src/art/native-reaction-rig.mjs';
 import {createBloodTrail,bloodEligible} from '../src/art/blood-trail.mjs';
-assert(handEndpoint(4)[1]<handEndpoint(0)[1]-60);
-assert(Math.hypot(...handEndpoint(4).map((v,i)=>v-handEndpoint(5)[i]))>10);
 assert.deepEqual(walkerRow(7,178),{x:0,y:178,scale:1});
 assert(walkerRow(7,48).y-walkerRow(2,48).y>25);
 assert.equal(nativePose({nativeAlpha:true,reactionRig:true,role:'entity-backturned-impact'},{contactMotion:{strike:.95}},0),7);
@@ -106,23 +104,15 @@ assert(ledger.stats().skipped>0&&ledger.stats().skipped<ledger.stats().steps);as
 ledger.update('2',17000,[],proj);assert.equal(ledger.inspect().length,0);assert.equal(ledger.inspectDrops().length,0);assert(!bloodEligible({appearance:'schoolgirl'}));
 console.log('Articulated hand endpoints, head-led strike, fixed feet and floor decal lifetime passed.');
 
-for(let i=0;i<8;i++){const [x,y]=handEndpoint(i);assert(x>28&&x<196&&y>100&&y<250);}
-console.log('Schoolgirl hand endpoints remain safely within registered sprite cells.');
 
 import {CIVILIAN_ROLES,ADDITIONAL_CIVILIANS} from '../src/core/civilian-roster.mjs';
-import {DISTRESS_JOINTS,distressHand} from '../src/art/civilian-distress-rig.mjs';
 import {mergeCivilianExpansion} from '../src/art/civilian-expansion.mjs';
-assert.deepEqual(Object.keys(DISTRESS_JOINTS).sort(),CIVILIAN_ROLES.filter(r=>!['patient','schoolgirl'].includes(r)).sort());
-for(const role of Object.keys(DISTRESS_JOINTS)){
- const [x,y]=distressHand(role,4),[nx,ny]=distressHand(role,0);
- assert(y<ny-25&&x>nx+15&&x<(full.atlases[role]?.cellWidth??224)-8);
-}
 const extra=JSON.parse(readFileSync(new URL('../public/art/characters/civilian-expansion.json',import.meta.url)));
 const all=mergeCivilianExpansion(full,extra);
 if(extra.enabled)for(const role of Object.keys(extra.atlases)){const a=all.atlases[role],b=readFileSync(new URL('../public/art/characters/'+a.file,import.meta.url));assert.equal(b.length,a.bytes);assert.equal(createHash('sha256').update(b).digest('hex'),a.sha256);}
 else assert.equal(all,full);
 assert(!bloodEligible({appearance:'entity-heavy',bloodEffects:false}));assert(bloodEligible({appearance:'entity-heavy',bloodEffects:true}));
-console.log('Every civilian identity has a registered distress source or explicit cutout recipe; optional imported atlas hashes checked.');
+console.log('Civilian walking expansion integrity checked; authored reactions optional.');
 
 assert(bloodEligible({appearance:'visitor',motion:{mutationMask:262144}}));
 assert(!bloodEligible({appearance:'visitor',motion:{mutationMask:0}}));
@@ -163,13 +153,12 @@ const authored=JSON.parse(readFileSync(new URL('../public/art/characters/distres
 const authoredBank=mergeDistressExpansion(all,authored);
 for(const [role,a] of Object.entries(authored.atlases)){const b=readFileSync(new URL('../public/art/characters/'+a.file,import.meta.url));assert.equal(b.length,a.bytes);assert.equal(createHash('sha256').update(b).digest('hex'),a.sha256);assert.equal(authoredBank.atlases[role].poseSource,'authored');}
 assert.throws(()=>mergeDistressExpansion(all,{version:1,atlases:{'patient-distress':{}}}));
-import {CONTINUOUS_DISTRESS,continuousRows,continuousPoint} from '../src/art/continuous-distress.mjs';
-assert.deepEqual(Object.keys(CONTINUOUS_DISTRESS).sort(),['athletic-man','athletic-woman','salaryman','delivery-man','japanese-schoolboy'].sort());
-for(const [role,m] of Object.entries(CONTINUOUS_DISTRESS)){
- const rows=continuousRows(role);assert(rows.length>40);
- for(const frame of [0,1,2,3,4,5,6,7]){
-  for(const [y,l,r] of rows)for(const x of [l,r]){const p=continuousPoint(role,frame,[x,y]);assert(p.every(Number.isFinite));assert(p[0]>=0&&p[0]<224&&p[1]>=0&&p[1]<448,role+' '+frame+' '+p);}
-  const tip=continuousPoint(role,frame,[rows.at(-1)[1]+8,rows.at(-1)[0]-4]);if(frame>0&&frame<7)assert(tip[1]<m.e[1]+10);
- }
-}
-console.log('Continuous mesh pilot: five registered identities, connected source strips and bounded raised-arm vertices.');
+
+import {GLASS_BLOOD_MS,SEEP_MS,sealLeak,seepAppearance} from '../src/art/glass-blood.mjs';
+import {impactDust} from '../src/art/impact-dust.mjs';
+assert.equal(GLASS_BLOOD_MS,5000);assert.equal(SEEP_MS,10000);
+assert.equal(glassBloodAppearance(strike,5999).alpha>0,true);assert.equal(glassBloodAppearance(strike,6000).alpha,0);
+const edge={...impactOnGlass(glassReg,good,strike),x:78,strength:1,index:0};const leak=sealLeak(glassReg,edge);assert(leak);assert(seepAppearance(leak,leak.at+5500).alpha>0);assert.equal(seepAppearance(leak,leak.at+10000).alpha,0);
+assert.equal(sealLeak(glassReg,{...edge,index:1}),null);
+const dustState={extendedWorld:true,now:1100,doorThreats:[{hit:strike}]};assert(impactDust(dustState,glassReg).length>0);assert.equal(impactDust({...dustState,now:1800},glassReg).length,0);
+console.log('Five-second glass clearing, independent ten-second gasket seep and bounded hit dust passed.');

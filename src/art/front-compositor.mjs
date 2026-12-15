@@ -2,6 +2,7 @@ import {mergeHallExpansion,selectHall} from './hall-expansion.mjs';
 import {drawEnvironmentEntrance} from './environment-entrance.mjs';
 import {createBloodTrail} from './blood-trail.mjs';
 import {createGlassBlood} from './glass-blood.mjs';
+import {impactDust,drawImpactDust} from './impact-dust.mjs';
 import {createCornerMirror} from './corner-mirror.mjs';
 import {cabinMotion} from './cabin-motion.mjs';
 import {createHallHaze,HAZE_PLANES} from './hall-haze.mjs';
@@ -39,18 +40,19 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
  const atlases=provided?{}:await loadCharacterAtlases(root+'characters/');
  const parts=provided?{}:await loadMutationArt(root+'mutations/');
  const haze=createHallHaze(),blood=createBloodTrail(),glassBlood=createGlassBlood(reg);
- let drawn=[],passengers=[],yawRenderer=null,doorMotion=0,hazePlanes=0,mechanical={x:0,y:0,warp:0};
+ let lastRenderedState=null,drawn=[],passengers=[],yawRenderer=null,doorMotion=0,hazePlanes=0,mechanical={x:0,y:0,warp:0};
  const interior=provided?null:await fetch(root+'interior/manifest.json').then(r=>{if(!r.ok)throw Error('Missing interior registration');return r.json();});
  const views=interior?Object.fromEntries(await Promise.all(Object.entries(interior.views).map(async ([key,v])=>{const im=await loadImage(root+'interior/'+v.file);if(im.naturalWidth!==v.width||im.naturalHeight!==v.height)throw Error('Interior asset dimensions differ');return [key,im];}))):{};
  const {width:W,height:H,aperture:[x,y,w,h],doorWidths:[lw,rw],display:[dx,dy,dw,dh],closeButton:[bx,by,bw,bh]}=reg;
  const mirror=reg.mirror&&views.rear?createCornerMirror(views.rear,images[reg.mirror.rim],images[reg.mirror.glass],reg.mirror.rect,atlases,parts):null;
+ const hasDistress=role=>!!atlases[role+'-distress'];
  let mirrorInfo=null,framing=frontFraming(false,0),frontMatrix=null,fixtureInfo=null,entranceInfo=null;
  canvas.width=W;canvas.height=H;const ctx=canvas.getContext('2d',{alpha:false});
  const draw=(n,...a)=>ctx.drawImage(images[n],...a);
- const sampleBlood=s=>blood.update([s.seed,s.stage,s.floor].join(':'),s.now,s.runners,r=>runnerProjection(r,reg.aperture,y));
+ const sampleBlood=s=>blood.update([s.seed,s.stage,s.floor].join(':'),s.now,[...s.runners,...(s.heldActors??[])],r=>runnerProjection(r,reg.aperture,y));
  const sampleGlassBlood=s=>glassBlood.update(s,r=>runnerProjection(r,reg.aperture,y));
  function render(s,{reducedFlash=true,showPassengers=false,modular=false,playable=false,atmosphere=false}={}){
-  passengers=[];hazePlanes=0;mirrorInfo=null;fixtureInfo=null;entranceInfo=null;doorMotion=(s.doorThreats??(s.doorThreat?[s.doorThreat]:[])).reduce((sum,t)=>sum+t.vibration,0)+(s.heldActors??[]).reduce((sum,r)=>sum+(r.distressVibration??0),0);
+  lastRenderedState=s;passengers=[];hazePlanes=0;mirrorInfo=null;fixtureInfo=null;entranceInfo=null;doorMotion=(s.doorThreats??(s.doorThreat?[s.doorThreat]:[])).reduce((sum,t)=>sum+t.vibration,0)+(s.heldActors??[]).reduce((sum,r)=>sum+(hasDistress(r.appearance)?r.distressVibration??0:0),0);
   if(s.cameraAngle>0&&!interior)throw Error('Interior artwork unavailable');
   const f=exteriorFrame(s,reg,images[reg.exterior.shaft].naturalHeight);drawn=[];if(playable&&s.extendedWorld)sampleGlassBlood(s);
   ctx.fillStyle='#101311';ctx.fillRect(0,0,W,H);
@@ -120,13 +122,14 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
    ctx.restore();
   }
   // Leaves and their corresponding glass move together; extend edges so a vibration never exposes a gap.
-  function leaf(side,px,pw){const dy=Math.max(-8,Math.min(8,(s.doorThreats??(s.doorThreat?[s.doorThreat]:[])).reduce((sum,t)=>sum+t.vibration*(t.hit?.side===side?1:.43),0)+(s.heldActors??[]).reduce((sum,r)=>sum+(r.distressVibration??0)*((r.lane<0?-1:1)===side?1:.25),0))),extra=Math.abs(dy);const suffix=side<0?'left':'right';
+  function leaf(side,px,pw){const dy=Math.max(-8,Math.min(8,(s.doorThreats??(s.doorThreat?[s.doorThreat]:[])).reduce((sum,t)=>sum+t.vibration*(t.hit?.side===side?1:.43),0)+(s.heldActors??[]).reduce((sum,r)=>sum+(hasDistress(r.appearance)?r.distressVibration??0:0)*((r.lane<0?-1:1)===side?1:.25),0))),extra=Math.abs(dy);const suffix=side<0?'left':'right';
    draw('door-'+suffix+'.png',px,y+dy-extra,pw,h+2*extra);
    draw('glass-'+suffix+'.png',px,y+dy-extra,pw,h+2*extra);
    if(playable&&s.extendedWorld)glassBlood.draw(ctx,side,px,y+dy-extra,pw,h+2*extra,parts,s.now);
   }
   leaf(-1,f.left,lw);leaf(1,f.right,rw);ctx.restore();
   draw('front-cabin.png',0,0,W,H);
+  if(playable&&s.extendedWorld)drawImpactDust(ctx,impactDust(s,reg),!!(reducedFlash&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches));
   if(s.phase==='closing')draw('close-pressed.png',bx,by,bw,bh);
   drawFloorDisplay(ctx,s,[dx,dy,dw,dh],reducedFlash&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   // Cabin power is independent of corridor illumination. Keep the registered aperture
@@ -167,5 +170,5 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
  function panelHit(clientX,clientY){const r=canvas.getBoundingClientRect(),px=(clientX-r.left)*W/r.width,py=(clientY-r.top)*H/r.height;const [u,v]=frontMatrix?unframePoint(frontMatrix,px,py):[px,py];if(u>=bx-10&&u<=bx+bw+10&&v>=by-10&&v<=by+bh+10)return 'close';const [ox,oy,ow,oh]=reg.openButton??[1475,582,39,44];if(u>=ox&&u<=ox+ow&&v>=oy&&v<=oy+oh)return 'reopen';return null;}
  function closeHit(x,y){return panelHit(x,y)==='close';}
  function hitPassenger(clientX,clientY){const r=canvas.getBoundingClientRect();return passengerAt(passengers,(clientX-r.left)*W/r.width,(clientY-r.top)*H/r.height);}
- return {render,sampleBlood,sampleGlassBlood,closeHit,panelHit,hitPassenger,registration:reg,inspect:()=>({framing,drawn:[...drawn],passengers:[...passengers],doorMotion,hazePlanes,mechanical,mirror:mirrorInfo,fixture:fixtureInfo,entrance:entranceInfo,blood:blood.inspect(),bloodDrops:blood.inspectDrops(),bloodStats:blood.stats(),glassBlood:glassBlood.inspect(),roles:Object.keys(atlases)})};
+ return {render,sampleBlood,sampleGlassBlood,hasDistress,closeHit,panelHit,hitPassenger,registration:reg,inspect:()=>({framing,drawn:[...drawn],passengers:[...passengers],doorMotion,hazePlanes,mechanical,mirror:mirrorInfo,fixture:fixtureInfo,entrance:entranceInfo,blood:blood.inspect(),bloodDrops:blood.inspectDrops(),bloodStats:blood.stats(),glassBlood:glassBlood.inspect(),glassSeep:glassBlood.inspectSeep(),impactDust:impactDust(lastRenderedState??{},reg),roles:Object.keys(atlases)})};
 }
