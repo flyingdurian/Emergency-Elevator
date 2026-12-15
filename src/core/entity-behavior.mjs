@@ -21,7 +21,8 @@ export const ENTITY_BEHAVIOR=Object.freeze({
  'entity-tongue':style('stalk','headbang',.14),
  'entity-red-knife':style('rush','scratch',.10),
  'entity-dragger':style('drag','ram',.12),
- 'entity-painted-doll':style('stutter','tap',.07)
+ 'entity-painted-doll':style('stutter','tap',.07),
+ 'entity-backturned':style('drag','headbang',.08)
 });
 // Linear velocity envelopes, integrated exactly; a zero plateau is a real stop.
 // The integral is normalized to the original distance and crossing deadline.

@@ -34,12 +34,12 @@ console.log('Supernatural body types, authored warnings, six distinct halls, mot
 import {mirrorState} from '../src/art/corner-mirror.mjs';
 const preview={cameraAngle:0,cabin:[{id:'x',appearance:'nurse',mutationMask:2048,clue:'eyes'}],ejection:{id:'y'}};
 const mirror=mirrorState(preview);assert.equal(mirror.cameraAngle,180);assert.equal(mirror.cabin[0].mutationMask,0);assert.equal(mirror.cabin[0].clue,null);assert.equal(mirror.ejection,null);assert.equal(preview.cabin[0].mutationMask,2048);
-assert.equal(Object.keys(ENTITIES).length,19);assert.throws(()=>activeModules(8192));assert.throws(()=>activeModules(4096|32));assert(activeModules(32768|2048).length===2);
+assert.equal(Object.keys(ENTITIES).length,20);assert.throws(()=>activeModules(8192));assert.throws(()=>activeModules(4096|32));assert(activeModules(32768|2048).length===2);
 assert.equal(route[1].runners.find(r=>r.benign==='blood-stain').nature,'human');
 console.log('Neutral mirror privacy, retired slit bit, incompatible hair/neck exclusions, eighteen entity types and benign blood stain passed.');
 
 import {ENTITY_ROUTES} from '../src/core/supernatural-route.mjs';
-assert.equal(new Set(ENTITY_ROUTES.flatMap(Object.values)).size,19);
+assert.equal(new Set(ENTITY_ROUTES.flatMap(Object.values)).size,20);
 for(const seed of [1,2,3,4,5,6]){
  const g=createSession(supernaturalOptions(seed));let t=0;
  for(let stage=1;stage<=10;stage++){

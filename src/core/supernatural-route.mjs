@@ -22,7 +22,8 @@ export const ENTITIES=Object.freeze({
  'entity-tongue':{height:1.02,cadence:1.1,morph:'dark-emergence',speed:1.2,entry:'corridor'},
  'entity-red-knife':{height:1,cadence:1.65,morph:'sudden-rush',speed:1.3,entry:'corridor'},
  'entity-dragger':{height:1.25,cadence:1.65,morph:'sudden-rush',speed:1.35,entry:'corridor'},
- 'entity-painted-doll':{height:1,cadence:1.5,morph:'dark-emergence',speed:1.1,entry:'corridor'}
+ 'entity-painted-doll':{height:1,cadence:1.5,morph:'dark-emergence',speed:1.1,entry:'corridor'},
+ 'entity-backturned':{height:1.19,cadence:1.10,morph:'dark-emergence',speed:1.12,entry:'corridor'}
 });
 export const NEW_RECIPES=[1024,2048,4096,16384,1024|128,2048|128,32|256,32768,1024|1,2048|4|16,32768|65536,4096|4,65536,131072|16,32768|2048,16384|1];
 export const ENTITY_ROUTES=Object.freeze([
@@ -31,7 +32,7 @@ export const ENTITY_ROUTES=Object.freeze([
  {1:'entity-needle',4:'entity-jaw',6:'entity-asymmetric',8:'entity-heavy'},
  {1:'entity-shadow-bare',4:'entity-display-doll',6:'entity-nurse',8:'entity-tongue'},
  {1:'entity-red-knife',4:'entity-dragger',6:'entity-crawler',8:'entity-chorus'},
- {1:'entity-tall',4:'entity-painted-doll',6:'entity-shadow',8:'entity-nurse'}
+ {1:'entity-backturned',4:'entity-painted-doll',6:'entity-shadow',8:'entity-nurse'}
 ]);
 export function supernaturalEncounter(seed,stage){
  const e=crowdEncounter(seed,stage),special=ENTITY_ROUTES[((seed-1)%ENTITY_ROUTES.length+ENTITY_ROUTES.length)%ENTITY_ROUTES.length][stage];

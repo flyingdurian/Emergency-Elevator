@@ -68,6 +68,7 @@ export async function loadCharacterAtlases(root='/art/characters/'){
   const a=atlases[role];if(role==='entity-display-doll')atlases['entity-painted-doll']={...a,role:'entity-painted-doll',image:ageMannequin(a,true)};
   atlases[role]={...a,image:ageMannequin(a,false)};
  }
+ if(atlases['entity-tall'])atlases['entity-backturned']={...atlases['entity-tall'],role:'entity-backturned',intrinsicMask:16384|4};
  return atlases;
 }
 export function drawRunner(ctx,atlas,r,aperture,portalY,now,{parts=null,mask=0,dim=false,lighting="steady",enhanced=false,onModules=null}={}){
@@ -83,7 +84,7 @@ export function drawRunner(ctx,atlas,r,aperture,portalY,now,{parts=null,mask=0,d
  ctx.save();
  try{
   if(rotation){ctx.translate(cx,feet);ctx.rotate(rotation);ctx.translate(-cx,-feet);}
-  const modules=composeCharacter(ctx,atlas,frame,rect,{parts,mask,progress,dim,visibility,pose:Math.floor(now/130)%8,contactPose:r.contactPose??null,contact:{mode:r.contactMode,beat:r.contactMotion}});
+  const modules=composeCharacter(ctx,atlas,frame,rect,{parts,mask:mask|(atlas.intrinsicMask??0),progress:atlas.intrinsicMask?1:progress,dim,visibility,chorusTime:now,pose:Math.floor(now/130)%8,contactPose:r.contactPose??null,contact:{mode:r.contactMode,beat:r.contactMotion}});
   onModules?.(modules);
  }finally{ctx.restore();}
  return frame;

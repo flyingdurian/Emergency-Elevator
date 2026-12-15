@@ -1,4 +1,5 @@
 import {drawContactDeform} from './contact-deform.mjs';
+import {animateChorusFaces} from './chorus-faces.mjs';
 import {drawMutationLayer,neckLift,moduleProgress} from './mutation-art.mjs';
 import {characterGrade} from './character-grade.mjs';
 import {localDetail} from './hall-depth.mjs';
@@ -7,12 +8,12 @@ import {localDetail} from './hall-depth.mjs';
 const cache=new Map(),limit=72;
 let scratch;
 const quantize=(v,n)=>Math.round(Math.max(0,Math.min(1,v))*n)/n;
-export function composeCharacter(ctx,atlas,frame,rect,{parts=null,mask=0,progress=1,dim=false,rear=false,visibility=null,pose=0,contactPose=null,contact=null}={}){
+export function composeCharacter(ctx,atlas,frame,rect,{parts=null,mask=0,progress=1,dim=false,rear=false,visibility=null,pose=0,contactPose=null,contact=null,chorusTime=0}={}){
  const detail=visibility?.detail??1,alpha=visibility?.alpha??1;
  if(alpha<.001)return [];
  const cw=atlas.cellWidth,ch=atlas.cellHeight,W=cw*3,H=ch*2;
  const d=quantize(detail,visibility?.enhanced?64:24),p=mask?quantize(progress,24):1;
- const key=[atlas.role,frame,mask,p,d,dim,rear,visibility?.enhanced??false,mask&(1|32|64|512|1024|2048|65536)?pose:0,mask&1?contactPose:null].join(':');
+ const key=[atlas.role,frame,mask,p,d,dim,rear,visibility?.enhanced??false,mask&(1|32|64|512|1024|2048|65536)?pose:0,mask&1?contactPose:null,atlas.role==='entity-chorus'?Math.floor(chorusTime/50):0].join(':');
  let entry=cache.get(key);
  if(entry){cache.delete(key);cache.set(key,entry);}
  else{
@@ -60,6 +61,7 @@ export function composeCharacter(ctx,atlas,frame,rect,{parts=null,mask=0,progres
    g.drawImage(image,sx,sy,cw,cut,r.x,r.y,cw,cut);g.restore();
   }
   body(atlas.image);
+  if(atlas.role==='entity-chorus')behind.push(...animateChorusFaces(g,frame,r.x,r.y,Math.floor(chorusTime/50)*50));
   if((mask&4)&&atlas.undead){
    g.save();g.globalAlpha=moduleProgress(4,mask,p);body(atlas.undead);g.restore();behind.push('undead-skin');
   }

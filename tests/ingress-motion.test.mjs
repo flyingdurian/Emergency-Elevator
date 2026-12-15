@@ -47,3 +47,8 @@ for(const entry of ['peek-left','peek-right']){
  sealed.advanceTo(5500);assert.equal(sealed.snapshot().phase,'sealed');assert.equal(sealed.snapshot().heldActors[0].contact,true);assert.equal(sealed.snapshot().doorProgress,0);
 }
 console.log('Both peripheral approaches breach only at crossing; closed doors reject after full emergence.');
+
+assert.notEqual(pose('ceiling-crawl',0).cx,pose('ceiling-crawl',750).cx);
+assert(pose('ceiling-crawl',1925).recovering);assert(pose('ceiling-crawl',1925).body<base.body);
+assert.equal(pose('ceiling-crawl',2200).body,base.body);
+console.log('Overhead lateral traversal and connected landing compression/recovery passed.');

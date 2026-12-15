@@ -44,7 +44,9 @@ test('part two review: real ingress, contact, mannequin pauses and corrected mir
   ['ram-strike',5,180,true,'entity-heavy'],
   ['ram-recoil',5,320,true,'entity-heavy'],
   ['aged-mannequin',6,2800,false,'entity-mannequin'],
-  ['painted-doll',19,2800,false,'entity-painted-doll']
+  ['painted-doll',19,2800,false,'entity-painted-doll'],
+  ['backturned-walker',20,2800,false,'entity-backturned'],
+  ['crawler-recovery',1,1925,false,'entity-crawler']
  ];
  let stop=null;
  for(const [name,n,time,contact,role] of samples){
@@ -55,6 +57,8 @@ test('part two review: real ingress, contact, mannequin pauses and corrected mir
   if(name.endsWith('silhouette'))expect(q.art.drawn[0].visibility.detail).toBe(0);
   if(name.endsWith('threshold'))expect(actor.motion.remainingMs).toBe(50);
   expect(actor.appearance).toBe(role);expect(q.art.drawn.some(a=>a.atlas===role)).toBe(true);
+  if(role==='entity-chorus'&&!name.endsWith('silhouette'))expect(q.art.drawn.find(a=>a.atlas===role).modules).toContain('chorus-center-expression');
+  if(role==='entity-backturned')expect(q.art.drawn.find(a=>a.atlas===role).modules).toContain('back-head');
   if(contact){expect(q.state.phase).toBe('sealed');expect(q.state.doorProgress).toBe(0);
    expect(q.state.doorThreat.id).toBe(actor.id);
    if(name.endsWith('strike'))expect(q.state.doorThreat.motion.strike).toBe(1);
