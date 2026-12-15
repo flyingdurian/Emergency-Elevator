@@ -51,8 +51,10 @@ export function createHallHaze(){
   // A soft lateral plume behind the outline, with a separate low foreground veil crossing the shins.
   if(!front)cloud(ctx,1,t+phase*17,cx-body*.58+drift,feet-body*.99,body*1.16,body*1.04,a*.58);
   else{
-   cloud(ctx,2,t+phase*17,cx-body*.64-drift,feet-body*.50,body*1.28,body*.63,a*.69);
-   cloud(ctx,3,t+phase*31,cx-body*.84+drift,feet-body*.16,body*1.68,body*.24,a*.46);
+   const d=visibility.detail;
+   // Broad veil first, then lower ribbons linger as the upper body clears.
+   cloud(ctx,2,t+phase*17,cx-body*.64-drift,feet-body*(.78-.24*d),body*1.28,body*(.77-.14*d),a*(.83-.26*d));
+   cloud(ctx,3,t+phase*31,cx-body*.84+drift,feet-body*.24,body*1.68,body*.32,a*(.56+.25*d));
   }
  }};
 }

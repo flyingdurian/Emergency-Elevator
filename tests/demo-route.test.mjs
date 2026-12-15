@@ -50,3 +50,15 @@ assert.equal(wakeOpacity(9,v(9)),0);assert(wakeOpacity(5.5,v(5.5))>.5);
 assert.equal(wakeOpacity(1.6,v(1.6)),0);
 assert.notEqual(hazeDensity(.42,.51,37,0),hazeDensity(.42,.51,37,Math.PI));
 console.log('Enhanced silhouette contrast window, evolving smoke and dissipating actor wake passed.');
+
+const {localDetail}=await import('../src/art/hall-depth.mjs');
+assert(localDetail(.5,0)>localDetail(.5,.5)&&localDetail(.5,.5)>localDetail(.5,1));
+for(const y of [0,.25,.5,.75,1]){
+ assert.equal(localDetail(0,y),0);assert.equal(localDetail(1,y),1);
+ let prior=0;for(let d=0;d<=1;d+=.005){const n=localDetail(d,y);assert(n>=prior-1e-9);prior=n;}
+}
+const bands=new Set();let prior=0;
+for(let distance=9;distance>=0;distance-=.025){const s=v(distance);bands.add(s.band);assert(s.detail>=prior-1e-9);prior=s.detail;}
+assert.equal(bands.size,6);
+assert(v(4.8).detail<.2);assert(v(3.8).detail>.45&&v(3.8).detail<.65);
+console.log('Slow six-band emergence, upper/lower detail separation and continuous monotonic blending passed.');
