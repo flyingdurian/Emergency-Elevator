@@ -4,7 +4,7 @@ import {heavyBladeTip} from './heavy-blade.mjs';
 const BLOODY=new Set(['entity-heavy','entity-red-knife']);
 export const bloodEligible=r=>(BLOODY.has(r.appearance)||!!(r.motion?.mutationMask&262144))&&r.bloodEffects!==false&&!r.waiting&&!r.contact&&!r.retreating;
 function rand(key){let h=2166136261;for(const c of String(key)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}h^=h>>>16;h=Math.imul(h,0x7feb352d);h^=h>>>15;h=Math.imul(h,0x846ca68b);return ((h^(h>>>16))>>>0)/4294967296;}
-export function printHeading(dx,dy){return Math.atan2(-dx,dy);}
+export function printHeading(dx,dy){return Math.atan2(-dx,dy)||0;}
 export function shoePath(ctx,side){
  // Local +Y points toward toe; distinct toe, instep and separate heel.
  const s=side<0?-1:1;ctx.beginPath();

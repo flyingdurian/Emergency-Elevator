@@ -15,3 +15,5 @@ One identity per square 4x2 sprite atlas, eight complete poses matching the exis
 
 ## Remaining backlog
 nurse, doctor, janitor, visitor, orderly, security, administrator, relative, technician, grandmother, courier, commuter, retiree, student, teacher, businessman, mechanic, young-woman, young-man, schoolgirl, russian-schoolgirl, delivery-man, japanese-schoolboy. 23 not yet generated. Each identity needs neutral/contact/plea and temporal review behind glass; no new character count. Full Part 2 remains blocked until accepted.
+
+Preparation helper: `python scripts/prepare-authored-distress.py SOURCE.png ROLE TASK_ID --out STAGING_DIRECTORY` requires genuine alpha, checks eight cells and clipped bounds, uses one common scale with a fixed foot baseline, writes candidate WebP/hash metadata and light/dark review sheets. Bounds centering is not skeletal registration; verify pose drift and identity manually. No automatic manifest enable. If the source lacks real alpha, extract and inspect the matte separately before processing. This helper is not yet exercised on the new generation outputs.
