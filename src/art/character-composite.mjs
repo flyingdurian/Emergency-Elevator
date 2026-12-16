@@ -1,3 +1,4 @@
+import {drawCavityMaterial} from './cavity-material.mjs';
 import {HEAVY_BLADE} from './heavy-blade.mjs';
 import {bloodDecalImage} from './blood-decal-tone.mjs';
 import {reconstructContour} from './contour.mjs';
@@ -17,7 +18,7 @@ export function composeCharacter(ctx,atlas,frame,rect,{parts=null,blood=true,mas
  if(alpha<.001)return [];
  const cw=atlas.cellWidth,ch=atlas.cellHeight,W=cw*3,H=ch*2;
  const d=quantize(detail,visibility?.enhanced?64:24),p=mask?quantize(progress,24):1;
- const key=[atlas.role,frame,mask,p,d,dim,rear,visibility?.enhanced??false,mask&(1|32|64|512|1024|2048|65536)?pose:0,mask&1?contactPose:null,atlas.role==='entity-chorus'?Math.floor(chorusTime/50):0,atlas.role==='entity-heavy'&&blood&&!!parts?.['blood-streaks']].join(':');
+ const key=[atlas.role,frame,mask,p,d,dim,rear,visibility?.enhanced??false,mask&(1|32|64|512|1024|2048|65536|1048576|2097152)?pose:0,mask&1?contactPose:null,atlas.role==='entity-chorus'?Math.floor(chorusTime/50):0,atlas.role==='entity-heavy'&&blood&&!!parts?.['blood-streaks']].join(':');
  let entry=cache.get(key);
  if(entry){cache.delete(key);cache.set(key,entry);}
  else{
@@ -105,7 +106,14 @@ export function composeCharacter(ctx,atlas,frame,rect,{parts=null,blood=true,mas
    const part=parts['blood-streaks'];g.save();g.globalCompositeOperation='source-atop';g.globalAlpha=.86*p;
    g.drawImage(part.image,r.x+a.head.x-a.head.w*.65,r.y+a.top+a.h*.20,a.head.w*1.5,a.h*.32);g.restore();behind.push('blood-stain');
   }
+  if((mask&2097152)&&parts?.['blood-streaks']&&p>0){
+   const f=a.face,part=parts['blood-streaks'],im=bloodDecalImage(part),w=f.w*.62,h=f.h*(.62+.21*p+.05*wave);
+   g.save();g.globalCompositeOperation='source-atop';g.globalAlpha=.88*p;g.drawImage(im,im.width*.25,im.height*.45,im.width*.14,im.height*.15,r.x+f.x-w*.5,r.y+f.y+f.h*.70,w,h);g.restore();behind.push('blood-mouth');
+  }
   if(mask){const pixels=g.getImageData(0,0,W,H);reconstructContour(pixels.data,W,H,{solid:!/^entity-(apparition|plague|shadow|shadow-bare|tongue)$/.test(atlas.role)});polishSpriteEdge(pixels.data,W,H,false);g.putImageData(pixels,0,0);}
+  // Perform the actual alpha cut AFTER contour recovery; the environment
+  // remains visible through the opening, including during later sprite grading.
+  behind.push(...drawCavityMaterial(g,atlas,frame,r,mask,p,pose));
   if(d<1){
    g.save();g.globalCompositeOperation='source-atop';
    if(visibility?.enhanced){

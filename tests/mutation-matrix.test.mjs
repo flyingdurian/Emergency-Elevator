@@ -27,3 +27,20 @@ const src=new Uint8ClampedArray([180,145,115,255,50,48,45,255,200,200,200,255,70
 const dst=undeadPixels(src,4,{frames:1,columns:1,cellWidth:4,cellHeight:1},[{top:0,h:10}]);
 assert.notDeepEqual([...dst.slice(0,3)],[...src.slice(0,3)]);assert.deepEqual([...dst.slice(4)],[...src.slice(4)]);assert.equal(dst[3],255);
 console.log('Undead material, curated compatible replacement recipes and original alpha passed.');
+
+// Part 4 modules remain opt-in trials: existing generators and mask IDs unchanged.
+import {MUTATION_BITS,MUTATION_MODULES} from '../src/core/mutation-matrix.mjs';
+import {applyCavity,cavityGeometry} from '../src/art/cavity-material.mjs';
+const B=MUTATION_BITS;
+assert.equal(B.bloodTrail,262144);assert.equal(activeModules(B.headThroughHole)[0].id,'head-through-hole');
+assert.equal(activeModules(B.chestCavity|B.bloodMouth|B.undeadSkin).length,3);
+assert.throws(()=>activeModules(B.headThroughHole|B.wideEyes));assert.throws(()=>activeModules(B.headThroughHole|B.bloodMouth));
+assert(MUTATION_MODULES.filter(m=>m.trial).length===3);assert([...recipes].every(mask=>(mask&(B.headThroughHole|B.chestCavity|B.bloodMouth))===0));
+const rgba=new Uint8ClampedArray(80*80*4);for(let i=0;i<rgba.length;i+=4)rgba.set([144,115,98,255],i);
+const geometry={x:40,y:40,rx:12,ry:14},hole=rgba.slice(),center=(40*80+40)*4;
+assert(applyCavity(hole,80,80,geometry,'head'));assert.equal(hole[center+3],0);assert.equal(hole[3],255);assert.deepEqual(hole.slice(0,4),rgba.slice(0,4));
+const cavity=rgba.slice();assert(applyCavity(cavity,80,80,geometry,'chest'));assert.equal(cavity[center+3],255);assert(cavity[center]<rgba[center]);
+const stopped=rgba.slice();assert.equal(applyCavity(stopped,80,80,{...geometry,rx:0},'head'),false);assert.deepEqual(stopped,rgba);
+assert.equal(applyCavity(new Uint8ClampedArray(80*80*4),80,80,geometry,'head'),false);
+const a={head:{x:40,w:28},face:{x:40,y:10,w:20,h:28},h:160,top:0};assert(cavityGeometry(a,'head',.5).rx<cavityGeometry(a,'head',1).rx);
+console.log('Part 4 isolated material trials: genuine alpha passage, recessed opaque chest, compatibility and unchanged campaign selection checked.');

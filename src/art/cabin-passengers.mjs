@@ -55,7 +55,7 @@ export function drawPassengers(ctx,state,atlases,width,height,parts=null){
   // Keep feet anchored while upper body rises subtly. Face selection remains stable.
   const breath=p.h*.0035*idle.breath,rect={...p,x:p.x+p.w*.006*idle.sway,y:p.y-breath,h:p.h+breath/a.footAnchor};
   composeCharacter(ctx,a,p.frame,rect,{parts,mask:p.mask,rear:true,pose:Math.floor((state.now??0)/130)%8});
-  if(!(p.mask&(2|16|128|512|4096|16384|65536)))drawBlink(ctx,a,p.frame,rect,idle.blink);
+  if(!(p.mask&(2|16|128|512|4096|16384|65536|524288)))drawBlink(ctx,a,p.frame,rect,idle.blink);
   ctx.restore();
  }
  return frames.filter(p=>!p.ghost).map(({atlas,...p})=>({...p,atlas:atlas.role}));

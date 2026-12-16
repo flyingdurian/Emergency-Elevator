@@ -1,8 +1,8 @@
 // Stable binary feature IDs, independent of character identity and encounter type.
 // Stable IDs: material, replacement, and attachment channels remain independent.
 import {floorSeed} from './transit.mjs';
-export const MUTATION_BITS=Object.freeze({extraArm:1,veiledEyes:2,undeadSkin:4,longNeck:8,sunkenFace:16,tiltedHead:32,droopingNeck:64,wideEyes:128,grin:256,faceTwist:512,tendrils:1024,openMouth:2048,waistHair:4096,backHead:16384,openedCrown:32768,bloodEyes:65536,bloodStain:131072,bloodTrail:262144});
-export const ACTIVE_MASK=8191|16384|32768|65536|131072|262144;
+export const MUTATION_BITS=Object.freeze({extraArm:1,veiledEyes:2,undeadSkin:4,longNeck:8,sunkenFace:16,tiltedHead:32,droopingNeck:64,wideEyes:128,grin:256,faceTwist:512,tendrils:1024,openMouth:2048,waistHair:4096,backHead:16384,openedCrown:32768,bloodEyes:65536,bloodStain:131072,bloodTrail:262144,headThroughHole:524288,chestCavity:1048576,bloodMouth:2097152});
+export const ACTIVE_MASK=8191|16384|32768|65536|131072|262144|524288|1048576|2097152;
 export const MUTATION_MODULES=Object.freeze([
  {id:'extra-arm',bit:1,socket:'shoulder-right',layer:'behind',asset:'extra-arm',family:'anatomy'},
  {id:'veiled-eyes',bit:2,socket:'head',layer:'front',asset:'face-hair',family:'possession'},
@@ -21,7 +21,10 @@ export const MUTATION_MODULES=Object.freeze([
  {id:'opened-crown',bit:32768,socket:'crown',layer:'replacement',asset:'opened-crown',family:'anatomy'},
  {id:'blood-eyes',bit:65536,socket:'eyes',layer:'front',asset:'blood-eyes',family:'material'},
  {id:'blood-stain',bit:131072,socket:'clothing',layer:'material',asset:'blood-streaks',family:'material'},
- {id:'blood-trail',bit:262144,socket:'feet',layer:'environment',family:'material'}
+ {id:'blood-trail',bit:262144,socket:'feet',layer:'environment',family:'material'},
+ {id:'head-through-hole',bit:524288,socket:'head',layer:'cavity',family:'anatomy',trial:true},
+ {id:'chest-cavity',bit:1048576,socket:'chest',layer:'cavity',family:'anatomy',trial:true},
+ {id:'blood-mouth',bit:2097152,socket:'mouth',layer:'material',asset:'blood-streaks',family:'material',trial:true}
 ]);
 export function mutationMask(seed,stage,index,nature){
  if(nature==='human')return 0;
@@ -31,6 +34,8 @@ export function mutationMask(seed,stage,index,nature){
 }
 export function activeModules(mask,progress=1){
  if(!Number.isInteger(mask)||mask<0||(mask&~ACTIVE_MASK)!==0)throw Error('Unknown mutation mask');
+ if((mask&524288)&&(mask&(2|8|16|32|64|128|256|512|1024|2048|4096|16384|32768|65536|2097152)))throw Error('Head opening conflicts with head features');
+ if((mask&2097152)&&(mask&(2|512|1024|4096|16384)))throw Error('Mouth bleeding conflicts with covered or warped face');
  if((mask&2)&&(mask&(16|128|256|512)))throw Error("Conflicting face modules");
  if((mask&16)&&(mask&128))throw Error("Conflicting eye modules");
  if((mask&512)&&(mask&(16|128|256)))throw Error("Conflicting face modules");

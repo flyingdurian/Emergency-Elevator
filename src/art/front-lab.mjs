@@ -38,6 +38,7 @@ async function initialize(){
  const survivorPreview=castMode==='survivor-preview';
  const nativeReactionPreview=castMode==='native-reaction-preview';
  const entrancePreview=castMode==='entrance-preview';
+ const mutationTrial=castMode==='mutation-trial';
  const bloodPreview=castMode==='blood-preview';
  const glassBloodPreview=castMode==='glass-blood-preview';
  const distressPreview=castMode==='distress-preview';
@@ -242,6 +243,12 @@ async function initialize(){
   compositor.render(state,{showPassengers:true,modular:true,playable:true,atmosphere:true});
   status.value='CREATURE BEHAVIOR REVIEW · '+role;start.disabled=true;
  }
+ if(mutationTrial){
+  const q=new URLSearchParams(location.search),kind=['head','chest','mouth','combined'].includes(q.get('kind'))?q.get('kind'):'head',role=['doctor','janitor','nurse','businessman','salaryman'].includes(q.get('role'))?q.get('role'):'doctor';
+  const mask={head:524288,chest:1048576,mouth:2097152,combined:1048576|2097152|4}[kind],progress=Math.max(0,Math.min(1,Number(q.get('progress')??1))),frame=Math.max(0,Math.min(7,Math.floor(Number(q.get('frame')??0)))),rear=q.get('rear')==='1';
+  state={...state,now:frame*130,extendedWorld:true,phase:'encounter',doorProgress:1,cameraAngle:rear?180:0,crowdMode:rear,urgentInspection:rear,cabinPower:1,inspectionBeat:rear?'reveal':null,travel:null,heldActors:[],exterior:{...state.exterior,hallId:'patient-ward',encounterLighting:q.get('dim')==='1'?'low-light':'steady'},runners:rear?[]:[{id:'trial-'+role,appearance:role,lane:.25,distance:.35,motion:{mutationMask:mask,cueProgress:progress,frame,remainingMs:500}}],cabin:rear?[{id:'trial-'+role,slot:1,appearance:role,variant:0,mutationMask:mask,clue:'eyes'}]:[]};
+  compositor.render(state,{modular:true,playable:true,atmosphere:true,showPassengers:rear});status.value='PART 4 MUTATION TRIAL · '+kind;start.disabled=true;
+ }
  if(facePreview){
   const n=Math.max(1,Math.min(castMode==='new-face-preview'?NEW_RECIPES.length:20,Number(new URLSearchParams(location.search).get('n'))||2)),r=recipeEncounter(1,n).runners[0];if(castMode==='new-face-preview'){r.profile.mutationMask=NEW_RECIPES[n-1];if(r.profile.mutationMask&16384)r.appearance='businessman';}
   state={...state,crowdMode:true,urgentInspection:true,cabinPower:1,inspectionBeat:'reveal',cameraAngle:180,cabin:[{id:'face-'+n,slot:1,appearance:r.appearance,variant:0,mutationMask:r.profile.mutationMask,clue:'eyes'}]};
@@ -253,7 +260,7 @@ async function initialize(){
   compositor.render(state,{modular:true,playable:true,atmosphere:true});status.value='HOSTILE RECIPE REVIEW · '+n;start.disabled=true;
  }
  // Internal inspection only: allows browser smoke tests to inspect event delivery without modifying simulation.
- if(!crowdPreview&&!recipePreview&&!facePreview&&!entityPreview&&!mirrorPreview&&!behaviorPreview&&!lanePreview&&!floorPreview&&!followerPreview&&!fixturePreview&&!hallPreview&&!survivorPreview&&!dualPreview&&!nativeReactionPreview&&!entrancePreview&&!bloodPreview&&!distressPreview&&!glassBloodPreview)start.disabled=false;
+ if(!crowdPreview&&!recipePreview&&!facePreview&&!entityPreview&&!mirrorPreview&&!behaviorPreview&&!lanePreview&&!floorPreview&&!followerPreview&&!fixturePreview&&!hallPreview&&!survivorPreview&&!dualPreview&&!nativeReactionPreview&&!entrancePreview&&!bloodPreview&&!distressPreview&&!glassBloodPreview&&!mutationTrial)start.disabled=false;
  globalThis.__eeReview=()=>({state, sound:sound.inspect(),art:compositor.inspect()});
  window.addEventListener('pagehide',()=>{running=false;cancelAnimationFrame(raf);sound.dispose();wheel.dispose();},{once:true});
 }

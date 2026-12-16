@@ -752,3 +752,13 @@ test('six requested creature variants and time-varying corner mirror',async({pag
  }
  expect(errors).toEqual([]);
 });
+
+
+test('part four review: cavity and material trials',async({page})=>{
+ test.setTimeout(120000);const errors=[];page.on('pageerror',e=>errors.push(e.message));await mkdir('review-captures',{recursive:true});
+ for(const [label,kind,role,frame,progress,rear] of [['head-neutral','head','doctor',0,0,false],['head-forming','head','doctor',0,.55,false],['head-doctor-a','head','doctor',0,1,false],['head-doctor-b','head','doctor',4,1,false],['head-janitor','head','janitor',2,1,false],['head-rear','head','doctor',0,1,true],['chest','chest','janitor',2,1,false],['mouth','mouth','nurse',2,1,false],['combined','combined','businessman',4,1,false]]){
+  await page.goto('http://127.0.0.1:4173/?cast=mutation-trial&kind='+kind+'&role='+role+'&frame='+frame+'&progress='+progress+'&rear='+(rear?1:0),{waitUntil:'networkidle'});await expect(page.locator('#status')).toHaveText('PART 4 MUTATION TRIAL · '+kind);
+  const q=await page.evaluate(()=>window.__eeReview());if(rear){expect(q.art.passengers.some(a=>a.appearance===role)).toBe(true);}else{const a=q.art.drawn[0];expect(a.role).toBe(role);const id={head:'head-through-hole',chest:'chest-cavity',mouth:'blood-mouth',combined:'blood-mouth'}[kind];if(progress===0)expect(a.modules).not.toContain(id);else expect(a.modules).toContain(id);}
+  const shot=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.96));await writeFile('review-captures/part4-'+label+'.jpg',Buffer.from(shot.split(',')[1],'base64'));
+ }expect(errors).toEqual([]);
+});

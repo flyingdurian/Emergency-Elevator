@@ -17,3 +17,6 @@ Prioritize actual code and tests over status reporting. Work on independent task
 
 ## Review gate
 At the end, report what actually changed, links to review evidence and WAV artifact, what remains uncertain, and any required owner action. Preserve Part 2 as open for visual acceptance and Part 3 as in development until real listening and regression criteria are met. Queue true transparent head through-hole and chest cavity for Part 4; QA/balance/playtest for Part 5. No deployment.
+
+## Superseding owner direction — December 15
+Owner provisionally accepts Part 2 blood effects and asks to stop extensive Part 2/3 rewrites until hands-on playtest/listening. Progress through Part 4 using docs/PART_4_MUTATIONS.md; only fix demonstrated regressions in prior effects/audio. Part 5 will include actual playtest gates. No paid generation or campaign activation of unreviewed trial modules.
