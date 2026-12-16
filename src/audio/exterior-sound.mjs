@@ -63,6 +63,7 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
    case 'inspection-start':cue([[74,46],[123,79],[213,151]],1.25,.095,0);cue([580,1.4],.65,.037,0,.18,'noise');cue([[395,253],[527,333]],.75,.045,0,.48);break;
    case 'inspection-breath':cue([450,1.3],.6,.038,0,.05,'noise');cue([330,1.7],.7,.024,0,.65,'noise');break;
    case 'discovery':cue([[415,190],[622,290],[831,390]],.48,.070,0);cue([1850,2.2],.22,.045,0,0,'noise');break;
+   case 'inspection-anticipation':cue([[83,65]],.32,.035);cue([310,2.1],.24,.018,0,0,'noise');break;
    case 'inspection-reveal':cue([[211,145],[263,178],[311,202]],.65,.055,0);cue([970,2.2],.26,.035,0,0,'noise');break;
    case 'cabin-power-loss':cue([1450,1.8],.20,.08,0,0,'noise');cue([[108,32]],.35,.075);break;
    case 'ejection':cue([470,1.1],.42,.046,0,0,'noise');cue([[140,38]],.48,.06);break;
@@ -101,6 +102,7 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
   for(const r of s.runners??[]){if(!['peek-left','peek-right'].includes(r.motion?.entry))continue;const k=s.stage+':'+r.id;if(seenPeeks.has(k))continue;seenPeeks.add(k);counts['peripheral-emerge']=(counts['peripheral-emerge']??0)+1;const side=r.motion.entry==='peek-left'?-1:1;cue([520,1.6],.75,.045,side*.8,0,'noise');cue([[91,44]],.65,.032,side*.8);}
   if(s.urgentInspection){
    if(s.cabinPower<.5&&(previous?.cabinPower??1)>=.5)event('cabin-power-loss');
+   if(s.slowBurnInspection&&s.inspectionBeat==='dim'&&previous?.inspectionBeat!=='dim')event('inspection-anticipation');
    if(s.inspectionBeat==='reveal'&&previous?.inspectionBeat!=='reveal')event('inspection-reveal');
   }
   const visibleAnomaly=s.cameraAngle>=160&&s.cabin.some(p=>p.clue);
