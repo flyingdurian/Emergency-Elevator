@@ -786,3 +786,19 @@ test('part four review: cavity and material trials',async({page})=>{
  }
  expect(errors).toEqual([]);
 });
+
+
+test('part four review: playable delayed transformation and safe rejection',async({page})=>{
+ test.setTimeout(45000);const errors=[];page.on('pageerror',e=>errors.push(e.message));await mkdir('review-captures',{recursive:true});
+ await page.goto('http://127.0.0.1:4173/?cast=supernatural&scenario=mutation-head',{waitUntil:'networkidle'});
+ await page.getByRole('button',{name:'Start / enable sound'}).click();
+ const poll=(fn,timeout=16000)=>expect.poll(()=>page.evaluate(fn),{timeout,intervals:[75]});
+ await poll(()=>window.__eeReview().art.drawn.some(a=>a.id==='mutation-trial-hostile'&&a.mask===0)).toBe(true);
+ await poll(()=>window.__eeReview().state.cabin.length).toBe(1);
+ await poll(()=>window.__eeReview().art.drawn.some(a=>a.id==='mutation-trial-hostile'&&a.modules?.includes('head-through-hole'))).toBe(true);
+ const screenshot=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.96));await writeFile('review-captures/part4-live-transformation.jpg',Buffer.from(screenshot.split(',')[1],'base64'));
+ await page.keyboard.press('e');await expect(page.locator('#status')).toContainText('SEALED');
+ await poll(()=>window.__eeReview().state.heldActors.some(a=>a.id==='mutation-trial-hostile'&&a.contact)).toBe(true);
+ const sealed=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.96));await writeFile('review-captures/part4-live-sealed.jpg',Buffer.from(sealed.split(',')[1],'base64'));
+ await page.keyboard.press('d');await expect(page.locator('#rescue-result')).toContainText('1/1 delivered',{timeout:15000});expect(errors).toEqual([]);
+});

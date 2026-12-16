@@ -28,3 +28,6 @@ Optional parameters for the mutation trial: frame=0..7, progress=0..1, rear=1, d
 
 ## Feedback format
 Commit/branch; route number or URL; device/browser; floor and approximate time; expected behavior; observed behavior; reproducibility; screenshot/video/audio if helpful. Classify as blocking bug, visual/audio quality, or balancing preference. Avoid including hidden debug state while evaluating player fairness. Owner can review at convenience; no immediate action required.
+
+## Optional Part 4 playable review
+`/?cast=supernatural&scenario=mutation-head` (also `mutation-chest`, `mutation-mouth`, `mutation-combined`). Two actors with identical role; rescue the earlier civilian, observe the later reveal, close with E and depart with D. These are isolated one-landing trials; no permanent campaign mutation changes. Check current CI before use.

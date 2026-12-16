@@ -8,6 +8,7 @@ on:
       - 'src/art/cabin-passengers.mjs'
       - 'src/art/front-lab.mjs'
       - 'src/core/mutation-matrix.mjs'
+      - 'src/core/mutation-trial.mjs'
       - 'tests/mutation-matrix.test.mjs'
       - 'browser-tests/exterior.spec.mjs'
       - '.github/workflows/part-four-review.yml'

@@ -48,3 +48,16 @@ console.log('Part 4 isolated material trials: genuine alpha passage, recessed op
 // Material boundary stays local; through-hole remains transparent while chest stays opaque.
 const rimTest=rgba.slice();assert(applyCavity(rimTest,80,80,geometry,'head'));assert.equal(rimTest[center+3],0);assert.deepEqual(rimTest.slice(0,4),rgba.slice(0,4));
 const chestTest=rgba.slice();assert(applyCavity(chestTest,80,80,geometry,'chest'));assert.equal(chestTest[center+3],255);assert(chestTest.every((v,i)=>i%4!==3||v===255));
+
+import {mutationTrial,MUTATION_TRIALS} from '../src/core/mutation-trial.mjs';
+import {createSession,validateEncounter} from '../src/core/session.mjs';
+for(const [kind,spec] of Object.entries(MUTATION_TRIALS)){
+ const e=validateEncounter(mutationTrial(kind)),[human,hostile]=e.runners;assert.equal(human.appearance,hostile.appearance);assert.equal(human.profile.mutationMask,0);assert.equal(hostile.profile.mutationMask,spec.mask);
+ const make=()=>createSession({seed:1,stages:1,startFloor:1,holdMode:true,extendedWorld:true,encounterFactory:()=>e});
+ const g=make(),early=g.advanceTo(500+hostile.crossingMs-hostile.profile.tellLeadMs-1).runners.find(r=>r.id===hostile.id);assert.equal(early.motion.mutationMask,0);assert.equal(early.motion.cueProgress,0);assert(!('nature' in early));
+ const mid=g.advanceTo(500+hostile.crossingMs-1200).runners.find(r=>r.id===hostile.id);assert.equal(mid.motion.mutationMask,spec.mask);assert(mid.motion.cueProgress>0&&mid.motion.cueProgress<1);
+ assert(g.input({type:'close'}));g.advanceTo(500+hostile.crossingMs+50);assert.equal(g.snapshot().phase,'sealed');assert(g.snapshot().heldActors.some(r=>r.id===hostile.id&&r.contact));assert.equal(g.snapshot().cabin.length,1);assert(g.input({type:'depart'}));g.advanceTo(500+hostile.crossingMs+10000);assert.equal(g.snapshot().result.delivered,1);
+ const failed=make();failed.advanceTo(500+hostile.crossingMs);assert.equal(failed.snapshot().reason,'hostile-breach');
+}
+assert.throws(()=>mutationTrial('invalid'));
+console.log('All four isolated playable mutation scenarios preserve hidden tells, human rescue and hostile breach/latch rules.');

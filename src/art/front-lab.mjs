@@ -10,6 +10,7 @@ import {transitView} from '../core/transit.mjs';
 import {createFrontCompositor} from './front-compositor.mjs';
 import {ENVIRONMENT_ENTRANCES} from '../core/environment-entrance.mjs';
 import {entranceTrial} from '../core/entrance-trial.mjs';
+import {mutationTrial as mutationEncounter} from '../core/mutation-trial.mjs';
 import {ADDITIONAL_CIVILIANS,CIVILIAN_ROLES} from '../core/civilian-roster.mjs';
 import {overlayText,floorLabel} from './floor-display.mjs';
 import {createExteriorSound} from '../audio/exterior-sound.mjs';
@@ -26,7 +27,8 @@ async function initialize(){
  const startFloorParam=Number(new URLSearchParams(location.search).get('startFloor'));
  const hasSchoolgirl=compositor.inspect().roles.includes('schoolgirl'),additionalCivilians=ADDITIONAL_CIVILIANS.filter(role=>compositor.inspect().roles.includes(role));
  const physicalScenario=new URLSearchParams(location.search).get('scenario')?.match(/^entrance-(side|hatch|grate)(-human)?$/);
- const extendedOptions=seed=>({...supernaturalOptions(seed,{schoolgirl:hasSchoolgirl,additionalCivilians}),...(Number.isInteger(startFloorParam)&&startFloorParam>=10&&startFloorParam<=100?{startFloor:startFloorParam}:{}),...(new URLSearchParams(location.search).get('scenario')==='controls-review'?{encounterFactory:()=>({runners:[],lighting:'steady'})}:{}),...(physicalScenario&&compositor.registration.exterior.halls[ENVIRONMENT_ENTRANCES[physicalScenario[1]].hallId]&&(!physicalScenario[2]||physicalScenario[1]==='side')?{stages:1,startFloor:1,encounterFactory:()=>entranceTrial(physicalScenario[1],{human:!!physicalScenario[2]})}:{})});
+ const mutationScenario=new URLSearchParams(location.search).get('scenario')?.match(/^mutation-(head|chest|mouth|combined)$/);
+ const extendedOptions=seed=>({...supernaturalOptions(seed,{schoolgirl:hasSchoolgirl,additionalCivilians}),...(Number.isInteger(startFloorParam)&&startFloorParam>=10&&startFloorParam<=100?{startFloor:startFloorParam}:{}),...(new URLSearchParams(location.search).get('scenario')==='controls-review'?{encounterFactory:()=>({runners:[],lighting:'steady'})}:{}),...(physicalScenario&&compositor.registration.exterior.halls[ENVIRONMENT_ENTRANCES[physicalScenario[1]].hallId]&&(!physicalScenario[2]||physicalScenario[1]==='side')?{stages:1,startFloor:1,encounterFactory:()=>entranceTrial(physicalScenario[1],{human:!!physicalScenario[2]})}:{}),...(mutationScenario?{stages:1,startFloor:1,encounterFactory:()=>mutationEncounter(mutationScenario[1],seed,{dim:new URLSearchParams(location.search).get('dim')==='1'})}:{})});
  const entityPreview=castMode==='entity-preview';
  const behaviorPreview=castMode==='behavior-preview';
  const mirrorPreview=castMode==='mirror-preview';
