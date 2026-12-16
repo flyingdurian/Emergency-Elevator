@@ -201,7 +201,7 @@ export function createSession(options={}) {
           const ready=waiting;waiting=[];for(const r of ready){board(r);if(phase==='failed')break;}
         }
         break;}
-      case "retreat":{const c=contacts.get(id);if(c){c.retreatAt=null;log("retreat",{id});}break;}
+      case "retreat":{const c=contacts.get(id);if(c){c.retreatAt=null;if(continuousPresentation)c.cursor=c.plan.hits.length;log("retreat",{id});}break;}
       case "hide":{const c=contacts.get(id);if(c){hiddenThreats.set(id,c.actor);contacts.delete(id);}break;}
       case "return":turn(0);break;
       case "depart":departed=true;log("departure");break;
@@ -278,7 +278,7 @@ export function createSession(options={}) {
     const travel=phase==="descent"?travelAt(now):null;
     const coupling=travel?couplingAt(now):phase==='sealed'?1:continuousPresentation&&phase==='reopening'?Math.max(0,(reopenAt-now)/openingMs):continuousPresentation&&phase==='closing'?Math.max(0,1-closeFrom+(now-closingAt)/closeMs):0;
     const presentThreat=(plan,cursor,last)=>plan&&(travel||phase==="sealed"||continuousPresentation&&['reopening','closing'].includes(phase))&&coupling>.035&&now>=plan.contact?{id:plan.id,mode:plan.mode,pose:impactPose(plan.mode,last,now),motion:entityContactMotion(now,plan.contact,plan.hits[cursor],last),coupling,hit:last&&now-last.at<=450?last:null,vibration:impactDisplacement(last,now,coupling)}:null;
-    const interactions=(holdMode?Array.from(contacts.values(),c=>presentThreat(c.plan,c.cursor,c.last)):[presentThreat(threat,impactCursor,lastImpact)]).filter(Boolean);
+    const interactions=(holdMode?Array.from(contacts.values(),c=>continuousPresentation&&c.retreatEnd!==null&&c.retreatAt===null?null:presentThreat(c.plan,c.cursor,c.last)):[presentThreat(threat,impactCursor,lastImpact)]).filter(Boolean);
     // Legacy singular field is the most recent active impact; rendering can use every actor.
     const interaction=[...interactions].sort((a,b)=>(b.hit?.at??-1)-(a.hit?.at??-1))[0]??null;
     const heldActors=(phase==="sealed"||persistentBarrier&&['reopening','closing','encounter'].includes(phase))?[...waiting.map(r=>({...presentRunner(r,0,now-openedAt,debug),distance:persistentBarrier?0:.30,...(!continuousPresentation?{lane:extendedWorld?r.lane:r.lane<0?-.8:.8}:{}),waiting:true,distressPose:distressPose(now-r.waitingAt),distressVibration:distressVibration(now-r.waitingAt)})),...Array.from(contacts.values(),c=>{const p=presentRunner(c.actor,0,now-openedAt,debug),retreating=c.retreatEnd!==null&&c.retreatAt===null;return continuousPresentation&&retreating?disengagePose(p,now-(c.retreatEnd-DISENGAGE_MS)):{...p,distance:retreating?(persistentBarrier?0:.18)+8*Math.min(1,Math.max(0,1-(c.retreatEnd-now)/1400)):(persistentBarrier?0:.18),retreating,contact:true};})]:[];

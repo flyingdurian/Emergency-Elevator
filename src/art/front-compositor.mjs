@@ -8,7 +8,7 @@ import {cabinMotion} from './cabin-motion.mjs';
 import {createHallHaze,HAZE_PLANES} from './hall-haze.mjs';
 import {applyFarShadow,depthVisibility} from './hall-depth.mjs';
 import {loadMutationArt} from './mutation-art.mjs';
-import {createCabinYaw} from './cabin-yaw.mjs';
+import {createCabinYaw,createCabinYawFallback} from './cabin-yaw.mjs';
 import {drawPassengers,passengerAt,visiblePassengerPixel} from './cabin-passengers.mjs';
 import {applyHallLight,hallLight,fixtureLayers,drawHallFixture,drawSparkRain} from './hall-light.mjs';
 import {loadCharacterAtlases,drawRunner,runnerProjection} from './character-atlas.mjs';
@@ -46,6 +46,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
  const {width:W,height:H,aperture:[x,y,w,h],doorWidths:[lw,rw],display:[dx,dy,dw,dh],closeButton:[bx,by,bw,bh]}=reg;
  const mirror=reg.mirror&&views.rear?createCornerMirror(views.rear,images[reg.mirror.rim],images[reg.mirror.glass],reg.mirror.rect,atlases,parts):null;
  const hasDistress=role=>!!atlases[role+'-distress'];
+ let yawFallback=false,yawError=null;
  let mirrorInfo=null,framing=frontFraming(false,0),frontMatrix=null,fixtureInfo=null,entranceInfo=null;
  canvas.width=W;canvas.height=H;const ctx=canvas.getContext('2d',{alpha:false});
  const draw=(n,...a)=>ctx.drawImage(images[n],...a);
@@ -158,8 +159,8 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
   if(mirror&&s.extendedWorld&&s.cameraAngle<.001){mirror.draw(ctx,s);mirrorInfo=mirror.inspect();}
   if(s.cameraAngle>=179.999){ctx.drawImage(views.rear,0,0,W,H);}
   else if(s.cameraAngle>0){
-   yawRenderer??=createCabinYaw(W,H,views.right,views.rear);
-   yawRenderer.render(canvas,s.cameraAngle);
+   try{yawRenderer??=createCabinYaw(W,H,views.right,views.rear);yawRenderer.render(canvas,s.cameraAngle);}
+   catch(e){yawError=String(e.message??e);yawFallback=true;yawRenderer=createCabinYawFallback(W,H,views.right,views.rear);yawRenderer.render(canvas,s.cameraAngle);}
    ctx.drawImage(yawRenderer.canvas,0,0,W,H);
   }
   if(showPassengers&&s.cameraAngle>0)passengers=drawPassengers(ctx,s,atlases,W,H,modular?parts:null);
@@ -178,5 +179,5 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
  function panelHit(clientX,clientY){const r=canvas.getBoundingClientRect(),px=(clientX-r.left)*W/r.width,py=(clientY-r.top)*H/r.height;const [u,v]=frontMatrix?unframePoint(frontMatrix,px,py):[px,py];if(u>=bx-10&&u<=bx+bw+10&&v>=by-10&&v<=by+bh+10)return 'close';const [ox,oy,ow,oh]=reg.openButton??[1475,582,39,44];if(u>=ox&&u<=ox+ow&&v>=oy&&v<=oy+oh)return 'reopen';return null;}
  function closeHit(x,y){return panelHit(x,y)==='close';}
  function hitPassenger(clientX,clientY){const r=canvas.getBoundingClientRect();const px=(clientX-r.left)*W/r.width,py=(clientY-r.top)*H/r.height;const [u,v]=frontMatrix?unframePoint(frontMatrix,px,py):[px,py];return passengerAt(passengers,u,v,(p,x,y)=>visiblePassengerPixel(atlases[p.atlas],p,x,y));}
- return {render,sampleBlood,sampleGlassBlood,hasDistress,closeHit,panelHit,hitPassenger,registration:reg,inspect:()=>({framing,drawn:[...drawn],passengers:[...passengers],doorMotion,hazePlanes,mechanical,mirror:mirrorInfo,fixture:fixtureInfo,entrance:entranceInfo,blood:blood.inspect(),bloodDrops:blood.inspectDrops(),bloodStats:blood.stats(),glassBlood:glassBlood.inspect(),glassSeep:glassBlood.inspectSeep(),impactDust:impactDust(lastRenderedState??{},reg),roles:Object.keys(atlases)})};
+ return {render,sampleBlood,sampleGlassBlood,hasDistress,closeHit,panelHit,hitPassenger,registration:reg,inspect:()=>({framing,yawFallback,yawError,drawn:[...drawn],passengers:[...passengers],doorMotion,hazePlanes,mechanical,mirror:mirrorInfo,fixture:fixtureInfo,entrance:entranceInfo,blood:blood.inspect(),bloodDrops:blood.inspectDrops(),bloodStats:blood.stats(),glassBlood:glassBlood.inspect(),glassSeep:glassBlood.inspectSeep(),impactDust:impactDust(lastRenderedState??{},reg),roles:Object.keys(atlases)})};
 }

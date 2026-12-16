@@ -51,5 +51,41 @@ export function createCabinYaw(width,height,side,rear){
  for(const [i,name] of ['frontTex','sideTex','rearTex'].entries())gl.uniform1i(gl.getUniformLocation(program,name),i);
  gl.uniform1f(gl.getUniformLocation(program,'tanHalf'),T);gl.uniform1f(gl.getUniformLocation(program,'aspect'),width/height);
  const yawLoc=gl.getUniformLocation(program,'yaw');gl.viewport(0,0,width,height);
- return {canvas,render(front,angle){upload(0,front);gl.uniform1f(yawLoc,angle*Math.PI/180);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}};
+ return {canvas,render(front,angle){if(gl.isContextLost())throw Error('Cabin WebGL context lost');upload(0,front);gl.uniform1f(yawLoc,angle*Math.PI/180);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);if(gl.getError()!==gl.NO_ERROR)throw Error('Cabin WebGL render failed');}};
+}
+
+// CPU fallback for unavailable/lost WebGL: photograph ray strips, no drawn
+// substitute scenery. Vertical perspective follows the same depth ratio.
+export function yawStrip(angle,u){
+ const a=angle*Math.PI/180,local=(2*u-1)*T,rx=local*Math.cos(a)+Math.sin(a),rz=Math.cos(a)-local*Math.sin(a);
+ let best=null;
+ for(const deg of [0,90,180]){
+  const p=deg*Math.PI/180,z=rz*Math.cos(p)+rx*Math.sin(p),x=rx*Math.cos(p)-rz*Math.sin(p);
+  if(z<=0)continue;
+  const sourceU=.5+x/(2*T*z);
+  if(sourceU<0||sourceU>1)continue;
+  const score=(1-Math.abs(sourceU-.5)*2)*(1+5*Math.max(0,1-Math.abs(angle-deg)/12));
+  if(!best||score>best.score)best={deg,sourceU,depth:z,score};
+ }
+ return best;
+}
+export function createCabinYawFallback(width,height,side,rear){
+ const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+ const ctx=canvas.getContext('2d',{alpha:false}),copy=document.createElement('canvas');copy.width=width;copy.height=height;
+ const g=copy.getContext('2d',{alpha:false});
+ return {canvas,render(front,angle){
+  g.drawImage(front,0,0,width,height);
+  ctx.fillStyle='#151413';ctx.fillRect(0,0,width,height);
+  const strip=Math.max(2,Math.ceil(width/240));
+  for(let x=0;x<width;x+=strip){
+   const q=yawStrip(angle,(x+strip*.5)/width);if(!q)continue;
+   const source=q.deg===0?copy:q.deg===90?side:rear,sw=source.width,sh=source.height;
+   const dw=Math.min(strip,width-x),sourceWidth=Math.max(1,sw*dw/width/(q.depth*q.depth)),sourceHeight=sh/q.depth;
+   // Clamp to available photo; extend the edge with the registered plate pixels.
+   const sy=Math.max(0,(sh-sourceHeight)/2),cropH=Math.min(sh,sourceHeight),dh=height*cropH/sourceHeight,dy=(height-dh)/2;
+   const sx=Math.max(0,Math.min(sw-sourceWidth,q.sourceU*sw-sourceWidth/2));
+   ctx.drawImage(source,sx,sy,Math.min(sw,sourceWidth),cropH,x,dy,dw,dh);
+   if(dy>0){ctx.drawImage(source,sx,0,Math.min(sw,sourceWidth),1,x,0,dw,dy+.5);ctx.drawImage(source,sx,sh-1,Math.min(sw,sourceWidth),1,x,height-dy-.5,dw,dy+.5);}
+  }
+ }};
 }

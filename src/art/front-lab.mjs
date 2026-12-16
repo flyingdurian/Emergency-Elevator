@@ -121,7 +121,7 @@ async function initialize(){
   }
  }
  if(state.result){result.textContent=resultText(state.result);result.hidden=false;}}
- function frame(t){if(!running)return;try{update(t);raf=requestAnimationFrame(frame);}catch(e){running=false;error.textContent=e.message;}}
+ function frame(t){if(!running)return;try{update(t);raf=requestAnimationFrame(frame);}catch(e){running=false;error.textContent=e.message;console.error('Emergency Elevator render loop stopped',e);}}
  async function begin(){start.disabled=true;try{await sound.unlock();}catch(e){error.textContent='Audio unavailable: '+e.message;}reset();running=true;start.textContent='Running';raf=requestAnimationFrame(frame);}
  function requestClose(){if(!running)return;game.input({type:'close'},Math.max(state.now,Math.floor(performance.now()-epoch)));state=game.snapshot();}
  function action(type,id){if(!running)return;const at=Math.max(state.now,Math.floor(performance.now()-epoch)),before=state.inspectionRemainingMs,accepted=game.input({type,id},at);state=game.snapshot();lastInput={type,id,at,accepted,before,remaining:state.inspectionRemainingMs};if(type==='confirm-purge'&&accepted){purge.disabled=true;selection.textContent='Purge queued for next landing';}}
@@ -272,7 +272,7 @@ async function initialize(){
  }
  // Internal inspection only: allows browser smoke tests to inspect event delivery without modifying simulation.
  if(!crowdPreview&&!recipePreview&&!facePreview&&!entityPreview&&!mirrorPreview&&!behaviorPreview&&!lanePreview&&!floorPreview&&!followerPreview&&!fixturePreview&&!hallPreview&&!survivorPreview&&!dualPreview&&!nativeReactionPreview&&!entrancePreview&&!bloodPreview&&!distressPreview&&!glassBloodPreview&&!mutationTrial)start.disabled=false;
- globalThis.__eeReview=()=>({state, sound:sound.inspect(),art:compositor.inspect(),lastInput});
+ globalThis.__eeReview=()=>({state, sound:sound.inspect(),art:compositor.inspect(),lastInput,running,error:error.textContent});
  window.addEventListener('pagehide',()=>{running=false;cancelAnimationFrame(raf);sound.dispose();wheel.dispose();},{once:true});
 }
 initialize().catch(e=>{error.textContent=e.message;console.error(e);});

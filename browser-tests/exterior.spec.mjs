@@ -802,3 +802,23 @@ test('part four review: playable delayed transformation and safe rejection',asyn
  const sealed=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.96));await writeFile('review-captures/part4-live-sealed.jpg',Buffer.from(sealed.split(',')[1],'base64'));
  await page.keyboard.press('d');await expect(page.locator('#rescue-result')).toContainText('1/1 delivered',{timeout:15000});expect(errors).toEqual([]);
 });
+
+
+test('CD001 reliability: photographic turn fallback preserves live loop',async({page})=>{
+ test.setTimeout(45000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.addInitScript(()=>{const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return type==='webgl'?null:original.call(this,type,...args);};});
+ await page.goto('http://127.0.0.1:4173/?cast=supernatural&scenario=mutation-head&revision=cd001',{waitUntil:'networkidle'});
+ await page.getByRole('button',{name:'Start / enable sound'}).click();
+ const poll=(fn,timeout=16000)=>expect.poll(()=>page.evaluate(fn),{timeout,intervals:[60]});
+ await poll(()=>window.__eeReview().state.cabin.length).toBe(1);
+ await poll(()=>window.__eeReview().art.drawn.some(a=>a.boarding)).toBe(true);
+ await page.keyboard.press('e');await expect(page.locator('#status')).toContainText('SEALED');
+ await page.keyboard.press('d');await expect(page.locator('#turn')).toBeEnabled();
+ await page.keyboard.press('q');
+ await poll(()=>window.__eeReview().art.yawFallback).toBe(true);
+ await poll(()=>window.__eeReview().state.cameraAngle).toBe(180);
+ await poll(()=>window.__eeReview().art.passengers.length).toBe(1);
+ await mkdir('review-captures',{recursive:true});await page.locator('#view').screenshot({path:'review-captures/cd001-fallback-rear.png'});
+ await expect(page.locator('#rescue-result')).toContainText('1/1 delivered',{timeout:15000});
+ expect(errors).toEqual([]);expect(await page.evaluate(()=>window.__eeReview().error)).toBe('');
+});
