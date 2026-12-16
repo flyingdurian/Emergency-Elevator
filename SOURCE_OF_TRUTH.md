@@ -306,3 +306,5 @@ Director second Candidate01 confirms approach/threshold good but post-attack ret
 70f07cf focused CD001/Part2/4 passed; full 27/28 legacy confirm failure. New grounded opt-in field and crowd/face comparison tool, synchronous inspection UI refresh; tests pending, no creative approval or deploy. Neutral face is diagnostic only.
 
 CD001 initial director-only audio audition console committed; local alternatives/settings only, no production audio changes. Partial event coverage, browser test pending. No deployment.
+
+a273029 unit/build passed; focused browser 2 passed, crowd init/readiness failed. Added readiness assertion and successful-run review capture publishing. Latest CI pending; no deployment or creative signoff.

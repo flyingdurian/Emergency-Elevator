@@ -19,3 +19,5 @@ Candidate02 development: deterministic `?cast=supernatural&revision=cd001&scenar
 Candidate02 development: optional `crowd=grounded` stable rear foot projection and isolated `?cast=crowd-preview&layout=grounded&controls=1&count=20` controls; compare original layout, original blink and unmodified face under normal/dim/red. Neutral reference diagnostic only; not ordinary blink correction. 70f07cf focused retreat/rescue and fallback passed, full 27/28 (legacy confirm failure). New verification pending; no deployment.
 
 Development-only audio console `?cast=audio-console`: isolated raw Foley audition, local alternative A/B, context/volume/rate/filter/fade, provenance and JSON settings export, actual game event triggers. No asset uploads or game mix change; unimplemented event/voice/ambience/preset workflows remain open. Not deployed or listening-approved.
+
+Crowd review unit/build passed at a273029; browser failed on missing review hook before ready. Added explicit initialization readiness check and successful-run immutable screenshot publishing; no release yet. Audio console and latest visual checks pending.

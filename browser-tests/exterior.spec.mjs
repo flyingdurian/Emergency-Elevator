@@ -855,6 +855,8 @@ test('CD001 reliability: actual retreat and waiting patient recovery',async({pag
 test('CD001 reliability: grounded crowd comparison and stable yaw',async({page})=>{
  test.setTimeout(90000);const errors=[];page.on('pageerror',e=>errors.push(e.message));await mkdir('review-captures',{recursive:true});
  await page.goto('http://127.0.0.1:4173/?cast=crowd-preview&count=20&layout=grounded&controls=1',{waitUntil:'networkidle'});
+ await expect.poll(()=>page.evaluate(()=>document.querySelector('#error')?.textContent||document.querySelector('#status')?.value||''),{timeout:20000}).toBe('CROWD FRAMING REVIEW · 20 occupants');
+ await expect(page.getByRole('region',{name:'Director crowd and face review'})).toBeVisible();
  for(const count of [1,5,10,15,20]){
   const q=await page.evaluate(count=>window.__eeCrowdReview({count,layout:'grounded',angle:180,blink:'neutral'}),count);expect(q.passengers.length).toBe(count);
   for(const p of q.passengers){expect(p.ground.y).toBeGreaterThan(941*.92);expect(p.ground.y).toBeLessThan(941);}

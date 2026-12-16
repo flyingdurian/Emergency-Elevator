@@ -195,3 +195,5 @@ MOV-004 director second Candidate01 confirms backward retreat remains. Candidate
 70f07cf MOV-004/BRD/LAN focused actual browser retreat+rescue and camera fallback passed; full 27/28, legacy confirmation failed. CAB-001/003/004 grounded field opt-in and BLK-008 preliminary comparison tool implemented; tests/captures pending, exact anatomy/eyelids not implemented. SEL legacy control sync immediate; no deadline changes. No director approval or closure.
 
 CON-002/004/005/006/007/008/009 initial isolated console implemented (raw synthesized Foley, existing runtime event triggers, contextual attenuation, local A/B/settings export), partial only. Individual event coverage, voice/ambience, precise event timing, saved presets, assignment and listening approval outstanding. Browser control/export verification pending.
+
+CAB-001/003/004/BLK-008: a273029 unit/build green, crowd browser failed before review function available; readiness test and screenshot publishing added, new CI pending. Two existing live retreat/fallback tests passed again. No visual acceptance.

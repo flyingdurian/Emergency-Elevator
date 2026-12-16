@@ -41,3 +41,5 @@ End every lead developer response with a ready-to-copy next activation prompt ta
 70f07cf focused retreat/rescue/camera and Part2/4 green; full 27/28 only legacy confirm disabled timeout. Added opt-in grounded cabin (fixed plate-calibrated feet with continuous yaw) and crowd/face comparison controls, immediate legacy selection UI refresh; new tests pending. No authored eyelids, no default change, no release. Next inspect actual captures and address remaining visual/confirmation gaps. Continue prompt rule applies.
 
 Initial director audio console `?cast=audio-console` added (20 Foley families ×3, local A/B, physical context, settings export, existing event triggers). No production assignment, full event coverage or listening signoff; browser test pending. Continue prompt rule applies.
+
+Latest a273029 focused unit/build passed, retreat/fallback live tests passed again; crowd browser failed before hook available. Added explicit readiness and immutable review publishing; latest CI pending. No deployment until visual inspection and login-free access verified.
