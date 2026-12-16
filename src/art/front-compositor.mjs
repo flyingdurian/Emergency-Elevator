@@ -10,6 +10,7 @@ import {applyFarShadow,depthVisibility} from './hall-depth.mjs';
 import {loadMutationArt} from './mutation-art.mjs';
 import {createCabinYaw,createCabinYawFallback} from './cabin-yaw.mjs';
 import {PLANAR_REVIEW} from './grounded-cabin.mjs';
+import {masterFrame,buildAuthoredReview} from './authored-blink-review.mjs';
 import {drawPassengers,passengerAt,visiblePassengerPixel} from './cabin-passengers.mjs';
 import {applyHallLight,hallLight,fixtureLayers,drawHallFixture,drawSparkRain} from './hall-light.mjs';
 import {loadCharacterAtlases,drawRunner,runnerProjection} from './character-atlas.mjs';
@@ -47,7 +48,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
  const {width:W,height:H,aperture:[x,y,w,h],doorWidths:[lw,rw],display:[dx,dy,dw,dh],closeButton:[bx,by,bw,bh]}=reg;
  const mirror=reg.mirror&&views.rear?createCornerMirror(views.rear,images[reg.mirror.rim],images[reg.mirror.glass],reg.mirror.rect,atlases,parts):null;
  const hasDistress=role=>!!atlases[role+'-distress'];
- let yawFallback=false,yawError=null,reviewPair=null,reviewYaw=null,reviewYawError=null;
+ let yawFallback=false,yawError=null,reviewPair=null,reviewYaw=null,reviewYawError=null,authoredReview=null;
  // Review-only local photo inputs. Never replace registered production assets.
  function setReviewPair(pair){reviewYaw?.dispose?.();reviewYaw=null;reviewYawError=null;reviewPair=pair;}
  let mirrorInfo=null,framing=frontFraming(false,0),frontMatrix=null,fixtureInfo=null,entranceInfo=null;
@@ -177,7 +178,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
    catch(e){yawError=String(e.message??e);yawFallback=true;yawRenderer=createCabinYawFallback(W,H,views.right,views.rear);yawRenderer.render(canvas,s.cameraAngle);}
    ctx.drawImage(yawRenderer.canvas,0,0,W,H);
   }
-  if(showPassengers&&s.cameraAngle>0)passengers=drawPassengers(ctx,s,atlases,W,H,modular?parts:null);
+  if(showPassengers&&s.cameraAngle>0)passengers=drawPassengers(ctx,s.blinkReview==='authored'?{...s,authoredReview}:s,atlases,W,H,modular?parts:null);
   if(s.urgentInspection&&s.cameraAngle>0){
    // A single dim/reveal cycle, not a rapid strobe. Hallway spill remains visible in the front view.
    const rearWeight=Math.min(1,s.cameraAngle/160),off=1-s.cabinPower;
@@ -200,5 +201,5 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
     return {own,visible,fraction:own?visible/own:0,point:best};}
    return {id:p.id,role:p.appearance,slot:p.slot,face:sample(f.face.x,f.face.y+f.face.h*.5,f.face.w,f.face.h),torso:sample(f.head.x,f.top+f.h*.29,f.head.w*1.4,f.h*.16)};});
  }
- return {render,sampleBlood,sampleGlassBlood,hasDistress,closeHit,panelHit,hitPassenger,reviewTargets,setReviewPair,registration:reg,inspect:()=>({framing,yawFallback,yawError,reviewPair:!!reviewPair,reviewYawError,drawn:[...drawn],passengers:[...passengers],doorMotion,hazePlanes,mechanical,mirror:mirrorInfo,fixture:fixtureInfo,entrance:entranceInfo,blood:blood.inspect(),bloodDrops:blood.inspectDrops(),bloodStats:blood.stats(),glassBlood:glassBlood.inspect(),glassSeep:glassBlood.inspectSeep(),impactDust:impactDust(lastRenderedState??{},reg),roles:Object.keys(atlases)})};
+ return {render,sampleBlood,sampleGlassBlood,hasDistress,closeHit,panelHit,hitPassenger,reviewTargets,setReviewPair,blinkMaster:()=>masterFrame(atlases.businessman),setAuthoredReview:(half,closed)=>{authoredReview=half&&closed?buildAuthoredReview(atlases.businessman,half,closed):null;return authoredReview?.changes??null;},registration:reg,inspect:()=>({framing,yawFallback,yawError,reviewPair:!!reviewPair,reviewYawError,drawn:[...drawn],passengers:[...passengers],doorMotion,hazePlanes,mechanical,mirror:mirrorInfo,fixture:fixtureInfo,entrance:entranceInfo,blood:blood.inspect(),bloodDrops:blood.inspectDrops(),bloodStats:blood.stats(),glassBlood:glassBlood.inspect(),glassSeep:glassBlood.inspectSeep(),impactDust:impactDust(lastRenderedState??{},reg),roles:Object.keys(atlases)})};
 }

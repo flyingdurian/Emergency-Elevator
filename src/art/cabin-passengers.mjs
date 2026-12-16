@@ -1,4 +1,5 @@
 import {idlePose,drawBlink,drawRegisteredBlink} from './passenger-idle.mjs';
+import {authoredBlinkState} from './authored-blink-review.mjs';
 import {composeCharacter} from './character-composite.mjs';
 import {projectCabinPoint} from './cabin-yaw.mjs';
 import {groundedProjection,planarReviewProjection} from './grounded-cabin.mjs';
@@ -57,10 +58,12 @@ export function drawPassengers(ctx,state,atlases,width,height,parts=null){
   ctx.restore();
   // Keep feet anchored while upper body rises subtly. Face selection remains stable.
   const breath=p.h*.0035*idle.breath,rect={...p,x:p.x+p.w*.006*idle.sway,y:p.y-breath,h:p.h+breath/a.footAnchor};
-  composeCharacter(ctx,a,p.frame,rect,{parts,mask:p.mask,rear:true,pose:Math.floor((state.now??0)/130)%8});
+  const amount=state.blinkAmount??idle.blink,authored=state.blinkReview==='authored'&&state.authoredReview&&a.role==='businessman'&&p.frame===3&&p.mask===0;
+  const authoredState=authored?authoredBlinkState(amount):null;const renderAtlas=authoredState&&authoredState!=='open'?state.authoredReview[authoredState]:a;
+  composeCharacter(ctx,renderAtlas,p.frame,rect,{parts,mask:p.mask,rear:true,pose:Math.floor((state.now??0)/130)%8});
+  if(authored)p.authoredBlinkState=authoredState;
   p.hitRect={x:rect.x,y:rect.y,w:rect.w,h:rect.h};
-  if(state.blinkReview!=='neutral'&&!(p.mask&(2|16|128|512|4096|16384|65536|524288))){
-   const amount=state.blinkAmount??idle.blink;
+  if(!authored&&state.blinkReview!=='neutral'&&!(p.mask&(2|16|128|512|4096|16384|65536|524288))){
    p.registeredBlink=state.blinkReview==='registered'&&drawRegisteredBlink(ctx,a,p.frame,rect,amount);
    if(!p.registeredBlink)drawBlink(ctx,a,p.frame,rect,amount);
   }

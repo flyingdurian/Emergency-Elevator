@@ -31,3 +31,10 @@ import {PLANAR_REVIEW,planarReviewSlot,planarReviewProjection} from '../src/art/
 for(let i=0;i<20;i++){const q=planarReviewSlot(i),p=planarReviewProjection(i,180,1600,900);assert.equal(q.y,PLANAR_REVIEW.height);assert(p);assert(p.y>900*.60&&p.y<900);assert(p.body>0);assert(Math.abs(q.x)<PLANAR_REVIEW.width/2);}
 assert(planarReviewProjection(19,180,1600,900).body>planarReviewProjection(0,180,1600,900).body);
 console.log('CD001 alternative planar model: shared floor, fixed anchors, bounded rear projection and depth-based body size passed.');
+
+import {auditPlanarRegistration} from '../src/art/grounded-cabin.mjs';
+const trialPhoto={version:1,rear:{width:836,height:471,leftCorner:[186/836,364/471],rightCorner:[650/836,364/471]},right:{width:836,height:471,rearCorner:[740/836,390/471]}};
+const photoAudit=auditPlanarRegistration(trialPhoto);assert(!photoAudit.withinTolerance);assert(photoAudit.cornerError>.3);assert(photoAudit.rows[0].inside===0&&photoAudit.rows[1].inside===0);assert(photoAudit.rows[3].inside===5);
+import {validateAuthoredPixels,authoredBlinkState} from '../src/art/authored-blink-review.mjs';
+const native=new Uint8ClampedArray(144*280*4);for(let i=3;i<native.length;i+=4)native[i]=255;
+const eye=new Uint8ClampedArray(native);eye[(40*144+67)*4]=20;eye[(40*144+79)*4]=30;assert.deepEqual(validateAuthoredPixels(native,eye,144,280),[1,1]);const bad=new Uint8ClampedArray(eye);bad[(35*144+67)*4]=90;assert.throws(()=>validateAuthoredPixels(native,bad,144,280),/outside/);assert.deepEqual([0,.5,1,.5,0].map(authoredBlinkState),['open','half','closed','half','open']);

@@ -7,6 +7,8 @@ on:
       - 'src/art/cabin-passengers.mjs'
       - 'src/art/grounded-cabin.mjs'
       - 'src/art/passenger-idle.mjs'
+      - 'src/art/authored-blink-review.mjs'
+      - 'src/art/character-composite.mjs'
       - 'src/audio/exterior-sound.mjs'
       - 'tests/visual-layout.test.mjs'
       - 'src/audio/director-console.mjs'
