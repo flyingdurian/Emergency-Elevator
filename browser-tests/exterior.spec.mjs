@@ -857,7 +857,7 @@ test('CD001 reliability: grounded crowd comparison and stable yaw',async({page})
  await page.goto('http://127.0.0.1:4173/?cast=crowd-preview&count=20&layout=grounded&controls=1',{waitUntil:'networkidle'});
  for(const count of [1,5,10,15,20]){
   const q=await page.evaluate(count=>window.__eeCrowdReview({count,layout:'grounded',angle:180,blink:'neutral'}),count);expect(q.passengers.length).toBe(count);
-  for(const p of q.passengers){expect(p.ground.y).toBeGreaterThan(900*.90);expect(p.ground.y).toBeLessThan(900*1.08);}
+  for(const p of q.passengers){expect(p.ground.y).toBeGreaterThan(941*.92);expect(p.ground.y).toBeLessThan(941);}
   await page.locator('#view').screenshot({path:'review-captures/cd001-crowd-'+count+'.png'});
  }
  const a=await page.evaluate(()=>window.__eeCrowdReview({count:20,layout:'grounded',angle:159}));const b=await page.evaluate(()=>window.__eeCrowdReview({count:20,layout:'grounded',angle:160}));
@@ -865,4 +865,12 @@ test('CD001 reliability: grounded crowd comparison and stable yaw',async({page})
  await page.evaluate(()=>window.__eeCrowdReview({count:20,layout:'legacy',angle:180}));await page.locator('#view').screenshot({path:'review-captures/cd001-crowd-legacy.png'});
  await page.evaluate(()=>window.__eeCrowdReview({count:1,layout:'grounded',role:'businessman',blink:'legacy',amount:1,angle:180}));await page.locator('#view').screenshot({path:'review-captures/cd001-blink-legacy.png'});
  await page.evaluate(()=>window.__eeCrowdReview({count:1,layout:'grounded',role:'businessman',blink:'neutral',amount:1,angle:180}));await page.locator('#view').screenshot({path:'review-captures/cd001-blink-neutral.png'});expect(errors).toEqual([]);
+});
+
+
+test('CD001 reliability: isolated audio audition controls',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:4173/?cast=audio-console',{waitUntil:'networkidle'});
+ await expect(page.getByRole('heading',{name:'Director audio audition — CD001'})).toBeVisible();await page.getByLabel('Context',{exact:true}).selectOption('sealed');await page.getByRole('button',{name:'Play original'}).click();await expect(page.locator('#audio-status')).toContainText('Playing original');const a=await page.evaluate(()=>window.__eeAudioReview());expect(a.last.context).toBe('sealed');expect(a.last.cutoff).toBeLessThan(700);expect(a.last.gain).toBeLessThan(.2);
+ await page.getByRole('button',{name:'Stop',exact:true}).click();await page.getByRole('button',{name:'Reset settings'}).click();expect(await page.evaluate(()=>window.__eeAudioReview().settings.context)).toBe('open');
+ const downloadPromise=page.waitForEvent('download');await page.getByRole('button',{name:'Export audition settings'}).click();expect((await downloadPromise).suggestedFilename()).toBe('ee-audio-audition.json');expect(errors).toEqual([]);
 });

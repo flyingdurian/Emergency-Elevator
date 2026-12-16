@@ -304,3 +304,5 @@ CD001 owner quick candidate01 movement acceptance (provisional observed cases), 
 Director second Candidate01 confirms approach/threshold good but post-attack retreat still bad. Candidate02 controlled retreat review, continuous departure across transit, no resurrected impact; test/capture pending. 75fd3fe forced fallback passed, legacy confirm failed. No deployment or creative acceptance.
 
 70f07cf focused CD001/Part2/4 passed; full 27/28 legacy confirm failure. New grounded opt-in field and crowd/face comparison tool, synchronous inspection UI refresh; tests pending, no creative approval or deploy. Neutral face is diagnostic only.
+
+CD001 initial director-only audio audition console committed; local alternatives/settings only, no production audio changes. Partial event coverage, browser test pending. No deployment.

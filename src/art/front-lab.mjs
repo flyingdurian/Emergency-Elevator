@@ -16,6 +16,7 @@ import {ADDITIONAL_CIVILIANS,CIVILIAN_ROLES} from '../core/civilian-roster.mjs';
 import {overlayText,floorLabel} from './floor-display.mjs';
 import {createExteriorSound} from '../audio/exterior-sound.mjs';
 import {installVoiceWheel} from './voice-wheel.mjs';
+import {mountDirectorAudio} from '../audio/director-console.mjs';
 const canvas=document.querySelector('#view'),status=document.querySelector('#status'),close=document.querySelector('#close'),error=document.querySelector('#error'),start=document.querySelector('#start'),vol=document.querySelector('#volume');
 const readout=document.querySelector('#floor-readout'),result=document.querySelector('#rescue-result'),turn=document.querySelector('#turn'),purge=document.querySelector('#purge'),selection=document.querySelector('#selection');
 start.disabled=true;
@@ -293,4 +294,4 @@ async function initialize(){
  globalThis.__eeReview=()=>({state, sound:sound.inspect(),art:compositor.inspect(),lastInput,running,error:error.textContent});
  window.addEventListener('pagehide',()=>{running=false;cancelAnimationFrame(raf);sound.dispose();wheel.dispose();},{once:true});
 }
-initialize().catch(e=>{error.textContent=e.message;console.error(e);});
+if(new URLSearchParams(location.search).get('cast')==='audio-console')mountDirectorAudio(document.querySelector('main'));else initialize().catch(e=>{error.textContent=e.message;console.error(e);});
