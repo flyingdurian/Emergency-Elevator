@@ -41,5 +41,6 @@ jobs:
           path: |
             review-captures/foley-wav/
             review-captures/part3-audio-browser.json
+            review-captures/part3-live-browser-mix.webm
           if-no-files-found: ignore
           retention-days: 14

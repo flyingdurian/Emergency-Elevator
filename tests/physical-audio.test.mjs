@@ -48,3 +48,17 @@ assert(hallSurface('construction-interior').reflection>hallSurface('library').re
 for(const name of Object.keys(AUDITIONS)){const a=stereoAudition(name);assert(a.every(Number.isFinite));assert(a.reduce((p,x)=>Math.max(p,Math.abs(x)),0)<=.851);assert(a.some(x=>x!==0));const b=stereoWave(a),v=new DataView(b.buffer);assert.equal(v.getUint16(22,true),2);assert.equal(v.getUint16(32,true),4);}
 const paired=createPhysicalCues();const left={...actor,id:'left',lane:-.8},right={...actor,id:'right',lane:.8};paired.update({...state,runners:[left,right]});const both=paired.update({...state,now:200,runners:[left,right].map(r=>({...r,distance:2.7,motion:{frame:4}}))});assert.equal(both.length,2);assert(both.some(c=>c.pan<0)&&both.some(c=>c.pan>0));
 console.log('Material-specific surface acoustics, simultaneous actors and bounded stereo audition WAVs checked.');
+
+import {createAudioLifecycle} from '../src/audio/audio-lifecycle.mjs';
+const lc=createAudioLifecycle(),baseSound={seed:9,stage:1,phase:'sealed',now:0,departurePending:false};
+assert.deepEqual(lc.update(baseSound),[]);
+assert.deepEqual(lc.update({...baseSound,phase:'descent',departurePending:true,now:100},[{type:'phase',phase:'descent',at:100}]),[]);
+const departing={...baseSound,phase:'descent',now:200};
+assert.deepEqual(lc.update(departing,[{type:'departure',at:200},{type:'phase',phase:'descent',at:200}]),['motor-start']);
+assert.deepEqual(lc.update(departing,[{type:'departure',at:200}]),[]);
+const arrived={...baseSound,stage:2,phase:'opening',now:300};assert.deepEqual(lc.update(arrived,[{type:'arrival',at:300}]),['motor-stop']);
+assert.deepEqual(lc.update(arrived,[{type:'arrival',at:300}]),[]);
+assert.deepEqual(lc.update({...arrived,now:20000}),[]); // no stale ambience bursts
+lc.reset();assert.deepEqual(lc.update(baseSound),[]);
+let drips=0;for(let now=100;now<=25000;now+=100)drips+=lc.update({...baseSound,now}).filter(n=>n==='drip').length;assert(drips>=2&&drips<=5);
+console.log('Audio lifecycle: one start/stop, delayed sparse ambience, reset and tab-stall handling passed.');
