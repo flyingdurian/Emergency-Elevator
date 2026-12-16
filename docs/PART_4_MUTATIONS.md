@@ -8,3 +8,5 @@ Review `?cast=mutation-trial&kind=head|chest|mouth|combined&role=doctor|janitor|
 
 ## Next
 Inspect actual captures before expanding. If rim/cavity is visually flat or misplaced, use approved authored interior/rim artwork or per-frame registered masks; no generic anatomy contortion loops. Validate full eight frames, different outfits, rear/mirror, dim lighting and compatible combinations. Maintain human/mimic fairness: new mutations reveal only within existing visible tell windows, never encode hidden truth in audio. Opt-in curated recipes only after review; do not activate globally or change encounter deadlines. Part 5 QA/balance/accessibility/playtest follows once representative modules pass.
+
+First trial 7cacc5c unit/build passed in 49722395154; actual browser visual acceptance pending. Future owner test guide: docs/PLAYTEST_HANDOFF.md. No changes to blood, audio, campaign or controls.
