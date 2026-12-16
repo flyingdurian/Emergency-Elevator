@@ -16,8 +16,13 @@ jobs:
       - run: npm install
       - run: npm test
       - run: npm run build
-      - run: npx playwright install --with-deps chromium
+      - name: Use runner Chrome (existing project browser configuration)
+        run: |
+          chrome="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || true)"
+          test -n "$chrome"
+          echo "EE_CHROME=$chrome" >> "$GITHUB_ENV"
       - run: npm run test:browser -- --grep 'CD001 reliability:' --reporter=line
+      - run: npm run test:browser -- --reporter=line
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
