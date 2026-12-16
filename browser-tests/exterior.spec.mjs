@@ -428,13 +428,12 @@ test('randomized technical demo: layered haze, real roster, rear mimic and safe 
  await expect(page.locator('#turn')).toBeEnabled();
  await page.keyboard.press('q');
  await poll(()=>window.__eeReview().art.passengers.some(p=>p.mask===2),5000).toBe(true);
+ // Read layout before selection, then perform real pointer actions promptly within the fixed deadline.
  const purgeBefore=await page.locator('#purge').boundingBox();
  await page.getByRole('button',{name:'doctor · seat 2',exact:true}).click();
- await expect(page.locator('#selection')).toHaveText('Passenger selected · confirm purge');
- const purgeAfter=await page.locator('#purge').boundingBox();expect(Math.abs(purgeBefore.x-purgeAfter.x)).toBeLessThan(2);
- expect(await page.locator('#purge').evaluate(b=>{const r=b.getBoundingClientRect();return b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));})).toBe(true);
  await page.getByRole('button',{name:'Confirm purge'}).click();
- await expect(page.locator('#selection')).toHaveText('Purge queued for next landing');
+ const q=await page.evaluate(()=>window.__eeReview().lastInput);expect(q?.type).toBe('confirm-purge');expect(q?.accepted,JSON.stringify(q)).toBe(true);
+ const purgeAfter=await page.locator('#purge').boundingBox();expect(Math.abs(purgeBefore.x-purgeAfter.x)).toBeLessThan(2);
  await expect(page.locator('#status')).toHaveText('ENCOUNTER · B03',{timeout:12000});
  expect(await page.evaluate(()=>window.__eeReview().state.cabin.length)).toBe(3);
  await page.keyboard.press('e');

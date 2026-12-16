@@ -44,3 +44,7 @@ const stopped=rgba.slice();assert.equal(applyCavity(stopped,80,80,{...geometry,r
 assert.equal(applyCavity(new Uint8ClampedArray(80*80*4),80,80,geometry,'head'),false);
 const a={head:{x:40,w:28},face:{x:40,y:10,w:20,h:28},h:160,top:0};assert(cavityGeometry(a,'head',.5).rx<cavityGeometry(a,'head',1).rx);
 console.log('Part 4 isolated material trials: genuine alpha passage, recessed opaque chest, compatibility and unchanged campaign selection checked.');
+
+// Material boundary stays local; through-hole remains transparent while chest stays opaque.
+const rimTest=rgba.slice();assert(applyCavity(rimTest,80,80,geometry,'head'));assert.equal(rimTest[center+3],0);assert.deepEqual(rimTest.slice(0,4),rgba.slice(0,4));
+const chestTest=rgba.slice();assert(applyCavity(chestTest,80,80,geometry,'chest'));assert.equal(chestTest[center+3],255);assert(chestTest.every((v,i)=>i%4!==3||v===255));

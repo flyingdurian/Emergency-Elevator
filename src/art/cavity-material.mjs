@@ -11,7 +11,7 @@ function outline(a,seed){
 }
 export function applyCavity(data,w,h,geometry,kind,phase=0){
  const {x,y,rx,ry}=geometry;if(rx<1.5||ry<1.5)return false;
- const radius=Math.max(rx,ry),margin=1.26,src=new Uint8ClampedArray(data);
+ const margin=1.26,src=new Uint8ClampedArray(data);
  const pixel=(X,Y)=>(Math.max(0,Math.min(h-1,Math.round(Y)))*w+Math.max(0,Math.min(w-1,Math.round(X))))*4;
  // Reject unsafe placement at an existing silhouette edge or transparent prop gap.
  for(let j=0;j<24;j++){const a=j*Math.PI/12,r=outline(a,kind==='head'?2:4)*1.12;if(src[pixel(x+rx*r*Math.cos(a),y+ry*r*Math.sin(a))+3]<150)return false;}
@@ -19,21 +19,22 @@ export function applyCavity(data,w,h,geometry,kind,phase=0){
   const u=(xx+.5-x)/rx,v=(yy+.5-y)/ry,a=Math.atan2(v,u),r=Math.hypot(u,v)/outline(a,kind==='head'?2:4);
   if(r>1.13)continue;const i=(yy*w+xx)*4;if(src[i+3]<20)continue;
   // Preserve the outer source color and detail, shade inward into an uneven rim.
-  const rim=clamp((1.13-r)/.35),edge=pixel(x+rx*1.11*Math.cos(a),y+ry*1.11*Math.sin(a));
-  const shade=.63+.14*Math.sin(a+.6)+.07*Math.sin(a*9);
+  const rim=clamp((1.13-r)/.16),edge=pixel(x+rx*1.11*Math.cos(a),y+ry*1.11*Math.sin(a));
+  const shade=.57+.21*Math.sin(a+.6)+.055*Math.sin(a*9);
   if(kind==='head'){
-   const inner=.73,coverage=clamp((r-inner)*Math.min(rx,ry)*1.1+.5);
+   const inner=.76,coverage=clamp((r-inner)*Math.min(rx,ry)*1.1+.5);
    if(coverage===0){data.fill(0,i,i+4);continue;}
-   const mix=r<1?rim*.9:rim*.6;
-   for(let c=0;c<3;c++){const color=src[edge+c]*shade+(c===0?17:0);data[i+c]=Math.round(src[i+c]*(1-mix)+color*mix);}
+   const lip=clamp(1-Math.abs(r-.95)/.085),innerWall=clamp((r-.76)/.22),mix=rim;
+   for(let c=0;c<3;c++){const color=src[edge+c]*(.36+.48*innerWall)*shade+(c===0?18:5)+lip*(c===0?24:15);data[i+c]=Math.round(src[i+c]*(1-mix)+color*mix);}
    data[i+3]=Math.round(src[i+3]*coverage);
   }else{
    // Recessed, opaque torso interior with source cloth/tissue shading. Not a
    // through-hole: only the head mutation exposes the moving world behind it.
-   const deep=clamp((.93-r)/.65),breath=.95+.05*Math.sin(phase*Math.PI/4+v*3);
+   // A defined outer lip, recessed wall and dark interior rather than a diffuse stain.
+   const deep=clamp((.91-r)/.16),lip=clamp(1-Math.abs(r-.98)/.07),breath=.95+.05*Math.sin(phase*Math.PI/4+v*3);
    const detail=.65+.35*src[i]/255,texture=(Math.sin(a*9+v*7)+1)*.5;
    const target=[(39+texture*13)*breath*detail,10+texture*6,13+texture*5];
-   for(let c=0;c<3;c++){const wall=src[edge+c]*shade+(c===0?14:0),t=wall*(1-deep)+target[c]*deep;data[i+c]=Math.round(src[i+c]*(1-rim)+t*rim);}
+   for(let c=0;c<3;c++){const wall=src[edge+c]*shade+(c===0?14:4)+lip*(c===0?29:16),t=wall*(1-deep)+target[c]*deep;data[i+c]=Math.round(src[i+c]*(1-rim)+t*rim);}
   }
  }
  return true;
