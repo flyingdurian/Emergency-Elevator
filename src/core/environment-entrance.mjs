@@ -35,11 +35,12 @@ export function environmentProjection(motion,base,{x,w,h,portalY,heightScale=1})
   const body=h*mix(.48,.80,advance)*heightScale,ground=portalY+h*mix(.74,.94,advance),recover=age>=900&&age<1120?Math.sin(Math.PI*(age-900)/220)**2*.09:0;
   return {...base,body:body*(1-recover),cx:mix(ox,x+w*.65,t),feet:mix(oy,ground,drop),rotation:Math.PI*(1-drop),phase:age<900?'environment-hatch':'ground'};
  }
- const duration=Math.max(1500,age+(motion.remainingMs??2500)),advance=clamp((age-850)/Math.max(1,duration-850))**.85,body=h*mix(.66,.80,advance)*heightScale,rise=ease(age/850);
- // Land beyond the actual front lip, not in the centre of the hole.
+ const duration=Math.max(1500,age+(motion.remainingMs??2500)),advance=clamp((age-850)/Math.max(1,duration-850))**.85,rise=ease(age/850);
+ // Front strip is too narrow for a four-limbed crawler. Traverse toward the right jamb before declaring ground contact; do not anchor its rear limbs over the hole.
+ const lateral=ease((age-300)/1200),body=h*mix(.43,.53,advance)*heightScale;
  const lip=portalY+h*(Math.max(...e.closed.map(p=>p[1]))+5)/665;
  const feet=mix(oy,lip,rise)+body*(1-rise)+(portalY+h*.985-lip)*advance;
- return {...base,body,cx:mix(ox,x+w*.65,advance),feet,phase:age<850?'environment-grate':'ground'};
+ return {...base,body,cx:mix(ox,x+w*.91,lateral),feet,phase:age<1500?'environment-grate':'ground'};
 }
 // Actor appears only within the physical opening initially, then emerges into
 // the corridor. The grate and hatch clip the below/above-floor portion.

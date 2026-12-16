@@ -5,6 +5,8 @@ const BLOODY=new Set(['entity-heavy','entity-red-knife']);
 export const bloodEligible=r=>(BLOODY.has(r.appearance)||!!(r.motion?.mutationMask&262144))&&r.bloodEffects!==false&&!r.waiting&&!r.contact&&!r.retreating;
 function rand(key){let h=2166136261;for(const c of String(key)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}h^=h>>>16;h=Math.imul(h,0x7feb352d);h^=h>>>15;h=Math.imul(h,0x846ca68b);return ((h^(h>>>16))>>>0)/4294967296;}
 export function printHeading(dx,dy){return Math.atan2(-dx,dy)||0;}
+// Rotate in the floor plane before foreshortening, rather than rotating an upright flattened stamp on the screen.
+export function floorPrintHeading(dx,dy,squash){return printHeading(dx,dy/Math.max(.1,squash));}
 export function shoePath(ctx,side){
  // Local +Y points toward toe; distinct toe, instep and separate heel.
  const s=side<0?-1:1;ctx.beginPath();
@@ -18,14 +20,17 @@ const shoeCache=new WeakMap();
 function shoeStamp(im,side,variant){
  let bank=shoeCache.get(im);if(!bank){bank=new Map();shoeCache.set(im,bank);}const key=side+':'+variant;if(bank.has(key))return bank.get(key);
  const c=document.createElement('canvas');c.width=96;c.height=144;const g=c.getContext('2d');g.translate(48,72);g.scale(96,144);
- g.save();shoePath(g,side);g.clip();g.fillStyle='rgba(100,23,21,.82)';g.fillRect(-.5,-.5,1,1);
+ g.save();shoePath(g,side);g.clip();g.fillStyle='rgba(73,12,15,.90)';g.fillRect(-.5,-.5,1,1);
  const crops=[[.25,.45,.14,.15],[.23,.44,.17,.18],[.26,.47,.15,.14],[.24,.46,.16,.16]],a=crops[variant];
  g.drawImage(im,im.width*a[0],im.height*a[1],im.width*a[2],im.height*a[3],-.5,-.5,1,1);
- g.globalCompositeOperation='destination-out';g.lineWidth=.035;g.strokeStyle='rgba(0,0,0,.85)';
- for(let j=0;j<5;j++){const y=.02+j*.092;g.beginPath();g.moveTo(-.5,y+.025*side);g.lineTo(.5,y-.025*side);g.stroke();}
- for(let j=0;j<2;j++){g.beginPath();g.moveTo(-.4,-.29-j*.10);g.lineTo(.4,-.29-j*.10);g.stroke();}
+ g.globalCompositeOperation='destination-out';g.lineWidth=.026;g.strokeStyle='rgba(0,0,0,.66)';
+ // Broken chevrons and uneven pressure replace the uniform parallel bars.
+ for(let j=0;j<4;j++){const y=.035+j*.11;for(const sign of [-1,1]){if((j+variant+sign)%5===0)continue;g.beginPath();g.moveTo(sign*.43,y-.035);g.lineTo(sign*.11,y+.025);g.lineTo(sign*.04,y+.012);g.stroke();}}
+ for(let j=0;j<2;j++){g.beginPath();g.moveTo(-.34,-.29-j*.10);g.lineTo(.05,-.30-j*.10);g.lineTo(.32,-.26-j*.10);g.stroke();}
  // Each sole loses a different irregular patch and small flecks of transfer.
  for(let j=0;j<38;j++){const x=rand(variant+':x:'+j)-.5,y=rand(variant+':y:'+j)-.5,r=.008+.020*rand(variant+':r:'+j);g.beginPath();g.ellipse(x,y,r,r*.63,0,0,Math.PI*2);g.fillStyle='rgba(0,0,0,.65)';g.fill();}
+ // Partial heel or toe contact for some transfers, not identical complete soles.
+ if(variant===1||variant===3){const y=variant===1?-.50:.50;const fade=g.createLinearGradient(0,y,0,y+(variant===1?.35:-.35));fade.addColorStop(0,'rgba(0,0,0,.86)');fade.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=fade;g.fillRect(-.5,-.5,1,1);}
  g.restore();bank.set(key,c);return c;
 }
 export function createBloodTrail(){
@@ -61,9 +66,9 @@ export function createBloodTrail(){
    const index=prior.index+1;steps.set(r.id,{step,time,p,index});counts.steps++;
    // Transfer is intermittent and decays/varies; no every-step tracking dots.
    if(rand(prefix+':wet:'+index)>(heavy?.61:.40)){counts.skipped++;continue;}
-   const side=step?1:-1,v=rand(prefix+':print:'+index),heading=printHeading(dx,dy);
-   const d=Math.hypot(dx,dy),nx=dy/d,ny=-dx/d,offset=scale*.055*side;
-   add({id:r.id,x:p.cx+nx*offset,y:p.feet+ny*offset,w:scale*(heavy?.087:.064)*( .85+.27*v),h:scale*(heavy?.078:.058)*(.85+.20*v),side,time,kind:'foot',heading,alpha:.82+.16*v,variant:Math.floor(v*4)});
+   const side=step?1:-1,v=rand(prefix+':print:'+index),squash=.44+.10*v,heading=floorPrintHeading(dx,dy,squash);
+   const d=Math.hypot(dx,dy/squash),nx=(dy/squash)/d,ny=-dx/d,offset=scale*.043*side;
+   add({id:r.id,x:p.cx+nx*offset,y:p.feet+ny*offset*squash,w:scale*(heavy?.074:.056)*(.85+.27*v),h:scale*(heavy?.145:.114)*(.85+.20*v),squash,side,time,kind:'foot',heading,alpha:.67+.29*v,variant:Math.floor(v*4)});
   }
   return marks;
  }
@@ -71,9 +76,11 @@ export function createBloodTrail(){
   if(!texture)return;const im=bloodDecalImage(texture);
   ctx.save();ctx.filter='none';ctx.globalCompositeOperation='source-over';
   for(const m of marks){
-   ctx.save();ctx.translate(m.x,m.y);ctx.rotate(m.heading);ctx.scale(m.w,m.h);ctx.globalAlpha=m.alpha;
+   ctx.save();ctx.translate(m.x,m.y);if(m.kind==='foot')ctx.scale(1,m.squash);ctx.rotate(m.heading);ctx.scale(m.w,m.h);ctx.globalAlpha=m.alpha;
    if(m.kind==='foot'){
-    ctx.drawImage(shoeStamp(im,m.side,m.variant),-.5,-.5,1,1);
+    ctx.globalCompositeOperation='multiply';ctx.drawImage(shoeStamp(im,m.side,m.variant),-.5,-.5,1,1);
+    // Small chromatic component keeps the transfer legible without looking luminous.
+    ctx.globalCompositeOperation='source-over';ctx.globalAlpha=m.alpha*.22;ctx.drawImage(shoeStamp(im,m.side,m.variant),-.5,-.5,1,1);
    }else{
     ctx.drawImage(im,im.width*.25,im.height*.45,im.width*.14,im.height*.15,-.5,-.5,1,1);
    }

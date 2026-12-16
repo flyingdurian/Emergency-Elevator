@@ -103,3 +103,6 @@ for(const duration of [2500,3800]){
  assert(project(850).feet>630);assert(project(duration).feet>project(850).feet);assert(project(duration).feet<665);
  for(let age=850;age<=duration;age+=25)assert(project(age).feet>630);
 }
+
+// Four-limb exit has lateral clearance by ground phase, not only a front foot below lip.
+for(const age of [1500,1800,2400,2500]){const p=environmentProjection({entry:'environment-grate',ingressAgeMs:age,remainingMs:2500-age},{cx:340,feet:400,body:100},{x:0,w:678,h:665,portalY:0,heightScale:.58});assert.equal(p.phase,'ground');assert(p.cx-p.body*.30>545);}

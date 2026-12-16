@@ -164,3 +164,6 @@ const dustState={extendedWorld:true,now:1100,doorThreats:[{hit:strike}]};assert(
 console.log('Five-second glass clearing, independent ten-second gasket seep and bounded hit dust passed.');
 
 const seamGlass=createGlassBlood(glassReg),seamHit={...strike,kind:'ram',strength:1};seamGlass.update({...sample,doorThreats:[{id:'x',hit:seamHit}]},()=>({...good,cx:836}));assert.equal(seamGlass.inspect().length,0);assert.equal(seamGlass.inspectSeep().length,1);seamGlass.update({...sample,stage:2,floor:2,now:7000,phase:'descent',travel:{},doorThreats:[]},()=>good);assert(seamGlass.inspectSeep()[0].alpha>0);seamGlass.update({...sample,now:11500,phase:'encounter',doorThreats:[]},()=>good);assert.equal(seamGlass.inspectSeep().length,0);
+
+import {floorPrintHeading} from '../src/art/blood-trail.mjs';
+assert(Math.abs(floorPrintHeading(10,10,.5))<Math.abs(printHeading(10,10)));assert.equal(floorPrintHeading(0,10,.5),0);

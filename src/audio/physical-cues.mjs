@@ -36,7 +36,7 @@ export function createPhysicalCues(){
    if(r.waiting||r.contact||r.retreating||!r.motion)continue;
    live.add(r.id);const frame=r.motion.frame??0,half=frame<4?0:1,old=actors.get(r.id),material=stepMaterial(r);
    const ingress=r.motion.entry,age=r.motion.ingressAgeMs??0;
-   const air=ingress==='environment-hatch'&&age<900||ingress==='environment-grate'&&age<850||ingress==='ceiling-crawl'&&age<900;
+   const air=ingress==='environment-hatch'&&age<900||ingress==='environment-grate'&&age<1500||ingress==='ceiling-crawl'&&age<900;
    const d=Math.max(0,r.distance??0),lane=r.motion.projectionLane??r.lane??0;
    const current={half,d,lane,age,index:old?.index??0,air,lastStep:old?.lastStep??-Infinity,travelled:old?.travelled??0};
    if(old&&dt>0&&dt<=500){

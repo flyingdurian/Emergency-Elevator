@@ -139,6 +139,8 @@ test('part two review: real ingress, contact, mannequin pauses and corrected mir
  await page.goto('http://127.0.0.1:4173/?cast=blood-preview',{waitUntil:'networkidle'});await expect(page.locator('#status')).toHaveText('BLOOD TRAIL REVIEW');
  const blood=await page.evaluate(()=>window.__eeReview());expect(blood.art.blood.some(m=>m.kind==='foot')).toBe(true);expect(blood.art.blood.some(m=>m.kind==='drip')).toBe(true);expect(blood.art.bloodStats.skipped).toBeGreaterThan(0);expect(blood.art.bloodStats.landed).toBeGreaterThan(0);expect(blood.art.drawn.some(a=>a.modules.includes('axe-blood'))).toBe(true);
  const bs=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-blood-trail.jpg',Buffer.from(bs.split(',')[1],'base64'));
+ // Crop actual rendered ground at native pixel scale for tread review, no fabricated detail.
+ const detail=await page.locator('#view').evaluate(c=>{const d=document.createElement('canvas');d.width=500;d.height=300;d.getContext('2d').drawImage(c,690,565,500,300,0,0,500,300);return d.toDataURL('image/jpeg',.96);});await writeFile('review-captures/part2-blood-detail.jpg',Buffer.from(detail.split(',')[1],'base64'));
  for(const [label,query] of [['falling','drip=1'],['dim','dim=1']]){
   await page.goto('http://127.0.0.1:4173/?cast=blood-preview&'+query,{waitUntil:'networkidle'});await expect(page.locator('#status')).toHaveText('BLOOD TRAIL REVIEW');
   const q=await page.evaluate(()=>window.__eeReview());if(label==='falling'){expect(q.art.drawn.some(a=>a.role==='entity-heavy')).toBe(true);expect(q.art.bloodDrops.some(d=>d.drawY>d.y&&d.drawY<d.floor)).toBe(true);}else expect(q.state.exterior.encounterLighting).toBe('low-light');
