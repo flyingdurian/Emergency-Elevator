@@ -23,12 +23,12 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
    for(let i=0;i<freqs.length;i++){const [start,end]=Array.isArray(freqs[i])?freqs[i]:[freqs[i],freqs[i]*.92];const o=ctx.createOscillator(),part=gain(1/(i+1)/freqs.length);o.type='sine';o.frequency.setValueAtTime(start,t);o.frequency.exponentialRampToValueAtTime(Math.max(12,end),t+duration);o.connect(part).connect(g);o.start(t);o.stop(t+duration+.015);nodes.push(o,part);active.add(o);o.onended=()=>{active.delete(o);o.disconnect();part.disconnect();if(i===freqs.length-1){g.disconnect();p.disconnect();}};}
   }
  }
- function playFoley(name,{gain:level=.1,pan:position=0,cutoff=6500,variant=0}={}){
+ function playFoley(name,{gain:level=.1,pan:position=0,cutoff=6500,variant=0,reflection=.08,rate=1}={}){
   if(!ctx||!foley||disposed||ctx.state!=='running'||level<=0)return;
-  const source=ctx.createBufferSource(),g=gain(Math.min(.48,level)),p=pan(position),f=filter('lowpass',Math.max(200,cutoff));
-  source.buffer=foley.get(name,variant);source.connect(f).connect(g).connect(p).connect(foleyBus);g.connect(roomGain);
-  active.add(source);source.onended=()=>{active.delete(source);source.disconnect();f.disconnect();g.disconnect();p.disconnect();};source.start();
-  counts['foley-'+name]=(counts['foley-'+name]??0)+1;lastFoley={name,variant,pan:position,gain:level,cutoff};
+  const source=ctx.createBufferSource(),g=gain(Math.min(.48,level)),p=pan(position),f=filter('lowpass',Math.max(200,cutoff)),send=gain(Math.max(0,Math.min(.24,reflection))/.08);
+  source.buffer=foley.get(name,variant);source.playbackRate.value=rate;source.connect(f).connect(g).connect(p).connect(foleyBus);p.connect(send).connect(roomGain);
+  active.add(source);source.onended=()=>{active.delete(source);source.disconnect();f.disconnect();g.disconnect();p.disconnect();send.disconnect();};source.start();
+  counts['foley-'+name]=(counts['foley-'+name]??0)+1;lastFoley={name,variant,pan:position,gain:level,cutoff,reflection,rate};
  }
  async function unlock(){
   if(disposed)throw Error('Audio disposed');if(!ctx){
@@ -90,7 +90,7 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
  function update(s,events=[]){
   if(!ctx||disposed||ctx.state!=='running')return;
   for(const e of events){if(e.type==='inspection-start'){event('inspection-start');if(s.extendedWorld)event('inspection-breath');}if(e.type==='ejected'&&s.urgentInspection)event('ejection');if((e.type==='door-knock'||e.type==='door-plea')&&s.phase==='sealed'&&s.now-e.at<500)distress(e,s);if(e.type==='door-impact'&&s.now-e.at<500)impact(e,s);if(e.type==='departure')event('motor-start');if(e.type==='arrival'){event('motor-stop');event('arrival');if(voice){const distorted=voiceDistorted(s.seed,e.floor,s.stage,s.stages,s.stress);if(distorted)event('intercom-static');lastAnnouncement=voice.speak(e.floor,distorted);counts.announcement=(counts.announcement??0)+1;if(distorted)counts.distorted=(counts.distorted??0)+1;}}if(e.type==='phase'){if(e.phase==='opening'||e.phase==='reopening')event('opening');else if(e.phase==='closing')event('closing');else if(e.phase==='sealed')event('latch');else if(e.phase==='descent'){if(!s.holdMode)event('latch');if(!s.departurePending)event('motor-start');}}}
-  for(const c of physical.update(s)){playFoley(c.material,{gain:c.gain*(c.kind==='step'?.15:.24),pan:c.pan,cutoff:c.cutoff,variant:c.variant});counts['physical-'+c.kind]=(counts['physical-'+c.kind]??0)+1;}
+  for(const c of physical.update(s)){playFoley(c.material,{gain:c.gain*(c.kind==='step'?.15:.24),pan:c.pan,cutoff:c.cutoff,variant:c.variant,reflection:c.reflection,rate:c.rate});counts['physical-'+c.kind]=(counts['physical-'+c.kind]??0)+1;}
   for(const r of s.runners??[]){if(!['peek-left','peek-right'].includes(r.motion?.entry))continue;const k=s.stage+':'+r.id;if(seenPeeks.has(k))continue;seenPeeks.add(k);counts['peripheral-emerge']=(counts['peripheral-emerge']??0)+1;const side=r.motion.entry==='peek-left'?-1:1;cue([520,1.6],.75,.045,side*.8,0,'noise');cue([[91,44]],.65,.032,side*.8);}
   if(s.urgentInspection){
    if(s.cabinPower<.5&&(previous?.cabinPower??1)>=.5)event('cabin-power-loss');

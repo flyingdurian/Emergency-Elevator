@@ -41,3 +41,10 @@ assert.throws(()=>validateVoiceManifest({version:1,roles:{doctor:[{...clip,file:
 const slow=createPhysicalCues();slow.update(state);
 for(let i=1;i<=12;i++){const got=slow.update({...state,now:i*16,runners:[{...actor,distance:3-i*.003,motion:{frame:i===12?4:0}}]});if(i<12)assert.equal(got.length,0);else assert.equal(got[0].kind,'step');}
 console.log('Role-specific approved voice metadata, no Patient replacement and accumulated sub-frame step travel checked.');
+
+import {hallSurface} from '../src/audio/physical-cues.mjs';
+import {AUDITIONS,stereoAudition,stereoWave} from '../src/audio/foley-audition.mjs';
+assert(hallSurface('construction-interior').reflection>hallSurface('library').reflection);
+for(const name of Object.keys(AUDITIONS)){const a=stereoAudition(name);assert(a.every(Number.isFinite));assert(a.reduce((p,x)=>Math.max(p,Math.abs(x)),0)<=.851);assert(a.some(x=>x!==0));const b=stereoWave(a),v=new DataView(b.buffer);assert.equal(v.getUint16(22,true),2);assert.equal(v.getUint16(32,true),4);}
+const paired=createPhysicalCues();const left={...actor,id:'left',lane:-.8},right={...actor,id:'right',lane:.8};paired.update({...state,runners:[left,right]});const both=paired.update({...state,now:200,runners:[left,right].map(r=>({...r,distance:2.7,motion:{frame:4}}))});assert.equal(both.length,2);assert(both.some(c=>c.pan<0)&&both.some(c=>c.pan>0));
+console.log('Material-specific surface acoustics, simultaneous actors and bounded stereo audition WAVs checked.');

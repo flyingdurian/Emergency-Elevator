@@ -11,6 +11,11 @@ export function stepMaterial(r){
  if(r.appearance?.startsWith('entity-')&&style)return QUIET.has(style)?null:STEP_STYLES[style]??'shoe';
  return SOFT.has(r.appearance)?'soft':BOOTS.has(r.appearance)?'boot':'shoe';
 }
+export function hallSurface(hall){
+ if(['library','school'].includes(hall))return {name:'quiet-floor',gain:.78,cutoff:.76,reflection:.045};
+ if(['maintenance','utility','construction-interior','basement'].includes(hall))return {name:'rough-concrete',gain:1.07,cutoff:.85,reflection:.12};
+ return {name:'hard-tile',gain:1,cutoff:1,reflection:.10};
+}
 export function corridorAcoustics(s,r){
  const distance=Math.max(0,r.distance??0),door=clamp(s.doorProgress??0),lane=clamp(r.motion?.projectionLane??r.lane??0,-2,2);
  const azimuth=Math.atan2(lane*1.8,1.8+distance)*180/Math.PI;
@@ -44,8 +49,8 @@ export function createPhysicalCues(){
     if(old.air&&!air){out.push({kind:'landing',material:ingress==='environment-grate'?'grate':'boot',variant:current.index%3,...corridorAcoustics(s,r)});current.lastStep=s.now;current.travelled=0;}
     else if(!air&&material&&half!==old.half&&moved>.0001&&current.travelled>.012&&s.now-old.lastStep>=90){
      current.index++;current.lastStep=s.now;current.travelled=0;
-     const a=corridorAcoustics(s,r),hall=s.exterior?.hallId??'';
-     out.push({kind:'step',material,variant:current.index%3,...a,gain:a.gain*(hall==='school'||hall==='library'?.78:1)});
+     const a=corridorAcoustics(s,r),surface=hallSurface(s.exterior?.hallId),pace=clamp(moved*1000/dt,.2,4);
+     out.push({kind:'step',material,variant:current.index%3,...a,gain:a.gain*surface.gain*(.85+.10*Math.min(2,pace)),cutoff:a.cutoff*surface.cutoff,reflection:surface.reflection,rate:clamp(.95+.035*pace+(current.index%3-1)*.035,.88,1.13)});
     }
    }
    actors.set(r.id,current);
