@@ -11,7 +11,8 @@ export function retreatReview(seed=1,mode='retreat'){
 
 // Two-landings real boarding/inspection trial. No campaign assignment or timing override.
 // First descent ordinary; second has one persistent eye anomaly among six occupants.
-export function groundedInspectionReview(seed=1,stage=1){
+export function groundedInspectionReview(seed=1,stage=1,mode='persistent'){
+ if(!['persistent','brief','ordinary'].includes(mode))throw Error('Unknown inspection review mode');
  const roles=stage===1?['nurse','doctor','patient']:['janitor','visitor','orderly'];
- return {lighting:'steady',brownout:false,runners:roles.map((appearance,i)=>{const nature=stage===2&&i===1?'mimic':'human',clue=nature==='mimic'?'eyes':null,p=characterProfile(seed,stage,i,nature,clue);return {id:'cd001-inspection-'+stage+'-'+i,nature,appearance,variant:0,speed:1.2,lane:[-.55,.55,0][i],crossingMs:2400+i*1150,visibleFromMs:0,clue,profile:{...p,appearance,speed:1.2,mutationMask:clue?2:0,inspection:clue?{...p.inspection,mode:'persistent'}:null}};})};
+ return {lighting:'steady',brownout:false,runners:roles.map((appearance,i)=>{const nature=stage===2&&i===1&&mode!=='ordinary'?'mimic':'human',clue=nature==='mimic'?'eyes':null,p=characterProfile(seed,stage,i,nature,clue);return {id:'cd001-inspection-'+stage+'-'+i,nature,appearance,variant:0,speed:1.2,lane:[-.55,.55,0][i],crossingMs:2400+i*1150,visibleFromMs:0,clue,profile:{...p,appearance,speed:1.2,mutationMask:clue?2:0,inspection:clue?{...p.inspection,mode}:null}};})};
 }
