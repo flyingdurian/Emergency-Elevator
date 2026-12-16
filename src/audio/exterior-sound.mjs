@@ -117,7 +117,7 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
    smooth(motor.playbackRate,travelling?.58+.21*velocity:.58,.25);
   }
   const t=ctx.currentTime;
-  if(s.crowdMode&&((s.phase==='descent'&&s.cameraAngle>0)||s.doorMalfunction)&&t-lastPulse>60/(68+62*Math.min(1,(s.stress??0)+(s.doorMalfunction?.25:0)))){lastPulse=t;cue([[57,32]],.16,.045*s.stress);cue([[49,29]],.12,.03*s.stress,0,.18);}
+  if(s.crowdMode&&((s.phase==='descent'&&s.cameraAngle>0)||s.doorMalfunction)&&t-lastPulse>60/(s.pulseBpm??68)){lastPulse=t;cue([[57,32]],.16,.045*s.stress);cue([[49,29]],.12,.03*s.stress,0,.18);}
   if(s.crowdMode)smooth(ambientFilter.frequency,s.cameraAngle>0?240:travelling?280:230+1800*s.doorProgress,.25);
 
   previous={doorMalfunction:s.doorMalfunction,phase:s.phase,doorProgress:s.doorProgress,cabinPower:s.cabinPower,inspectionBeat:s.inspectionBeat,visibleAnomaly};
