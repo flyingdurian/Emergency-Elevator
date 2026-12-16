@@ -25,5 +25,5 @@ jobs:
           path: |
             test-results/
             playwright-report/
-            artifacts/
-          if-no-files-found: warn
+            review-captures/
+          if-no-files-found: error
