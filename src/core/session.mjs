@@ -89,14 +89,14 @@ export function createSession(options={}) {
   let encounter, cursor=0, cabin=[], selected=null, direction=0, turnFrom=0,turnTo=0,turnStart=0,turnEnd=0;
   let opportunities=0,lateMissed=0,purgeConfirmed=false,firstTurnAt=null,ejection=null,flickerPlan=null;
   let threat=null,impactCursor=0,lastImpact=null,departureAt=null,departed=false;
-  let waiting=[],reopenAt=null,closeFrom=1;
+  let waiting=[],reopenAt=null,closeFrom=1,closeDuration=closeMs,faultUsed=false,doorStallMs=0;
   // Each sealed hostile owns its own contact clock, hit cursor and retreat.
   const contacts=new Map(),hiddenThreats=new Map();
   let blocked=[], revealAt=null, revealed=false, events=[], stats={boarded:0,abandoned:0,purgedHumans:0,purgedMimics:0}, reason=null;
   function log(type,data={}){events.push({at:now,type,...data});}
   function setPhase(p){phase=p;log("phase",{phase:p,stage});}
   function prepare(){
-    encounter=validateEncounter(factory(seed,stage),closeMs,250,holdMode);flickerPlan=scheduled?scheduledFlicker(seed,stage,stages):null;waiting=[];contacts.clear();hiddenThreats.clear();reopenAt=null;closeFrom=1;opportunities+=encounter.runners.filter(r=>r.nature==="human").length;blocked=[];threat=null;impactCursor=0;lastImpact=null;departureAt=null;departed=false;cursor=0;closingAt=null;latchAt=null;arrival=null;selected=null;purgeConfirmed=false;
+    encounter=validateEncounter(factory(seed,stage),closeMs,250,holdMode);flickerPlan=scheduled?scheduledFlicker(seed,stage,stages):null;waiting=[];contacts.clear();hiddenThreats.clear();reopenAt=null;closeFrom=1;faultUsed=false;doorStallMs=0;opportunities+=encounter.runners.filter(r=>r.nature==="human").length;blocked=[];threat=null;impactCursor=0;lastImpact=null;departureAt=null;departed=false;cursor=0;closingAt=null;latchAt=null;arrival=null;selected=null;purgeConfirmed=false;
     revealAt=null;revealed=false;firstTurnAt=null;ejection=null;direction=turnFrom=turnTo=0;turnStart=turnEnd=now;openedAt=now+openingMs;setPhase("opening");
   }
   function angle(t=now){if(t>=turnEnd)return turnTo;if(t<=turnStart)return turnFrom;const x=(t-turnStart)/(turnEnd-turnStart);return turnFrom+(turnTo-turnFrom)*x*x*(3-2*x);}
@@ -111,7 +111,8 @@ export function createSession(options={}) {
     const used=new Set(cabin.map(o=>o.slot));let slot=0;while(used.has(slot))slot++;
     cabin.push({...r,slot,boardedStage:stage,boardedAt:now,seenReveal:false});stats.boarded++;log("boarded",{id:r.id,slot});
   }
-  function startClosing(){closeFrom=phase==="reopening"?Math.min(1,Math.max(0,1-(reopenAt-now)/openingMs)):1;closingAt=now;latchAt=now+Math.ceil(closeMs*closeFrom);setPhase("closing");}
+  function startClosing(){closeFrom=phase==="reopening"?Math.min(1,Math.max(0,1-(reopenAt-now)/openingMs)):1;closingAt=now;closeDuration=Math.ceil(closeMs*closeFrom);doorStallMs=!faultUsed&&options.doorMalfunction&&encounter.doorMalfunction?900:0;if(doorStallMs){faultUsed=true;log('door-malfunction',{duration:doorStallMs});}latchAt=now+closeDuration+doorStallMs;setPhase("closing");}
+  function closingProgress(){const elapsed=now-closingAt,half=closeDuration/2;return Math.max(0,closeFrom-(Math.min(elapsed,half)+Math.max(0,elapsed-half-doorStallMs))/closeMs);}
   function sealedCross(r){
     if(r.nature!=="hostile"){waiting.push({...r,waitingAt:now,distressIndex:0});log("waiting",{id:r.id});return;}
     const behavior=r.postReject??(["retreat","return","camp"][Math.floor(floorSeed(seed,stage,0x91a2)*3)]);
@@ -210,7 +211,7 @@ export function createSession(options={}) {
       case "return":turn(0);break;
       case "depart":departed=true;log("departure");break;
       case "impact":{
-        const c=id?contacts.get(id):null,hit=c?c.plan.hits[c.cursor++]:threat.hits[impactCursor++],coupling=phase==='descent'?couplingAt(now):phase==='sealed'?1:phase==='reopening'?Math.max(0,(reopenAt-now)/openingMs):phase==='closing'?Math.max(0,1-closeFrom+(now-closingAt)/closeMs):0;
+        const c=id?contacts.get(id):null,hit=c?c.plan.hits[c.cursor++]:threat.hits[impactCursor++],coupling=phase==='descent'?couplingAt(now):phase==='sealed'?1:phase==='reopening'?Math.max(0,(reopenAt-now)/openingMs):phase==='closing'?1-closingProgress():0;
         if(coupling>.035){const impact={...hit,coupling};if(c)c.last=impact;else lastImpact=impact;log("door-impact",{...impact,...(id?{id}:{}),floor:routeFloor(startFloor,stages,stage)});}
         break;
       }
@@ -280,7 +281,7 @@ export function createSession(options={}) {
     const beat=urgent&&phase==="descent"?(scheduled?scheduledBeat(now-departureAt,flickerPlan):inspectionBeat(firstTurnAt,now)):null;
     const floor=routeFloor(startFloor,stages,stage);
     const travel=phase==="descent"?travelAt(now):null;
-    const coupling=travel?couplingAt(now):phase==='sealed'?1:continuousPresentation&&phase==='reopening'?Math.max(0,(reopenAt-now)/openingMs):continuousPresentation&&phase==='closing'?Math.max(0,1-closeFrom+(now-closingAt)/closeMs):0;
+    const coupling=travel?couplingAt(now):phase==='sealed'?1:continuousPresentation&&phase==='reopening'?Math.max(0,(reopenAt-now)/openingMs):continuousPresentation&&phase==='closing'?1-closingProgress():0;
     const presentThreat=(plan,cursor,last)=>plan&&(travel||phase==="sealed"||continuousPresentation&&['reopening','closing'].includes(phase))&&coupling>.035&&now>=plan.contact?{id:plan.id,mode:plan.mode,pose:impactPose(plan.mode,last,now),motion:entityContactMotion(now,plan.contact,plan.hits[cursor],last),coupling,hit:last&&now-last.at<=450?last:null,vibration:impactDisplacement(last,now,coupling)}:null;
     const interactions=(holdMode?Array.from(contacts.values(),c=>continuousPresentation&&c.retreatEnd!==null&&c.retreatAt===null?null:presentThreat(c.plan,c.cursor,c.last)):[presentThreat(threat,impactCursor,lastImpact)]).filter(Boolean);
     // Legacy singular field is the most recent active impact; rendering can use every actor.
@@ -301,7 +302,7 @@ export function createSession(options={}) {
       stress:scheduled?Math.min(1,Math.max(.15,(phase==="descent"?(angle()>0?.65:.35):phase==="sealed"?.5:.25)+(extendedWorld?(encounter.cabinFaultMs!=null&&now-openedAt>encounter.cabinFaultMs?.18:0)+(interaction?.hit?.strength??0)*.25:0))):0,
       cabinPower:urgent?cabinPower(now,openedAt,encounter.cabinFaultMs):1,inspectionBeat:beat,
       canTurn:phase==="descent"&&now<arrival-returnMs&&(!urgent||scheduled||firstTurnAt!==null||now<=departureAt+INSPECTION.latestStartMs),
-      ejection:urgent&&ejection&&now-ejection.at<INSPECTION.fadeMs?{...ejection,alpha:Math.max(0,1-(now-ejection.at)/INSPECTION.fadeMs)}:null,departurePending:phase==="descent"&&!departed,doorThreat:interaction,doorThreats:interactions,doorProgress:phase==="opening"?Math.max(0,Math.min(1,1-(openedAt-now)/openingMs)):phase==="reopening"?Math.max(0,Math.min(1,1-(reopenAt-now)/openingMs)):phase==="encounter"?1:phase==="closing"?Math.max(0,closeFrom-(now-closingAt)/closeMs):0,
+      ejection:urgent&&ejection&&now-ejection.at<INSPECTION.fadeMs?{...ejection,alpha:Math.max(0,1-(now-ejection.at)/INSPECTION.fadeMs)}:null,departurePending:phase==="descent"&&!departed,doorThreat:interaction,doorThreats:interactions,doorMalfunction:phase==='closing'&&doorStallMs>0&&now-closingAt>=closeDuration/2&&now-closingAt<closeDuration/2+doorStallMs,doorProgress:phase==="opening"?Math.max(0,Math.min(1,1-(openedAt-now)/openingMs)):phase==="reopening"?Math.max(0,Math.min(1,1-(reopenAt-now)/openingMs)):phase==="encounter"?1:phase==="closing"?closingProgress():0,
       cameraAngle:angle(),inspectionRemainingMs:phase==="descent"?Math.max(0,arrival-returnMs-now):0,
       arrivalRemainingMs:phase==="descent"?Math.max(0,arrival-now):0,selected,purgeConfirmed,
       brownout:!urgent&&phase==="descent"&&encounter.brownout&&now>=revealAt&&now<revealAt+800?(now<revealAt+400?"blackout":"red"):null,
