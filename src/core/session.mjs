@@ -238,7 +238,17 @@ export function createSession(options={}) {
       }
     }
   }
-  function advanceClock(t){const dt=t-now;const jam=phase==='closing'&&doorStallMs>0&&now-closingAt>=closeDuration/2&&now-closingAt<closeDuration/2+doorStallMs;const target=68+62*Math.min(1,(phase==='descent'?(angle()>0?.65:.35):phase==='sealed'?.5:.25)+(jam?.25:0));pulseBpm=target+(pulseBpm-target)*Math.exp(-dt/(target>pulseBpm?700:2400));now=t;}
+  function advanceClock(t){
+    while(now<t){
+      const boundaries=[t];
+      if(phase==='closing'&&doorStallMs>0)boundaries.push(closingAt+Math.ceil(closeDuration/2),closingAt+Math.ceil(closeDuration/2)+doorStallMs);
+      if(phase==='descent')boundaries.push(turnStart+1,turnEnd);
+      const end=Math.min(...boundaries.filter(x=>x>now));
+      const jam=phase==='closing'&&doorStallMs>0&&now-closingAt>=closeDuration/2&&now-closingAt<closeDuration/2+doorStallMs;
+      const target=68+62*Math.min(1,(phase==='descent'?(direction!==0||now<turnEnd?.65:.35):phase==='sealed'?.5:.25)+(jam?.25:0));
+      pulseBpm=target+(pulseBpm-target)*Math.exp(-(end-now)/(target>pulseBpm?700:2400));now=end;
+    }
+  }
   function advanceTo(t){
     if(!Number.isInteger(t)||t<now)throw Error("Time must be monotonic integer milliseconds");
     for(let e=nextEvent();e&&e[0]<=t;e=nextEvent()){advanceClock(e[0]);resolve(e[2],e[3]);}
@@ -251,7 +261,7 @@ export function createSession(options={}) {
     if(phase==="descent"&&now<arrival-returnMs){
       if(action.type==="turn"){
         if(urgent&&direction===0&&firstTurnAt===null){
-          if(!scheduled&&now>departureAt+INSPECTION.latestStartMs)return false;
+          if((!scheduled||options.slowBurnInspection)&&now>departureAt+INSPECTION.latestStartMs)return false;
           firstTurnAt=now;log("inspection-start");
         }
         turn(direction===0?180:0);return true;
@@ -259,7 +269,7 @@ export function createSession(options={}) {
       if(action.type==="select"&&angle()>=160&&cabin.some(o=>o.id===action.id)){
         if(urgent){
           const i=cabin.findIndex(o=>o.id===action.id),o=cabin[i];
-          const clue=o.nature==="mimic"&&((scheduled?scheduledBeat(now-departureAt,flickerPlan):inspectionBeat(firstTurnAt,now))==="reveal"||scheduled&&o.profile?.inspection?.mode==="persistent");
+          const clue=o.nature==="mimic"&&(activeInspectionBeat()==="reveal"||scheduled&&o.profile?.inspection?.mode==="persistent");
           ejection={id:o.id,slot:o.slot,appearance:o.appearance,variant:o.variant,clue:clue?"eyes":null,mutationMask:clue?(o.profile?.mutationMask??2):0,at:now};
           cabin.splice(i,1);if(o.nature==="mimic")stats.purgedMimics++;else stats.purgedHumans++;
           log("ejected",{id:o.id});return true;
@@ -278,9 +288,15 @@ export function createSession(options={}) {
   }
   function travelAt(t){return transitView({seed,fromFloor:routeFloor(startFloor,stages,stage),toFloor:routeFloor(startFloor,stages,stage+1),elapsedMs:Math.max(0,t-departureAt),durationMs:transitMs,extended:extendedWorld});}
   function couplingAt(t){const p=travelAt(t);return landingCoupling((p.position-p.fromFloor)*3.6);}
+  function activeInspectionBeat(){
+    if(!options.slowBurnInspection)return scheduled?scheduledBeat(now-departureAt,flickerPlan):inspectionBeat(firstTurnAt,now);
+    if(!flickerPlan||firstTurnAt===null)return 'quiet';
+    const start=firstTurnAt+turnMs+600;
+    return now<start?'quiet':now<start+350?'dim':now<start+2350?'reveal':'quiet';
+  }
   function snapshot(debug=false){
     const rear=angle()>=160;
-    const beat=urgent&&phase==="descent"?(scheduled?scheduledBeat(now-departureAt,flickerPlan):inspectionBeat(firstTurnAt,now)):null;
+    const beat=urgent&&phase==="descent"?activeInspectionBeat():null;
     const floor=routeFloor(startFloor,stages,stage);
     const travel=phase==="descent"?travelAt(now):null;
     const coupling=travel?couplingAt(now):phase==='sealed'?1:continuousPresentation&&phase==='reopening'?Math.max(0,(reopenAt-now)/openingMs):continuousPresentation&&phase==='closing'?1-closingProgress():0;
@@ -304,7 +320,7 @@ export function createSession(options={}) {
       pulseBpm:Math.round(pulseBpm),
       stress:scheduled?Math.min(1,Math.max(.15,(phase==="descent"?(angle()>0?.65:.35):phase==="sealed"?.5:.25)+(extendedWorld?(encounter.cabinFaultMs!=null&&now-openedAt>encounter.cabinFaultMs?.18:0)+(interaction?.hit?.strength??0)*.25:0))):0,
       cabinPower:urgent?cabinPower(now,openedAt,encounter.cabinFaultMs):1,inspectionBeat:beat,
-      canTurn:phase==="descent"&&now<arrival-returnMs&&(!urgent||scheduled||firstTurnAt!==null||now<=departureAt+INSPECTION.latestStartMs),
+      canTurn:phase==="descent"&&now<arrival-returnMs&&(!urgent||scheduled&&!options.slowBurnInspection||firstTurnAt!==null||now<=departureAt+INSPECTION.latestStartMs),
       ejection:urgent&&ejection&&now-ejection.at<INSPECTION.fadeMs?{...ejection,alpha:Math.max(0,1-(now-ejection.at)/INSPECTION.fadeMs)}:null,departurePending:phase==="descent"&&!departed,doorThreat:interaction,doorThreats:interactions,doorMalfunction:phase==='closing'&&doorStallMs>0&&now-closingAt>=closeDuration/2&&now-closingAt<closeDuration/2+doorStallMs,doorProgress:phase==="opening"?Math.max(0,Math.min(1,1-(openedAt-now)/openingMs)):phase==="reopening"?Math.max(0,Math.min(1,1-(reopenAt-now)/openingMs)):phase==="encounter"?1:phase==="closing"?closingProgress():0,
       cameraAngle:angle(),inspectionRemainingMs:phase==="descent"?Math.max(0,arrival-returnMs-now):0,
       arrivalRemainingMs:phase==="descent"?Math.max(0,arrival-now):0,selected,purgeConfirmed,
