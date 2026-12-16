@@ -55,6 +55,7 @@ export function drawPassengers(ctx,state,atlases,width,height,parts=null){
   // Keep feet anchored while upper body rises subtly. Face selection remains stable.
   const breath=p.h*.0035*idle.breath,rect={...p,x:p.x+p.w*.006*idle.sway,y:p.y-breath,h:p.h+breath/a.footAnchor};
   composeCharacter(ctx,a,p.frame,rect,{parts,mask:p.mask,rear:true,pose:Math.floor((state.now??0)/130)%8});
+  p.hitRect={x:rect.x,y:rect.y,w:rect.w,h:rect.h};
   if(!(p.mask&(2|16|128|512|4096|16384|65536|524288)))drawBlink(ctx,a,p.frame,rect,idle.blink);
   ctx.restore();
  }
@@ -65,7 +66,7 @@ export function drawPassengers(ctx,state,atlases,width,height,parts=null){
 const alphaCache=new WeakMap();
 export function visiblePassengerPixel(atlas,p,x,y){
  if(!atlas||!atlas.image||typeof document==='undefined')return false;
- const u=Math.floor((x-p.x)/p.w*atlas.cellWidth),v=Math.floor((y-p.y)/p.h*atlas.cellHeight);
+ const rect=p.hitRect??p,u=Math.floor((x-rect.x)/rect.w*atlas.cellWidth),v=Math.floor((y-rect.y)/rect.h*atlas.cellHeight);
  if(u<0||v<0||u>=atlas.cellWidth||v>=atlas.cellHeight)return false;
  let frames=alphaCache.get(atlas);if(!frames){frames=new Map();alphaCache.set(atlas,frames);}
  if(!frames.has(p.frame)){const c=document.createElement('canvas');c.width=atlas.cellWidth;c.height=atlas.cellHeight;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(atlas.image,p.frame%atlas.columns*atlas.cellWidth,Math.floor(p.frame/atlas.columns)*atlas.cellHeight,atlas.cellWidth,atlas.cellHeight,0,0,c.width,c.height);frames.set(p.frame,g.getImageData(0,0,c.width,c.height).data);}

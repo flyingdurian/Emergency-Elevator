@@ -140,3 +140,46 @@ Each event: audit actual hook/current file, isolated and contextual audition, lo
 
 ## Initial implementation checkpoint
 CD001-MOV-001/002/003/005: candidate opt-in persistent barrier implemented, deterministic baseline reproduction and new unit regression authored; execution pending. CD001-SEL-001/002: transform-corrected visible source-alpha hit test implemented; desktop/mobile and altered silhouette/idle alignment pending. No closed requirements; retreat/boarding/lane/grounding/blink remain open. Baseline unchanged.
+
+## Fine-grained acceptance child records
+These complement parent requirements; all open, verification and approval pending. Parent dependencies and priorities inherited. Per-role assets require individual inventory before closing.
+- CD001-BLK-002.A01 (§8A.4–5,8A.12) — Both eyes close; accept: individual eye landmarks; correct closure.
+- CD001-BLK-002.A02 (§8A.4–5,8A.12) — Eyebrows unchanged; accept: compare open/closed actual frames.
+- CD001-BLK-002.A03 (§8A.4–5,8A.12) — Hair/fringe unchanged; accept: foreground mask and before/after.
+- CD001-BLK-002.A04 (§8A.4–5,8A.12) — Facial identity and structure preserved; accept: no unrelated distortion, patch, duplicate feature or boundary.
+- CD001-BLK-009.A01 (§8A.12) — Scale registration; accept: near/far and crowded actual animation.
+- CD001-BLK-009.A02 (§8A.12) — Normal, red, amber, flicker lighting; accept: separate animated comparison under each condition.
+- CD001-BLK-009.A03 (§8A.12) — Circled businessman comparison; accept: slow existing vs corrected actual sequence.
+- CD001-BLK-004.A01 (§8A.7) — Independent schedules and durations; accept: crowded unsynchronized playback.
+- CD001-BLK-004.A02 (§8A.7) — Occasional double blink and emotional variation; accept: natural cadence after visual correction.
+- CD001-BLK-008.A01 (§8A.11) — Select role and master; accept: compare authoritative master to derivative.
+- CD001-BLK-008.A02 (§8A.11) — Trigger, slow, step and repeat blink; accept: open, partial, closed, reopening.
+- CD001-BLK-008.A03 (§8A.11) — Expression, scale and lighting audition; accept: normal vs supernatural; crowd composition.
+- CD001-CAB-004.A01 (§6.5) — 1, 5, 10, 15 and 20 occupancy; accept: capture and inspect each count individually.
+- CD001-SEL-004.A01 (§7.5) — Desktop mouse; accept: actual pointer correct ejection.
+- CD001-SEL-004.A02 (§7.5) — Mobile touch; accept: actual touch correct ejection.
+- CD001-CON-007.A01 (§18.3) — Local file import and assignment; accept: session-only, no upload or production overwrite.
+- CD001-CON-007.A02 (§18.3) — Original/replacement A/B; accept: same context and reset.
+- CD001-CON-007.A03 (§18.3) — Volume, pitch, playback speed; accept: relevant event controls, audition and export.
+- CD001-CON-007.A04 (§18.3) — Event timing and fades; accept: sync and reversible settings.
+- CD001-CON-007.A05 (§18.3) — Filters and layer balance; accept: physical context, reset and export.
+- CD001-CON-008.A01 (§18.4) — Session and saved presets; accept: reopen saved experiment without promotion.
+- CD001-CON-008.A02 (§18.4) — Export and modified asset identity; accept: reproducible settings and provenance.
+- CD001-CON-008.A03 (§18.4) — Explicit approval/promotion; accept: never overwrite approved configuration automatically.
+- CD001-DEV-001.A01 (§19) — Hallway and fixture selection; accept: repeatable controlled environment.
+- CD001-DEV-001.A02 (§19) — Creature, civilian and mimic selection; accept: repeatable specific encounter.
+- CD001-DEV-001.A03 (§19) — Immediate and delayed reveal; accept: controlled timing and real input.
+- CD001-DEV-001.A04 (§19) — Maximum occupancy and door reactions; accept: repeatable actual composed scene.
+- CD001-DEV-003.A01 (§19) — Event, position, behavior and tell inspection; accept: dev-only state, normal gameplay no answers.
+- CD001-ART-001.A01 (§17.1) — Master and walk; accept: role identity and full registered cycle.
+- CD001-ART-001.A02 (§17.1) — Idle, rear idle and facial states; accept: role-specific breathing/blink/expression.
+- CD001-ART-001.A03 (§17.1) — Distress, plea, glass contact; accept: role-specific actual animation and sound.
+- CD001-ART-001.A04 (§17.1) — Boarding; accept: continuous entry and rear registration.
+- CD001-ART-002.A01 (§17.2) — Ordinary mimic presentation and hidden abnormal expression; accept: convincing human baseline.
+- CD001-ART-002.A02 (§17.2) — Tell, reveal, hostile, rear and audio states; accept: role-specific sync and visibility.
+- CD001-ART-003.A01 (§17.3) — Approach and aggressive expression; accept: actual registered hostile motion.
+- CD001-ART-003.A02 (§17.3) — Idle at door, impact, scratch, attack; accept: role-specific contact/audio.
+- CD001-ART-003.A03 (§17.3) — Disengage and breach; accept: persistent position, deliberate movement.
+- CD001-DST-002.A01 (§13.2) — Palms and knocks; accept: human contact, role-specific.
+- CD001-DST-002.A02 (§13.2) — Fear, pleading, calls; accept: voice and expression benchmark.
+- CD001-DST-002.A03 (§13.2) — Gaze, frustration, looking behind; accept: distinct behavior, not universal.
