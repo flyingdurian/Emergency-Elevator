@@ -51,6 +51,8 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
   switch(name){
    case 'opening':cue([540,1.8],.48,.13,0,0,'noise');cue([[135,89],[281,221],[472,337]],.48,.10,.06);cue([1700,3],.10,.045,0,.37,'noise');break;
    case 'closing':cue([390,2.1],.34,.17,0,0,'noise');cue([[112,78],[241,190],[600,335]],.34,.11,-.06);break;
+   case 'door-malfunction':cue([680,2.8],.65,.12,0,0,'noise');cue([[145,58],[290,116]],.7,.09);break;
+   case 'door-recovery':cue([420,2],.18,.09,0,0,'noise');cue([[92,138]],.17,.06);break;
    case 'latch':cue([1400,1.8],.12,.19,0,0,'noise');cue([[72,35],[183,122],[515,279]],.25,.16);break;
    case 'drip':playFoley('drip',{gain:.038,pan:-.52,cutoff:2900,variant:foleyIndex++%3,reflection:.055});break;
    case 'creak':playFoley('hinge',{gain:.035,pan:.47,cutoff:1050,variant:foleyIndex++%3,rate:.76,reflection:.12});break;
@@ -92,6 +94,8 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
  function update(s,events=[]){
   if(!ctx||disposed||ctx.state!=='running')return;
   for(const e of events){if(e.type==='inspection-start'){event('inspection-start');if(s.extendedWorld)event('inspection-breath');}if(e.type==='ejected'&&s.urgentInspection)event('ejection');if((e.type==='door-knock'||e.type==='door-plea')&&s.phase==='sealed'&&s.now-e.at<500)distress(e,s);if(e.type==='door-impact'&&s.now-e.at<500)impact(e,s);if(e.type==='arrival'){event('arrival');if(voice){const distorted=voiceDistorted(s.seed,e.floor,s.stage,s.stages,s.stress);if(distorted)event('intercom-static');lastAnnouncement=voice.speak(e.floor,distorted);counts.announcement=(counts.announcement??0)+1;if(distorted)counts.distorted=(counts.distorted??0)+1;}}if(e.type==='phase'){if(e.phase==='opening'||e.phase==='reopening')event('opening');else if(e.phase==='closing')event('closing');else if(e.phase==='sealed')event('latch');else if(e.phase==='descent'){if(!s.holdMode)event('latch');}}}
+  if(s.doorMalfunction&&!previous?.doorMalfunction)event('door-malfunction');
+  if(!s.doorMalfunction&&previous?.doorMalfunction&&s.phase==='closing')event('door-recovery');
   for(const name of lifecycle.update(s,events))event(name);
   for(const c of physical.update(s)){playFoley(c.material,{gain:c.gain*(c.kind==='step'?.15:.24),pan:c.pan,cutoff:c.cutoff,variant:c.variant,reflection:c.reflection,rate:c.rate});counts['physical-'+c.kind]=(counts['physical-'+c.kind]??0)+1;}
   for(const r of s.runners??[]){if(!['peek-left','peek-right'].includes(r.motion?.entry))continue;const k=s.stage+':'+r.id;if(seenPeeks.has(k))continue;seenPeeks.add(k);counts['peripheral-emerge']=(counts['peripheral-emerge']??0)+1;const side=r.motion.entry==='peek-left'?-1:1;cue([520,1.6],.75,.045,side*.8,0,'noise');cue([[91,44]],.65,.032,side*.8);}
@@ -116,7 +120,7 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
   if(s.crowdMode&&s.phase==='descent'&&s.cameraAngle>0&&t-lastPulse>1.05-.38*s.stress){lastPulse=t;cue([[57,32]],.16,.045*s.stress);cue([[49,29]],.12,.03*s.stress,0,.18);}
   if(s.crowdMode)smooth(ambientFilter.frequency,s.cameraAngle>0?240:travelling?280:230+1800*s.doorProgress,.25);
 
-  previous={phase:s.phase,doorProgress:s.doorProgress,cabinPower:s.cabinPower,inspectionBeat:s.inspectionBeat,visibleAnomaly};
+  previous={doorMalfunction:s.doorMalfunction,phase:s.phase,doorProgress:s.doorProgress,cabinPower:s.cabinPower,inspectionBeat:s.inspectionBeat,visibleAnomaly};
  }
  function cancelPlayer(){if(playerSource){try{playerSource.stop();}catch{}playerSource=null;}}
  function playerDialogue(index){const b=characterVoices?.player.get(index);if(!b||!ctx||ctx.state!=='running'||disposed)return false;cancelPlayer();const source=ctx.createBufferSource(),g=gain(.62);source.buffer=b;source.connect(g).connect(voiceBus);playerSource=source;source.onended=()=>{source.disconnect();g.disconnect();if(playerSource===source)playerSource=null;};source.start();counts['player-dialogue']=(counts['player-dialogue']??0)+1;return true;}
