@@ -85,6 +85,7 @@ export function createSession(options={}) {
   const closeMs=350, openingMs=500, transitMs=urgent?INSPECTION.transitMs:6000, turnMs=extendedWorld?1250:scheduled?950:550, returnMs=650;
   const factory=options.encounterFactory??generateEncounter,holdMode=!!options.holdMode,persistentBarrier=holdMode&&!!options.persistentBarrier,continuousPresentation=persistentBarrier&&!!options.continuousPresentation;
   if(!Number.isInteger(stages)||stages<1||stages>100||!Number.isInteger(capacity)||capacity<1||capacity>(scheduled?20:15))throw Error("Invalid session options");
+  let pulseBpm=68;
   let now=0, stage=1, phase="opening", openedAt=openingMs, closingAt=null, latchAt=null, arrival=null;
   let encounter, cursor=0, cabin=[], selected=null, direction=0, turnFrom=0,turnTo=0,turnStart=0,turnEnd=0;
   let opportunities=0,lateMissed=0,purgeConfirmed=false,firstTurnAt=null,ejection=null,flickerPlan=null;
@@ -237,10 +238,11 @@ export function createSession(options={}) {
       }
     }
   }
+  function advanceClock(t){const dt=t-now;const jam=phase==='closing'&&doorStallMs>0&&now-closingAt>=closeDuration/2&&now-closingAt<closeDuration/2+doorStallMs;const target=68+62*Math.min(1,(phase==='descent'?(angle()>0?.65:.35):phase==='sealed'?.5:.25)+(jam?.25:0));pulseBpm=target+(pulseBpm-target)*Math.exp(-dt/(target>pulseBpm?700:2400));now=t;}
   function advanceTo(t){
     if(!Number.isInteger(t)||t<now)throw Error("Time must be monotonic integer milliseconds");
-    for(let e=nextEvent();e&&e[0]<=t;e=nextEvent()){now=e[0];resolve(e[2],e[3]);}
-    now=t;return snapshot();
+    for(let e=nextEvent();e&&e[0]<=t;e=nextEvent()){advanceClock(e[0]);resolve(e[2],e[3]);}
+    advanceClock(t);return snapshot();
   }
   function input(action,t=now){
     advanceTo(t);
@@ -299,6 +301,7 @@ export function createSession(options={}) {
       now,phase,reason,holdMode,heldActors,extendedWorld,continuousPresentation,groundedCabin:!!options.groundedCabin,
       boardingActors:continuousPresentation?cabin.filter(o=>o.boardedStage===stage&&now-o.boardedAt<BOARDING_MS).map(o=>boardingPose(presentRunner(o,0,now-openedAt),now-o.boardedAt)):[],
       inspectionBlink:extendedWorld&&phase==="descent"&&firstTurnAt!==null&&beat==="quiet"?Math.max(0,1-Math.abs(now-firstTurnAt-turnMs-90)/90)*.72:0,urgentInspection:urgent,crowdMode:scheduled,
+      pulseBpm:Math.round(pulseBpm),
       stress:scheduled?Math.min(1,Math.max(.15,(phase==="descent"?(angle()>0?.65:.35):phase==="sealed"?.5:.25)+(extendedWorld?(encounter.cabinFaultMs!=null&&now-openedAt>encounter.cabinFaultMs?.18:0)+(interaction?.hit?.strength??0)*.25:0))):0,
       cabinPower:urgent?cabinPower(now,openedAt,encounter.cabinFaultMs):1,inspectionBeat:beat,
       canTurn:phase==="descent"&&now<arrival-returnMs&&(!urgent||scheduled||firstTurnAt!==null||now<=departureAt+INSPECTION.latestStartMs),
