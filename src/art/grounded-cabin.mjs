@@ -1,4 +1,5 @@
 import {projectCabinPoint,HORIZONTAL_FOV} from './cabin-yaw.mjs';
+import {fitPhotoPair} from './photo-registration-study.mjs';
 // Plate-calibrated perspective approximation, not measured cabin geometry.
 // The current rear photograph has a narrow visible floor. Stable slots are
 // independent of roster count, and the same position is projected on every yaw.
@@ -66,6 +67,7 @@ export function groundedProjection(slot,yaw,width,height){
    return {row,inside,total:5,projectedY:points[0]?.y/1000};
   });
   // Provisional engineering tolerances, not an artistic acceptance criterion.
-  const withinTolerance=cornerError<=.12&&wallDepthDifference<=.12&&rowEvidence.every(r=>r.inside===r.total);
-  return {camera:{...PLANAR_REVIEW},cornerError,wallDepthDifference,rearRight:rr,rightRear:sr,rearLeft:rl,rows:rowEvidence,withinTolerance,scope:'Approximate floor landmarks and common-corner registration only; not a photographic or creative approval.'};
+  const cameraFit=rear.parallelLines?fitPhotoPair(reg):null;
+  const withinTolerance=cornerError<=.12&&wallDepthDifference<=.12&&rowEvidence.every(r=>r.inside===r.total)&&!!cameraFit?.consistent;
+  return {cameraFit,camera:{...PLANAR_REVIEW},cornerError,wallDepthDifference,rearRight:rr,rightRear:sr,rearLeft:rl,rows:rowEvidence,withinTolerance,scope:'Approximate floor landmarks and common-corner registration only; not a photographic or creative approval.'};
  }

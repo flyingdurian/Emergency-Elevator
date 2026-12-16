@@ -38,3 +38,7 @@ const photoAudit=auditPlanarRegistration(trialPhoto);assert(!photoAudit.withinTo
 import {validateAuthoredPixels,authoredBlinkState} from '../src/art/authored-blink-review.mjs';
 const native=new Uint8ClampedArray(144*280*4);for(let i=3;i<native.length;i+=4)native[i]=255;
 const eye=new Uint8ClampedArray(native);eye[(40*144+67)*4]=20;eye[(40*144+79)*4]=30;assert.deepEqual(validateAuthoredPixels(native,eye,144,280),[1,1]);const bad=new Uint8ClampedArray(eye);bad[(35*144+67)*4]=90;assert.throws(()=>validateAuthoredPixels(native,bad,144,280),/outside/);assert.deepEqual([0,.5,1,.5,0].map(authoredBlinkState),['open','half','closed','half','open']);
+
+import {fitPhotoPair,vanishingPoint} from '../src/art/photo-registration-study.mjs';
+import {readFileSync} from 'node:fs';
+const measured=JSON.parse(readFileSync(new URL('../docs/creative-direction/planar-c-photo-landmarks.json',import.meta.url),'utf8'));const fit=fitPhotoPair(measured);assert(!fit.consistent);assert(fit.fit.error<.01);assert(fit.horizonSpread>.14);assert(fit.horizonResidual>.15);assert(Math.abs(fit.fit.fov-111.5)<.2);assert(Math.abs(fit.fit.pitch-4.2)<.2);assert(!auditPlanarRegistration(measured).withinTolerance);assert.throws(()=>vanishingPoint([[[0,0],[1,0]],[[0,1],[1,1]]]),/finite/);console.log('CD001 corner-only fit rejected by independent perspective evidence.');
