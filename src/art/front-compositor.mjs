@@ -1,3 +1,4 @@
+import {createSpatialCabinReview} from './spatial-cabin-review.mjs';
 import {mergeHallExpansion,selectHall} from './hall-expansion.mjs';
 import {drawEnvironmentEntrance} from './environment-entrance.mjs';
 import {createBloodTrail} from './blood-trail.mjs';
@@ -48,7 +49,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
  const {width:W,height:H,aperture:[x,y,w,h],doorWidths:[lw,rw],display:[dx,dy,dw,dh],closeButton:[bx,by,bw,bh]}=reg;
  const mirror=reg.mirror&&views.rear?createCornerMirror(views.rear,images[reg.mirror.rim],images[reg.mirror.glass],reg.mirror.rect,atlases,parts):null;
  const hasDistress=role=>!!atlases[role+'-distress'];
- let yawFallback=false,yawError=null,reviewPair=null,reviewYaw=null,reviewYawError=null,authoredReview=null;
+ let yawFallback=false,yawError=null,reviewPair=null,reviewYaw=null,reviewYawError=null,authoredReview=null,spatialRoom=null;
  // Review-only local photo inputs. Never replace registered production assets.
  function setReviewPair(pair){reviewYaw?.dispose?.();reviewYaw=null;reviewYawError=null;reviewPair=pair;}
  let mirrorInfo=null,framing=frontFraming(false,0),frontMatrix=null,fixtureInfo=null,entranceInfo=null;
@@ -166,7 +167,8 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
   }
   if(mirror&&s.extendedWorld&&s.cameraAngle<.001){mirror.draw(ctx,s);mirrorInfo=mirror.inspect();}
   }
-  if(s.planarReview){
+  if(s.spatialReview){spatialRoom??=createSpatialCabinReview(W,H,views.rear);spatialRoom.render(s.cameraAngle);ctx.drawImage(spatialRoom.canvas,0,0,W,H);
+  }else if(s.planarReview){
    if(!reviewPair)throw Error('Load a matched local photo pair before planar review');
    if(s.cameraAngle>=179.999)ctx.drawImage(reviewPair.rear,0,0,W,H);
    else if(s.cameraAngle<=90.001)ctx.drawImage(reviewPair.right,0,0,W,H);
@@ -201,5 +203,5 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
     return {own,visible,fraction:own?visible/own:0,point:best};}
    return {id:p.id,role:p.appearance,slot:p.slot,face:sample(f.face.x,f.face.y+f.face.h*.5,f.face.w,f.face.h),torso:sample(f.head.x,f.top+f.h*.29,f.head.w*1.4,f.h*.16)};});
  }
- return {render,sampleBlood,sampleGlassBlood,hasDistress,closeHit,panelHit,hitPassenger,reviewTargets,setReviewPair,blinkMaster:()=>masterFrame(atlases.businessman),setAuthoredReview:(half,closed)=>{authoredReview=half&&closed?buildAuthoredReview(atlases.businessman,half,closed):null;return authoredReview?.changes??null;},loadBusinessmanPilot:async()=>{const result=await buildBusinessmanPilot(atlases.businessman);authoredReview=result.review;return {changes:authoredReview.changes,native:result.native};},registration:reg,inspect:()=>({framing,yawFallback,yawError,reviewPair:!!reviewPair,reviewYawError,drawn:[...drawn],passengers:[...passengers],doorMotion,hazePlanes,mechanical,mirror:mirrorInfo,fixture:fixtureInfo,entrance:entranceInfo,blood:blood.inspect(),bloodDrops:blood.inspectDrops(),bloodStats:blood.stats(),glassBlood:glassBlood.inspect(),glassSeep:glassBlood.inspectSeep(),impactDust:impactDust(lastRenderedState??{},reg),roles:Object.keys(atlases)})};
+ return {render,sampleBlood,sampleGlassBlood,hasDistress,closeHit,panelHit,hitPassenger,reviewTargets,setReviewPair,blinkMaster:()=>masterFrame(atlases.businessman),setAuthoredReview:(half,closed)=>{authoredReview=half&&closed?buildAuthoredReview(atlases.businessman,half,closed):null;return authoredReview?.changes??null;},loadBusinessmanPilot:async()=>{const result=await buildBusinessmanPilot(atlases.businessman);authoredReview=result.review;return {changes:authoredReview.changes,native:result.native};},registration:reg,inspect:()=>({framing,yawFallback,yawError,reviewPair:!!reviewPair,reviewYawError,spatialReview:lastRenderedState?.spatialReview?spatialRoom?.inspect():null,drawn:[...drawn],passengers:[...passengers],doorMotion,hazePlanes,mechanical,mirror:mirrorInfo,fixture:fixtureInfo,entrance:entranceInfo,blood:blood.inspect(),bloodDrops:blood.inspectDrops(),bloodStats:blood.stats(),glassBlood:glassBlood.inspect(),glassSeep:glassBlood.inspectSeep(),impactDust:impactDust(lastRenderedState??{},reg),roles:Object.keys(atlases)})};
 }

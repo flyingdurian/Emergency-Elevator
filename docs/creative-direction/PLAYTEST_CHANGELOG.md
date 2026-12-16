@@ -57,3 +57,5 @@ Dedicated native master workflow 49886559307 completed SUCCESS; actual artifact 
 
 ### Completed 83fd24e model-angle evidence
 Focused reliability 49886559304 completed SUCCESS and published artifact 17041207109. Retrieved actual cd001-planar-model-yaw-coverage.json: 160/165/170/175/180° each draw 20 and expose 19 face-or-torso targets with robust sampled points. Face-only 19/19/19/19/18. Union across all five angles remains 19/20; retiree slot13 is below threshold throughout. This specific static yaw range does NOT solve remaining occlusion; no new control or gameplay timing change. Original photographs used for model plumbing only. Exact authored pilot commit afedb34 has new focused 49887278342 and full 49887278386 pending at initial check. No creative approval or release.
+
+2026-12-16: afedb34 verification complete; spatial C review-only environment introduced; no release or protection changes. Active handoff in ACTIVE_CHECKPOINT.md.

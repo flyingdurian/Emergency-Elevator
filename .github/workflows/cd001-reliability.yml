@@ -6,6 +6,7 @@ on:
       - 'src/art/cabin-yaw.mjs'
       - 'src/art/cabin-passengers.mjs'
       - 'src/art/grounded-cabin.mjs'
+      - 'src/art/spatial-cabin-review.mjs'
       - 'src/art/photo-registration-study.mjs'
       - 'docs/creative-direction/planar-c-photo-landmarks.json'
       - 'src/art/passenger-idle.mjs'

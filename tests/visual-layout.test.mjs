@@ -46,3 +46,7 @@ const measured=JSON.parse(readFileSync(new URL('../docs/creative-direction/plana
 import {applyBusinessmanArt} from '../src/art/authored-blink-review.mjs';
 import {BUSINESSMAN_ART} from '../src/art/businessman-blink-art.mjs';
 const exact=new Uint8ClampedArray(144*280*4);for(let i=3;i<exact.length;i+=4)exact[i]=255;for(const edits of Object.values(BUSINESSMAN_ART.states))for(const [x,y,r,g,b] of edits)exact.set([r,g,b,255],(y*144+x)*4);const originalExact=new Uint8ClampedArray(exact);for(const [state,edits] of Object.entries(BUSINESSMAN_ART.states)){const actual=applyBusinessmanArt(exact,state);assert.equal(validateAuthoredPixels(exact,actual,144,280).reduce((a,b)=>a+b),edits.length);assert.deepEqual(exact,originalExact);}exact[(40*144+64)*4]^=1;assert.throws(()=>applyBusinessmanArt(exact,'closed'),/source pixel mismatch/);
+
+import {SPATIAL_ROOM,spatialProjectPoint} from '../src/art/spatial-cabin-review.mjs';
+for(let slot=0;slot<20;slot++){const q=planarReviewSlot(slot);assert(Math.abs(q.x)<SPATIAL_ROOM.width/2);assert(-q.z<SPATIAL_ROOM.rear);for(const yaw of [90,120,150,160,180]){const p=planarReviewProjection(slot,yaw,1600,900);if(p){const actual=spatialProjectPoint(q,1600,900,yaw);assert(Math.abs(actual.x-p.x)<1e-6);assert(Math.abs(actual.y-p.y)<1e-6);}}}
+console.log('CD001 spatial camera and shared-floor sprite feet agree at five angles.');
