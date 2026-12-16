@@ -260,6 +260,7 @@ export function createSession(options={}) {
     if(holdMode&&phase==="sealed"){if(action.type==="reopen"){reopen();return true;}if(action.type==="depart"){departHeld();return true;}}
     if(phase==="descent"&&now<arrival-returnMs){
       if(action.type==="turn"){
+        if(options.slowBurnInspection&&flickerPlan&&firstTurnAt!==null&&now<firstTurnAt+turnMs+2950)return false;
         if(urgent&&direction===0&&firstTurnAt===null){
           if((!scheduled||options.slowBurnInspection)&&now>inspectionLatestStart())return false;
           firstTurnAt=now;log("inspection-start");
