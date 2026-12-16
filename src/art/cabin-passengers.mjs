@@ -60,6 +60,12 @@ export function drawPassengers(ctx,state,atlases,width,height,parts=null){
   const breath=p.h*.0035*idle.breath,rect={...p,x:p.x+p.w*.006*idle.sway,y:p.y-breath,h:p.h+breath/a.footAnchor};
   const amount=state.blinkAmount??idle.blink,authored=state.blinkReview==='authored'&&state.authoredReview&&a.role==='businessman'&&p.frame===3&&p.mask===0;
   const authoredState=authored?authoredBlinkState(amount):null;const renderAtlas=authoredState&&authoredState!=='open'?state.authoredReview[authoredState]:a;
+  // Review-only ambient integration: preserve sprite alpha, clues and hit geometry.
+  // Apply the same mild grade to the character and its blink overlay.
+  if(state.spatialReview){
+   const distance=Math.max(0,Math.min(1,(p.depth-1)/4));
+   ctx.filter='brightness('+(0.94-distance*.08).toFixed(3)+') saturate(0.94)';
+  }
   composeCharacter(ctx,renderAtlas,p.frame,rect,{parts,mask:p.mask,rear:true,pose:Math.floor((state.now??0)/130)%8});
   if(authored)p.authoredBlinkState=authoredState;
   p.hitRect={x:rect.x,y:rect.y,w:rect.w,h:rect.h};
