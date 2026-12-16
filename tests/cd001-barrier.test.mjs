@@ -31,3 +31,17 @@ import {groundedInspectionReview} from '../src/core/cd001-review.mjs';
 import {supernaturalOptions} from '../src/core/supernatural-route.mjs';
 const inspection=createSession({...supernaturalOptions(1),stages:2,startFloor:2,groundedCabin:true,persistentBarrier:true,continuousPresentation:true,encounterFactory:groundedInspectionReview});
 inspection.advanceTo(5500);assert.equal(inspection.snapshot().cabin.length,3);assert(inspection.input({type:'close'}));inspection.advanceTo(5850);assert(inspection.input({type:'depart'}));inspection.advanceTo(13350);assert.equal(inspection.snapshot().phase,'encounter');inspection.advanceTo(18500);assert.equal(inspection.snapshot().cabin.length,6);assert(inspection.input({type:'close'}));inspection.advanceTo(18850);assert(inspection.input({type:'depart'}));assert(inspection.input({type:'turn'}));inspection.advanceTo(20150);assert.equal(inspection.snapshot().cameraAngle,180);assert(inspection.snapshot().cabin.some(o=>o.id==='cd001-inspection-2-1'&&o.clue==='eyes'));assert(inspection.input({type:'select',id:'cd001-inspection-2-1'}));assert.equal(inspection.snapshot().cabin.length,5);inspection.advanceTo(27000);assert.equal(inspection.snapshot().phase,'extracted');console.log('CD001 two-floor grounded live inspection fixture and persistent eye reveal checked.');
+
+ // Mechanical fault: actual aperture, latch, single use and frame-independent pulse.
+ const fault=()=>createSession({seed:1,stages:1,startFloor:1,holdMode:true,extendedWorld:true,persistentBarrier:true,continuousPresentation:true,doorMalfunction:true,encounterFactory:()=>({runners:[],lighting:'steady',doorMalfunction:true})});
+ const a=fault(),b=fault();
+ for(const game of [a,b])assert(game.input({type:'close'},1000));
+ a.advanceTo(1175);assert.equal(a.snapshot().doorProgress,.5);assert(a.snapshot().doorMalfunction);
+ a.advanceTo(2074);assert.equal(a.snapshot().doorProgress,.5);assert(a.snapshot().doorMalfunction);
+ a.advanceTo(2075);assert(!a.snapshot().doorMalfunction);
+ a.advanceTo(2249);assert.equal(a.snapshot().phase,'closing');
+ a.advanceTo(2250);assert.equal(a.snapshot().phase,'sealed');
+ for(let t=1010;t<=2250;t+=10)b.advanceTo(t);
+ assert.equal(a.snapshot().pulseBpm,b.snapshot().pulseBpm);
+ assert(a.input({type:'reopen'}));a.advanceTo(2750);assert(a.input({type:'close'}));a.advanceTo(3100);assert.equal(a.snapshot().phase,'sealed');assert(!a.snapshot().doorMalfunction);
+ console.log('CD001 mechanical stall aperture, recovery, single-use latch and pulse sampling checked.');
