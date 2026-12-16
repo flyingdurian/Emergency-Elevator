@@ -47,7 +47,7 @@ export function createBloodTrail(){
   // the ground location at release, even if the carrier has walked onward.
   drops=drops.filter(d=>{
    if(time<d.at+d.duration)return true;
-   add({id:d.id,x:d.x,y:d.floor,w:d.size*2.5,h:d.size*1.2,kind:'drip',side:1,time:d.at+d.duration,alpha:d.alpha,variant:d.variant,heading:0});
+   add({id:d.id,x:d.x,y:d.floor,w:d.size*2.5,h:d.size*1.2,kind:'drip',depth:d.depth,side:1,time:d.at+d.duration,alpha:d.alpha,variant:d.variant,heading:0});
    counts.landed++;return false;
   });
   for(const r of actors){
@@ -59,7 +59,7 @@ export function createBloodTrail(){
     let e=emitters.get(r.id);if(!e){e={next:time+260+rand(prefix+':start')*280,index:0};emitters.set(r.id,e);}
     if(time>=e.next){
      const n=e.index++,tip=heavyBladeTip(p,frame),v=rand(prefix+':drop:'+n),size=scale*(.012+.010*v);
-     drops.push({id:r.id,x:tip.x,y:tip.y,floor:p.feet,at:time,duration:280+180*v,size,alpha:.82+.17*v,variant:n%4});
+     drops.push({id:r.id,x:tip.x,y:tip.y,floor:p.feet,depth:Math.max(0,r.distance??0),at:time,duration:280+180*v,size,alpha:.82+.17*v,variant:n%4});
      counts.emitted++;e.next=time+350+rand(prefix+':interval:'+n)*800;
     }
    }
@@ -72,19 +72,19 @@ export function createBloodTrail(){
    if(rand(prefix+':wet:'+index)>(heavy?.61:.40)){counts.skipped++;continue;}
    const side=step?1:-1,v=rand(prefix+':print:'+index),squash=.44+.10*v,heading=floorPrintHeading(dx,dy,squash);
    const d=Math.hypot(dx,dy/squash),nx=(dy/squash)/d,ny=-dx/d,offset=scale*.043*side;
-   add({id:r.id,x:p.cx+nx*offset,y:p.feet+ny*offset*squash,w:scale*(heavy?.074:.056)*(.85+.27*v),h:scale*(heavy?.145:.114)*(.85+.20*v),squash,side,time,kind:'foot',heading,alpha:.72+.26*v,variant:Math.floor(rand(prefix+':transfer:'+index)*2147483647)});
+   add({id:r.id,x:p.cx+nx*offset,y:p.feet+ny*offset*squash,w:scale*(heavy?.074:.056)*(.85+.27*v),h:scale*(heavy?.145:.114)*(.85+.20*v),squash,side,time,kind:'foot',depth:Math.max(0,r.distance??0),heading,alpha:.72+.26*v,variant:Math.floor(rand(prefix+':transfer:'+index)*2147483647)});
   }
   return marks;
  }
- function draw(ctx,texture){
+ function draw(ctx,texture,selection=marks){
   if(!texture)return;const im=bloodDecalImage(texture);
   ctx.save();ctx.filter='none';ctx.globalCompositeOperation='source-over';
-  for(const m of marks){
+  for(const m of selection){
    ctx.save();ctx.translate(m.x,m.y);if(m.kind==='foot')ctx.scale(1,m.squash);ctx.rotate(m.heading);ctx.scale(m.w,m.h);ctx.globalAlpha=m.alpha;
    if(m.kind==='foot'){
     ctx.globalCompositeOperation='multiply';ctx.drawImage(shoeStamp(im,m.side,m.variant),-.5,-.5,1,1);
     // Small chromatic component keeps the transfer legible without looking luminous.
-    ctx.globalCompositeOperation='source-over';ctx.globalAlpha=m.alpha*.55;ctx.drawImage(shoeStamp(im,m.side,m.variant),-.5,-.5,1,1);
+    ctx.globalCompositeOperation='source-over';ctx.globalAlpha=m.alpha*.72;ctx.drawImage(shoeStamp(im,m.side,m.variant),-.5,-.5,1,1);
    }else{
     ctx.drawImage(im,im.width*.25,im.height*.45,im.width*.14,im.height*.15,-.5,-.5,1,1);
    }
@@ -93,7 +93,7 @@ export function createBloodTrail(){
   ctx.restore();
  }
  function activeDrops(){return drops.map(d=>{const t=Math.min(1,Math.max(0,(now-d.at)/d.duration));return {...d,drawY:d.y+(d.floor-d.y)*t*t,stretch:1+t*1.8};});}
- function drawDrops(ctx,texture){if(!texture)return;const im=bloodDecalImage(texture);ctx.save();ctx.filter='none';
-  for(const d of activeDrops()){ctx.globalAlpha=d.alpha;const h=d.size*d.stretch;ctx.fillStyle='#731416';ctx.beginPath();ctx.ellipse(d.x,d.drawY-h*.38,d.size*.25,h*.42,0,0,Math.PI*2);ctx.fill();ctx.drawImage(im,im.width*.25,im.height*.45,im.width*.14,im.height*.15,d.x-d.size*.5,d.drawY-h,d.size,h);}ctx.restore();}
+ function drawDrops(ctx,texture,selection=activeDrops()){if(!texture)return;const im=bloodDecalImage(texture);ctx.save();ctx.filter='none';
+  for(const d of selection){ctx.globalAlpha=d.alpha;const h=d.size*d.stretch;ctx.fillStyle='#731416';ctx.beginPath();ctx.ellipse(d.x,d.drawY-h*.38,d.size*.25,h*.42,0,0,Math.PI*2);ctx.fill();ctx.drawImage(im,im.width*.25,im.height*.45,im.width*.14,im.height*.15,d.x-d.size*.5,d.drawY-h,d.size,h);}ctx.restore();}
  return {update,draw,drawDrops,inspect:()=>marks.map(m=>({...m})),inspectDrops:activeDrops,stats:()=>({...counts})};
 }

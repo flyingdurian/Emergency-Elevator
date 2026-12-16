@@ -78,7 +78,12 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
    else draw(p.asset,x,p.y,w,h);
    if(!s.travel&&s.exterior.entrance)entranceInfo=drawEnvironmentEntrance(ctx,images[p.asset],p.asset,reg.aperture,p.y,s.exterior.entrance,grade);
    applyFarShadow(ctx,reg.aperture,p.y,p.asset,s.exterior.encounterLighting);
-   if(!s.travel&&s.extendedWorld&&playable){sampleBlood(s);blood.draw(ctx,parts['blood-streaks']);}
+   const bloodVisible=!s.travel&&s.extendedWorld&&playable;
+   if(bloodVisible)sampleBlood(s);
+   // Floor deposits and falling liquid share the same depth ordering as actors.
+   // Near marks must not sit underneath every distant fog plane.
+   const liquid=bloodVisible?[...blood.inspect().map(m=>({depth:m.depth,mark:m})),...blood.inspectDrops().map(d=>({depth:d.depth,drop:d}))].sort((a,b)=>b.depth-a.depth):[];
+   let liquidIndex=0;
    let hazeIndex=0;
    function hazeBefore(distance){
     if(!atmosphere)return;
@@ -86,9 +91,10 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
      haze.draw(ctx,reg.aperture,p.y,hazeIndex++,s.now,s.exterior.encounterLighting);hazePlanes++;
     }
    }
+   function liquidBefore(distance){while(liquidIndex<liquid.length&&liquid[liquidIndex].depth>=distance){const q=liquid[liquidIndex++];hazeBefore(q.depth);if(q.mark)blood.draw(ctx,parts['blood-streaks'],[q.mark]);else blood.drawDrops(ctx,parts['blood-streaks'],[q.drop]);}}
    if(!s.travel&&['encounter','closing','sealed','reopening'].includes(s.phase)){
     for(const r of [...s.runners,...(s.heldActors??[])].sort((a,b)=>b.distance-a.distance)){
-     hazeBefore(r.distance);
+     liquidBefore(r.distance);hazeBefore(r.distance);
      const mask=modular?((r.motion?.mutationMask??0)|(r.benign==="blood-stain"?131072:0)):0;
      const contact=r.contact&&!r.retreating?(s.doorThreats??[s.doorThreat]).find(t=>t?.id===r.id)??null:null;
      const atlas=r.waiting&&atlases[r.appearance+'-distress']?atlases[r.appearance+'-distress']:contact?.mode==='scratch'&&atlases[r.appearance+'-scratch']?atlases[r.appearance+'-scratch']:contact&&atlases[r.appearance+'-impact']?atlases[r.appearance+'-impact']:mask?atlases[r.appearance]:r.silhouette==='distorted'?(atlases[r.appearance+'-hostile']??(r.appearance.startsWith('entity-')?atlases[r.appearance]:undefined)):atlases[r.appearance];
@@ -115,8 +121,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
      const frame=drawRunner(ctx,atlas,{...actor,contactPose:contact?.pose??null,contactMode:contact?.mode,contactMotion:contact?.motion},reg.aperture,p.y,s.now,{parts,mask,dim:p.lighting==='dim',lighting:s.exterior.encounterLighting});drawn.push({id:r.id,role:r.appearance,atlas:atlas.role,frame,mask,blocked:true});
     }
    }
-   if(!s.travel&&s.extendedWorld&&playable)blood.drawDrops(ctx,parts['blood-streaks']);
-   hazeBefore(-1);
+   liquidBefore(-1);hazeBefore(-1);
    if(!s.travel){applyHallLight(ctx,reg.aperture,p.y,s.exterior.encounterLighting,s.exterior.lightElapsedMs,reduced);if(fixture){drawHallFixture(ctx,fixture,reg.aperture,p.y,fixtureInfo,grade);if(style==='burnout')fixtureInfo.sparkCount=drawSparkRain(ctx,reg.aperture,p.y,elapsed,reduced);}}
    if(p.watcher){const q=p.watcher;ctx.globalAlpha=q.opacity;draw(reg.exterior.watcher,q.x,q.y,q.w,q.h);}
    ctx.restore();

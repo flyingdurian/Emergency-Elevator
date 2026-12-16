@@ -190,8 +190,8 @@ async function initialize(){
   compositor.render(state,{modular:true,playable:true,atmosphere:true});status.value='GLASS BLOOD REVIEW';start.disabled=true;
  }
  if(bloodPreview){
-  const base=supernaturalEncounter(3,8),heavy=base.runners.find(r=>r.appearance==='entity-heavy'),e={...base,runners:[{...heavy,visibleFromMs:0,crossingMs:12000,lane:.60}]},review=createSession({seed:3,stages:1,startFloor:10,holdMode:true,extendedWorld:true,encounterFactory:()=>e});
-  const params=new URLSearchParams(location.search),bloodTime=Math.max(8000,Math.min(12350,Number(params.get('time')??12150))),seekDrop=params.get('drip')==='1';for(let t=500;t<=bloodTime;t+=50){state=review.advanceTo(t);state={...state,runners:state.runners.map(r=>({...r,bloodEffects:true,bloodTrail:true}))};compositor.sampleBlood(state);if(seekDrop&&t>=11500&&compositor.inspect().bloodDrops.some(d=>t-d.at>=120&&t-d.at<d.duration))break;}
+  const params=new URLSearchParams(location.search),base=supernaturalEncounter(3,8),heavy=base.runners.find(r=>r.appearance==='entity-heavy'),e={...base,runners:[{...heavy,visibleFromMs:0,crossingMs:12000,lane:.60,...(params.get('close')==='1'?{speed:.48}:{})}]},review=createSession({seed:3,stages:1,startFloor:10,holdMode:true,extendedWorld:true,encounterFactory:()=>e});
+  const bloodTime=Math.max(8000,Math.min(12350,Number(params.get('time')??12150))),seekDrop=params.get('drip')==='1';for(let t=500;t<=bloodTime;t+=50){state=review.advanceTo(t);state={...state,runners:state.runners.map(r=>({...r,bloodEffects:true,bloodTrail:true}))};compositor.sampleBlood(state);if(seekDrop&&t>=11500&&compositor.inspect().bloodDrops.some(d=>t-d.at>=120&&t-d.at<d.duration))break;}
   state={...state,exterior:{...state.exterior,floor:1,hallId:'patient-ward',encounterLighting:params.get('dim')==='1'?'low-light':'steady'}};compositor.render(state,{modular:true,playable:true,atmosphere:true});
   status.value='BLOOD TRAIL REVIEW';start.disabled=true;
  }
