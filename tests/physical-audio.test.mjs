@@ -62,3 +62,14 @@ assert.deepEqual(lc.update({...arrived,now:20000}),[]); // no stale ambience bur
 lc.reset();assert.deepEqual(lc.update(baseSound),[]);
 let drips=0;for(let now=100;now<=25000;now+=100)drips+=lc.update({...baseSound,now}).filter(n=>n==='drip').length;assert(drips>=2&&drips<=5);
 console.log('Audio lifecycle: one start/stop, delayed sparse ambience, reset and tab-stall handling passed.');
+
+import {validateFoleyManifest,normalizeRecording} from '../src/audio/recorded-foley.mjs';
+import {createFoleyBank} from '../src/audio/foley-bank.mjs';
+const rm=validateFoleyManifest(JSON.parse(readFileSync(new URL('../public/audio/recorded-foley.json',import.meta.url))));
+for(const c of Object.values(rm.samples)){const b=readFileSync(new URL('../public/audio/'+c.file,import.meta.url));assert.equal(b.length,c.bytes);assert.equal(createHash('sha256').update(b).digest('hex'),c.sha256);}
+const rec={file:'foley-boot-0.wav',source:'test fixture only',license:'test fixture only',credit:'test fixture only',bytes:100,sha256:'a'.repeat(64)};
+assert.equal(validateFoleyManifest({version:1,samples:{'boot:0':rec}}).samples['boot:0'],rec);
+assert.throws(()=>validateFoleyManifest({version:1,samples:{'boot:9':rec}}));assert.throws(()=>validateFoleyManifest({version:1,samples:{'boot:0':{...rec,file:'../boot.wav'}}}));assert.throws(()=>validateFoleyManifest({version:1,samples:{'boot:0':{...rec,license:''}}}));
+const raw=Float32Array.from({length:1000},(_,i)=>.12+.55*Math.sin(i*.1)),normal=normalizeRecording([raw,raw],.83);assert(normal.every(Number.isFinite));assert(Math.max(...normal.map(Math.abs))<=.831);assert.equal(normal[0],0);assert.equal(normal.at(-1),0);assert.throws(()=>normalizeRecording([new Float32Array(100)],.83));
+const testCtx={createBuffer(_ch,len,rate){const pcm=new Float32Array(len);return {length:len,sampleRate:rate,getChannelData:()=>pcm};}},bank=createFoleyBank(testCtx),original=bank.get('boot',0),replacement=testCtx.createBuffer(1,1000,24000);bank.install('boot',0,replacement);assert.equal(bank.get('boot',0),replacement);assert.notEqual(bank.get('boot',1),original);assert.equal(bank.source('boot',0),'recording');assert.equal(bank.source('boot',1),'synthetic');
+console.log('Optional recorded Foley provenance, hashes, normalized mono and per-variant fallback checked.');

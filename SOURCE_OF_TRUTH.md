@@ -255,3 +255,5 @@ Evening Part 3: add hall-surface profiles and pace variation to locomotion cues,
 
 ### Part 3 audio lifecycle continuation — 2026-12-15 PST
 378ab00 expanded audio artifact 16962615501 verified, owner listening deferred. f5e98d9 unit/build green, focused/full browser active at check. Added single-start/stop traction state tracking, seeded simulation-time drip/creak schedule with reset/tab-stall handling, Foley-based sparse ambience in place of tonal effects. Dedicated audio review now captures actual post-limiter gameplay mix as Opus WebM through test-only MediaRecorder (no runtime production capture hook), adds artifact and tests. Latest CI pending; no subjective approval, new paid generation, binaries or deployment.
+
+Part 3 recorded Foley integration: optional empty manifest, independently approved per-family variant local assets with provenance/credit/license/hash/size, decoded and normalized to bounded mono, per-variant synthetic fallback and runtime diagnostics. No real recordings installed or claimed; no external assets or spend. Added validation/sample-bank tests, latest CI pending.

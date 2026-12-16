@@ -59,6 +59,6 @@ export function waveBytes(pcm,rate=SAMPLE_RATE){
  return out;
 }
 export function createFoleyBank(ctx){
- const bank=new Map();
- return {get(name,variant=0){const key=name+':'+variant%3;if(!bank.has(key)){const pcm=makeFoley(name,variant%3),b=ctx.createBuffer(1,pcm.length,SAMPLE_RATE);b.getChannelData(0).set(pcm);bank.set(key,b);}return bank.get(key);},get size(){return bank.size;}};
+ const bank=new Map(),recorded=new Set();
+ return {install(name,variant,buffer){const key=name+':'+variant;if(!FOLEY[name]||!Number.isInteger(variant)||variant<0||variant>2||!buffer)throw Error('Invalid Foley replacement');bank.set(key,buffer);recorded.add(key);},source(name,variant=0){return recorded.has(name+':'+variant%3)?'recording':'synthetic';},get(name,variant=0){const key=name+':'+variant%3;if(!bank.has(key)){const pcm=makeFoley(name,variant%3),b=ctx.createBuffer(1,pcm.length,SAMPLE_RATE);b.getChannelData(0).set(pcm);bank.set(key,b);}return bank.get(key);},get size(){return bank.size;}};
 }

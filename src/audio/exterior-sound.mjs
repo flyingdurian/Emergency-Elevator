@@ -1,5 +1,6 @@
 import {spatialCue} from './spatial-cue.mjs';
 import {createFoleyBank} from './foley-bank.mjs';
+import {loadRecordedFoley} from './recorded-foley.mjs';
 import {createPhysicalCues} from './physical-cues.mjs';
 import {mechanicalMix} from './mechanical-mix.mjs';
 import {createAudioLifecycle} from './audio-lifecycle.mjs';
@@ -9,7 +10,7 @@ import {loadFloorVoice,createFloorVoice,voiceDistorted} from "./floor-voice.mjs"
 export function createExteriorSound({volume=.48,contextFactory=()=>new (window.AudioContext||window.webkitAudioContext)()}={}){
  let ctx,master,limiter,ambient,ambientFilter,motor,motorGain,motorFilter,room,roomGain,noise,analyser,voiceBus,foleyBus,mechanicalBus,ambienceBus,ventGain,ballast,ballastGain,shaftGain,shaftFilter,traction,tractionGain,tractionFilter,hallGain,hallFilter,lastMix,disposed=false,previous=null,lastPulse=-Infinity;
  let voice=null,voiceError=null,lastAnnouncement=null,lastImpact=null,pleas=[],pleaError=null,lastPlea=null,characterVoices=null,characterVoiceError=null,playerSource=null;const activePleas=new Map();
- const active=new Set(),counts={},physical=createPhysicalCues(),lifecycle=createAudioLifecycle();let foley=null,lastFoley=null,foleyIndex=0;const seenPeeks=new Set();
+ const active=new Set(),counts={},physical=createPhysicalCues(),lifecycle=createAudioLifecycle();let foley=null,lastFoley=null,foleyIndex=0,recordedFoley=null,recordedFoleyError=null;const seenPeeks=new Set();
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  const gain=v=>{const g=ctx.createGain();g.gain.value=v;return g;};
  const filter=(type,f,q=.7)=>{const x=ctx.createBiquadFilter();x.type=type;x.frequency.value=f;x.Q.value=q;return x;};
@@ -29,7 +30,7 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
   const source=ctx.createBufferSource(),g=gain(Math.min(.48,level)),p=pan(position),f=filter('lowpass',Math.max(200,cutoff)),send=gain(Math.max(0,Math.min(.24,reflection))/.08);
   source.buffer=foley.get(name,variant);source.playbackRate.value=rate;source.connect(f).connect(g).connect(p).connect(foleyBus);p.connect(send).connect(roomGain);
   active.add(source);source.onended=()=>{active.delete(source);source.disconnect();f.disconnect();g.disconnect();p.disconnect();send.disconnect();};source.start();
-  counts['foley-'+name]=(counts['foley-'+name]??0)+1;lastFoley={name,variant,pan:position,gain:level,cutoff,reflection,rate};
+  counts['foley-'+name]=(counts['foley-'+name]??0)+1;lastFoley={name,variant,source:foley.source(name,variant),pan:position,gain:level,cutoff,reflection,rate};
  }
  async function unlock(){
   if(disposed)throw Error('Audio disposed');if(!ctx){
@@ -42,7 +43,7 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
    [shaftGain,shaftFilter]=loop(300,mechanicalBus,1.3);[hallGain,hallFilter]=loop(1500,ambienceBus,2.2);
    ballast=ctx.createOscillator();ballast.type='triangle';ballast.frequency.value=120;ballastGain=gain(0);ballast.connect(filter('lowpass',340)).connect(ballastGain).connect(ambienceBus);ballast.start();
    traction=ctx.createOscillator();traction.type='triangle';traction.frequency.value=42;tractionFilter=filter('lowpass',160);tractionGain=gain(0);traction.connect(tractionFilter).connect(tractionGain).connect(mechanicalBus);traction.start();
-  }await ctx.resume();if(!voice&&!voiceError){try{voice=createFloorVoice(ctx,await loadFloorVoice(ctx),voiceBus);}catch(e){voiceError=e.message;}}if(!pleas.length&&!pleaError){try{const m=await fetch('/audio/patient-plea.json').then(r=>{if(!r.ok)throw Error('Missing plea manifest');return r.json();});pleas=await Promise.all(m.clips.map(async c=>ctx.decodeAudioData(await fetch('/audio/'+c.file).then(r=>{if(!r.ok)throw Error('Missing plea audio');return r.arrayBuffer();}))));}catch(e){pleaError=e.message;}}if(!characterVoices&&!characterVoiceError){try{characterVoices=await loadCharacterVoices(ctx);}catch(e){characterVoiceError=e.message;}}return ctx.state==='running';
+  }await ctx.resume();if(!recordedFoley&&!recordedFoleyError){try{recordedFoley=await loadRecordedFoley(ctx,foley);}catch(e){recordedFoleyError=e.message;}}if(!voice&&!voiceError){try{voice=createFloorVoice(ctx,await loadFloorVoice(ctx),voiceBus);}catch(e){voiceError=e.message;}}if(!pleas.length&&!pleaError){try{const m=await fetch('/audio/patient-plea.json').then(r=>{if(!r.ok)throw Error('Missing plea manifest');return r.json();});pleas=await Promise.all(m.clips.map(async c=>ctx.decodeAudioData(await fetch('/audio/'+c.file).then(r=>{if(!r.ok)throw Error('Missing plea audio');return r.arrayBuffer();}))));}catch(e){pleaError=e.message;}}if(!characterVoices&&!characterVoiceError){try{characterVoices=await loadCharacterVoices(ctx);}catch(e){characterVoiceError=e.message;}}return ctx.state==='running';
  }
  function event(name){
   if(!ctx||disposed||ctx.state!=='running')return;counts[name]=(counts[name]??0)+1;
@@ -121,7 +122,7 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
  function playerDialogue(index){const b=characterVoices?.player.get(index);if(!b||!ctx||ctx.state!=='running'||disposed)return false;cancelPlayer();const source=ctx.createBufferSource(),g=gain(.62);source.buffer=b;source.connect(g).connect(voiceBus);playerSource=source;source.onended=()=>{source.disconnect();g.disconnect();if(playerSource===source)playerSource=null;};source.start();counts['player-dialogue']=(counts['player-dialogue']??0)+1;return true;}
  function setVolume(v){volume=clamp(Number(v)||0,0,1);if(ctx&&!disposed)smooth(master.gain,volume,.08);}
  function reset(){cancelPlayer();physical.reset();lifecycle.reset();lastPulse=-Infinity;foleyIndex=0;for(const source of active)try{source.stop();}catch{}active.clear();lastFoley=null;lastMix=null;seenPeeks.clear();cancelPleas();lastPlea=null;voice?.cancel();lastAnnouncement=null;lastImpact=null;previous=null;if(ctx&&!disposed){for(const g of [motorGain,shaftGain,tractionGain,hallGain])smooth(g.gain,0,.05);}}
- function inspect(){if(!analyser)return {state:'locked',counts:{...counts},peak:0};const samples=new Float32Array(analyser.fftSize);analyser.getFloatTimeDomainData(samples);return {state:ctx.state,counts:{...counts},peak:Math.max(...samples.map(Math.abs)),voiceReady:!!voice,voiceError,lastAnnouncement,lastImpact,foleyReady:!!foley,foleyCached:foley?.size??0,lastFoley,mix:lastMix,activeOneShots:active.size,pleaReady:pleas.length===2,pleaError,lastPlea,characterVoiceRoles:characterVoices?[...characterVoices.roles.keys()]:[],playerVoiceLines:characterVoices?[...characterVoices.player.keys()]:[],characterVoiceErrors:characterVoices?.errors??[],characterVoiceError};}
+ function inspect(){if(!analyser)return {state:'locked',counts:{...counts},peak:0};const samples=new Float32Array(analyser.fftSize);analyser.getFloatTimeDomainData(samples);return {state:ctx.state,counts:{...counts},peak:Math.max(...samples.map(Math.abs)),voiceReady:!!voice,voiceError,lastAnnouncement,lastImpact,foleyReady:!!foley,foleyCached:foley?.size??0,lastFoley,recordedFoley:recordedFoley?.loaded??[],recordedFoleyErrors:recordedFoley?.errors??[],recordedFoleyError,mix:lastMix,activeOneShots:active.size,pleaReady:pleas.length===2,pleaError,lastPlea,characterVoiceRoles:characterVoices?[...characterVoices.roles.keys()]:[],playerVoiceLines:characterVoices?[...characterVoices.player.keys()]:[],characterVoiceErrors:characterVoices?.errors??[],characterVoiceError};}
  async function dispose(){disposed=true;cancelPlayer();cancelPleas();voice?.cancel();if(!ctx)return;for(const o of active)try{o.stop();}catch{}await ctx.close();}
  return {unlock,update,event,setVolume,inspect,dispose,reset,playerDialogue};
 }
