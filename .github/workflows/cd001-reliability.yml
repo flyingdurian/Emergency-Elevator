@@ -10,6 +10,7 @@ on:
       - 'docs/creative-direction/planar-c-photo-landmarks.json'
       - 'src/art/passenger-idle.mjs'
       - 'src/art/authored-blink-review.mjs'
+      - 'src/art/businessman-blink-art.mjs'
       - 'src/art/character-composite.mjs'
       - 'src/audio/exterior-sound.mjs'
       - 'tests/visual-layout.test.mjs'

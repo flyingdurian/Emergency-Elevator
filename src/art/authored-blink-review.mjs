@@ -1,3 +1,4 @@
+import {BUSINESSMAN_ART} from './businessman-blink-art.mjs';
 // CD001 local art audition. No runtime campaign assignment or generated replacement.
 export const BUSINESSMAN_BLINK={role:'businessman',frame:3,width:144,height:280,windows:[{x:62,y:37,w:10,h:8},{x:74,y:37,w:10,h:8}]};
 export function masterFrame(atlas){
@@ -32,3 +33,18 @@ export function buildAuthoredReview(atlas,half,closed){
  return {half:a.atlas,closed:b.atlas,changes:{half:a.changes,closed:b.changes}};
 }
 export function authoredBlinkState(amount){return amount>=.75?'closed':amount>=.25?'half':'open';}
+
+// Exact, static, individually painted native derivatives. Reject a changed source
+// rather than attempting to adapt the artwork to a different atlas or identity.
+export function applyBusinessmanArt(original,state){
+ const m=BUSINESSMAN_BLINK,edits=BUSINESSMAN_ART.states[state];
+ if(!edits||original.length!==m.width*m.height*4)throw Error('Invalid businessman authored state or master');
+ const result=new Uint8ClampedArray(original);
+ for(const [x,y,r,g,b,R,G,B] of edits){const k=(y*m.width+x)*4;if(original[k]!==r||original[k+1]!==g||original[k+2]!==b||original[k+3]!==255)throw Error('Authored businessman native source pixel mismatch at '+x+','+y);result[k]=R;result[k+1]=G;result[k+2]=B;}
+ validateAuthoredPixels(original,result,m.width,m.height);return result;
+}
+export async function buildBusinessmanPilot(atlas){
+ const master=masterFrame(atlas),m=BUSINESSMAN_BLINK,original=master.getContext('2d').getImageData(0,0,m.width,m.height).data;
+ const make=state=>{const c=document.createElement('canvas');c.width=m.width;c.height=m.height;c.getContext('2d').putImageData(new ImageData(applyBusinessmanArt(original,state),m.width,m.height),0,0);return c;};
+ const half=make('half'),closed=make('closed');return {review:buildAuthoredReview(atlas,half,closed),native:{master:master.toDataURL('image/png'),half:half.toDataURL('image/png'),closed:closed.toDataURL('image/png')}};
+}
