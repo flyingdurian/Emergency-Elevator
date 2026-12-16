@@ -45,3 +45,10 @@ inspection.advanceTo(5500);assert.equal(inspection.snapshot().cabin.length,3);as
  assert.equal(a.snapshot().pulseBpm,b.snapshot().pulseBpm);
  assert(a.input({type:'reopen'}));a.advanceTo(2750);assert(a.input({type:'close'}));a.advanceTo(3100);assert.equal(a.snapshot().phase,'sealed');assert(!a.snapshot().doorMalfunction);
  console.log('CD001 mechanical stall aperture, recovery, single-use latch and pulse sampling checked.');
+
+ // Slow-burn final descent: latest permitted turn, neutral observation, full reveal and ejection.
+ const slow=()=>createSession({...supernaturalOptions(1),stages:2,startFloor:2,groundedCabin:true,persistentBarrier:true,continuousPresentation:true,slowBurnInspection:true,encounterFactory:(seed,stage)=>groundedInspectionReview(seed,stage,'brief')});
+ const ready=()=>{const g=slow();g.advanceTo(5500);assert(g.input({type:'close'}));g.advanceTo(5850);assert(g.input({type:'depart'}));g.advanceTo(18500);assert.equal(g.snapshot().cabin.length,6);assert(g.input({type:'close'}));g.advanceTo(18850);assert(g.input({type:'depart'}));return g;};
+ const late=ready();assert.equal(late.input({type:'turn'},21001),false);
+ const burn=ready();assert(burn.input({type:'turn'},21000));burn.advanceTo(22250);assert.equal(burn.snapshot().cameraAngle,180);assert(burn.snapshot().cabin.every(o=>!o.clue));burn.advanceTo(22850);assert.equal(burn.snapshot().inspectionBeat,'dim');burn.advanceTo(23200);assert.equal(burn.snapshot().inspectionBeat,'reveal');assert.equal(burn.snapshot().inspectionRemainingMs,2000);assert(burn.snapshot().cabin.some(o=>o.id==='cd001-inspection-2-1'&&o.clue==='eyes'));burn.advanceTo(25199);assert(burn.input({type:'select',id:'cd001-inspection-2-1'}));burn.advanceTo(27000);assert.equal(burn.snapshot().phase,'extracted');assert.equal(burn.snapshot().cabin.length,5);
+ console.log('CD001 slow-burn latest turn, neutral observation, full reveal budget and successful ejection checked.');
