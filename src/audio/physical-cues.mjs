@@ -1,3 +1,4 @@
+import {stepContact} from '../core/step-contact.mjs';
 import {spatialCue} from './spatial-cue.mjs';
 // Only public presentation data. No nature, clue, mutation truth or future actor.
 // A civilian-looking mimic sounds like the same civilian until visibly changed.
@@ -49,8 +50,8 @@ export function createPhysicalCues(){
     if(old.air&&!air){out.push({kind:'landing',material:ingress==='environment-grate'?'grate':'boot',variant:current.index%3,...corridorAcoustics(s,r)});current.lastStep=s.now;current.travelled=0;}
     else if(!air&&material&&half!==old.half&&moved>.0001&&current.travelled>.012&&s.now-old.lastStep>=90){
      current.index++;current.lastStep=s.now;current.travelled=0;
-     const a=corridorAcoustics(s,r),surface=hallSurface(s.exterior?.hallId),pace=clamp(moved*1000/dt,.2,4);
-     out.push({kind:'step',material,variant:current.index%3,...a,gain:a.gain*surface.gain*(.85+.10*Math.min(2,pace)),cutoff:a.cutoff*surface.cutoff,reflection:surface.reflection,rate:clamp(.95+.035*pace+(current.index%3-1)*.035,.88,1.13)});
+     const a=corridorAcoustics(s,r),surface=hallSurface(s.exterior?.hallId),pace=clamp(moved*1000/dt,.2,4),contact=stepContact(key,r,r.motion?.contactIndex??current.index);
+     out.push({kind:'step',material,variant:current.index%3,...a,gain:a.gain*surface.gain*(.85+.10*Math.min(2,pace))*contact.soundGain,weight:contact.weight,cutoff:a.cutoff*surface.cutoff,reflection:surface.reflection,rate:clamp(.95+.035*pace+(current.index%3-1)*.035,.88,1.13)});
     }
    }
    actors.set(r.id,current);

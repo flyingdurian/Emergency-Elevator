@@ -32,9 +32,9 @@ export function approachPresentation(r,remainingMs,elapsedMs){
  const lane=r.lane??0,side=entry==="side-left"?-1:entry==="side-right"?1:0;
  const visibleLane=side?side*2.1*(1-smooth)+lane*smooth:lane;
  const heightOffset=entry==="ceiling"?1-entryProgress*entryProgress:0;
- const cycle=((Math.max(0,elapsedMs)/1000*(p?.cadence??1.5)+(p?.phase??0))%1+1)%1;
+ const stride=Math.max(0,elapsedMs)/1000*(p?.cadence??1.5)+(p?.phase??0),cycle=((stride%1)+1)%1;
  const entity=entityApproach(r,remaining);
- return {distance:entity?.distance??distance,remainingMs:remaining,lane:visibleLane,targetLane:lane,entry,entryProgress,...(['ceiling-crawl','peek-left','peek-right','environment-side','environment-hatch','environment-grate'].includes(entry)?{ingressAgeMs:since}:{}),heightOffset,gait:active&&['backward-gait','crawl','sudden-rush'].includes(cue)?cue:'walk',frame:entity?.frame??Math.floor(cycle*8),...(entity?{entityStyle:entity.style,entityLean:entity.lean}:{}),mutationMask:active?(p.mutationMask??0):0,cue,cueProgress:active?(p.alreadyHostile?1:Math.max(0,1-remaining/p.tellLeadMs)):0};
+ return {distance:entity?.distance??distance,remainingMs:remaining,lane:visibleLane,targetLane:lane,entry,entryProgress,...(['ceiling-crawl','peek-left','peek-right','environment-side','environment-hatch','environment-grate'].includes(entry)?{ingressAgeMs:since}:{}),heightOffset,gait:active&&['backward-gait','crawl','sudden-rush'].includes(cue)?cue:'walk',frame:entity?.frame??Math.floor(cycle*8),contactIndex:entity?.contactIndex??Math.floor(stride*2),...(entity?{entityStyle:entity.style,entityLean:entity.lean}:{}),mutationMask:active?(p.mutationMask??0):0,cue,cueProgress:active?(p.alreadyHostile?1:Math.max(0,1-remaining/p.tellLeadMs)):0};
 }
 export function inspectionPresentation(profile,revealed,elapsedMs,brownout){
  const i=profile?.inspection;if(!revealed||!i)return null;
@@ -57,5 +57,5 @@ export function followingPresentation(motion,leader,follower,elapsed){
  const reveal=smooth((elapsed-leader.crossingMs+650)/650);
  const aligned=lead.lane*(1+.5*distance)/(1+.5*lead.distance);
  const projectionLane=tight?lead.lane+(aligned-lead.lane)*(1-reveal):lead.lane;
- return {...motion,distance,lane:lead.lane,projectionLane,frame:before>=0?lead.frame:motion.frame};
+ return {...motion,distance,lane:lead.lane,projectionLane,frame:before>=0?lead.frame:motion.frame,contactIndex:before>=0?lead.contactIndex:motion.contactIndex};
 }

@@ -4,3 +4,5 @@ Resume current branch HEAD; read SOURCE_OF_TRUTH.md, docs/CONTINUE_DEVELOPMENT.m
 7cacc5c Part 4 unit/build passed in 49722395154, browser capture pending at check. Prepared docs/PLAYTEST_HANDOFF.md for eventual local playtest; do not demand owner review now. Latest actual close Heavy screenshot inspected and frozen by owner direction.
 
 Update: Part 4 dedicated 49722395154 fully passed, nine rendered captures artifact 16964941511. Individual visual review and full regression pending; no activation of trial bits in campaign. Next inspect artifact and refine only demonstrated visual issues.
+
+Owner weighted footsteps now implemented using public motion contactIndex and pressure/residue helper, faint/heel/toe/full transfers, restrained acoustic gain; water/mud logic only, no live material additions. Existing glass/drip/mix untouched. Latest CI pending. Prior full runs failed real Confirm purge click (footer interception then deadline), not clean; address UI regression without timing changes. Continue Part 4 isolated visual review.

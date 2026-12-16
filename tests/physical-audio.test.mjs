@@ -73,3 +73,7 @@ assert.throws(()=>validateFoleyManifest({version:1,samples:{'boot:9':rec}}));ass
 const raw=Float32Array.from({length:1000},(_,i)=>.12+.55*Math.sin(i*.1)),normal=normalizeRecording([raw,raw],.83);assert(normal.every(Number.isFinite));assert(Math.max(...normal.map(Math.abs))<=.831);assert.equal(normal[0],0);assert.equal(normal.at(-1),0);assert.throws(()=>normalizeRecording([new Float32Array(100)],.83));
 const testCtx={createBuffer(_ch,len,rate){const pcm=new Float32Array(len);return {length:len,sampleRate:rate,getChannelData:()=>pcm};}},bank=createFoleyBank(testCtx),original=bank.get('boot',0),replacement=testCtx.createBuffer(1,1000,24000);bank.install('boot',0,replacement);assert.equal(bank.get('boot',0),replacement);assert.notEqual(bank.get('boot',1),original);assert.equal(bank.source('boot',0),'recording');assert.equal(bank.source('boot',1),'synthetic');
 console.log('Optional recorded Foley provenance, hashes, normalized mono and per-variant fallback checked.');
+
+import {stepContact} from '../src/core/step-contact.mjs';
+assert.equal(first[0].weight,stepContact('1:1:1',step.runners[0],1).weight);
+assert.deepEqual(stepContact('x',{...actor,nature:'mimic',bloodEffects:true},3),stepContact('x',{...actor,nature:'human'},3));

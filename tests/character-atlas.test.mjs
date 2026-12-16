@@ -180,3 +180,5 @@ const axeOnly=createBloodTrail();for(let i=0;i<40;i++)axeOnly.update('1',100+i*4
 const feetOnly=createBloodTrail();for(let i=0;i<40;i++)feetOnly.update('1',100+i*400,[{...actor,bloodEffects:false,bloodTrail:true,motion:{frame:i%2?4:0,offset:i*20}}],proj);assert(feetOnly.inspect().length>0);assert(feetOnly.inspect().every(m=>m.kind==='foot'));assert.equal(feetOnly.stats().emitted,0);assert(new Set(feetOnly.inspect().map(m=>m.variant)).size>4);
 
 const depthLedger=createBloodTrail();for(let i=0;i<40;i++)depthLedger.update('1',100+i*400,[{...actor,distance:6-i*.15,motion:{frame:i%2?4:0,offset:i*20}}],proj);assert(depthLedger.inspect().every(m=>Number.isFinite(m.depth)&&m.depth>=0));assert(new Set(depthLedger.inspect().filter(m=>m.kind==='foot').map(m=>m.depth)).size>1);assert(depthLedger.inspectDrops().every(m=>Number.isFinite(m.depth)));
+
+const weighted=feetOnly.inspect();assert(Math.max(...weighted.map(m=>m.weight))-Math.min(...weighted.map(m=>m.weight))>.25);assert(weighted.some(m=>m.heel>m.toe*2));assert(weighted.some(m=>m.toe>m.heel*2));assert(weighted.every(m=>m.alpha>=.34&&m.alpha<=.94));assert(weighted.at(-1).transfer<weighted[0].transfer);

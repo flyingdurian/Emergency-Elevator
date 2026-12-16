@@ -56,7 +56,7 @@ export function entityApproach(r,remainingMs){
  const cycle=progress*duration/1000*(r.profile?.cadence??1.5)+(r.profile?.phase??0);
  const frame=Math.floor(((cycle%1+1)%1)*8);
  const direction=(r.lane??0)<0?-1:1;
- return {distance:Math.max(0,total*(1-progress)),frame,style:behavior.motion,
+ return {distance:Math.max(0,total*(1-progress)),frame,contactIndex:Math.floor(cycle*2),style:behavior.motion,
   lean:direction*behavior.lean*(behavior.motion==='glide'?Math.sin(progress*Math.PI*2)*.35:Math.sin(progress*Math.PI*4)*.35+.65*progress)};
 }
 // An event-driven root pose: recoil/lean, not invented hand/head animation.
