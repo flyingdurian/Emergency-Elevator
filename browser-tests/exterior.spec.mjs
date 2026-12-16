@@ -942,3 +942,16 @@ test('CD001 reliability: isolated audio audition controls',async({page})=>{
  const downloadPromise=page.waitForEvent('download');await page.getByRole('button',{name:'Export audition settings'}).click();expect((await downloadPromise).suggestedFilename()).toBe('ee-audio-audition.json');
  await page.getByLabel('Context',{exact:true}).selectOption('rear');await page.getByLabel('Runtime event',{exact:true}).selectOption('impact-punch');await page.getByRole('button',{name:'Play game event'}).click();await expect(page.locator('#audio-status')).toContainText('Triggered game event: impact-punch',{timeout:15000});const hit=await page.evaluate(()=>window.__eeAudioReview().runtime.lastImpact);expect(hit.kind).toBe('punch');expect(hit.rear).toBe(true);await page.getByLabel('Runtime event',{exact:true}).selectOption('civilian-knock');await page.getByRole('button',{name:'Play game event'}).click();await expect(page.locator('#audio-status')).toContainText('Triggered game event: civilian-knock');expect(await page.evaluate(()=>window.__eeAudioReview().runtime.counts['civilian-knock'])).toBeGreaterThan(0);expect(errors).toEqual([]);
 });
+
+test('CD001 reliability: integrated tension live extraction and cue synchronization',async({page})=>{
+ test.setTimeout(65000);const errors=[];page.on('pageerror',e=>errors.push(e.message));await mkdir('review-captures',{recursive:true});
+ await page.goto('http://127.0.0.1:4173/?cast=supernatural&revision=cd001&scenario=cd001-tension',{waitUntil:'networkidle'});await page.getByRole('button',{name:'Start / enable sound'}).click();
+ const poll=fn=>expect.poll(()=>page.evaluate(fn),{timeout:18000,intervals:[50]});
+ await poll(()=>window.__eeReview().state.cabin.length).toBe(3);await page.keyboard.press('e');await poll(()=>window.__eeReview().state.doorMalfunction).toBe(true);
+ const jam=await page.evaluate(()=>({state:window.__eeReview().state,sound:window.__eeReview().sound,pulse:document.querySelector('#heartbeat-monitor').value}));expect(jam.state.doorProgress).toBe(.5);expect(jam.pulse).toContain('BPM');
+ await expect(page.locator('#status')).toContainText('SEALED');await page.keyboard.press('d');await expect(page.locator('#status')).toHaveText('ENCOUNTER · B01',{timeout:16000});
+ await poll(()=>window.__eeReview().state.cabin.length).toBe(6);await page.keyboard.press('e');await expect(page.locator('#status')).toContainText('SEALED');await page.keyboard.press('d');await page.keyboard.press('q');
+ await poll(()=>window.__eeReview().state.cameraAngle).toBe(180);await poll(()=>window.__eeReview().state.inspectionBeat).toBe('reveal');
+ const reveal=await page.evaluate(()=>({state:window.__eeReview().state,sound:window.__eeReview().sound,targets:window.__eeLiveTargets()}));const target=reveal.targets.find(r=>r.id==='cd001-inspection-2-1');expect(target?.face.visible).toBeGreaterThanOrEqual(5);await page.mouse.click(target.face.point.x,target.face.point.y);expect(await page.evaluate(()=>window.__eeReview().lastInput.accepted)).toBe(true);
+ await expect(page.locator('#rescue-result')).toContainText('5/5 delivered',{timeout:15000});await writeFile('review-captures/cd001-integrated-tension.json',JSON.stringify({jam,reveal,result:await page.locator('#rescue-result').textContent()},null,2));expect(errors).toEqual([]);
+});
