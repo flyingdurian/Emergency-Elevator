@@ -105,7 +105,7 @@ export function drawRunner(ctx,atlas,r,aperture,portalY,now,{parts=null,mask=0,d
  try{
   const clip=r.retreating?null:environmentClip(r.motion,aperture,portalY);if(clip){ctx.beginPath();ctx.rect(...clip);ctx.clip();}
   if(rotation){ctx.translate(cx,feet);ctx.rotate(rotation);ctx.translate(-cx,-feet);}
-  const modules=composeCharacter(ctx,atlas,frame,rect,{parts,blood:r.bloodEffects!==false,mask:mask|(atlas.intrinsicMask??0),progress:atlas.intrinsicMask?1:progress,dim,visibility,chorusTime:now,pose:Math.floor(now/130)%8,contactPose:r.contactPose??null,contact:{mode:r.contactMode,beat:r.contactMotion}});
+  const modules=composeCharacter(ctx,atlas,frame,rect,{parts,blood:r.bloodEffects!==false,mask:mask|(atlas.intrinsicMask??0),progress:atlas.intrinsicMask?1:progress,dim,visibility,chorusTime:now,materialAge:r.motion?.cueAgeMs??2600,pose:Math.floor(now/130)%8,contactPose:r.contactPose??null,contact:{mode:r.contactMode,beat:r.contactMotion}});
   onModules?.(modules);
  }finally{ctx.restore();}
  return frame;

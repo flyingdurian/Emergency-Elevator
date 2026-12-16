@@ -1,3 +1,4 @@
+import {drawMouthFlow} from './mouth-flow.mjs';
 import {drawCavityMaterial} from './cavity-material.mjs';
 import {HEAVY_BLADE} from './heavy-blade.mjs';
 import {bloodDecalImage} from './blood-decal-tone.mjs';
@@ -13,12 +14,13 @@ import {localDetail} from './hall-depth.mjs';
 const cache=new Map(),limit=72;
 let scratch;
 const quantize=(v,n)=>Math.round(Math.max(0,Math.min(1,v))*n)/n;
-export function composeCharacter(ctx,atlas,frame,rect,{parts=null,blood=true,mask=0,progress=1,dim=false,rear=false,visibility=null,pose=0,contactPose=null,contact=null,chorusTime=0}={}){
+export function composeCharacter(ctx,atlas,frame,rect,{parts=null,blood=true,mask=0,progress=1,dim=false,rear=false,visibility=null,pose=0,contactPose=null,contact=null,chorusTime=0,materialAge=2600}={}){
  const detail=visibility?.detail??1,alpha=visibility?.alpha??1;
  if(alpha<.001)return [];
  const cw=atlas.cellWidth,ch=atlas.cellHeight,W=cw*3,H=ch*2;
  const d=quantize(detail,visibility?.enhanced?64:24),p=mask?quantize(progress,24):1;
- const key=[atlas.role,frame,mask,p,d,dim,rear,visibility?.enhanced??false,mask&(1|32|64|512|1024|2048|65536|1048576|2097152)?pose:0,mask&1?contactPose:null,atlas.role==='entity-chorus'?Math.floor(chorusTime/50):0,atlas.role==='entity-heavy'&&blood&&!!parts?.['blood-streaks']].join(':');
+ const flowAge=Math.min(3400,Math.max(0,Math.floor(materialAge/200)*200));
+ const key=[atlas.role,frame,mask,p,d,dim,rear,mask&2097152?flowAge:0,visibility?.enhanced??false,mask&(1|32|64|512|1024|2048|65536|1048576|2097152)?pose:0,mask&1?contactPose:null,atlas.role==='entity-chorus'?Math.floor(chorusTime/50):0,atlas.role==='entity-heavy'&&blood&&!!parts?.['blood-streaks']].join(':');
  let entry=cache.get(key);
  if(entry){cache.delete(key);cache.set(key,entry);}
  else{
@@ -107,12 +109,7 @@ export function composeCharacter(ctx,atlas,frame,rect,{parts=null,blood=true,mas
    g.drawImage(part.image,r.x+a.head.x-a.head.w*.65,r.y+a.top+a.h*.20,a.head.w*1.5,a.h*.32);g.restore();behind.push('blood-stain');
   }
   if((mask&2097152)&&parts?.['blood-streaks']&&p>0){
-   const f=a.face,part=parts['blood-streaks'],im=bloodDecalImage(part),w=f.w*.30,h=f.h*(.42+.25*p+.035*wave),x=r.x+f.x,y=r.y+f.y+f.h*.72;
-   g.save();g.globalCompositeOperation='source-atop';g.globalAlpha=.82*p;
-   // Split the transfer into two narrow gravity-led streaks at the lower lip.
-   g.drawImage(im,im.width*.25,im.height*.45,im.width*.14,im.height*.15,x-w*.53,y,w*.56,h);
-   g.globalAlpha=.63*p;g.drawImage(im,im.width*.30,im.height*.46,im.width*.09,im.height*.15,x+w*.05,y+f.h*.025,w*.38,h*.74);
-   g.restore();behind.push('blood-mouth');
+   drawMouthFlow(g,bloodDecalImage(parts['blood-streaks']),a,r,flowAge,p,pose);behind.push('blood-mouth');
   }
   if(mask){const pixels=g.getImageData(0,0,W,H);reconstructContour(pixels.data,W,H,{solid:!/^entity-(apparition|plague|shadow|shadow-bare|tongue)$/.test(atlas.role)});polishSpriteEdge(pixels.data,W,H,false);g.putImageData(pixels,0,0);}
   // Perform the actual alpha cut AFTER contour recovery; the environment

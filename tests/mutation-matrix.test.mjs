@@ -61,3 +61,10 @@ for(const [kind,spec] of Object.entries(MUTATION_TRIALS)){
 }
 assert.throws(()=>mutationTrial('invalid'));
 console.log('All four isolated playable mutation scenarios preserve hidden tells, human rescue and hostile breach/latch rules.');
+
+import {mouthFlow} from '../src/art/mouth-flow.mjs';
+import {footprintFogTransmission,mouthBleeding} from '../src/art/blood-trail.mjs';
+const f0=mouthFlow(0,1),f1=mouthFlow(900,1),f2=mouthFlow(3500,1);
+assert.equal(f0.chest,0);assert(f2.chest>f1.chest&&f2.lower>f1.lower);assert.equal(f2.lower,1);assert.notEqual(mouthFlow(3500,1,2).pulse,mouthFlow(3500,1,6).pulse);assert.equal(mouthFlow(3500,0).chest,0);
+assert.equal(footprintFogTransmission(1),1);assert(footprintFogTransmission(6)<footprintFogTransmission(3));assert(footprintFogTransmission(20)>=.7);
+assert(!mouthBleeding({motion:{mutationMask:0,cueProgress:1}}));assert(mouthBleeding({motion:{mutationMask:B.bloodMouth,cueProgress:.9}}));

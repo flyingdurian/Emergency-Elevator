@@ -5,6 +5,10 @@ import {MUTATION_BITS} from '../core/mutation-matrix.mjs';
 // Separate ground-contact footprints and airborne liquid. No sprite ghosts.
 const BLOODY=new Set(['entity-heavy','entity-red-knife']);
 export const bloodEligible=r=>(!!(r.motion?.mutationMask&MUTATION_BITS.bloodTrail)||(BLOODY.has(r.appearance)&&(r.bloodTrail??r.bloodEffects)!==false))&&!r.waiting&&!r.contact&&!r.retreating;
+export const mouthBleeding=r=>!!(r.motion?.mutationMask&MUTATION_BITS.bloodMouth)&&(r.motion?.cueProgress??0)>.35&&!r.waiting&&!r.retreating;
+// Additional shallow optical extinction for deposits within the distant smoke volume.
+// Close prints are unchanged; existing depth-sorted haze still composites above them.
+export function footprintFogTransmission(depth){const u=Math.max(0,Math.min(1,(depth-2.3)/4.7));return 1-.30*u*u*(3-2*u);}
 export const wetAxe=r=>r.appearance==='entity-heavy'&&r.bloodEffects!==false&&!r.retreating;
 function rand(key){let h=2166136261;for(const c of String(key)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}h^=h>>>16;h=Math.imul(h,0x7feb352d);h^=h>>>15;h=Math.imul(h,0x846ca68b);return ((h^(h>>>16))>>>0)/4294967296;}
 export function printHeading(dx,dy){return Math.atan2(-dx,dy)||0;}
@@ -48,11 +52,11 @@ export function createBloodTrail(){
   // the ground location at release, even if the carrier has walked onward.
   drops=drops.filter(d=>{
    if(time<d.at+d.duration)return true;
-   add({id:d.id,x:d.x,y:d.floor,w:d.size*2.5,h:d.size*1.2,kind:'drip',depth:d.depth,side:1,time:d.at+d.duration,alpha:d.alpha,variant:d.variant,heading:0});
+   add({id:d.id,x:d.x,y:d.floor,w:d.size*2.5,h:d.size*1.2,kind:'drip',source:d.source??'axe',depth:d.depth,side:1,time:d.at+d.duration,alpha:d.alpha,variant:d.variant,heading:0});
    counts.landed++;return false;
   });
   for(const r of actors){
-   if(!bloodEligible(r)&&!wetAxe(r))continue;
+   if(!bloodEligible(r)&&!wetAxe(r)&&!mouthBleeding(r))continue;
    const frame=r.motion?.frame??0,step=frame<4?0:1,prior=steps.get(r.id),p=project(r);
    if(p.rotation||p.phase&&p.phase!=='ground')continue;
    const scale=p.body,heavy=r.appearance==='entity-heavy',prefix=key+':'+r.id;
@@ -62,6 +66,15 @@ export function createBloodTrail(){
      const n=e.index++,tip=heavyBladeTip(p,frame),v=rand(prefix+':drop:'+n),size=scale*(.012+.010*v);
      drops.push({id:r.id,x:tip.x,y:tip.y,floor:p.feet,depth:Math.max(0,r.distance??0),at:time,duration:280+180*v,size,alpha:.82+.17*v,variant:n%4});
      counts.emitted++;e.next=time+350+rand(prefix+':interval:'+n)*800;
+    }
+   }
+   if(mouthBleeding(r)){
+    const age=r.motion?.cueAgeMs??2600,k=r.id+':mouth';let e=emitters.get(k);if(!e){e={next:time+120,index:0};emitters.set(k,e);}
+    if(time>=e.next){const n=e.index++,v=rand(prefix+':mouth:'+n),side=n%2?1:-1;
+     // Once saturated, runoff detaches lower on the garment. Ground location is fixed at release.
+     const runoff=age>1400&&n%3!==0,sourceY=p.feet-scale*(runoff?.39:.75),sourceX=p.cx+side*scale*(runoff?.09:.028);
+     drops.push({id:r.id,source:'mouth',x:sourceX,y:sourceY,floor:p.feet,depth:Math.max(0,r.distance??0),at:time,duration:380+220*v,size:scale*(.006+.006*v),alpha:.77+.19*v,variant:n%4});
+     counts.emitted++;e.next=time+150+v*200;
     }
    }
    if(!bloodEligible(r))continue;
@@ -83,11 +96,11 @@ export function createBloodTrail(){
   if(!texture)return;const im=bloodDecalImage(texture);
   ctx.save();ctx.filter='none';ctx.globalCompositeOperation='source-over';
   for(const m of selection){
-   ctx.save();ctx.translate(m.x,m.y);if(m.kind==='foot')ctx.scale(1,m.squash);ctx.rotate(m.heading);ctx.scale(m.w,m.h);ctx.globalAlpha=m.alpha;
+   ctx.save();ctx.translate(m.x,m.y);if(m.kind==='foot')ctx.scale(1,m.squash);ctx.rotate(m.heading);ctx.scale(m.w,m.h);const optical=m.kind==='foot'?footprintFogTransmission(m.depth??0):1;ctx.globalAlpha=m.alpha*optical;
    if(m.kind==='foot'){
     ctx.globalCompositeOperation='multiply';ctx.drawImage(shoeStamp(im,m.side,m.variant,m.heel,m.toe),-.5,-.5,1,1);
     // Small chromatic component keeps the transfer legible without looking luminous.
-    ctx.globalCompositeOperation='source-over';ctx.globalAlpha=m.alpha*.72;ctx.drawImage(shoeStamp(im,m.side,m.variant,m.heel,m.toe),-.5,-.5,1,1);
+    ctx.globalCompositeOperation='source-over';ctx.globalAlpha=m.alpha*.72*optical;ctx.drawImage(shoeStamp(im,m.side,m.variant,m.heel,m.toe),-.5,-.5,1,1);
    }else{
     ctx.drawImage(im,im.width*.25,im.height*.45,im.width*.14,im.height*.15,-.5,-.5,1,1);
    }
