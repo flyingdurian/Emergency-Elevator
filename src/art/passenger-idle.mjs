@@ -28,9 +28,11 @@ export function drawRegisteredBlink(ctx,atlas,frame,rect,amount){
  for(const e of p.eyes){const x=rect.x+e.x*kx,y=rect.y+e.y*ky,w=e.w*kx,h=e.h*ky;
   ctx.save();ctx.beginPath();ctx.ellipse(x,y,w*.53,h*.53,0,0,Math.PI*2);ctx.clip();
   // Local cheek pixels, not forehead/eyebrow pixels; grade matches the rear sprite.
-  ctx.filter='brightness(.70) saturate(.74) sepia(.07)';ctx.globalAlpha*=t;
-  ctx.drawImage(atlas.image,sx+e.x-e.w/2,sy+e.y+3,e.w,2,x-w/2,y-h/2,w,h);
-  ctx.filter='none';ctx.strokeStyle='#39332e';ctx.lineWidth=Math.max(.55,ky*.65);ctx.beginPath();ctx.moveTo(x-w*.42,y);ctx.quadraticCurveTo(x,y+h*.20,x+w*.42,y);ctx.stroke();ctx.restore();
+  // Sweep an opaque eyelid down the eye instead of crossfading two sets of eyes.
+  const lidY=y-h*.5+h*.58*t;ctx.beginPath();ctx.moveTo(x-w,y-h);ctx.lineTo(x+w,y-h);ctx.lineTo(x+w,t>=.98?y+h:lidY);ctx.quadraticCurveTo(x,lidY+h*.16,x-w,t>=.98?y+h:lidY);ctx.closePath();ctx.clip();
+  ctx.filter='brightness(.70) saturate(.74) sepia(.07)';
+  ctx.drawImage(atlas.image,sx+e.x-e.w/2,sy+e.y+3,e.w,2,x-w/2,y-h/2,w,h);ctx.restore();
+  ctx.save();ctx.beginPath();ctx.ellipse(x,y,w*.53,h*.53,0,0,Math.PI*2);ctx.clip();ctx.strokeStyle='#39332e';ctx.lineWidth=Math.max(.55,ky*.65);ctx.beginPath();const lineY=t>=.98?y:lidY;ctx.moveTo(x-w*.42,lineY);ctx.quadraticCurveTo(x,lineY+h*.20,x+w*.42,lineY);ctx.stroke();ctx.restore();
  }
  return true;
 }

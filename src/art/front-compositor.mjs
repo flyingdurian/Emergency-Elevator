@@ -61,6 +61,10 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
   ctx.save();
   if(mechanical.x||mechanical.y){ctx.translate(W/2+mechanical.x,H/2+mechanical.y);ctx.scale(1.009,1.009);ctx.translate(-W/2,-H/2);}
   framing=frontFraming(s.extendedWorld,s.cameraAngle);ctx.translate(W/2,H/2);ctx.scale(framing,framing);ctx.translate(-W/2,-H/2);frontMatrix=ctx.getTransform();
+  // At a fully rear-facing descent the front composition is wholly overwritten.
+  // Keep state/audio/glass sampling and transforms; skip only invisible painting.
+  const rearOnly=s.phase==='descent'&&s.cameraAngle>=179.999;
+  if(!rearOnly){
   ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
   if(s.travel){
    const start=y+f.shaftOffset-f.repeat;
@@ -157,6 +161,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
    ctx.drawImage(images['front-cabin.png'],sx,sy,sw,sh,0,0,iw,ih);ctx.restore();
   }
   if(mirror&&s.extendedWorld&&s.cameraAngle<.001){mirror.draw(ctx,s);mirrorInfo=mirror.inspect();}
+  }
   if(s.cameraAngle>=179.999){ctx.drawImage(views.rear,0,0,W,H);}
   else if(s.cameraAngle>0){
    try{yawRenderer??=createCabinYaw(W,H,views.right,views.rear);yawRenderer.render(canvas,s.cameraAngle);}
@@ -179,5 +184,12 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
  function panelHit(clientX,clientY){const r=canvas.getBoundingClientRect(),px=(clientX-r.left)*W/r.width,py=(clientY-r.top)*H/r.height;const [u,v]=frontMatrix?unframePoint(frontMatrix,px,py):[px,py];if(u>=bx-10&&u<=bx+bw+10&&v>=by-10&&v<=by+bh+10)return 'close';const [ox,oy,ow,oh]=reg.openButton??[1475,582,39,44];if(u>=ox&&u<=ox+ow&&v>=oy&&v<=oy+oh)return 'reopen';return null;}
  function closeHit(x,y){return panelHit(x,y)==='close';}
  function hitPassenger(clientX,clientY){const r=canvas.getBoundingClientRect();const px=(clientX-r.left)*W/r.width,py=(clientY-r.top)*H/r.height;const [u,v]=frontMatrix?unframePoint(frontMatrix,px,py):[px,py];return passengerAt(passengers,u,v,(p,x,y)=>visiblePassengerPixel(atlases[p.atlas],p,x,y));}
- return {render,sampleBlood,sampleGlassBlood,hasDistress,closeHit,panelHit,hitPassenger,registration:reg,inspect:()=>({framing,yawFallback,yawError,drawn:[...drawn],passengers:[...passengers],doorMotion,hazePlanes,mechanical,mirror:mirrorInfo,fixture:fixtureInfo,entrance:entranceInfo,blood:blood.inspect(),bloodDrops:blood.inspectDrops(),bloodStats:blood.stats(),glassBlood:glassBlood.inspect(),glassSeep:glassBlood.inspectSeep(),impactDust:impactDust(lastRenderedState??{},reg),roles:Object.keys(atlases)})};
+ // Director-only sampled visibility audit; source alpha, same ordering and transform as actual hit testing.
+ function reviewTargets(){const bounds=canvas.getBoundingClientRect(),m=frontMatrix;const hit=(x,y)=>passengerAt(passengers,x,y,(p,u,v)=>visiblePassengerPixel(atlases[p.atlas],p,u,v));
+  return passengers.map(p=>{const a=atlases[p.atlas],f=a.anchors[p.frame],r=p.hitRect??p;const scaleX=r.w/a.cellWidth,scaleY=r.h/a.cellHeight;
+   function sample(cx,cy,w,h){let own=0,visible=0,best=null,bestScore=-1;for(let iy=0;iy<11;iy++)for(let ix=0;ix<11;ix++){const x=r.x+(cx+w*(ix/10-.5))*scaleX,y=r.y+(cy+h*(iy/10-.5))*scaleY;if(!visiblePassengerPixel(a,p,x,y))continue;own++;const u=m?m.a*x+m.c*y+m.e:x,v=m?m.b*x+m.d*y+m.f:y;if(u<0||u>=W||v<0||v>=H||hit(x,y)!==p.id)continue;visible++;let score=0;for(const [dx,dy] of [[-3,0],[3,0],[0,-3],[0,3],[-3,-3],[3,3]])if(hit(x+dx,y+dy)===p.id)score++;if(score>bestScore){bestScore=score;best={x:bounds.left+u/W*bounds.width,y:bounds.top+v/H*bounds.height,score};}}
+    return {own,visible,fraction:own?visible/own:0,point:best};}
+   return {id:p.id,role:p.appearance,slot:p.slot,face:sample(f.face.x,f.face.y+f.face.h*.5,f.face.w,f.face.h),torso:sample(f.head.x,f.top+f.h*.29,f.head.w*1.4,f.h*.16)};});
+ }
+ return {render,sampleBlood,sampleGlassBlood,hasDistress,closeHit,panelHit,hitPassenger,reviewTargets,registration:reg,inspect:()=>({framing,yawFallback,yawError,drawn:[...drawn],passengers:[...passengers],doorMotion,hazePlanes,mechanical,mirror:mirrorInfo,fixture:fixtureInfo,entrance:entranceInfo,blood:blood.inspect(),bloodDrops:blood.inspectDrops(),bloodStats:blood.stats(),glassBlood:glassBlood.inspect(),glassSeep:glassBlood.inspectSeep(),impactDust:impactDust(lastRenderedState??{},reg),roles:Object.keys(atlases)})};
 }

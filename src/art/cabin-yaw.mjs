@@ -80,8 +80,9 @@ export function createCabinYawFallback(width,height,side,rear){
   for(let x=0;x<width;x+=strip){
    const q=yawStrip(angle,(x+strip*.5)/width);if(!q)continue;
    const source=q.deg===0?copy:q.deg===90?side:rear,sw=source.width,sh=source.height;
-   const dw=Math.min(strip,width-x),sourceWidth=Math.max(1,sw*dw/width/(q.depth*q.depth)),sourceHeight=sh/q.depth;
-   // Clamp to available photo; extend the edge with the registered plate pixels.
+   const dw=Math.min(strip,width-x),sourceWidth=Math.max(1,sw*dw/width/(q.depth*q.depth)),sourceHeight=sh/Math.max(1,q.depth);
+   // Bound vertical sampling to photographed coverage. At oblique rays this
+   // trades exact projection for avoiding the stretched one-pixel floor/ceiling.
    const sy=Math.max(0,(sh-sourceHeight)/2),cropH=Math.min(sh,sourceHeight),dh=height*cropH/sourceHeight,dy=(height-dh)/2;
    const sx=Math.max(0,Math.min(sw-sourceWidth,q.sourceU*sw-sourceWidth/2));
    ctx.drawImage(source,sx,sy,Math.min(sw,sourceWidth),cropH,x,dy,dw,dh);

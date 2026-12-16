@@ -428,10 +428,13 @@ test('randomized technical demo: layered haze, real roster, rear mimic and safe 
  await expect(page.locator('#turn')).toBeEnabled();
  await page.keyboard.press('q');
  await poll(()=>window.__eeReview().art.passengers.some(p=>p.mask===2),5000).toBe(true);
- // Read layout before selection, then perform real pointer actions promptly within the fixed deadline.
- const purgeBefore=await page.locator('#purge').boundingBox();
- await page.getByRole('button',{name:'doctor · seat 2',exact:true}).click();
- await page.getByRole('button',{name:'Confirm purge'}).click();
+ // A real pointer sequence, without locator actionability retries consuming the fixed window.
+ // Measure the actual available interval and accepted selection separately.
+ const before=await page.evaluate(()=>{const q=window.__eeReview(),b=[...document.querySelectorAll('#passenger-controls button')].find(x=>x.textContent==='doctor · seat 2'),p=document.querySelector('#purge');const box=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};};return {remaining:q.state.inspectionRemainingMs,angle:q.state.cameraAngle,seat:b?box(b):null,purge:box(p)};});
+ expect(before.seat,JSON.stringify(before)).not.toBeNull();expect(before.remaining,JSON.stringify(before)).toBeGreaterThan(0);const purgeBefore=before.purge;
+ await page.mouse.click(before.seat.x+before.seat.width/2,before.seat.y+before.seat.height/2);
+ const selected=await page.evaluate(()=>({input:window.__eeReview().lastInput,remaining:window.__eeReview().state.inspectionRemainingMs,enabled:!document.querySelector('#purge').disabled}));expect(selected.input?.accepted,JSON.stringify({before,selected})).toBe(true);expect(selected.enabled,JSON.stringify({before,selected})).toBe(true);
+ await page.mouse.click(purgeBefore.x+purgeBefore.width/2,purgeBefore.y+purgeBefore.height/2);
  const diagnostic=await page.evaluate(()=>({input:window.__eeReview().lastInput,pointer:window.__eeReview().purgePointer}));const q=diagnostic.input;expect(q?.type,JSON.stringify(diagnostic)).toBe('confirm-purge');expect(q?.accepted,JSON.stringify(diagnostic)).toBe(true);expect(diagnostic.pointer?.accepted).toBe(true);
  const purgeAfter=await page.locator('#purge').boundingBox();expect(Math.abs(purgeBefore.x-purgeAfter.x)).toBeLessThan(2);
  await expect(page.locator('#status')).toHaveText('ENCOUNTER · B03',{timeout:12000});
@@ -860,6 +863,7 @@ test('CD001 reliability: grounded crowd comparison and stable yaw',async({page})
  for(const count of [1,5,10,15,20]){
   const q=await page.evaluate(count=>window.__eeCrowdReview({count,layout:'grounded',angle:180,blink:'neutral'}),count);expect(q.passengers.length).toBe(count);
   for(const p of q.passengers){expect(p.ground.y).toBeGreaterThan(941*.92);expect(p.ground.y).toBeLessThan(941);}
+  const coverage=await page.evaluate(()=>window.__eeCrowdTargets());expect(coverage).toHaveLength(count);const target=coverage.find(r=>r.face.visible>=5&&r.face.point?.score>=4);expect(target,JSON.stringify(coverage)).toBeTruthy();await page.mouse.click(target.face.point.x,target.face.point.y);await expect(page.locator('#crowd-target')).toHaveText('Selected: '+target.id);await writeFile('review-captures/cd001-targets-'+count+'.json',JSON.stringify(coverage,null,2));
   await page.locator('#view').screenshot({path:'review-captures/cd001-crowd-'+count+'.png'});
  }
  const a=await page.evaluate(()=>window.__eeCrowdReview({count:20,layout:'grounded',angle:159}));const b=await page.evaluate(()=>window.__eeCrowdReview({count:20,layout:'grounded',angle:160}));
@@ -872,6 +876,9 @@ test('CD001 reliability: grounded crowd comparison and stable yaw',async({page})
  expect(errors).toEqual([]);
 });
 
+test('CD001 reliability: director index and real mobile crowd touch',async({browser})=>{
+ const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});const page=await context.newPage();try{await page.goto('http://127.0.0.1:4173/?cast=director-console');await expect(page.getByRole('heading',{name:'Director encounter review — CD001'})).toBeVisible();await page.getByRole('link',{name:'Grounded crowd and face lab'}).click();await expect(page.getByRole('region',{name:'Director crowd and face review'})).toBeVisible({timeout:20000});for(const count of [5,20]){const rows=await page.evaluate(count=>{window.__eeCrowdReview({count,layout:'grounded',angle:180});return window.__eeCrowdTargets();},count);const target=rows.find(r=>r.face.visible>=5&&r.face.point?.score>=4);expect(target).toBeTruthy();await page.touchscreen.tap(target.face.point.x,target.face.point.y);await expect(page.locator('#crowd-target')).toHaveText('Selected: '+target.id);} }finally{await context.close();}
+});
 
 test('CD001 reliability: isolated audio audition controls',async({page})=>{
  test.setTimeout(90000);const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:4173/?cast=audio-console',{waitUntil:'networkidle'});
