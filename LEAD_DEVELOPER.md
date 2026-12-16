@@ -6,3 +6,5 @@ Resume current branch HEAD; read SOURCE_OF_TRUTH.md, docs/CONTINUE_DEVELOPMENT.m
 Update: Part 4 dedicated 49722395154 fully passed, nine rendered captures artifact 16964941511. Individual visual review and full regression pending; no activation of trial bits in campaign. Next inspect artifact and refine only demonstrated visual issues.
 
 Owner weighted footsteps now implemented using public motion contactIndex and pressure/residue helper, faint/heel/toe/full transfers, restrained acoustic gain; water/mud logic only, no live material additions. Existing glass/drip/mix untouched. Latest CI pending. Prior full runs failed real Confirm purge click (footer interception then deadline), not clean; address UI regression without timing changes. Continue Part 4 isolated visual review.
+
+103ad42 weighted step unit/build green. Legacy confirm-purge footer issue corrected via separate stable row; targeted real browser regression pending. Part 4 expanded 56-frame/dim/mirror checks plus immutable screenshot branch publishing committed; visual quality still requires actual inspection. No campaign activation or binary import.

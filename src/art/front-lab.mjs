@@ -101,7 +101,7 @@ async function initialize(){
  const seedParam=new URLSearchParams(location.search).get('seed');
  let demoSeed=seedParam!==null&&/^\d{1,10}$/.test(seedParam)?Number(seedParam)>>>0:newSeed();
  if(demoMode){document.querySelector('#demo-link').hidden=true;document.querySelector('#trial-link').hidden=true;seedField.hidden=false;newRun.hidden=false;demoHelp.hidden=false;document.querySelector('header span').textContent='EMERGENCY ELEVATOR / TECHNICAL DEMO';document.title='Emergency Elevator — technical demo';}
- if(inspectMode){turn.hidden=false;purge.hidden=trialMode;selection.hidden=trialMode;}
+ if(inspectMode){turn.hidden=false;purge.hidden=trialMode;selection.hidden=trialMode;if(!trialMode){const main=document.querySelector('main'),row=document.createElement('section');main.classList.add('inspection-layout');row.className='inspection-actions';row.setAttribute('aria-label','Passenger inspection actions');document.querySelector('footer').before(row);row.append(purge,selection,passengerControls);}}
  if(trialMode){document.querySelector('#demo-help').textContent='Close (E), reopen (R), depart (D). Turn (Q) early during descent; tap a passenger to eject immediately. No confirmation. Observe before acting.';newRun.hidden=true;demoSeed=1;if(extendedMode)demoSeed=Math.max(1,Math.min(ENTITY_ROUTES.length,Number(new URLSearchParams(location.search).get('route'))||1));if(crowdMode)document.querySelector('#demo-help').textContent='Ten landings. Close (E), reopen (R), depart (D). Look back (Q) every descent; lighting can reveal a mimic independently of your turn. Tap a passenger to eject.';}
  if(castReview)document.querySelector('footer span').textContent=holdMode?'Experimental stationary hold · reopen or depart':demoMode?'Three landings · randomized encounters · manual close and rear inspection':undeadMode?'Undead review · neck replacement and sunken face':shadowMode?'Shadow review · distant silhouettes and gradual recognition':matrixMode?'Mutation review · reusable parts, same base identities':impactMode?'Impact review · sealed doors · turn to hear threat behind you':inspectMode?'Interior review · turn, select passenger, confirm purge':castMode==='wait'?'Waiting review · delayed arrival and follower · rear not installed':castMode==='dread'?'Dread review · staged threat and lighting · rear not installed':'Front cast review · nurse and doctor · rear not installed';
  let game,epoch,state,running=false,raf=0;
@@ -112,8 +112,9 @@ async function initialize(){
   const visible=state.phase==='descent'&&state.cameraAngle>=160&&state.inspectionRemainingMs>0;
   passengerControls.hidden=!visible;
   if(visible){
-   const key=state.cabin.map(o=>o.id).join(',')+'|'+state.selected;
-   if(key!==passengerKey){passengerKey=key;passengerControls.replaceChildren(...state.cabin.map(o=>{const b=document.createElement('button');b.textContent=o.appearance+' · seat '+(o.slot+1);b.setAttribute('aria-pressed',String(o.id===state.selected));b.onclick=()=>action('select',o.id);return b;}));}
+   const key=state.cabin.map(o=>o.id).join(',');
+   if(key!==passengerKey){passengerKey=key;passengerControls.replaceChildren(...state.cabin.map(o=>{const b=document.createElement('button');b.textContent=o.appearance+' · seat '+(o.slot+1);b.dataset.passenger=o.id;b.onclick=()=>action('select',o.id);return b;}));}
+   for(const b of passengerControls.children)b.setAttribute('aria-pressed',String(b.dataset.passenger===state.selected));
   }
  }
  if(state.result){result.textContent=resultText(state.result);result.hidden=false;}}
@@ -244,10 +245,17 @@ async function initialize(){
   status.value='CREATURE BEHAVIOR REVIEW · '+role;start.disabled=true;
  }
  if(mutationTrial){
-  const q=new URLSearchParams(location.search),kind=['head','chest','mouth','combined'].includes(q.get('kind'))?q.get('kind'):'head',role=['doctor','janitor','nurse','businessman','salaryman'].includes(q.get('role'))?q.get('role'):'doctor';
-  const mask={head:524288,chest:1048576,mouth:2097152,combined:1048576|2097152|4}[kind],progress=Math.max(0,Math.min(1,Number(q.get('progress')??1))),frame=Math.max(0,Math.min(7,Math.floor(Number(q.get('frame')??0)))),rear=q.get('rear')==='1';
-  state={...state,now:frame*130,extendedWorld:true,phase:'encounter',doorProgress:1,cameraAngle:rear?180:0,crowdMode:rear,urgentInspection:rear,cabinPower:1,inspectionBeat:rear?'reveal':null,travel:null,heldActors:[],exterior:{...state.exterior,hallId:'patient-ward',encounterLighting:q.get('dim')==='1'?'low-light':'steady'},runners:rear?[]:[{id:'trial-'+role,appearance:role,lane:.25,distance:.35,motion:{mutationMask:mask,cueProgress:progress,frame,remainingMs:500}}],cabin:rear?[{id:'trial-'+role,slot:1,appearance:role,variant:0,mutationMask:mask,clue:'eyes'}]:[]};
-  compositor.render(state,{modular:true,playable:true,atmosphere:true,showPassengers:rear});status.value='PART 4 MUTATION TRIAL · '+kind;start.disabled=true;
+  const baseState=state;
+  // Review-only controls, no simulation advancement or campaign mutation selection.
+  const number=(v,fallback,min,max)=>Number.isFinite(Number(v))&&v!==null?Math.max(min,Math.min(max,Number(v))):fallback;
+  function renderMutationTrial(q){
+   const kind=['head','chest','mouth','combined'].includes(q.kind)?q.kind:'head',role=['doctor','janitor','nurse','businessman','salaryman'].includes(q.role)?q.role:'doctor';
+   const mask={head:524288,chest:1048576,mouth:2097152,combined:1048576|2097152|4}[kind],progress=number(q.progress,1,0,1),frame=Math.floor(number(q.frame,0,0,7)),rear=q.rear==='1',mirror=q.mirror==='1'&&!rear;
+   state={...baseState,now:frame*130,extendedWorld:true,phase:'encounter',doorProgress:1,cameraAngle:rear?180:0,crowdMode:rear,urgentInspection:rear,cabinPower:1,inspectionBeat:rear?'reveal':null,travel:null,heldActors:[],exterior:{...baseState.exterior,hallId:'patient-ward',encounterLighting:q.dim==='1'?'low-light':'steady'},runners:rear||mirror?[]:[{id:'trial-'+role,appearance:role,lane:.25,distance:.35,motion:{mutationMask:mask,cueProgress:progress,frame,remainingMs:500}}],cabin:rear||mirror?[{id:'trial-'+role,slot:1,appearance:role,variant:0,mutationMask:rear?mask:0,mirrorMutationMask:mirror?mask:0,clue:rear?'eyes':null}]:[]};
+   compositor.render(state,{modular:true,playable:true,atmosphere:true,showPassengers:rear});status.value='PART 4 MUTATION TRIAL · '+kind;start.disabled=true;return compositor.inspect();
+  }
+  globalThis.__eeMutationReview=renderMutationTrial;
+  renderMutationTrial(Object.fromEntries(new URLSearchParams(location.search)));
  }
  if(facePreview){
   const n=Math.max(1,Math.min(castMode==='new-face-preview'?NEW_RECIPES.length:20,Number(new URLSearchParams(location.search).get('n'))||2)),r=recipeEncounter(1,n).runners[0];if(castMode==='new-face-preview'){r.profile.mutationMask=NEW_RECIPES[n-1];if(r.profile.mutationMask&16384)r.appearance='businessman';}

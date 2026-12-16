@@ -428,8 +428,11 @@ test('randomized technical demo: layered haze, real roster, rear mimic and safe 
  await expect(page.locator('#turn')).toBeEnabled();
  await page.keyboard.press('q');
  await poll(()=>window.__eeReview().art.passengers.some(p=>p.mask===2),5000).toBe(true);
+ const purgeBefore=await page.locator('#purge').boundingBox();
  await page.getByRole('button',{name:'doctor · seat 2',exact:true}).click();
  await expect(page.locator('#selection')).toHaveText('Passenger selected · confirm purge');
+ const purgeAfter=await page.locator('#purge').boundingBox();expect(Math.abs(purgeBefore.x-purgeAfter.x)).toBeLessThan(2);
+ expect(await page.locator('#purge').evaluate(b=>{const r=b.getBoundingClientRect();return b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));})).toBe(true);
  await page.getByRole('button',{name:'Confirm purge'}).click();
  await expect(page.locator('#selection')).toHaveText('Purge queued for next landing');
  await expect(page.locator('#status')).toHaveText('ENCOUNTER · B03',{timeout:12000});
@@ -760,5 +763,27 @@ test('part four review: cavity and material trials',async({page})=>{
   await page.goto('http://127.0.0.1:4173/?cast=mutation-trial&kind='+kind+'&role='+role+'&frame='+frame+'&progress='+progress+'&rear='+(rear?1:0),{waitUntil:'networkidle'});await expect(page.locator('#status')).toHaveText('PART 4 MUTATION TRIAL · '+kind);
   const q=await page.evaluate(()=>window.__eeReview());if(rear){expect(q.art.passengers.some(a=>a.appearance===role)).toBe(true);}else{const a=q.art.drawn[0];expect(a.role).toBe(role);const id={head:'head-through-hole',chest:'chest-cavity',mouth:'blood-mouth',combined:'blood-mouth'}[kind];if(progress===0)expect(a.modules).not.toContain(id);else expect(a.modules).toContain(id);}
   const shot=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.96));await writeFile('review-captures/part4-'+label+'.jpg',Buffer.from(shot.split(',')[1],'base64'));
- }expect(errors).toEqual([]);
+ }
+ // Reuse the actual renderer on a loaded review page. Native-frame crops are
+ // assembled into evidence sheets, not new character artwork.
+ for(const [kind,role] of [['head','doctor'],['head','janitor'],['head','salaryman'],['chest','janitor'],['chest','businessman'],['mouth','nurse'],['combined','businessman']]){
+  const result=await page.evaluate(({kind,role})=>{
+   const c=document.querySelector('#view'),sheet=document.createElement('canvas');sheet.width=1280;sheet.height=880;const g=sheet.getContext('2d'),frames=[];
+   for(let frame=0;frame<8;frame++){
+    const a=window.__eeMutationReview({kind,role,frame,progress:1}).drawn[0];frames.push({frame:a.frame,role:a.role,modules:a.modules});
+    const p=a.projection,scale=p.body,cw=scale*.82,ch=scale*1.10,dx=frame%4*320,dy=Math.floor(frame/4)*440;
+    g.drawImage(c,p.cx-cw/2,p.feet-ch,cw,ch,dx,dy,320,440);
+   }
+   return {frames,jpeg:sheet.toDataURL('image/jpeg',.95)};
+  },{kind,role});
+  const id={head:'head-through-hole',chest:'chest-cavity',mouth:'blood-mouth',combined:'blood-mouth'}[kind];
+  for(const [i,a] of result.frames.entries()){expect(a.frame).toBe(i);expect(a.role).toBe(role);expect(a.modules,role+' '+kind+' frame '+i).toContain(id);if(kind==='combined')expect(a.modules).toContain('chest-cavity');}
+  await writeFile('review-captures/part4-frames-'+kind+'-'+role+'.jpg',Buffer.from(result.jpeg.split(',')[1],'base64'));
+ }
+ for(const [label,opts] of [['head-dim',{kind:'head',role:'doctor',dim:'1'}],['head-mirror',{kind:'head',role:'doctor',mirror:'1'}],['chest-dim',{kind:'chest',role:'janitor',dim:'1'}]]){
+  const q=await page.evaluate(opts=>window.__eeMutationReview(opts),opts);
+  if(opts.mirror)expect(q.mirror.reveals).toBe(1);else expect(q.drawn[0].modules).toContain(opts.kind==='head'?'head-through-hole':'chest-cavity');
+  const shot=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.96));await writeFile('review-captures/part4-'+label+'.jpg',Buffer.from(shot.split(',')[1],'base64'));
+ }
+ expect(errors).toEqual([]);
 });

@@ -41,3 +41,37 @@ jobs:
           path: review-captures/part4-*.jpg
           if-no-files-found: ignore
           retention-days: 14
+
+  publish:
+    needs: capture
+    if: github.ref == 'refs/heads/dev/milestone-01-foundation'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Publish actual mutation screenshots
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          short="${GITHUB_SHA:0:12}"
+          branch="review/part4-${short}"
+          mkdir -p "$RUNNER_TEMP/part4"
+          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n part-four-mutation-review -D "$RUNNER_TEMP/part4"
+          git switch --orphan "$branch"
+          dest="docs/review/part4-${short}"
+          mkdir -p "$dest"
+          cp "$RUNNER_TEMP/part4"/part4-*.jpg "$dest/"
+          printf '# Part 4 actual browser review\n\nSource commit: %s\nWorkflow: %s\n\nVisual approval pending; frame sheets are crops of actual output.\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" > "$dest/README.md"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "$dest"
+          git commit -m "Publish Part 4 visual review for $short"
+          gh auth setup-git
+          git push origin "HEAD:refs/heads/$branch"

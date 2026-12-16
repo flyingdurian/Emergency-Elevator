@@ -12,3 +12,5 @@ Inspect actual captures before expanding. If rim/cavity is visually flat or misp
 First trial 7cacc5c unit/build passed in 49722395154; actual browser visual acceptance pending. Future owner test guide: docs/PLAYTEST_HANDOFF.md. No changes to blood, audio, campaign or controls.
 
 Verification update: [dedicated workflow](https://github.com/flyingdurian/Emergency-Elevator/actions/runs/49722395154) SUCCESS (unit/build/browser). [Nine actual rendered captures](https://github.com/flyingdurian/Emergency-Elevator/actions/runs/49722395154/artifacts/16964941511). Automated capture assertions passed; individual visual inspection and owner acceptance outstanding. Full regression pending at check.
+
+Expanded review: same-page isolated renderer samples all eight walking frames of seven role/module combinations, publishes actual crop sheets and dim/mirror captures via immutable review branch after successful tests. No campaign activation. Prior artifact-only captures could not be directly inspected through available connector; publish workflow addresses that evidence gap. Tests and visual inspection pending.
