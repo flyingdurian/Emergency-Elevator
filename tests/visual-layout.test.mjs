@@ -50,3 +50,6 @@ const exact=new Uint8ClampedArray(144*280*4);for(let i=3;i<exact.length;i+=4)exa
 import {SPATIAL_ROOM,spatialProjectPoint} from '../src/art/spatial-cabin-review.mjs';
 for(let slot=0;slot<20;slot++){const q=planarReviewSlot(slot);assert(Math.abs(q.x)<SPATIAL_ROOM.width/2);assert(-q.z<SPATIAL_ROOM.rear);for(const yaw of [90,120,150,160,180]){const p=planarReviewProjection(slot,yaw,1600,900);if(p){const actual=spatialProjectPoint(q,1600,900,yaw);assert(Math.abs(actual.x-p.x)<1e-6);assert(Math.abs(actual.y-p.y)<1e-6);}}}
 console.log('CD001 spatial camera and shared-floor sprite feet agree at five angles.');
+
+import {floorSampleRow,FLOOR_SAMPLE} from '../src/art/spatial-cabin-review.mjs';
+assert.deepEqual(floorSampleRow(0),{left:FLOOR_SAMPLE.far[0],right:FLOOR_SAMPLE.far[1],y:FLOOR_SAMPLE.far[2]});assert.deepEqual(floorSampleRow(1),{left:FLOOR_SAMPLE.near[0],right:FLOOR_SAMPLE.near[1],y:FLOOR_SAMPLE.near[2]});assert(floorSampleRow(.5).y>(FLOOR_SAMPLE.far[2]+FLOOR_SAMPLE.near[2])/2);
