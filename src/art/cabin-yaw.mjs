@@ -23,7 +23,9 @@ export function createCabinYaw(width,height,side,rear){
  vec3 sampleView(sampler2D tex,vec3 ray,float angle,out float w){
    float c=cos(angle),s=sin(angle),z=ray.z*c+ray.x*s;
    float x=ray.x*c-ray.z*s;
-   vec2 q=vec2(x,ray.y*aspect)/(max(z,.001)*tanHalf);
+   // Bound vertical coverage as in the CPU fallback. The old GPU path
+   // clamped uncovered rays to one edge texel, creating long vertical bands.
+   vec2 q=vec2(x/(max(z,.001)*tanHalf),ray.y*aspect/(max(z,1.)*tanHalf));
    float edge=max(abs(q.x),abs(q.y));
    w=z>0.?1.-smoothstep(.80,1.00,edge):0.;
    // At face-centered yaw the registered plate has priority across the full viewport.

@@ -13,6 +13,8 @@ on:
       - 'src/art/front-compositor.mjs'
       - 'src/art/front-lab.mjs'
       - 'src/core/continuous-presentation.mjs'
+      - 'src/core/cd001-review.mjs'
+      - 'tests/cd001-barrier.test.mjs'
       - 'src/core/session.mjs'
       - 'browser-tests/exterior.spec.mjs'
       - '.github/workflows/cd001-reliability.yml'

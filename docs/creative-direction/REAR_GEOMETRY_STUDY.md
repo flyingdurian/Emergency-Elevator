@@ -1,0 +1,14 @@
+# CD001 rear cabin geometry study — decision record
+
+Evidence: bde4fa3, focused run 49876488889, artifact 17035128564; immutable review branch. Trial B sampled face/face-or-torso counts at 1/5/10/15/20 occupants: 1/1, 5/5, 10/10, 10/11, 11/11. Nine of 20 lack a sampled face or torso target. The current registered rear and right plates are the only rear/side plates found in the repository tree. No alternative photo was available to test.
+
+## Geometry finding
+Current anchors fit a narrow screen band rather than a common physical floor. In groundedSlot, y=1.68*(feetFraction-0.5)/bodyHeightFraction. For rows 0–3 that yields approximately 1.58, 1.33, 1.16, 1.05 world units below the camera. They are not coplanar. Forcing the current rear row's y onto the closest row at the existing scale projects the closest feet at ~1.23 screen heights (outside frame). This demonstrates why the current photograph/anchoring compromise cannot be accepted as physically measured cabin geometry. It does not prove no other layout can succeed.
+
+## Reversible alternative to evaluate (not implemented artwork)
+- Preserve rear.webp/right.webp and the original close forward photograph. Do not stretch, fabricate a floor out of pixels, or silently replace production art.
+- Obtain a matching rear + right photographic pair with consistent corner rails, ceiling fixture, wall materials, grime, lighting and perspective. Aim for a genuinely visible floor region (initial trial 20–30% of image height), wider/deeper usable standing area, slightly elevated/downward gaze if needed, no people or baked moving parts. Camera must still feel first-person and claustrophobic; no overhead CCTV shot. Camera calibration and physical dimensions are trial parameters, not final approved values.
+- Register a shared floor plane, camera height/pitch and FOV with stable world anchors and true scale from depth. Compare matched side view through turn; preserve front control reach and view. Store alternate assets and registration separately, explicit review-only selection, no migration of existing playable routes until director approval.
+- Render 1/5/10/15/20 mixed identities and compare both visual grounding and face/torso sampled coverage; test varied roster/slot holes, normal/dim/red, yaw, mobile and desktop. Measure per-target usable screen-pixel area and real selection, not merely number of drawn sprites. No floating, implausible floor overlap, fake miniature adults or sudden slot reflow. If all 20 cannot be inspected simultaneously, evaluate intentional bounded look/lean as a separate director decision, never extend a deadline to hide bad targetability.
+
+No generated assets, paid work, or default gameplay changes in this study. A new matched photographic pair is needed to evaluate the alternative honestly. Existing Trial B remains optional; creative approval open.
