@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {createSession} from '../src/core/session.mjs';
+import {passengerAt} from '../src/art/cabin-passengers.mjs';
+const r=(id,nature,crossingMs,lane=0)=>({id,nature,appearance:'nurse',variant:0,speed:1,lane,crossingMs,postReject:'camp',impactMode:'punch'});
+const make=(runners,persistentBarrier=true)=>createSession({seed:1,stages:1,startFloor:1,holdMode:true,extendedWorld:true,persistentBarrier,encounterFactory:()=>({runners,lighting:'steady'})});
+const at=(g,id)=>[...g.snapshot(true).runners,...g.snapshot(true).heldActors].find(a=>a.id===id);
+// Reproduce actual old queue reset (not merely assert new behavior).
+let old=make([r('h','hostile',5000),r('c','human',6500,.5)],false);old.input({type:'close'},1000);old.advanceTo(5100);const before=at(old,'h');old.input({type:'reopen'});assert(at(old,'h').distance>before.distance);
+let g=make([r('h','hostile',5000),r('c','human',6500,.5)]);g.input({type:'close'},1000);g.advanceTo(5100);const d=at(g,'h').distance;g.input({type:'reopen'});assert.equal(at(g,'h').distance,d);g.advanceTo(5300);g.input({type:'close'});g.advanceTo(5440);assert.equal(g.snapshot().phase,'sealed');assert.equal(at(g,'h').crossingAt,5500);g.advanceTo(5700);assert.equal(at(g,'h').distance,0);g.input({type:'reopen'});g.advanceTo(6199);assert.equal(at(g,'h').distance,0);g.advanceTo(6200);assert.equal(g.snapshot().reason,'hostile-breach');
+g=make([r('c','human',2000)]);g.input({type:'close'},1000);g.advanceTo(3000);assert.equal(at(g,'c').distance,0);for(let i=0;i<3;i++){const t=g.snapshot().now;g.input({type:'reopen'});g.advanceTo(t+200);assert.equal(at(g,'c').distance,0);g.input({type:'close'});g.advanceTo(t+350);assert.equal(g.snapshot().phase,'sealed');assert.equal(g.snapshot().cabin.length,0);}const t=g.snapshot().now;g.input({type:'reopen'});g.advanceTo(t+500);assert.equal(g.snapshot().cabin.length,1);assert.equal(g.drainEvents().filter(e=>e.type==='boarded').length,1);
+g=make([r('h','hostile',2000),r('c','human',3000,.5)]);g.input({type:'close'},1000);g.advanceTo(4000);assert(g.snapshot().heldActors.some(a=>a.contact));g.input({type:'reopen'});g.advanceTo(4500);assert.equal(g.snapshot().reason,'hostile-breach');assert.equal(g.snapshot().cabin.length,0);
+const frames=[{id:'back'},{id:'front'}];assert.equal(passengerAt(frames,1,2,()=>true),'front');assert.equal(passengerAt(frames,1,2,p=>p.id==='back'),'back');assert.equal(passengerAt(frames,1,2,()=>false),null);
+console.log('CD001 old queue-reset reproduction, opt-in persistent barrier, interrupted reopening, single civilian board, immediate contact breach and visible pixel ordering passed.');

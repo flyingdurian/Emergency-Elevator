@@ -22,3 +22,5 @@ Director playtest 01 deployed with explicit owner authorization: frozen playtest
 
 ## CD001 authority and continuity — 2026-12-16 PST
 Creative Director report docs/creative-direction/CD_REVIEW_001.md fully ingested at 35add89 (2,075 lines, including 8A). Supersedes previous Part4 priority: reliability first, then interaction, signature horror, reaction expansion; tools parallel. Use docs/creative-direction/{IMPLEMENTATION_STATUS,CREATIVE_DIRECTOR_BRIEF,REQUIREMENTS_TRACKER,DIRECTOR_APPROVAL_LOG,PLAYTEST_CHANGELOG}.md and targeted report sections, not repeated complete report. Director01 frozen at 1778187. No gameplay or asset changes in this ingestion checkpoint.
+
+CD001 phase1 candidate: persistent barrier opt-in `revision=cd001`, no queue reset for pending/waiting/attacking actors; full aperture release and interrupted reopening; source-alpha inverse-transform passenger hit test. Tests authored, CI pending. Do not close requirements before actual evidence. Prior retreat/boarding/lane/grounding/blink still unresolved. Frozen Director01 unchanged.

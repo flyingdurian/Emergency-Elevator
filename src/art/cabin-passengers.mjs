@@ -60,7 +60,23 @@ export function drawPassengers(ctx,state,atlases,width,height,parts=null){
  }
  return frames.filter(p=>!p.ghost).map(({atlas,...p})=>({...p,atlas:atlas.role}));
 }
-export function passengerAt(frames,x,y){
+// Cache source alpha once per atlas frame. Select visible foreground pixels,
+// not an arbitrary rectangle covering a neighbouring passenger.
+const alphaCache=new WeakMap();
+export function visiblePassengerPixel(atlas,p,x,y){
+ if(!atlas||!atlas.image||typeof document==='undefined')return false;
+ const u=Math.floor((x-p.x)/p.w*atlas.cellWidth),v=Math.floor((y-p.y)/p.h*atlas.cellHeight);
+ if(u<0||v<0||u>=atlas.cellWidth||v>=atlas.cellHeight)return false;
+ let frames=alphaCache.get(atlas);if(!frames){frames=new Map();alphaCache.set(atlas,frames);}
+ if(!frames.has(p.frame)){const c=document.createElement('canvas');c.width=atlas.cellWidth;c.height=atlas.cellHeight;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(atlas.image,p.frame%atlas.columns*atlas.cellWidth,Math.floor(p.frame/atlas.columns)*atlas.cellHeight,atlas.cellWidth,atlas.cellHeight,0,0,c.width,c.height);frames.set(p.frame,g.getImageData(0,0,c.width,c.height).data);}
+ return frames.get(p.frame)[(v*atlas.cellWidth+u)*4+3]>96;
+}
+export function passengerAt(frames,x,y,pixel=null){
+ if(pixel){
+  // The nearest opaque sprite wins, including its torso. Empty alpha allows
+  // the head of a more distant passenger to remain independently selectable.
+  return [...frames].reverse().find(p=>pixel(p,x,y))?.id??null;
+ }
  const face=frames.filter(p=>p.face&&Math.hypot(x-p.face.x,y-p.face.y)<p.face.r).sort((a,b)=>Math.hypot(x-a.face.x,y-a.face.y)-Math.hypot(x-b.face.x,y-b.face.y))[0];if(face)return face.id;
  if(frames.some(p=>p.face))return null;
  return [...frames].reverse().find(p=>x>=p.x+p.w*.18&&x<=p.x+p.w*.82&&y>=p.y&&y<=p.y+p.h)?.id??null;

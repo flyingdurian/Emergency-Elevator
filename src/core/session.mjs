@@ -82,7 +82,7 @@ export function createSession(options={}) {
   routeFloor(startFloor,stages,1);
   const urgent=!!options.urgentInspection,scheduled=!!options.scheduledInspection,extendedWorld=!!options.extendedWorld;
   const closeMs=350, openingMs=500, transitMs=urgent?INSPECTION.transitMs:6000, turnMs=extendedWorld?1250:scheduled?950:550, returnMs=650;
-  const factory=options.encounterFactory??generateEncounter,holdMode=!!options.holdMode;
+  const factory=options.encounterFactory??generateEncounter,holdMode=!!options.holdMode,persistentBarrier=holdMode&&!!options.persistentBarrier;
   if(!Number.isInteger(stages)||stages<1||stages>100||!Number.isInteger(capacity)||capacity<1||capacity>(scheduled?20:15))throw Error("Invalid session options");
   let now=0, stage=1, phase="opening", openedAt=openingMs, closingAt=null, latchAt=null, arrival=null;
   let encounter, cursor=0, cabin=[], selected=null, direction=0, turnFrom=0,turnTo=0,turnStart=0,turnEnd=0;
@@ -119,6 +119,7 @@ export function createSession(options={}) {
     log("contact",{id:r.id});
   }
   function reopen(){
+    if(persistentBarrier){reopenAt=now+openingMs;setPhase('reopening');return;}
     const pending=encounter.runners.slice(cursor),start=now+openingMs;
     function reschedule(r,at,returning=false){
       const crossingMs=at-openedAt;
@@ -155,11 +156,12 @@ export function createSession(options={}) {
   }
   function nextEvent(){
     if(phase==="opening")return [openedAt,0,"open"];
-    if(phase==="reopening")return [reopenAt,0,"reopen-complete"];
-    if(phase==="encounter"||phase==="closing"||phase==="sealed"){
+    if(phase==="reopening"&&!persistentBarrier)return [reopenAt,0,"reopen-complete"];
+    if(phase==="encounter"||phase==="closing"||phase==="sealed"||phase==="reopening"){
       const candidates=[];
+      if(phase==='reopening')candidates.push([reopenAt,0,'reopen-complete']);
       if(phase==="closing")candidates.push([latchAt,0,"latch"]);
-      if(phase==="sealed"){
+      if(phase==="sealed"||persistentBarrier){
         for(const [id,c] of contacts){
           if(c.cursor<c.plan.hits.length)candidates.push([c.plan.hits[c.cursor].at,2,"impact",id]);
           if(c.retreatAt!==null)candidates.push([c.retreatAt,3,"retreat",id]);
@@ -186,9 +188,18 @@ export function createSession(options={}) {
     switch(event){
       case "open":setPhase("encounter");break;
       case "latch":seal();break;
-      case "cross":{const r=encounter.runners[cursor++];if(phase==="sealed")sealedCross(r);else board(r);break;}
+      case "cross":{const r=encounter.runners[cursor++];if(phase==="sealed"||persistentBarrier&&phase==='reopening')sealedCross(r);else board(r);break;}
       case "distress":{const r=waiting.find(a=>a.id===id);if(r){const e=distressEvent(r.distressIndex++);log("door-"+e.type,{id:r.id,appearance:r.appearance,lane:r.lane<0?-.8:.8,variant:e.variant});}break;}
-      case "reopen-complete":setPhase("encounter");break;
+      case "reopen-complete":{
+        setPhase('encounter');
+        if(persistentBarrier){
+          // The barrier becomes passable at full opening. Existing contact wins
+          // over waiting civilians; no new approach or extra grace is invented.
+          const threatAtDoor=[...contacts.values()].find(c=>c.retreatAt!==null||c.retreatEnd===null);
+          if(threatAtDoor){board(threatAtDoor.actor);break;}
+          const ready=waiting;waiting=[];for(const r of ready){board(r);if(phase==='failed')break;}
+        }
+        break;}
       case "retreat":{const c=contacts.get(id);if(c){c.retreatAt=null;log("retreat",{id});}break;}
       case "hide":{const c=contacts.get(id);if(c){hiddenThreats.set(id,c.actor);contacts.delete(id);}break;}
       case "return":turn(0);break;
@@ -268,7 +279,7 @@ export function createSession(options={}) {
     const interactions=(holdMode?Array.from(contacts.values(),c=>presentThreat(c.plan,c.cursor,c.last)):[presentThreat(threat,impactCursor,lastImpact)]).filter(Boolean);
     // Legacy singular field is the most recent active impact; rendering can use every actor.
     const interaction=[...interactions].sort((a,b)=>(b.hit?.at??-1)-(a.hit?.at??-1))[0]??null;
-    const heldActors=phase==="sealed"?[...waiting.map(r=>({...presentRunner(r,0,now-openedAt,debug),distance:.30,lane:extendedWorld?r.lane:r.lane<0?-.8:.8,waiting:true,distressPose:distressPose(now-r.waitingAt),distressVibration:distressVibration(now-r.waitingAt)})),...Array.from(contacts.values(),c=>({...presentRunner(c.actor,0,now-openedAt,debug),distance:c.retreatEnd!==null&&c.retreatAt===null?.18+8*Math.min(1,Math.max(0,1-(c.retreatEnd-now)/1400)):.18,retreating:c.retreatEnd!==null&&c.retreatAt===null,contact:true}))]:[];
+    const heldActors=(phase==="sealed"||persistentBarrier&&['reopening','closing','encounter'].includes(phase))?[...waiting.map(r=>({...presentRunner(r,0,now-openedAt,debug),distance:persistentBarrier?0:.30,lane:extendedWorld?r.lane:r.lane<0?-.8:.8,waiting:true,distressPose:distressPose(now-r.waitingAt),distressVibration:distressVibration(now-r.waitingAt)})),...Array.from(contacts.values(),c=>({...presentRunner(c.actor,0,now-openedAt,debug),distance:c.retreatEnd!==null&&c.retreatAt===null?(persistentBarrier?0:.18)+8*Math.min(1,Math.max(0,1-(c.retreatEnd-now)/1400)):(persistentBarrier?0:.18),retreating:c.retreatEnd!==null&&c.retreatAt===null,contact:true}))]:[];
     const originVisible=travel?.portals.some(p=>p.floor===floor&&Math.abs(p.offsetY)<2.23);
     return {seed,stage,stages,floor,displayFloor:travel?.displayFloor??(phase==="extracted"?0:floor),exterior:{...floorAppearance(seed,floor,extendedWorld),encounterLighting:encounter.lighting??"steady",lightElapsedMs:Math.max(0,now-openedAt),entrance:entranceState(encounter.entrance,Math.max(0,now-openedAt))},travel,
       blockedRunners:originVisible?blocked.filter(r=>now-openedAt>=(r.visibleFromMs??0)).map(r=>{const p=presentRunner(r,r.thresholdAt-now,now-openedAt,debug);return {...p,distance:Math.max(.18,p.distance)};}):[],

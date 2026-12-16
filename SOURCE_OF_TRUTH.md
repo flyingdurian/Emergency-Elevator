@@ -290,3 +290,5 @@ Owner explicitly authorizes first Vercel playable build and requests collaborati
 
 ## CD001 authority and continuity — 2026-12-16 PST
 Creative Director report docs/creative-direction/CD_REVIEW_001.md fully ingested at 35add89 (2,075 lines, including 8A). Supersedes previous Part4 priority: reliability first, then interaction, signature horror, reaction expansion; tools parallel. Use docs/creative-direction/{IMPLEMENTATION_STATUS,CREATIVE_DIRECTOR_BRIEF,REQUIREMENTS_TRACKER,DIRECTOR_APPROVAL_LOG,PLAYTEST_CHANGELOG}.md and targeted report sections, not repeated complete report. Director01 frozen at 1778187. No gameplay or asset changes in this ingestion checkpoint.
+
+CD001 initial candidate implementation: opt-in persistent barrier and direct source-alpha hit test, tests pending; no broad campaign promotion. See creative-direction status/tracker. Preserve baseline.

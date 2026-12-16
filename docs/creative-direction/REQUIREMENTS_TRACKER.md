@@ -137,3 +137,6 @@ Each event: audit actual hook/current file, isolated and contextual audition, lo
 - CD001-CON-005.07 — horror-stinger (§18.2 horror; depends CON-006–009).
 - CD001-CON-005.08 — manifestation (§18.2 horror; depends CON-006–009).
 - CD001-CON-005.09 — supernatural-disappearance (§18.2 horror; depends CON-006–009).
+
+## Initial implementation checkpoint
+CD001-MOV-001/002/003/005: candidate opt-in persistent barrier implemented, deterministic baseline reproduction and new unit regression authored; execution pending. CD001-SEL-001/002: transform-corrected visible source-alpha hit test implemented; desktop/mobile and altered silhouette/idle alignment pending. No closed requirements; retreat/boarding/lane/grounding/blink remain open. Baseline unchanged.
