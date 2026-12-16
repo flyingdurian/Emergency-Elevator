@@ -23,3 +23,16 @@ export function groundedProjection(slot,yaw,width,height){
  if(p.x < -body*.8 || p.x>width+body*.8 || p.y-body>height || p.y<0)return null;
  return {...p,body,row:q.row};
 }
+
+ // Review-only geometry C. Dimensions and pitch are assumptions for an alternate
+ // photo pair, not surveyed cabin dimensions. All feet occupy ONE physical plane.
+ export const PLANAR_REVIEW=Object.freeze({height:1.82,pitch:14,fov:100,body:1.68,width:3.4,near:1.95,far:3.9});
+ export function planarReviewSlot(slot){const row=Math.min(3,Math.floor(slot/5)),col=order[slot%5];return {x:-((col-2)*.60+(row%2?.15:-.15)),z:-(PLANAR_REVIEW.far-row*.65),y:PLANAR_REVIEW.height,row};}
+ export function planarReviewProjection(slot,yaw,width,height){
+  const q=planarReviewSlot(slot),a=yaw*Math.PI/180,c=Math.cos(a),s=Math.sin(a),z=q.z*c+q.x*s,x=q.x*c-q.z*s;
+  const p=PLANAR_REVIEW.pitch*Math.PI/180,cp=Math.cos(p),sp=Math.sin(p),f=width/(2*Math.tan(PLANAR_REVIEW.fov*Math.PI/360));
+  const project=y=>{const d=z*cp+y*sp;if(d<=.18)return null;return {x:width/2+x*f/d,y:height/2+(y*cp-z*sp)*f/d,depth:d};};
+  const feet=project(q.y),head=project(q.y-PLANAR_REVIEW.body);if(!feet||!head)return null;
+  const body=feet.y-head.y;if(body<=0||feet.x < -body*.8||feet.x>width+body*.8||head.y>height||feet.y<0)return null;
+  return {...feet,scale:body/PLANAR_REVIEW.body,body,row:q.row};
+ }

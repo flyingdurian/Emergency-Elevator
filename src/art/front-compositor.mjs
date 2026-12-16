@@ -9,6 +9,7 @@ import {createHallHaze,HAZE_PLANES} from './hall-haze.mjs';
 import {applyFarShadow,depthVisibility} from './hall-depth.mjs';
 import {loadMutationArt} from './mutation-art.mjs';
 import {createCabinYaw,createCabinYawFallback} from './cabin-yaw.mjs';
+import {PLANAR_REVIEW} from './grounded-cabin.mjs';
 import {drawPassengers,passengerAt,visiblePassengerPixel} from './cabin-passengers.mjs';
 import {applyHallLight,hallLight,fixtureLayers,drawHallFixture,drawSparkRain} from './hall-light.mjs';
 import {loadCharacterAtlases,drawRunner,runnerProjection} from './character-atlas.mjs';
@@ -46,7 +47,9 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
  const {width:W,height:H,aperture:[x,y,w,h],doorWidths:[lw,rw],display:[dx,dy,dw,dh],closeButton:[bx,by,bw,bh]}=reg;
  const mirror=reg.mirror&&views.rear?createCornerMirror(views.rear,images[reg.mirror.rim],images[reg.mirror.glass],reg.mirror.rect,atlases,parts):null;
  const hasDistress=role=>!!atlases[role+'-distress'];
- let yawFallback=false,yawError=null;
+ let yawFallback=false,yawError=null,reviewPair=null,reviewYaw=null,reviewYawError=null;
+ // Review-only local photo inputs. Never replace registered production assets.
+ function setReviewPair(pair){reviewYaw?.dispose?.();reviewYaw=null;reviewYawError=null;reviewPair=pair;}
  let mirrorInfo=null,framing=frontFraming(false,0),frontMatrix=null,fixtureInfo=null,entranceInfo=null;
  canvas.width=W;canvas.height=H;const ctx=canvas.getContext('2d',{alpha:false});
  const draw=(n,...a)=>ctx.drawImage(images[n],...a);
@@ -162,7 +165,13 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
   }
   if(mirror&&s.extendedWorld&&s.cameraAngle<.001){mirror.draw(ctx,s);mirrorInfo=mirror.inspect();}
   }
-  if(s.cameraAngle>=179.999){ctx.drawImage(views.rear,0,0,W,H);}
+  if(s.planarReview){
+   if(!reviewPair)throw Error('Load a matched local photo pair before planar review');
+   if(s.cameraAngle>=179.999)ctx.drawImage(reviewPair.rear,0,0,W,H);
+   else if(s.cameraAngle<=90.001)ctx.drawImage(reviewPair.right,0,0,W,H);
+   else {try{reviewYaw??=createCabinYaw(W,H,reviewPair.right,reviewPair.rear,{pitch:PLANAR_REVIEW.pitch,pairOnly:true});reviewYaw.render(reviewPair.right,s.cameraAngle);ctx.drawImage(reviewYaw.canvas,0,0,W,H);}
+    catch(e){reviewYawError=String(e.message??e);throw Error('Planar photo yaw requires WebGL; review the endpoints on this device.');}}
+  }else if(s.cameraAngle>=179.999){ctx.drawImage(views.rear,0,0,W,H);}
   else if(s.cameraAngle>0){
    try{yawRenderer??=createCabinYaw(W,H,views.right,views.rear);yawRenderer.render(canvas,s.cameraAngle);}
    catch(e){yawError=String(e.message??e);yawFallback=true;yawRenderer=createCabinYawFallback(W,H,views.right,views.rear);yawRenderer.render(canvas,s.cameraAngle);}
@@ -191,5 +200,5 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
     return {own,visible,fraction:own?visible/own:0,point:best};}
    return {id:p.id,role:p.appearance,slot:p.slot,face:sample(f.face.x,f.face.y+f.face.h*.5,f.face.w,f.face.h),torso:sample(f.head.x,f.top+f.h*.29,f.head.w*1.4,f.h*.16)};});
  }
- return {render,sampleBlood,sampleGlassBlood,hasDistress,closeHit,panelHit,hitPassenger,reviewTargets,registration:reg,inspect:()=>({framing,yawFallback,yawError,drawn:[...drawn],passengers:[...passengers],doorMotion,hazePlanes,mechanical,mirror:mirrorInfo,fixture:fixtureInfo,entrance:entranceInfo,blood:blood.inspect(),bloodDrops:blood.inspectDrops(),bloodStats:blood.stats(),glassBlood:glassBlood.inspect(),glassSeep:glassBlood.inspectSeep(),impactDust:impactDust(lastRenderedState??{},reg),roles:Object.keys(atlases)})};
+ return {render,sampleBlood,sampleGlassBlood,hasDistress,closeHit,panelHit,hitPassenger,reviewTargets,setReviewPair,registration:reg,inspect:()=>({framing,yawFallback,yawError,reviewPair:!!reviewPair,reviewYawError,drawn:[...drawn],passengers:[...passengers],doorMotion,hazePlanes,mechanical,mirror:mirrorInfo,fixture:fixtureInfo,entrance:entranceInfo,blood:blood.inspect(),bloodDrops:blood.inspectDrops(),bloodStats:blood.stats(),glassBlood:glassBlood.inspect(),glassSeep:glassBlood.inspectSeep(),impactDust:impactDust(lastRenderedState??{},reg),roles:Object.keys(atlases)})};
 }

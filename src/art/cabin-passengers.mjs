@@ -1,7 +1,7 @@
 import {idlePose,drawBlink,drawRegisteredBlink} from './passenger-idle.mjs';
 import {composeCharacter} from './character-composite.mjs';
 import {projectCabinPoint} from './cabin-yaw.mjs';
-import {groundedProjection} from './grounded-cabin.mjs';
+import {groundedProjection,planarReviewProjection} from './grounded-cabin.mjs';
 // Stable cabin coordinates; slot identity is persistent, not rerolled on a turn.
 export function passengerSlot(slot){
  const col=slot%3,row=Math.floor(slot/3);
@@ -23,7 +23,7 @@ export function passengerFrames(state,atlases,width,height,parts=null){
   const {x,z}=passengerSlot(o.slot);
   const grounded=!!state.groundedCabin;
   const crowded=!grounded&&state.crowdMode&&(state.cabin.length>6||state.extendedWorld||state.mirrorView)&&state.cameraAngle>=160;
-  const p=grounded?groundedProjection(o.slot,state.cameraAngle,width,height):crowded?{x:width/2,y:height/2,scale:1,depth:1}:projectCabinPoint(x,z,.98,state.cameraAngle,width,height);
+  const p=grounded?(state.planarReview?planarReviewProjection:groundedProjection)(o.slot,state.cameraAngle,width,height):crowded?{x:width/2,y:height/2,scale:1,depth:1}:projectCabinPoint(x,z,.98,state.cameraAngle,width,height);
   if(!p)continue;
   const mask=parts?((o.mutationMask??0)|(o.benign==="blood-stain"?131072:0)):0;
   const atlas=!mask&&o.clue&&o.appearance==='nurse'&&atlases['nurse-hostile']?atlases['nurse-hostile']:atlases[o.appearance];

@@ -26,3 +26,8 @@ assert(Math.abs(groundedSlot(0,1600,900).fx-groundedSlot(5,1600,900).fx)>=1600*.
 
 import {reviewBlinkAmount} from '../src/art/passenger-idle.mjs';
 assert.equal(reviewBlinkAmount(0),0);assert.equal(reviewBlinkAmount(650),1);assert.equal(reviewBlinkAmount(850),1);assert.equal(reviewBlinkAmount(1300),0);assert(Math.abs(reviewBlinkAmount(425)-.5)<1e-9);assert(Math.abs(reviewBlinkAmount(1075)-.5)<1e-9);
+
+import {PLANAR_REVIEW,planarReviewSlot,planarReviewProjection} from '../src/art/grounded-cabin.mjs';
+for(let i=0;i<20;i++){const q=planarReviewSlot(i),p=planarReviewProjection(i,180,1600,900);assert.equal(q.y,PLANAR_REVIEW.height);assert(p);assert(p.y>900*.60&&p.y<900);assert(p.body>0);assert(Math.abs(q.x)<PLANAR_REVIEW.width/2);}
+assert(planarReviewProjection(19,180,1600,900).body>planarReviewProjection(0,180,1600,900).body);
+console.log('CD001 alternative planar model: shared floor, fixed anchors, bounded rear projection and depth-based body size passed.');
