@@ -19,3 +19,5 @@ Approval is explicit owner communication, separate from automated tests. Sources
 | Weighted footprints and head hole | Prior visual approval, not blanket gameplay signoff | Preserve baseline; chest art pending; mouth continuous runoff review pending |
 | Special variants, hostile articulated rigs | Earlier concepts only | Deferred during phase1 |
 | Audio console/encounter tools | Requested | No production promotion of local experiments |
+
+2026-12-16: director quick Candidate01 playtest confirms no observed rubber-band/reset and civilians enter directly from barrier. Provisional positive review of MOV-001/002 only; not approval of attack breach, selection, retreat, boarding animation or whole build. Preserve fix. Link-accessible future previews required.

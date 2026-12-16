@@ -18,7 +18,7 @@ export function crowdFace(slot,width,height,packed=false){
 }
 export function passengerFrames(state,atlases,width,height,parts=null){
  const out=[],packed=state.cabin.some(o=>o.slot>=15)||state.ejection?.slot>=15;
- for(const o of [...state.cabin,...(state.ejection?[{...state.ejection,ghost:true}]:[])]){
+ for(const o of [...state.cabin.filter(o=>!o.boarding),...(state.ejection?[{...state.ejection,ghost:true}]:[])]){
   const {x,z}=passengerSlot(o.slot);
   const crowded=state.crowdMode&&(state.cabin.length>6||state.extendedWorld||state.mirrorView)&&state.cameraAngle>=160;
   const p=crowded?{x:width/2,y:height/2,scale:1,depth:1}:projectCabinPoint(x,z,.98,state.cameraAngle,width,height);

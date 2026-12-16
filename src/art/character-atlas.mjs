@@ -1,3 +1,4 @@
+import {boardingProjection} from '../core/continuous-presentation.mjs';
 import {mergeDistressExpansion} from './distress-expansion.mjs';
 import {ENTITIES} from '../core/supernatural-route.mjs';
 import {undeadPixels} from './undead-material.mjs';
@@ -22,6 +23,7 @@ export function runnerProjection(r,aperture,portalY=aperture[1]){
  const side=r.motion?.entry==='side-left'?-1:r.motion?.entry==='side-right'?1:0;
  const t=r.motion?.entryProgress??1,ease=t*t*(3-2*t);
  const cx=x+w*.5+(side?(side*w*.53*(1-ease)+(r.motion.targetLane??0)*w*.36*perspective*ease):(r.motion?.projectionLane??r.lane)*w*.36*perspective);
+ if(r.boardingProgress!==undefined)return boardingProjection({cx,feet,body},aperture,r.boardingProgress,r.lane);
  if(r.retreating)return {cx,feet,body};
  const ingress=ingressPose(r.motion,{x,w,h,portalY,distance:d,body,cx,feet});
  return ingress?{body,...ingress}:environmentProjection(r.motion,{cx,feet,body},{x,w,h,portalY,heightScale:ENTITIES[r.appearance]?.height??1})??{cx,feet,body};
@@ -96,7 +98,7 @@ export function drawRunner(ctx,atlas,r,aperture,portalY,now,{parts=null,mask=0,d
  const rotation=(projection.rotation??0)+(contact?.rotation??((!projection.phase||projection.phase==='ground')&&!r.retreating?(r.motion?.entityLean??0):0));
  let frame=Number.isInteger(r.impactPose)?r.impactPose:atlas.role.endsWith("-hostile")?Math.min(atlas.frames-1,Math.floor((r.motion?.cueProgress??1)*atlas.frames)):(r.motion?.frame??Math.floor(now/90)%atlas.frames);
  if(["entity-mannequin","entity-display-doll"].includes(atlas.role)&&!Number.isInteger(r.impactPose)&&!r.motion?.entityStyle)frame=[0,0,2,2,4,4,6,6][Math.floor(now/210)%8];
- if(r.retreating&&r.motion?.entityStyle)frame=atlas.frames-1-Math.floor(now/160)%atlas.frames;
+ if(r.retreating&&!r.disengaging&&r.motion?.entityStyle)frame=atlas.frames-1-Math.floor(now/160)%atlas.frames;
  frame=r.waiting&&!atlas.role.endsWith('-distress')?(atlas.idleFrame??0):nativePose(atlas,r,frame);
  const sh=body*(contact?.scale??1)/atlas.bodyHeightFraction,sw=sh*atlas.cellWidth/atlas.cellHeight;
  const rect={x:cx-sw/2,y:feet-sh*atlas.footAnchor,w:sw,h:sh},progress=r.benign==="blood-stain"?1:(r.motion?.cueProgress??1);

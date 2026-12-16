@@ -296,3 +296,5 @@ CD001 initial candidate implementation: opt-in persistent barrier and direct sou
 2cbb118 unit/build passed; further hit rectangle alignment and detailed acceptance child records committed. No visual/creative signoff.
 
 CD001 Candidate01 pinned 713abb7, preview dpl_HyjxGtRwngwaWgAe1RfjoWPSTUF5 READY. https://emergency-elevator-7hc8gptnx-michaelquach604-8018.vercel.app/?cast=supernatural&route=1&revision=cd001. Unit/build green, full browser pending, legacy confirm failed; candidate not accepted baseline. Original Build01 unchanged. See creative-direction docs for exact scope and tests. No production promotion.
+
+CD001 owner quick candidate01 movement acceptance (provisional observed cases), all 713abb7 CI workflows passed. New candidate02 motion paths and coupling, CI/visual pending. Future deployment links usable without Vercel sign-in, scope to playtest, no token commits. No artwork/production change.

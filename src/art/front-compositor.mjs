@@ -134,6 +134,9 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
   }
   leaf(-1,f.left,lw);leaf(1,f.right,rw);ctx.restore();
   draw('front-cabin.png',0,0,W,H);
+  // A passenger already across the threshold belongs in front of the cabin
+  // plate. Keep the same actor/scale at crossing and move it past the viewer.
+  if(s.cameraAngle<1)for(const r of s.boardingActors??[]){const a=atlases[r.appearance];if(!a)continue;const projection=runnerProjection(r,reg.aperture,y),frame=drawRunner(ctx,a,r,reg.aperture,y,s.now,{parts,mask:r.benign==='blood-stain'?131072:0,enhanced:true});drawn.push({id:r.id,role:r.appearance,atlas:a.role,frame,projection,boarding:true});}
   if(playable&&s.extendedWorld)drawImpactDust(ctx,impactDust(s,reg),!!(reducedFlash&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches));
   if(s.phase==='closing')draw('close-pressed.png',bx,by,bw,bh);
   drawFloorDisplay(ctx,s,[dx,dy,dw,dh],reducedFlash&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);

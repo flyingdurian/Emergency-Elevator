@@ -28,3 +28,5 @@ CD001 phase1 candidate: persistent barrier opt-in `revision=cd001`, no queue res
 2cbb118 focused unit/build passed; refined selection hit rect follows breathing/sway, added 40 child acceptance records. Latest verification pending.
 
 Candidate01 preview READY, pinned playtest/cd001-candidate-01 713abb7: https://emergency-elevator-7hc8gptnx-michaelquach604-8018.vercel.app/?cast=supernatural&route=1&revision=cd001. Unit/build passed; full browser pending; legacy confirm failure persists. Build01 frozen. No production promotion or creative approval. Next actual barrier and direct selection review; then crowd/camera/blink and early tools. Read creative-direction concise status.
+
+Owner quick Candidate01 playtest positive for MOV-001/002 only, 713abb7 full and Part2/4 CI green. Implemented candidate02 continuous presentation (near-threshold lane, 760ms boarding passage, 2300ms lateral disengage, contact coupling) with legacy toggle and tests; visual review pending. Front art only, no authored sideways walk. Future links accessible without login via scoped share settings; never commit share tokens. Next camera/crowd/blink and tools.
