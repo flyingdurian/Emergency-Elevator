@@ -28,14 +28,34 @@ export function createSpatialCabinReview(width,height,source){
  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true});
  renderer.setPixelRatio(1);renderer.setSize(width,height,false);renderer.outputColorSpace=THREE.SRGBColorSpace;
  const scene=new THREE.Scene(),room=SPATIAL_ROOM,depth=room.rear-room.front,center=(room.rear+room.front)/2;
+ // Remove low-frequency baked illumination from repeated photographic samples.
+ // Retain local photographic detail; never modify the registered source image.
  const material=(name,repeatX=1,repeatY=1)=>{
+
   const c=document.createElement('canvas'),[x,y,w,h]=crops[name];c.width=w;c.height=h;
   c.getContext('2d').drawImage(source,x,y,w,h,0,0,w,h);
+  if(['wallUpper','wallLower','floor','ceiling'].includes(name)){
+   const ctx=c.getContext('2d'),original=ctx.getImageData(0,0,w,h);
+   const blur=document.createElement('canvas');blur.width=w;blur.height=h;
+   const bc=blur.getContext('2d');
+   // Overscan avoids transparent blur edges.
+   bc.filter='blur('+Math.max(3,Math.round(Math.min(w,h)/7))+'px)';
+   bc.drawImage(c,-w*.15,-h*.15,w*1.3,h*1.3);
+   const low=bc.getImageData(0,0,w,h).data,d=original.data;
+   let mean=0;for(let i=0;i<d.length;i+=4)mean+=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];
+   mean/=w*h;
+   for(let i=0;i<d.length;i+=4){
+    const l=.2126*low[i]+.7152*low[i+1]+.0722*low[i+2];
+    const gain=Math.max(.72,Math.min(1.35,1+.65*(mean-l)/Math.max(24,l)));
+    for(let k=0;k<3;k++)d[i+k]=Math.round(d[i+k]*gain);
+   }
+   ctx.putImageData(original,0,0);
+  }
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.MirroredRepeatWrapping;t.repeat.set(repeatX,repeatY);t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
-  return new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide});
+  return new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide,color:name==='floor'?0xdedbd5:name==='wallLower'?0xe5e3df:0xffffff});
  };
  const upper=material('wallUpper'),lower=material('wallLower'),sideUpper=material('wallUpper',2,1),sideLower=material('wallLower',2,1);
- const floor=material('floor',2,7),ceiling=material('ceiling',4,5),rail=material('rail'),light=material('light');
+ const floor=material('floor',2,5),ceiling=material('ceiling',3,4),rail=material('rail'),light=material('light');
  const plane=(w,h,m,x,y,z,rx=0,ry=0)=>{const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);mesh.position.set(x,y,z);mesh.rotation.set(rx,ry,0);scene.add(mesh);return mesh;};
  const split=room.railHeight;
  for(const z of [room.front,room.rear]){
@@ -53,5 +73,5 @@ export function createSpatialCabinReview(width,height,source){
  const side=room.width/2-.10,back=room.rear-.10,front=room.front+.10;
  line([-side,split,back],[side,split,back]);for(const x of [-side,side]){line([x,split,front],[x,split,back]);for(const z of [.4,2.1,3.8])line([x,split-.04,z],[Math.sign(x)*room.width/2,split-.04,z]);}
  for(const x of [-1,0,1])line([x,split-.04,back],[x,split-.04,room.rear]);
- return {canvas:renderer.domElement,render(yaw){renderer.render(scene,spatialReviewCamera(width,height,yaw));},inspect:()=>({source:'public/art/interior/rear.webp',room:{...room},camera:{...PLANAR_REVIEW},crops,limitations:'Review-only material reconstruction; no finished architectural or photographic match. Floor sample is foreshortened, textures mirrored, front entrance not modeled, sprite lighting/depth composite provisional.'})};
+ return {canvas:renderer.domElement,render(yaw){renderer.render(scene,spatialReviewCamera(width,height,yaw));},inspect:()=>({source:'public/art/interior/rear.webp',room:{...room},camera:{...PLANAR_REVIEW},crops,materialRevision:'bounded low-frequency photographic illumination normalization; reduced floor and ceiling repetition',limitations:'Review-only material reconstruction; no finished architectural or photographic match. Floor sample is foreshortened, textures mirrored, front entrance not modeled, sprite lighting/depth composite provisional.'})};
 }
