@@ -850,3 +850,19 @@ test('CD001 reliability: actual retreat and waiting patient recovery',async({pag
  await page.keyboard.press('e');await expect(page.locator('#status')).toContainText('SEALED');await page.keyboard.press('d');await expect(page.locator('#rescue-result')).toContainText('1/1 delivered',{timeout:15000});
  expect(errors).toEqual([]);expect(await page.evaluate(()=>window.__eeReview().error)).toBe('');
 });
+
+
+test('CD001 reliability: grounded crowd comparison and stable yaw',async({page})=>{
+ test.setTimeout(90000);const errors=[];page.on('pageerror',e=>errors.push(e.message));await mkdir('review-captures',{recursive:true});
+ await page.goto('http://127.0.0.1:4173/?cast=crowd-preview&count=20&layout=grounded&controls=1',{waitUntil:'networkidle'});
+ for(const count of [1,5,10,15,20]){
+  const q=await page.evaluate(count=>window.__eeCrowdReview({count,layout:'grounded',angle:180,blink:'neutral'}),count);expect(q.passengers.length).toBe(count);
+  for(const p of q.passengers){expect(p.ground.y).toBeGreaterThan(900*.90);expect(p.ground.y).toBeLessThan(900*1.08);}
+  await page.locator('#view').screenshot({path:'review-captures/cd001-crowd-'+count+'.png'});
+ }
+ const a=await page.evaluate(()=>window.__eeCrowdReview({count:20,layout:'grounded',angle:159}));const b=await page.evaluate(()=>window.__eeCrowdReview({count:20,layout:'grounded',angle:160}));
+ for(const p of a.passengers){const n=b.passengers.find(v=>v.id===p.id);if(n)expect(Math.abs(n.ground.x-p.ground.x)).toBeLessThan(150);}
+ await page.evaluate(()=>window.__eeCrowdReview({count:20,layout:'legacy',angle:180}));await page.locator('#view').screenshot({path:'review-captures/cd001-crowd-legacy.png'});
+ await page.evaluate(()=>window.__eeCrowdReview({count:1,layout:'grounded',role:'businessman',blink:'legacy',amount:1,angle:180}));await page.locator('#view').screenshot({path:'review-captures/cd001-blink-legacy.png'});
+ await page.evaluate(()=>window.__eeCrowdReview({count:1,layout:'grounded',role:'businessman',blink:'neutral',amount:1,angle:180}));await page.locator('#view').screenshot({path:'review-captures/cd001-blink-neutral.png'});expect(errors).toEqual([]);
+});

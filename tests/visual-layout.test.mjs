@@ -15,3 +15,8 @@ function testLayout(assert){
  return count;
 }
 console.log(testLayout(assert.ok)+" visual geometry/timing test groups passed.");
+
+import {groundedSlot,groundedProjection} from '../src/art/grounded-cabin.mjs';
+for(let i=0;i<20;i++){const q=groundedSlot(i,1600,900),p=groundedProjection(i,180,1600,900);assert(p);assert(Math.abs(p.x-q.fx)<1e-6);assert(Math.abs(p.y-q.fy)<1e-6);assert(Math.abs(p.body-q.body)<1e-6);assert(q.fy>=900*.925&&q.fy<=900);assert.equal(groundedProjection(i,0,1600,900),null);const a=groundedProjection(i,159,1600,900),b=groundedProjection(i,160,1600,900);if(a&&b)assert(Math.abs(a.x-b.x)<150);}
+assert(groundedSlot(19,1600,900).depth<groundedSlot(0,1600,900).depth);
+console.log('CD001 fixed slot anchors, rear plate ground band, continuous yaw and depth ordering passed.');

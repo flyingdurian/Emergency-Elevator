@@ -191,3 +191,5 @@ Director Candidate01 partial review: MOV-001/002 observed improved (no rubber-ba
 2331338 movement tests passed; focused visual and legacy inspection green; full browser 6 failures (turn/inspection/descent). CAM-001 diagnostics and photo-only fallback candidate implemented; root cause of full CI failure unconfirmed, no closure. Stop attack events after continuous disengagement starts. Focused test pending.
 
 MOV-004 director second Candidate01 confirms backward retreat remains. Candidate02 controlled physical departure and continued state through travel implemented; tests pending. DEP-004 deliberate return not yet implemented (no automatic return). MOV-001/002 still positive. 75fd3fe forced camera fallback passed; actual passenger dragging and legacy confirm remain unresolved.
+
+70f07cf MOV-004/BRD/LAN focused actual browser retreat+rescue and camera fallback passed; full 27/28, legacy confirmation failed. CAB-001/003/004 grounded field opt-in and BLK-008 preliminary comparison tool implemented; tests/captures pending, exact anatomy/eyelids not implemented. SEL legacy control sync immediate; no deadline changes. No director approval or closure.

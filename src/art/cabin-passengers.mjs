@@ -1,6 +1,7 @@
 import {idlePose,drawBlink} from './passenger-idle.mjs';
 import {composeCharacter} from './character-composite.mjs';
 import {projectCabinPoint} from './cabin-yaw.mjs';
+import {groundedProjection} from './grounded-cabin.mjs';
 // Stable cabin coordinates; slot identity is persistent, not rerolled on a turn.
 export function passengerSlot(slot){
  const col=slot%3,row=Math.floor(slot/3);
@@ -20,8 +21,9 @@ export function passengerFrames(state,atlases,width,height,parts=null){
  const out=[],packed=state.cabin.some(o=>o.slot>=15)||state.ejection?.slot>=15;
  for(const o of [...state.cabin.filter(o=>!o.boarding),...(state.ejection?[{...state.ejection,ghost:true}]:[])]){
   const {x,z}=passengerSlot(o.slot);
-  const crowded=state.crowdMode&&(state.cabin.length>6||state.extendedWorld||state.mirrorView)&&state.cameraAngle>=160;
-  const p=crowded?{x:width/2,y:height/2,scale:1,depth:1}:projectCabinPoint(x,z,.98,state.cameraAngle,width,height);
+  const grounded=!!state.groundedCabin;
+  const crowded=!grounded&&state.crowdMode&&(state.cabin.length>6||state.extendedWorld||state.mirrorView)&&state.cameraAngle>=160;
+  const p=grounded?groundedProjection(o.slot,state.cameraAngle,width,height):crowded?{x:width/2,y:height/2,scale:1,depth:1}:projectCabinPoint(x,z,.98,state.cameraAngle,width,height);
   if(!p)continue;
   const mask=parts?((o.mutationMask??0)|(o.benign==="blood-stain"?131072:0)):0;
   const atlas=!mask&&o.clue&&o.appearance==='nurse'&&atlases['nurse-hostile']?atlases['nurse-hostile']:atlases[o.appearance];
@@ -29,6 +31,7 @@ export function passengerFrames(state,atlases,width,height,parts=null){
   // Provisional held standing frame; dedicated rear idle and close-up art still required.
   const frame=atlas.idleFrame??(atlas.role.endsWith('-hostile')?5:3),sh=1.68*p.scale/atlas.bodyHeightFraction,sw=sh*atlas.cellWidth/atlas.cellHeight;
   let x0=p.x-sw/2,y0=p.y-sh*atlas.footAnchor,ww=sw,hh=sh,depth=p.depth,face=null;
+  if(grounded){const a=atlas.anchors[frame];face={x:x0+a.head.x/atlas.cellWidth*ww,y:y0+(a.head.y+a.h*.065)/atlas.cellHeight*hh,r:Math.max(7,hh*a.head.w/atlas.cellWidth*.46)};}
   if(crowded){
    const ordinal=state.cabin.findIndex(c=>c.id===o.id),n=state.cabin.length;
    const f=(state.extendedWorld||state.mirrorView)&&n<=6?{x:width*(.5+(ordinal-(n-1)/2)*Math.min(.17,.80/Math.max(1,n-1))),y:height*(.32+(ordinal%2)*.035),depth:2-(ordinal%2)*.12,scale:.85}:crowdFace(o.slot,width,height,packed),a=atlas.anchors[frame];
@@ -37,7 +40,7 @@ export function passengerFrames(state,atlases,width,height,parts=null){
    depth=f.depth;face={x:f.x,y:f.y,r:height*.065};
   }
   if(x0>=width||x0+ww<=0||y0>=height||y0+hh<=0)continue;
-  out.push({id:o.id,slot:o.slot,appearance:o.appearance,atlas,mask,frame,ghost:!!o.ghost,alpha:o.alpha??1,x:x0,y:y0,w:ww,h:hh,depth,face});
+  out.push({id:o.id,slot:o.slot,appearance:o.appearance,atlas,mask,frame,ghost:!!o.ghost,alpha:o.alpha??1,x:x0,y:y0,w:ww,h:hh,depth,face,...(grounded?{ground:{x:p.x,y:p.y,row:p.row}}:{})});
  }
  return out.sort((a,b)=>b.depth-a.depth);
 }
@@ -56,7 +59,7 @@ export function drawPassengers(ctx,state,atlases,width,height,parts=null){
   const breath=p.h*.0035*idle.breath,rect={...p,x:p.x+p.w*.006*idle.sway,y:p.y-breath,h:p.h+breath/a.footAnchor};
   composeCharacter(ctx,a,p.frame,rect,{parts,mask:p.mask,rear:true,pose:Math.floor((state.now??0)/130)%8});
   p.hitRect={x:rect.x,y:rect.y,w:rect.w,h:rect.h};
-  if(!(p.mask&(2|16|128|512|4096|16384|65536|524288)))drawBlink(ctx,a,p.frame,rect,idle.blink);
+  if(state.blinkReview!=='neutral'&&!(p.mask&(2|16|128|512|4096|16384|65536|524288)))drawBlink(ctx,a,p.frame,rect,state.blinkAmount??idle.blink);
   ctx.restore();
  }
  return frames.filter(p=>!p.ghost).map(({atlas,...p})=>({...p,atlas:atlas.role}));

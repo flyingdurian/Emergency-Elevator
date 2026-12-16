@@ -5,6 +5,7 @@ on:
     paths:
       - 'src/art/cabin-yaw.mjs'
       - 'src/art/cabin-passengers.mjs'
+      - 'src/art/grounded-cabin.mjs'
       - 'src/art/front-compositor.mjs'
       - 'src/art/front-lab.mjs'
       - 'src/core/continuous-presentation.mjs'

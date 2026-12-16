@@ -37,3 +37,5 @@ Director second Candidate01 confirms post-attack backward rubber-band remains; M
 
 ## Director continuation prompt rule (2026-12-16)
 End every lead developer response with a ready-to-copy next activation prompt tailored to the actual latest checkpoint, active requirement IDs, verification results, blockers and next priorities. Keep it concise but sufficient for a new session to resume from repository continuity documents without repeating completed work or the full CD001 report. Include this rule in future activation prompts. Do not imply background execution; the next prompt starts another execution turn. If director input or playtesting is required, specify it separately.
+
+70f07cf focused retreat/rescue/camera and Part2/4 green; full 27/28 only legacy confirm disabled timeout. Added opt-in grounded cabin (fixed plate-calibrated feet with continuous yaw) and crowd/face comparison controls, immediate legacy selection UI refresh; new tests pending. No authored eyelids, no default change, no release. Next inspect actual captures and address remaining visual/confirmation gaps. Continue prompt rule applies.
