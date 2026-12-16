@@ -197,3 +197,6 @@ MOV-004 director second Candidate01 confirms backward retreat remains. Candidate
 CON-002/004/005/006/007/008/009 initial isolated console implemented (raw synthesized Foley, existing runtime event triggers, contextual attenuation, local A/B/settings export), partial only. Individual event coverage, voice/ambience, precise event timing, saved presets, assignment and listening approval outstanding. Browser control/export verification pending.
 
 CAB-001/003/004/BLK-008: a273029 unit/build green, crowd browser failed before review function available; readiness test and screenshot publishing added, new CI pending. Two existing live retreat/fallback tests passed again. No visual acceptance.
+
+
+2026-12-16 be5b11f evidence: CAB-001/003/004 technically exercised, actual captures show outer rear feet/occlusion defects; trial B pending. MOV-004/DEP-006 five-frame lateral exit visually inspected; continuous motion and director gate remain open. CAM-001 fallback passes, expanded intermediate yaw captures pending. BLK-001 businessman forehead-band defect reproduced, BLK-002/003/008 registered single-role pilot pending; no final eyelid or roster approval. SEL-004 legacy pointerdown confirmation trial pending, no deadline change. AUD/TOOL audio accessible labels and contact event dispatch pending verification. All affected acceptance gates remain open.

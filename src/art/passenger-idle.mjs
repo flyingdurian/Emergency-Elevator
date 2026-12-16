@@ -16,3 +16,21 @@ export function drawBlink(ctx,atlas,frame,rect,amount){
  ctx.save();ctx.globalAlpha*=amount*.86;ctx.filter='brightness(.70) saturate(.74) sepia(.07)';
  ctx.drawImage(atlas.image,sx+x,sy+Math.max(0,y-h*.65),w,h*.62,rect.x+x*kx,rect.y+y*ky,w*kx,h*ky);ctx.restore();
 }
+
+// CD001 facial registration pilot: businessman source atlas, held frame 3 only.
+// Manual landmark estimates from inspected businessman-walk.webp; no universal
+// mask, no campaign change, and no assumption that the proposed lids are approved.
+export const REGISTERED_EYES={businessman:{frame:3,cellWidth:144,cellHeight:280,eyes:[{x:67,y:40,w:8,h:5},{x:79,y:40,w:8,h:5}]}};
+export function drawRegisteredBlink(ctx,atlas,frame,rect,amount){
+ const p=REGISTERED_EYES[atlas.role];if(!p||frame!==p.frame||atlas.cellWidth!==p.cellWidth||atlas.cellHeight!==p.cellHeight)return false;
+ const t=Math.max(0,Math.min(1,amount));if(t<.02)return true;
+ const sx=frame%atlas.columns*atlas.cellWidth,sy=Math.floor(frame/atlas.columns)*atlas.cellHeight,kx=rect.w/atlas.cellWidth,ky=rect.h/atlas.cellHeight;
+ for(const e of p.eyes){const x=rect.x+e.x*kx,y=rect.y+e.y*ky,w=e.w*kx,h=e.h*ky;
+  ctx.save();ctx.beginPath();ctx.ellipse(x,y,w*.53,h*.53,0,0,Math.PI*2);ctx.clip();
+  // Local cheek pixels, not forehead/eyebrow pixels; grade matches the rear sprite.
+  ctx.filter='brightness(.70) saturate(.74) sepia(.07)';ctx.globalAlpha*=t;
+  ctx.drawImage(atlas.image,sx+e.x-e.w/2,sy+e.y+3,e.w,2,x-w/2,y-h/2,w,h);
+  ctx.filter='none';ctx.strokeStyle='#39332e';ctx.lineWidth=Math.max(.55,ky*.65);ctx.beginPath();ctx.moveTo(x-w*.42,y);ctx.quadraticCurveTo(x,y+h*.20,x+w*.42,y);ctx.stroke();ctx.restore();
+ }
+ return true;
+}

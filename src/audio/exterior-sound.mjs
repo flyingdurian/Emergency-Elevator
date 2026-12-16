@@ -124,5 +124,10 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
  function reset(){cancelPlayer();physical.reset();lifecycle.reset();lastPulse=-Infinity;foleyIndex=0;for(const source of active)try{source.stop();}catch{}active.clear();lastFoley=null;lastMix=null;seenPeeks.clear();cancelPleas();lastPlea=null;voice?.cancel();lastAnnouncement=null;lastImpact=null;previous=null;if(ctx&&!disposed){for(const g of [motorGain,shaftGain,tractionGain,hallGain])smooth(g.gain,0,.05);}}
  function inspect(){if(!analyser)return {state:'locked',counts:{...counts},peak:0};const samples=new Float32Array(analyser.fftSize);analyser.getFloatTimeDomainData(samples);return {state:ctx.state,counts:{...counts},peak:Math.max(...samples.map(Math.abs)),voiceReady:!!voice,voiceError,lastAnnouncement,lastImpact,foleyReady:!!foley,foleyCached:foley?.size??0,lastFoley,recordedFoley:recordedFoley?.loaded??[],recordedFoleyErrors:recordedFoley?.errors??[],recordedFoleyError,mix:lastMix,activeOneShots:active.size,pleaReady:pleas.length===2,pleaError,lastPlea,characterVoiceRoles:characterVoices?[...characterVoices.roles.keys()]:[],playerVoiceLines:characterVoices?[...characterVoices.player.keys()]:[],characterVoiceErrors:characterVoices?.errors??[],characterVoiceError};}
  async function dispose(){disposed=true;cancelPlayer();cancelPleas();voice?.cancel();if(!ctx)return;for(const o of active)try{o.stop();}catch{}await ctx.close();}
- return {unlock,update,event,setVolume,inspect,dispose,reset,playerDialogue};
+ // Director-only isolated dispatch through the actual contact handlers. No live state changes.
+ function reviewContact(name,{lane=0,rear=false,variant=0}={}){if(!ctx||disposed||ctx.state!=='running')return false;const s={cameraAngle:rear?180:0},kind=name.slice(7);
+  if(name.startsWith('impact-')&&['tap','scratch','punch','headbang','ram'].includes(kind)){impact({kind,side:clamp(lane,-1,1),coupling:1,strength:.72,index:variant,at:0},s);return true;}
+  if(name==='civilian-knock'||name==='patient-plea'){distress({type:name==='civilian-knock'?'door-knock':'door-plea',appearance:'patient',id:'director-review',lane:clamp(lane,-1,1),variant,at:0},s);return true;}return false;
+ }
+ return {unlock,update,event,setVolume,inspect,dispose,reset,playerDialogue,reviewContact};
 }

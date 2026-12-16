@@ -1,4 +1,4 @@
-import {idlePose,drawBlink} from './passenger-idle.mjs';
+import {idlePose,drawBlink,drawRegisteredBlink} from './passenger-idle.mjs';
 import {composeCharacter} from './character-composite.mjs';
 import {projectCabinPoint} from './cabin-yaw.mjs';
 import {groundedProjection} from './grounded-cabin.mjs';
@@ -59,7 +59,11 @@ export function drawPassengers(ctx,state,atlases,width,height,parts=null){
   const breath=p.h*.0035*idle.breath,rect={...p,x:p.x+p.w*.006*idle.sway,y:p.y-breath,h:p.h+breath/a.footAnchor};
   composeCharacter(ctx,a,p.frame,rect,{parts,mask:p.mask,rear:true,pose:Math.floor((state.now??0)/130)%8});
   p.hitRect={x:rect.x,y:rect.y,w:rect.w,h:rect.h};
-  if(state.blinkReview!=='neutral'&&!(p.mask&(2|16|128|512|4096|16384|65536|524288)))drawBlink(ctx,a,p.frame,rect,state.blinkAmount??idle.blink);
+  if(state.blinkReview!=='neutral'&&!(p.mask&(2|16|128|512|4096|16384|65536|524288))){
+   const amount=state.blinkAmount??idle.blink;
+   p.registeredBlink=state.blinkReview==='registered'&&drawRegisteredBlink(ctx,a,p.frame,rect,amount);
+   if(!p.registeredBlink)drawBlink(ctx,a,p.frame,rect,amount);
+  }
   ctx.restore();
  }
  return frames.filter(p=>!p.ghost).map(({atlas,...p})=>({...p,atlas:atlas.role}));

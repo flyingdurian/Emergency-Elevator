@@ -432,7 +432,7 @@ test('randomized technical demo: layered haze, real roster, rear mimic and safe 
  const purgeBefore=await page.locator('#purge').boundingBox();
  await page.getByRole('button',{name:'doctor · seat 2',exact:true}).click();
  await page.getByRole('button',{name:'Confirm purge'}).click();
- const q=await page.evaluate(()=>window.__eeReview().lastInput);expect(q?.type).toBe('confirm-purge');expect(q?.accepted,JSON.stringify(q)).toBe(true);
+ const diagnostic=await page.evaluate(()=>({input:window.__eeReview().lastInput,pointer:window.__eeReview().purgePointer}));const q=diagnostic.input;expect(q?.type,JSON.stringify(diagnostic)).toBe('confirm-purge');expect(q?.accepted,JSON.stringify(diagnostic)).toBe(true);expect(diagnostic.pointer?.accepted).toBe(true);
  const purgeAfter=await page.locator('#purge').boundingBox();expect(Math.abs(purgeBefore.x-purgeAfter.x)).toBeLessThan(2);
  await expect(page.locator('#status')).toHaveText('ENCOUNTER · B03',{timeout:12000});
  expect(await page.evaluate(()=>window.__eeReview().state.cabin.length)).toBe(3);
@@ -866,13 +866,17 @@ test('CD001 reliability: grounded crowd comparison and stable yaw',async({page})
  for(const p of a.passengers){const n=b.passengers.find(v=>v.id===p.id);if(n)expect(Math.abs(n.ground.x-p.ground.x)).toBeLessThan(150);}
  await page.evaluate(()=>window.__eeCrowdReview({count:20,layout:'legacy',angle:180}));await page.locator('#view').screenshot({path:'review-captures/cd001-crowd-legacy.png'});
  await page.evaluate(()=>window.__eeCrowdReview({count:1,layout:'grounded',role:'businessman',blink:'legacy',amount:1,angle:180}));await page.locator('#view').screenshot({path:'review-captures/cd001-blink-legacy.png'});
- await page.evaluate(()=>window.__eeCrowdReview({count:1,layout:'grounded',role:'businessman',blink:'neutral',amount:1,angle:180}));await page.locator('#view').screenshot({path:'review-captures/cd001-blink-neutral.png'});expect(errors).toEqual([]);
+ await page.evaluate(()=>window.__eeCrowdReview({count:1,layout:'grounded',role:'businessman',blink:'neutral',amount:1,angle:180}));await page.locator('#view').screenshot({path:'review-captures/cd001-blink-neutral.png'});
+ for(const amount of [0,.5,1]){const result=await page.evaluate(amount=>{const q=window.__eeCrowdReview({count:1,layout:'grounded',role:'businessman',blink:'registered',amount,angle:180});const p=q.passengers[0],r=p.hitRect,c=document.querySelector('#view'),out=document.createElement('canvas');out.width=360;out.height=420;out.getContext('2d').drawImage(c,r.x+r.w*40/144,r.y+r.h*12/280,r.w*64/144,r.h*73/280,0,0,360,420);return {registered:p.registeredBlink,jpeg:out.toDataURL('image/jpeg',.95)};},amount);expect(result.registered).toBe(true);await writeFile('review-captures/cd001-registered-blink-'+amount+'.jpg',Buffer.from(result.jpeg.split(',')[1],'base64'));}
+ for(const angle of [90,120,150,159,160,180,0]){const q=await page.evaluate(angle=>window.__eeCrowdReview({count:20,layout:'grounded',angle}),angle);if(angle===0)expect(q.passengers).toHaveLength(0);await page.locator('#view').screenshot({path:'review-captures/cd001-yaw-'+angle+'.png'});}
+ expect(errors).toEqual([]);
 });
 
 
 test('CD001 reliability: isolated audio audition controls',async({page})=>{
- const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:4173/?cast=audio-console',{waitUntil:'networkidle'});
+ test.setTimeout(90000);const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:4173/?cast=audio-console',{waitUntil:'networkidle'});
  await expect(page.getByRole('heading',{name:'Director audio audition — CD001'})).toBeVisible();await page.getByLabel('Context',{exact:true}).selectOption('sealed');await page.getByRole('button',{name:'Play original'}).click();await expect(page.locator('#audio-status')).toContainText('Playing original');const a=await page.evaluate(()=>window.__eeAudioReview());expect(a.last.context).toBe('sealed');expect(a.last.cutoff).toBeLessThan(700);expect(a.last.gain).toBeLessThan(.2);
  await page.getByRole('button',{name:'Stop',exact:true}).click();await page.getByRole('button',{name:'Reset settings'}).click();expect(await page.evaluate(()=>window.__eeAudioReview().settings.context)).toBe('open');
- const downloadPromise=page.waitForEvent('download');await page.getByRole('button',{name:'Export audition settings'}).click();expect((await downloadPromise).suggestedFilename()).toBe('ee-audio-audition.json');expect(errors).toEqual([]);
+ const downloadPromise=page.waitForEvent('download');await page.getByRole('button',{name:'Export audition settings'}).click();expect((await downloadPromise).suggestedFilename()).toBe('ee-audio-audition.json');
+ await page.getByLabel('Context',{exact:true}).selectOption('rear');await page.getByLabel('Runtime event',{exact:true}).selectOption('impact-punch');await page.getByRole('button',{name:'Play game event'}).click();await expect(page.locator('#audio-status')).toContainText('Triggered game event: impact-punch',{timeout:15000});const hit=await page.evaluate(()=>window.__eeAudioReview().runtime.lastImpact);expect(hit.kind).toBe('punch');expect(hit.rear).toBe(true);await page.getByLabel('Runtime event',{exact:true}).selectOption('civilian-knock');await page.getByRole('button',{name:'Play game event'}).click();await expect(page.locator('#audio-status')).toContainText('Triggered game event: civilian-knock');expect(await page.evaluate(()=>window.__eeAudioReview().runtime.counts['civilian-knock'])).toBeGreaterThan(0);expect(errors).toEqual([]);
 });
