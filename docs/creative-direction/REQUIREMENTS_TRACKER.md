@@ -183,3 +183,5 @@ These complement parent requirements; all open, verification and approval pendin
 - CD001-DST-002.A01 (§13.2) — Palms and knocks; accept: human contact, role-specific.
 - CD001-DST-002.A02 (§13.2) — Fear, pleading, calls; accept: voice and expression benchmark.
 - CD001-DST-002.A03 (§13.2) — Gaze, frustration, looking behind; accept: distinct behavior, not universal.
+
+Verification update: CD001-MOV-001/002/003/005 and SEL-001/002 candidate implementation unit/build passed at 713abb7 (49762080153/49762080148). Actual motion, touch, changed silhouettes, fairness and route balancing pending. Preview pinned; no creative approval or final closure. 2cbb118 Part4 regression passed; legacy confirm regression failed.

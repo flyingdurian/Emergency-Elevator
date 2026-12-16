@@ -294,3 +294,5 @@ Creative Director report docs/creative-direction/CD_REVIEW_001.md fully ingested
 CD001 initial candidate implementation: opt-in persistent barrier and direct source-alpha hit test, tests pending; no broad campaign promotion. See creative-direction status/tracker. Preserve baseline.
 
 2cbb118 unit/build passed; further hit rectangle alignment and detailed acceptance child records committed. No visual/creative signoff.
+
+CD001 Candidate01 pinned 713abb7, preview dpl_HyjxGtRwngwaWgAe1RfjoWPSTUF5 READY. https://emergency-elevator-7hc8gptnx-michaelquach604-8018.vercel.app/?cast=supernatural&route=1&revision=cd001. Unit/build green, full browser pending, legacy confirm failed; candidate not accepted baseline. Original Build01 unchanged. See creative-direction docs for exact scope and tests. No production promotion.

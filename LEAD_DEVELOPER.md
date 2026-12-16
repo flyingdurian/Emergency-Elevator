@@ -26,3 +26,5 @@ Creative Director report docs/creative-direction/CD_REVIEW_001.md fully ingested
 CD001 phase1 candidate: persistent barrier opt-in `revision=cd001`, no queue reset for pending/waiting/attacking actors; full aperture release and interrupted reopening; source-alpha inverse-transform passenger hit test. Tests authored, CI pending. Do not close requirements before actual evidence. Prior retreat/boarding/lane/grounding/blink still unresolved. Frozen Director01 unchanged.
 
 2cbb118 focused unit/build passed; refined selection hit rect follows breathing/sway, added 40 child acceptance records. Latest verification pending.
+
+Candidate01 preview READY, pinned playtest/cd001-candidate-01 713abb7: https://emergency-elevator-7hc8gptnx-michaelquach604-8018.vercel.app/?cast=supernatural&route=1&revision=cd001. Unit/build passed; full browser pending; legacy confirm failure persists. Build01 frozen. No production promotion or creative approval. Next actual barrier and direct selection review; then crowd/camera/blink and early tools. Read creative-direction concise status.
