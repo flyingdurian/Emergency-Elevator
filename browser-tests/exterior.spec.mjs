@@ -822,3 +822,31 @@ test('CD001 reliability: photographic turn fallback preserves live loop',async({
  await expect(page.locator('#rescue-result')).toContainText('1/1 delivered',{timeout:15000});
  expect(errors).toEqual([]);expect(await page.evaluate(()=>window.__eeReview().error)).toBe('');
 });
+
+
+test('CD001 reliability: actual retreat and waiting patient recovery',async({page})=>{
+ test.setTimeout(45000);const errors=[];page.on('pageerror',e=>errors.push(e.message));await mkdir('review-captures',{recursive:true});
+ await page.goto('http://127.0.0.1:4173/?cast=supernatural&scenario=cd001-retreat&revision=cd001',{waitUntil:'networkidle'});
+ await page.getByRole('button',{name:'Start / enable sound'}).click();await expect(page.locator('#status')).toContainText('ENCOUNTER');await page.keyboard.press('e');await expect(page.locator('#status')).toContainText('SEALED');
+ const poll=(fn,timeout=10000)=>expect.poll(()=>page.evaluate(fn),{timeout,intervals:[40]});
+ await poll(()=>window.__eeReview().art.drawn.some(a=>a.id==='cd001-review-hostile'&&a.contact)).toBe(true);
+ await page.locator('#view').screenshot({path:'review-captures/cd001-retreat-contact.png'});
+ await poll(()=>window.__eeReview().art.drawn.some(a=>a.id==='cd001-review-hostile'&&a.disengaging)).toBe(true);
+ const sequence=await page.evaluate(()=>new Promise((resolve,reject)=>{
+  const start=performance.now(),frames=[],canvas=document.querySelector('#view'),sheet=document.createElement('canvas');sheet.width=960;sheet.height=540;const ctx=sheet.getContext('2d');let last=-Infinity;
+  function sample(){const q=window.__eeReview(),a=q.art.drawn.find(a=>a.id==='cd001-review-hostile'&&a.disengaging);
+   if(!q.running)return reject(Error(q.error||'game stopped'));
+   if(a&&q.state.now-last>=350&&frames.length<6){last=q.state.now;const i=frames.length;frames.push({at:q.state.now,x:a.projection.cx,feet:a.projection.feet,body:a.projection.body});ctx.drawImage(canvas,i%3*320,Math.floor(i/3)*270,320,270);if(frames.length===6)return resolve({frames,jpeg:sheet.toDataURL('image/jpeg',.93)});}
+   if(!a&&frames.length>=3)return resolve({frames,jpeg:sheet.toDataURL('image/jpeg',.93)});
+   if(performance.now()-start>5000)return reject(Error('retreat sequence not captured'));requestAnimationFrame(sample);
+  }sample();
+ }));
+ expect(sequence.frames.length).toBeGreaterThanOrEqual(3);for(let i=1;i<sequence.frames.length;i++){expect(sequence.frames[i].x).toBeGreaterThanOrEqual(sequence.frames[i-1].x);expect(sequence.frames[i].body).toBeCloseTo(sequence.frames[0].body,3);expect(sequence.frames[i].feet).toBeCloseTo(sequence.frames[0].feet,3);}
+ await writeFile('review-captures/cd001-retreat-sequence.jpg',Buffer.from(sequence.jpeg.split(',')[1],'base64'));
+ await poll(()=>!window.__eeReview().state.heldActors.some(a=>a.id==='cd001-review-hostile')).toBe(true);
+ await page.keyboard.press('r');await poll(()=>window.__eeReview().state.cabin.some(a=>a.id==='cd001-review-patient')).toBe(true);
+ await poll(()=>window.__eeReview().art.drawn.some(a=>a.boarding&&a.id==='cd001-review-patient')).toBe(true);
+ await page.locator('#view').screenshot({path:'review-captures/cd001-retreat-rescue.png'});
+ await page.keyboard.press('e');await expect(page.locator('#status')).toContainText('SEALED');await page.keyboard.press('d');await expect(page.locator('#rescue-result')).toContainText('1/1 delivered',{timeout:15000});
+ expect(errors).toEqual([]);expect(await page.evaluate(()=>window.__eeReview().error)).toBe('');
+});

@@ -21,3 +21,5 @@ Approval is explicit owner communication, separate from automated tests. Sources
 | Audio console/encounter tools | Requested | No production promotion of local experiments |
 
 2026-12-16: director quick Candidate01 playtest confirms no observed rubber-band/reset and civilians enter directly from barrier. Provisional positive review of MOV-001/002 only; not approval of attack breach, selection, retreat, boarding animation or whole build. Preserve fix. Link-accessible future previews required.
+
+2026-12-16 second Candidate01 review: director confirms threshold stops correct, but hostile after attack still rubber-bands backwards and disappears. Retreat behavior explicitly not approved. Preserve corrected opening/approach. Candidate02 lateral departure requires visual/playable comparison; no approval assumed.

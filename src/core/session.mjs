@@ -140,7 +140,7 @@ export function createSession(options={}) {
   function departHeld(){
     const remaining=[...waiting,...encounter.runners.slice(cursor)];
     for(const r of remaining)if(r.nature==="human"){stats.abandoned++;if(now-openedAt<(r.visibleFromMs??0))lateMissed++;}
-    for(const c of contacts.values())c.cursor=c.plan.hits.filter(h=>h.at<=now).length;
+    for(const c of contacts.values())if(!continuousPresentation)c.cursor=c.plan.hits.filter(h=>h.at<=now).length;
     blocked=[...remaining,...Array.from(contacts.values(),c=>c.actor)].map(r=>({...r,thresholdAt:contacts.has(r.id)?now:openedAt+r.crossingMs}));
     waiting=[];cursor=encounter.runners.length;departureAt=now;departed=true;arrival=now+transitMs;revealAt=now+1800;revealed=false;
     setPhase("descent");
@@ -178,7 +178,11 @@ export function createSession(options={}) {
       const candidates=[[arrival,0,"arrive"]];
       if(!departed)candidates.push([departureAt,1,"depart"]);
       if(threat&&impactCursor<threat.hits.length&&threat.hits[impactCursor].at<arrival)candidates.push([threat.hits[impactCursor].at,3,"impact"]);
-      for(const [id,c] of contacts)if(c.cursor<c.plan.hits.length&&c.plan.hits[c.cursor].at<arrival)candidates.push([c.plan.hits[c.cursor].at,3,"impact",id]);
+      for(const [id,c] of contacts){
+        if(c.cursor<c.plan.hits.length&&c.plan.hits[c.cursor].at<arrival)candidates.push([c.plan.hits[c.cursor].at,3,'impact',id]);
+        if(continuousPresentation&&c.retreatAt!==null&&c.retreatAt<arrival)candidates.push([c.retreatAt,4,'retreat',id]);
+        if(continuousPresentation&&c.retreatEnd!==null&&c.retreatEnd<arrival)candidates.push([c.retreatEnd,5,'hide',id]);
+      }
       if(!urgent&&!revealed)candidates.push([revealAt,1,"reveal"]);
       if(direction!==0)candidates.push([Math.max(now,arrival-returnMs),2,"return"]);
       return candidates.sort((a,b)=>a[0]-b[0]||a[1]-b[1])[0];
@@ -283,8 +287,14 @@ export function createSession(options={}) {
     const interaction=[...interactions].sort((a,b)=>(b.hit?.at??-1)-(a.hit?.at??-1))[0]??null;
     const heldActors=(phase==="sealed"||persistentBarrier&&['reopening','closing','encounter'].includes(phase))?[...waiting.map(r=>({...presentRunner(r,0,now-openedAt,debug),distance:persistentBarrier?0:.30,...(!continuousPresentation?{lane:extendedWorld?r.lane:r.lane<0?-.8:.8}:{}),waiting:true,distressPose:distressPose(now-r.waitingAt),distressVibration:distressVibration(now-r.waitingAt)})),...Array.from(contacts.values(),c=>{const p=presentRunner(c.actor,0,now-openedAt,debug),retreating=c.retreatEnd!==null&&c.retreatAt===null;return continuousPresentation&&retreating?disengagePose(p,now-(c.retreatEnd-DISENGAGE_MS)):{...p,distance:retreating?(persistentBarrier?0:.18)+8*Math.min(1,Math.max(0,1-(c.retreatEnd-now)/1400)):(persistentBarrier?0:.18),retreating,contact:true};})]:[];
     const originVisible=travel?.portals.some(p=>p.floor===floor&&Math.abs(p.offsetY)<2.23);
+    function presentBlocked(r){
+      if(continuousPresentation&&hiddenThreats.has(r.id))return null;
+      const c=continuousPresentation?contacts.get(r.id):null;
+      if(c){const p=presentRunner(c.actor,0,now-openedAt,debug);return c.retreatEnd!==null&&c.retreatAt===null?disengagePose(p,now-(c.retreatEnd-DISENGAGE_MS)):{...p,distance:0,contact:true};}
+      const p=presentRunner(r,r.thresholdAt-now,now-openedAt,debug);return {...p,distance:Math.max(continuousPresentation?0:.18,p.distance)};
+    }
     return {seed,stage,stages,floor,displayFloor:travel?.displayFloor??(phase==="extracted"?0:floor),exterior:{...floorAppearance(seed,floor,extendedWorld),encounterLighting:encounter.lighting??"steady",lightElapsedMs:Math.max(0,now-openedAt),entrance:entranceState(encounter.entrance,Math.max(0,now-openedAt))},travel,
-      blockedRunners:originVisible?blocked.filter(r=>now-openedAt>=(r.visibleFromMs??0)).map(r=>{const p=presentRunner(r,r.thresholdAt-now,now-openedAt,debug);return {...p,distance:Math.max(.18,p.distance)};}):[],
+      blockedRunners:originVisible?blocked.filter(r=>now-openedAt>=(r.visibleFromMs??0)).map(presentBlocked).filter(Boolean):[],
       now,phase,reason,holdMode,heldActors,extendedWorld,continuousPresentation,
       boardingActors:continuousPresentation?cabin.filter(o=>o.boardedStage===stage&&now-o.boardedAt<BOARDING_MS).map(o=>boardingPose(presentRunner(o,0,now-openedAt),now-o.boardedAt)):[],
       inspectionBlink:extendedWorld&&phase==="descent"&&firstTurnAt!==null&&beat==="quiet"?Math.max(0,1-Math.abs(now-firstTurnAt-turnMs-90)/90)*.72:0,urgentInspection:urgent,crowdMode:scheduled,
