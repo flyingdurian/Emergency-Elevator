@@ -151,6 +151,9 @@ test('part two review: real ingress, contact, mannequin pauses and corrected mir
   const q=await page.evaluate(()=>window.__eeReview());expect(q.art.glassBlood.length===0).toBe(expired);
   const data=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-glass-blood-'+label+'.jpg',Buffer.from(data.split(',')[1],'base64'));
  }
+ // Compare first and accumulated impacts using the actual session, not fabricated overlays.
+ await page.goto('http://127.0.0.1:4173/?cast=glass-blood-preview&first=1',{waitUntil:'networkidle'});await expect(page.locator('#status')).toHaveText('GLASS BLOOD REVIEW');
+ const early=await page.evaluate(()=>window.__eeReview());expect(early.art.glassBlood.length).toBeGreaterThan(0);const earlyShot=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.93));await writeFile('review-captures/part2-glass-blood-first.jpg',Buffer.from(earlyShot.split(',')[1],'base64'));
  // Physical impact coverage, independent leak lifetime, actual hit-driven dust.
  for(const [label,query] of [['head','mode=headbang'],['hand','mode=punch'],['body','mode=ram'],['scratch','mode=scratch'],['seep','edge=1&seep=1'],['dust','dust=1'],['all-clear','edge=1&expired=1']]){
   await page.goto('http://127.0.0.1:4173/?cast=glass-blood-preview&'+query,{waitUntil:'networkidle'});await expect(page.locator('#status')).toHaveText('GLASS BLOOD REVIEW');

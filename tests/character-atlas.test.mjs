@@ -156,14 +156,25 @@ assert.throws(()=>mergeDistressExpansion(all,{version:1,atlases:{'patient-distre
 
 import {GLASS_BLOOD_MS,SEEP_MS,sealLeak,seepAppearance} from '../src/art/glass-blood.mjs';
 import {impactDust} from '../src/art/impact-dust.mjs';
-assert.equal(GLASS_BLOOD_MS,5000);assert.equal(SEEP_MS,10000);
-assert.equal(glassBloodAppearance(strike,5999).alpha>0,true);assert.equal(glassBloodAppearance(strike,6000).alpha,0);
-const edge={...impactOnGlass(glassReg,good,strike),x:78,strength:1,index:0};const leak=sealLeak(glassReg,edge);assert(leak);assert(seepAppearance(leak,leak.at+5500).alpha>0);assert.equal(seepAppearance(leak,leak.at+10000).alpha,0);
+assert.equal(GLASS_BLOOD_MS,6000);assert.equal(SEEP_MS,13000);
+assert.equal(glassBloodAppearance(strike,6999).alpha>0,true);assert.equal(glassBloodAppearance(strike,7000).alpha,0);
+const edge={...impactOnGlass(glassReg,good,strike),x:78,strength:1,index:0};const leak=sealLeak(glassReg,edge);assert(leak);assert(seepAppearance(leak,leak.at+5500).alpha>0);assert.equal(seepAppearance(leak,leak.at+13000).alpha,0);
 assert.equal(sealLeak(glassReg,{...edge,index:1}),null);
 const dustState={extendedWorld:true,now:1100,doorThreats:[{hit:strike}]};assert(impactDust(dustState,glassReg).length>0);assert.equal(impactDust({...dustState,now:1800},glassReg).length,0);
-console.log('Five-second glass clearing, independent ten-second gasket seep and bounded hit dust passed.');
+console.log('Six-second glass clearing, independent thirteen-second gasket seep and bounded hit dust passed.');
 
-const seamGlass=createGlassBlood(glassReg),seamHit={...strike,kind:'ram',strength:1};seamGlass.update({...sample,doorThreats:[{id:'x',hit:seamHit}]},()=>({...good,cx:836}));assert.equal(seamGlass.inspect().length,0);assert.equal(seamGlass.inspectSeep().length,1);seamGlass.update({...sample,stage:2,floor:2,now:7000,phase:'descent',travel:{},doorThreats:[]},()=>good);assert(seamGlass.inspectSeep()[0].alpha>0);seamGlass.update({...sample,now:11500,phase:'encounter',doorThreats:[]},()=>good);assert.equal(seamGlass.inspectSeep().length,0);
+const seamGlass=createGlassBlood(glassReg),seamHit={...strike,kind:'ram',strength:1};seamGlass.update({...sample,doorThreats:[{id:'x',hit:seamHit}]},()=>({...good,cx:836}));assert.equal(seamGlass.inspect().length,0);assert.equal(seamGlass.inspectSeep().length,1);seamGlass.update({...sample,stage:2,floor:2,now:7000,phase:'descent',travel:{},doorThreats:[]},()=>good);assert(seamGlass.inspectSeep()[0].alpha>0);seamGlass.update({...sample,now:14500,phase:'encounter',doorThreats:[]},()=>good);assert.equal(seamGlass.inspectSeep().length,0);
 
 import {floorPrintHeading} from '../src/art/blood-trail.mjs';
 assert(Math.abs(floorPrintHeading(10,10,.5))<Math.abs(printHeading(10,10)));assert.equal(floorPrintHeading(0,10,.5),0);
+
+// Successive strikes increase a local stain, retain earlier flow and refresh the quiet timer.
+const accumulating=createGlassBlood(glassReg);accumulating.update(sample,()=>good);
+const firstMark=accumulating.inspect()[0];
+accumulating.update({...sample,now:2050,doorThreats:[{id:'x',hit:{...strike,at:2000,index:1}}]},()=>good);
+const grown=accumulating.inspect()[0];assert.equal(grown.at,firstMark.at);assert.equal(grown.lastAt,2000);assert.equal(grown.hits,2);assert(grown.spread>firstMark.spread);
+accumulating.update({...sample,now:7500,doorThreats:[]},()=>good);assert(accumulating.inspect()[0].alpha>0);
+accumulating.update({...sample,now:8000,doorThreats:[]},()=>good);assert.equal(accumulating.inspect().length,0);
+assert(bloodEligible({...actor,bloodEffects:false,bloodTrail:true}));assert(!bloodEligible({...actor,bloodEffects:true,bloodTrail:false}));
+const axeOnly=createBloodTrail();for(let i=0;i<40;i++)axeOnly.update('1',100+i*400,[{...actor,bloodEffects:true,bloodTrail:false,motion:{frame:i%2?4:0,offset:i*20}}],proj);assert(axeOnly.inspect().some(m=>m.kind==='drip'));assert(axeOnly.inspect().every(m=>m.kind==='drip'));
+const feetOnly=createBloodTrail();for(let i=0;i<40;i++)feetOnly.update('1',100+i*400,[{...actor,bloodEffects:false,bloodTrail:true,motion:{frame:i%2?4:0,offset:i*20}}],proj);assert(feetOnly.inspect().length>0);assert(feetOnly.inspect().every(m=>m.kind==='foot'));assert.equal(feetOnly.stats().emitted,0);assert(new Set(feetOnly.inspect().map(m=>m.variant)).size>4);

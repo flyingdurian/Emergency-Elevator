@@ -254,7 +254,7 @@ export function createSession(options={}) {
   function presentRunner(r,remaining,elapsed,debug=false){
     const base=approachPresentation(r,remaining,elapsed);
     const motion=r.followId?followingPresentation(base,encounter.runners.find(a=>a.id===r.followId),r,elapsed):base;
-    return {id:r.id,appearance:r.appearance,variant:r.variant,lane:motion.lane,speed:r.speed,distance:motion.distance,silhouette:r.profile?(motion.cue?"distorted":"normal"):(r.nature==="hostile"?"distorted":"normal"),motion,benign:r.benign,...(['entity-heavy','entity-red-knife'].includes(r.appearance)?{bloodEffects:floorSeed(seed,stage,0xb100+Array.from(r.id).reduce((n,c)=>n+c.charCodeAt(0),0))<.65}:{}),...(debug?{nature:r.nature,clue:r.clue,crossingAt:openedAt+r.crossingMs}:{})};
+    return {id:r.id,appearance:r.appearance,variant:r.variant,lane:motion.lane,speed:r.speed,distance:motion.distance,silhouette:r.profile?(motion.cue?"distorted":"normal"):(r.nature==="hostile"?"distorted":"normal"),motion,benign:r.benign,...(['entity-heavy','entity-red-knife'].includes(r.appearance)?{bloodEffects:floorSeed(seed,stage,0xb100+Array.from(r.id).reduce((n,c)=>n+c.charCodeAt(0),0))<.65,bloodTrail:floorSeed(seed,stage,0xb900+Array.from(r.id).reduce((n,c)=>n+c.charCodeAt(0),0))<.45}:{}),...(debug?{nature:r.nature,clue:r.clue,crossingAt:openedAt+r.crossingMs}:{})};
   }
   function travelAt(t){return transitView({seed,fromFloor:routeFloor(startFloor,stages,stage),toFloor:routeFloor(startFloor,stages,stage+1),elapsedMs:Math.max(0,t-departureAt),durationMs:transitMs,extended:extendedWorld});}
   function couplingAt(t){const p=travelAt(t);return landingCoupling((p.position-p.fromFloor)*3.6);}

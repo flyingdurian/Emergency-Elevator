@@ -184,14 +184,14 @@ async function initialize(){
   const e={lighting:'steady',runners:[{id:'glass-contact',nature:'hostile',appearance,lane:params.get('edge')==='1'?.99:.70,speed:1.2,crossingMs:4000,visibleFromMs:0,impactMode:mode,postReject:'camp',profile:{...characterProfile(6,1,0,'hostile'),appearance,alreadyHostile:true,mutationMask:0}}]};
   const review=createSession({seed:6,stages:1,startFloor:1,holdMode:true,extendedWorld:true,encounterFactory:()=>e});
   review.input({type:'close'},3800);
-  const seekDust=params.get('dust')==='1',seekSeep=params.get('seep')==='1',end=params.get('expired')==='1'?17500:seekSeep?15000:seekDust?7000:5500;
+  const seekDust=params.get('dust')==='1',seekSeep=params.get('seep')==='1',end=params.get('expired')==='1'?21500:seekSeep?17000:seekDust?7000:params.get('first')==='1'?4750:6500;
   for(let t=4000;t<=end;t+=50){state=review.advanceTo(t);state={...state,heldActors:state.heldActors.map(a=>({...a,bloodEffects:true}))};compositor.sampleGlassBlood(state);const q=compositor.inspect();if(seekDust&&state.doorThreats.some(d=>d.hit&&t-d.hit.at>=100&&t-d.hit.at<230))break;if(seekSeep&&!q.glassBlood.length&&q.glassSeep.some(d=>d.alpha>.2))break;}
   state={...state,exterior:{...state.exterior,floor:1,hallId:'patient-ward'}};
   compositor.render(state,{modular:true,playable:true,atmosphere:true});status.value='GLASS BLOOD REVIEW';start.disabled=true;
  }
  if(bloodPreview){
   const base=supernaturalEncounter(3,8),heavy=base.runners.find(r=>r.appearance==='entity-heavy'),e={...base,runners:[{...heavy,visibleFromMs:0,crossingMs:12000,lane:.60}]},review=createSession({seed:3,stages:1,startFloor:10,holdMode:true,extendedWorld:true,encounterFactory:()=>e});
-  const params=new URLSearchParams(location.search),bloodTime=Math.max(8000,Math.min(12350,Number(params.get('time')??12150))),seekDrop=params.get('drip')==='1';for(let t=500;t<=bloodTime;t+=50){state=review.advanceTo(t);state={...state,runners:state.runners.map(r=>({...r,bloodEffects:true}))};compositor.sampleBlood(state);if(seekDrop&&t>=11500&&compositor.inspect().bloodDrops.some(d=>t-d.at>=120&&t-d.at<d.duration))break;}
+  const params=new URLSearchParams(location.search),bloodTime=Math.max(8000,Math.min(12350,Number(params.get('time')??12150))),seekDrop=params.get('drip')==='1';for(let t=500;t<=bloodTime;t+=50){state=review.advanceTo(t);state={...state,runners:state.runners.map(r=>({...r,bloodEffects:true,bloodTrail:true}))};compositor.sampleBlood(state);if(seekDrop&&t>=11500&&compositor.inspect().bloodDrops.some(d=>t-d.at>=120&&t-d.at<d.duration))break;}
   state={...state,exterior:{...state.exterior,floor:1,hallId:'patient-ward',encounterLighting:params.get('dim')==='1'?'low-light':'steady'}};compositor.render(state,{modular:true,playable:true,atmosphere:true});
   status.value='BLOOD TRAIL REVIEW';start.disabled=true;
  }
