@@ -98,7 +98,7 @@ export function drawPassengers(ctx,state,atlases,width,height,parts=null){
   target.drawImage(a.image,sx,sy,a.cellWidth,a.cellHeight,p.x+p.w*.08,foot-p.h*.018,p.w*.84,p.h*.052);
   target.restore();}
   // Keep feet anchored while upper body rises subtly. Face selection remains stable.
-  const breath=p.h*.0035*idle.breath,fall=p.h*(disposal?.drop??0),squash=disposal?.squash??1,rect={...p,x:p.x+p.w*.006*idle.sway+p.w*(disposal?.recoil??0),y:p.y-breath+fall,h:(p.h+breath/a.footAnchor)*squash};
+  const breath=p.h*.0035*idle.breath,fall=p.h*(disposal?.drop??0),squash=disposal?.squash??1;const reflected=state.mirrorView&&p.mask?Math.sin((state.now??0)/180+p.slot)*Math.min(3,p.w*.015):0;const rect={...p,x:p.x+p.w*.006*idle.sway+p.w*(disposal?.recoil??0)+reflected,y:p.y-breath+fall,h:(p.h+breath/a.footAnchor)*squash};
   if(disposal?.tilt){const cx=rect.x+rect.w*.5,cy=rect.y+rect.h*.25;target.translate(cx,cy);target.rotate(disposal.tilt);target.translate(-cx,-cy);}
   const amount=state.blinkAmount??idle.blink,authored=(state.blinkReview==='authored'||state.roleIdle)&&state.authoredReview&&a.role==='businessman'&&p.frame===3&&p.mask===0;
   const authoredState=authored?authoredBlinkState(amount):null,reaction=authored&&state.authoredReview.reaction&&publicReaction(state);const renderAtlas=reaction?state.authoredReview.reaction[authoredState]:authoredState&&authoredState!=='open'?state.authoredReview[authoredState]:a;if(reaction)p.authoredReactionState='concern';

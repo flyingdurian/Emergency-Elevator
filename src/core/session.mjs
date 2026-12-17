@@ -92,6 +92,7 @@ export function createSession(options={}) {
   let opportunities=0,lateMissed=0,purgeConfirmed=false,firstTurnAt=null,ejection=null,flickerPlan=null;
   let threat=null,impactCursor=0,lastImpact=null,departureAt=null,departed=false;
   let waiting=[],reopenAt=null,closeFrom=1,doorFault=null,faultUsed=false,inspectionLayout=[],panelPress={door:-1e9,down:-1e9};
+  let operator={lamp:false,intercomAt:-1e9,intercomCalls:0,diagnosticAt:-1e9};
   // Each sealed hostile owns its own contact clock, hit cursor and retreat.
   const contacts=new Map(),hiddenThreats=new Map();
   let blocked=[], revealAt=null, revealed=false, events=[], stats={boarded:0,abandoned:0,purgedHumans:0,purgedMimics:0}, reason=null;
@@ -245,6 +246,15 @@ export function createSession(options={}) {
   }
   function input(action,t=now){
     advanceTo(t);
+    // Independent equipment: never changes deadlines, mimic truth, or repair count.
+    if(options.modularPanel&&['intercom','emergency-lamp','panel-diagnostic'].includes(action.type)){
+      if(phase==='failed'||phase==='extracted')return false;
+      if(action.type==='emergency-lamp'){operator.lamp=!operator.lamp;log('emergency-lamp',{enabled:operator.lamp});return true;}
+      if(!panelPowerAt(now,openedAt,phase,departureAt,encounter.cabinFaultMs,options.panelPowerFaultMs)){log('panel-dead');return false;}
+      if(action.type==='intercom'){if(now-operator.intercomAt<6000)return false;operator.intercomAt=now;operator.intercomCalls++;log('intercom-call',{count:operator.intercomCalls});return true;}
+      if(phase!=='door-fault'||now-operator.diagnosticAt<450)return false;
+      operator.diagnosticAt=now;log('panel-diagnostic',{jam:doorFault?.kind,required:doorFault?.required,remaining:Math.max(0,(doorFault?.required??0)-(doorFault?.presses??0))});return true;
+    }
     if(options.modularPanel&&['door-toggle','close','reopen','depart'].includes(action.type)){
       if(!panelPowerAt(now,openedAt,phase,departureAt,encounter.cabinFaultMs,options.panelPowerFaultMs)){log('panel-dead');return false;}
       const down=action.type==='depart';panelPress[down?'down':'door']=now;log(down?'panel-down-press':'panel-door-press');
@@ -307,7 +317,7 @@ export function createSession(options={}) {
     }
     return {seed,stage,stages,floor,displayFloor:travel?.displayFloor??(phase==="extracted"?0:floor),exterior:{...floorAppearance(seed,floor,extendedWorld),encounterLighting:encounter.lighting??"steady",lightElapsedMs:Math.max(0,now-openedAt),entrance:entranceState(encounter.entrance,Math.max(0,now-openedAt))},travel,
       blockedRunners:originVisible?blocked.filter(r=>now-openedAt>=(r.visibleFromMs??0)).map(presentBlocked).filter(Boolean):[],
-      now,phase,reason,holdMode,heldActors,extendedWorld,continuousPresentation,enhancedBoarding:!!options.enhancedBoarding,characterDistress:!!options.characterDistress,contextualAudio:!!options.contextualAudio,roleIdle:!!options.roleIdle,groundedCabin:!!options.groundedCabin,torsoInspection:!!options.torsoInspection&&!options.groundedCabin,staggeredCabin:!!options.staggeredCabin,director27:!!options.director27,inspectionLayout:[...inspectionLayout],mutationReviewArtwork:options.mutationReviewArtwork??'original',modularPanel:!!options.modularPanel,panelPower:options.modularPanel?panelPowerAt(now,openedAt,phase,departureAt,encounter.cabinFaultMs,options.panelPowerFaultMs):true,panelPress:{...panelPress},doorFault:phase==='door-fault'?{...doorFault}:null,tensionReview:!!options.tensionReview,tension:options.tensionReview?inspectionTension({phase,angle:angle(),now,firstTurnAt,turnMs,remaining:phase==='descent'?Math.max(0,arrival-returnMs-now):0,beat,fault:phase==='door-fault'?doorFault:null}):null,
+      now,phase,reason,holdMode,heldActors,extendedWorld,continuousPresentation,enhancedBoarding:!!options.enhancedBoarding,characterDistress:!!options.characterDistress,contextualAudio:!!options.contextualAudio,roleIdle:!!options.roleIdle,groundedCabin:!!options.groundedCabin,torsoInspection:!!options.torsoInspection&&!options.groundedCabin,staggeredCabin:!!options.staggeredCabin,director27:!!options.director27,inspectionLayout:[...inspectionLayout],mutationReviewArtwork:options.mutationReviewArtwork??'original',modularPanel:!!options.modularPanel,operator:{...operator},panelPower:options.modularPanel?panelPowerAt(now,openedAt,phase,departureAt,encounter.cabinFaultMs,options.panelPowerFaultMs):true,panelPress:{...panelPress},doorFault:phase==='door-fault'?{...doorFault}:null,tensionReview:!!options.tensionReview,tension:options.tensionReview?inspectionTension({phase,angle:angle(),now,firstTurnAt,turnMs,remaining:phase==='descent'?Math.max(0,arrival-returnMs-now):0,beat,fault:phase==='door-fault'?doorFault:null}):null,
       boardingActors:continuousPresentation?cabin.filter(o=>o.boardedStage===stage&&now-o.boardedAt<(options.enhancedBoarding?CABIN_BOARDING_MS:BOARDING_MS)).map(o=>boardingPose(presentRunner(o,0,options.enhancedBoarding?o.boardedAt-openedAt:now-openedAt),now-o.boardedAt,!!options.enhancedBoarding)):[],
       inspectionBlink:extendedWorld&&phase==="descent"&&firstTurnAt!==null&&beat==="quiet"?Math.max(0,1-Math.abs(now-firstTurnAt-turnMs-90)/90)*.72:0,urgentInspection:urgent,crowdMode:scheduled,
       stress:scheduled?Math.min(1,Math.max(.15,(phase==="descent"?(angle()>0?.65:.35):phase==="sealed"?.5:.25)+(extendedWorld?(encounter.cabinFaultMs!=null&&now-openedAt>encounter.cabinFaultMs?.18:0)+(interaction?.hit?.strength??0)*.25:0))):0,

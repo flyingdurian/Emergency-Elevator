@@ -63,6 +63,9 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
    case 'motor-start':cue([[85,125],[168,201]],.55,.08,0);cue([180,1.3],.62,.045,0,0,'noise');break;
    case 'motor-stop':cue([[105,36],[210,73]],.48,.10,0);cue([730,2.8],.16,.09,0,.14,'noise');break;
    case 'intercom-static':cue([1800,1.2],.23,.07,.38,.38,'noise');break;
+   case 'intercom-call':cue([1050,1.9],.13,.052,.55);cue([1850,2.3],.16,.042,.55,.14,'noise');break;
+   case 'panel-diagnostic':cue([[540,440],[900,710]],.24,.048,.45);break;
+   case 'emergency-lamp':cue([1300,2],.08,.032,.4);break;
    case 'inspection-start':cue([[74,46],[123,79],[213,151]],1.25,.095,0);cue([580,1.4],.65,.037,0,.18,'noise');cue([[395,253],[527,333]],.75,.045,0,.48);break;
    case 'inspection-breath':cue([450,1.3],.6,.038,0,.05,'noise');cue([330,1.7],.7,.024,0,.65,'noise');break;
    case 'face-clasp-motion':cue([680,1.1],.23,.038,position,0,'noise');cue([[145,88],[230,115]],.28,.035,position,.035);cue([1120,1.7],.14,.024,position,.14,'noise');break;
