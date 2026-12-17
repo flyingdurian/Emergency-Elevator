@@ -207,8 +207,8 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
  function closeHit(x,y){return panelHit(x,y)==='close';}
  function hitPassenger(clientX,clientY){const r=canvas.getBoundingClientRect();const px=(clientX-r.left)*W/r.width,py=(clientY-r.top)*H/r.height;const [u,v]=frontMatrix?unframePoint(frontMatrix,px,py):[px,py];return passengerAt(passengers,u,v,(p,x,y)=>visiblePassengerPixel(atlases[p.atlas],p,x,y));}
  // Director-only sampled visibility audit; source alpha, same ordering and transform as actual hit testing.
- function reviewTargets(){const bounds=canvas.getBoundingClientRect(),m=frontMatrix;const hit=(x,y)=>passengerAt(passengers,x,y,(p,u,v)=>visiblePassengerPixel(atlases[p.atlas],p,u,v));
-  return passengers.map(p=>{const a=atlases[p.atlas],f=a.anchors[p.frame],r=p.hitRect??p;const scaleX=r.w/a.cellWidth,scaleY=r.h/a.cellHeight;
+ function reviewTargets(id=null){const bounds=canvas.getBoundingClientRect(),m=frontMatrix;const hit=(x,y)=>passengerAt(passengers,x,y,(p,u,v)=>visiblePassengerPixel(atlases[p.atlas],p,u,v));
+  return (id===null?passengers:passengers.filter(p=>p.id===id)).map(p=>{const a=atlases[p.atlas],f=a.anchors[p.frame],r=p.hitRect??p;const scaleX=r.w/a.cellWidth,scaleY=r.h/a.cellHeight;
    function sample(cx,cy,w,h){let own=0,visible=0,best=null,bestScore=-1;for(let iy=0;iy<11;iy++)for(let ix=0;ix<11;ix++){const x=r.x+(cx+w*(ix/10-.5))*scaleX,y=r.y+(cy+h*(iy/10-.5))*scaleY;if(!visiblePassengerPixel(a,p,x,y))continue;own++;const u=m?m.a*x+m.c*y+m.e:x,v=m?m.b*x+m.d*y+m.f:y;if(u<0||u>=W||v<0||v>=H||hit(x,y)!==p.id)continue;visible++;let score=0;for(const [dx,dy] of [[-3,0],[3,0],[0,-3],[0,3],[-3,-3],[3,3]])if(hit(x+dx,y+dy)===p.id)score++;if(score>bestScore){bestScore=score;best={x:bounds.left+u/W*bounds.width,y:bounds.top+v/H*bounds.height,score};}}
     return {own,visible,fraction:own?visible/own:0,point:best};}
    return {id:p.id,role:p.appearance,slot:p.slot,face:sample(f.face.x,f.face.y+f.face.h*.5,f.face.w,f.face.h),torso:sample(f.head.x,f.top+f.h*.29,f.head.w*1.4,f.h*.16)};});
