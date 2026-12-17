@@ -1,5 +1,5 @@
 import {disposalPose} from './inspection-tension.mjs';
-import {idlePose,drawBlink,drawRegisteredBlink} from './passenger-idle.mjs';
+import {idlePose,roleIdlePose,drawBlink,drawRegisteredBlink} from './passenger-idle.mjs';
 import {authoredBlinkState} from './authored-blink-review.mjs';
 import {composeCharacter} from './character-composite.mjs';
 import {projectCabinPoint} from './cabin-yaw.mjs';
@@ -61,7 +61,7 @@ export function passengerFrames(state,atlases,width,height,parts=null){
 export function drawPassengers(ctx,state,atlases,width,height,parts=null){
  const frames=passengerFrames(state,atlases,width,height,parts);
  for(const p of frames){
-  const a=p.atlas, idle=state.extendedWorld||state.mirrorView?idlePose(p.id,state.now??0):{breath:0,sway:0,blink:0};
+  const a=p.atlas, idle=state.extendedWorld||state.mirrorView?(state.roleIdle?roleIdlePose(p.id,p.appearance,state.now??0):idlePose(p.id,state.now??0)):{breath:0,sway:0,blink:0};
   const disposal=p.ghost&&state.tensionReview?disposalPose(p.alpha,!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches):null;
   ctx.save();ctx.globalAlpha=disposal?.opacity??p.alpha;
   // Project a soft floor contact shadow from the actual sprite alpha.
@@ -76,7 +76,7 @@ export function drawPassengers(ctx,state,atlases,width,height,parts=null){
   const amount=state.blinkAmount??idle.blink,authored=state.blinkReview==='authored'&&state.authoredReview&&a.role==='businessman'&&p.frame===3&&p.mask===0;
   const authoredState=authored?authoredBlinkState(amount):null;const renderAtlas=authoredState&&authoredState!=='open'?state.authoredReview[authoredState]:a;
   const progress=state.mutationReviewProgress??1;
-  p.modules=composeCharacter(ctx,renderAtlas,p.frame,rect,{parts,mask:p.mask,progress,materialAge:state.mutationReviewAge??2600,chestArtwork:state.mutationReviewArtwork??'original',dim:!!state.mutationReviewDim,rear:true,pose:Math.floor((state.now??0)/130)%8,onComposite:p.mask?image=>compositeHit.set(p,image):null});
+  p.modules=composeCharacter(ctx,renderAtlas,p.frame,rect,{parts,mask:p.mask,progress,materialAge:state.mutationReviewAge??(state.roleIdle&&p.mask&1048576?Math.max(0,Math.min(3400,(state.now??0)-(state.travel?.departureAt??(state.now??0)-2600))):2600),chestArtwork:state.mutationReviewArtwork??'original',dim:!!state.mutationReviewDim,rear:true,pose:Math.floor((state.now??0)/130)%8,onComposite:p.mask?image=>compositeHit.set(p,image):null});
   if(authored)p.authoredBlinkState=authoredState;
   p.hitRect={x:rect.x,y:rect.y,w:rect.w,h:rect.h};
   if(!authored&&state.blinkReview!=='neutral'&&!(p.mask&(2|16|128|512|4096|16384|65536|524288|4194304))){

@@ -42,3 +42,8 @@ export function drawRegisteredBlink(ctx,atlas,frame,rect,amount){
 
 // Director-only slow audition: open, close, hold, reopen; independent from player blink.
 export function reviewBlinkAmount(ms){const t=Math.max(0,Number(ms)||0)%1600;return t<200?0:t<650?(t-200)/450:t<850?1:t<1300?1-(t-850)/450:0;}
+
+// Role-specific breathing and posture tempo, independent of concealed truth.
+// Keep amplitudes small enough not to affect the established selection layout.
+const idleStyles=Object.freeze({patient:[.82,.75,1.1],nurse:[1.08,.8,.92],doctor:[.87,.65,1.05],janitor:[.95,1.15,1],businessman:[1.22,1.05,.85],salaryman:[1.08,.75,.9],visitor:[1.13,1.1,.94],security:[.76,.55,1.15]});
+export function roleIdlePose(id,role,now=0){const [tempo,sway,blink]=idleStyles[role]??[1,1,1],base=idlePose(id,now*tempo),eyes=idlePose(id,now/blink);return {breath:base.breath,sway:base.sway*sway,blink:eyes.blink};}
