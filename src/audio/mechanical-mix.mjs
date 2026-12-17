@@ -7,11 +7,17 @@ export function mechanicalMix(s){
  const velocity=moving?4*p*(1-p):0;
  const near=moving?Math.max(0,...(s.travel?.portals??[]).map(q=>clamp(1-Math.abs(q.offsetY)/1.4))):0;
  const travellingGain=moving?.035+.095*velocity:0;
- return {velocity,near,
+ const context=s.contextualAudio?hallwayContext(s):null,leak=context?(.045+.955*door)*(1-.42*rear):door*(1-.42*rear);
+ return {velocity,near,...(context?{hallContext:context.id,hallHum:context.hum*leak}:{}),
   ventilation:.026+.025*power,ventCutoff:240+power*280+door*260,
   ballast:.009*power*(1-.3*rear),ballastHz:120,
   shaft:travellingGain*(.72+.28*near),shaftCutoff:180+velocity*620+near*350,
   motor: moving?.012+.035*velocity:0,motorHz:42+54*velocity,
   motorCutoff:100+velocity*150,
-  hallway:door*(1-.42*rear)*.021,hallCutoff:480+door*1350};
+  hallway:context?context.gain*leak:door*(1-.42*rear)*.021,hallCutoff:context?120+door*(context.cutoff-120):480+door*1350};
 }
+
+// Environment-only palette: derived from visible floor, never from encounter truth.
+// Low-pass texture rather than prominent static; preserve original mix when off.
+const rooms=Object.freeze([{id:'quiet',gain:.006,cutoff:310,hum:.002},{id:'ventilation',gain:.018,cutoff:430,hum:.003},{id:'equipment',gain:.011,cutoff:650,hum:.009},{id:'infrastructure',gain:.016,cutoff:350,hum:.006}]);
+export function hallwayContext(s){const index=((Math.trunc(s.floor??0)+Math.trunc(s.seed??0))%rooms.length+rooms.length)%rooms.length;return rooms[index];}

@@ -1,7 +1,7 @@
 import {DOOR_FAULT,chooseDoorFault,inspectionTension,panelPowerAt} from './cabin-systems.mjs';
 import {BOARDING_MS,DISENGAGE_MS,contactApproach,disengagePose,boardingPose} from './continuous-presentation.mjs';
 import {INSPECTION,inspectionBeat,cabinPower,scheduledFlicker,scheduledBeat} from './urgent-inspection.mjs';
-import {distressEvent,distressPose,distressVibration} from './door-distress.mjs';
+import {distressEvent,distressPose,distressVibration,contactEvent,contactPose,contactVibration} from './door-distress.mjs';
 import {doorThreatPlan,landingCoupling,impactDisplacement,impactPose} from './door-threat.mjs';
 import {rescueResult} from './rescue-score.mjs';
 import {routeFloor,floorAppearance,transitView,floorSeed} from './transit.mjs';
@@ -169,7 +169,7 @@ export function createSession(options={}) {
           if(c.retreatAt!==null)candidates.push([c.retreatAt,3,"retreat",id]);
           if(c.retreatEnd!==null)candidates.push([c.retreatEnd,4,"hide",id]);
         }
-        for(const r of waiting)candidates.push([r.waitingAt+distressEvent(r.distressIndex).at,5,"distress",r.id]);
+        for(const r of waiting)candidates.push([r.waitingAt+(options.characterDistress?contactEvent(r.distressIndex,r.appearance):distressEvent(r.distressIndex)).at,5,"distress",r.id]);
       }
       // Manual closure only. An empty candidate list leaves the doors open.
       if(cursor<encounter.runners.length)candidates.push([openedAt+encounter.runners[cursor].crossingMs,1,"cross"]);
@@ -195,7 +195,7 @@ export function createSession(options={}) {
       case "open":setPhase("encounter");break;
       case "latch":seal();break;
       case "cross":{const r=encounter.runners[cursor++];if(phase==="sealed"||persistentBarrier&&phase==='reopening')sealedCross(r);else board(r);break;}
-      case "distress":{const r=waiting.find(a=>a.id===id);if(r){const e=distressEvent(r.distressIndex++);log("door-"+e.type,{id:r.id,appearance:r.appearance,lane:r.lane<0?-.8:.8,variant:e.variant});}break;}
+      case "distress":{const r=waiting.find(a=>a.id===id);if(r){const index=r.distressIndex++,e=options.characterDistress?contactEvent(index,r.appearance):distressEvent(index);log("door-"+e.type,{id:r.id,appearance:r.appearance,lane:r.lane<0?-.8:.8,variant:e.variant,...(e.strength!=null?{strength:e.strength}:{})});}break;}
       case "reopen-complete":{
         setPhase('encounter');
         if(persistentBarrier){
@@ -296,7 +296,7 @@ export function createSession(options={}) {
     const interactions=(holdMode?Array.from(contacts.values(),c=>continuousPresentation&&c.retreatEnd!==null&&c.retreatAt===null?null:presentThreat(c.plan,c.cursor,c.last)):[presentThreat(threat,impactCursor,lastImpact)]).filter(Boolean);
     // Legacy singular field is the most recent active impact; rendering can use every actor.
     const interaction=[...interactions].sort((a,b)=>(b.hit?.at??-1)-(a.hit?.at??-1))[0]??null;
-    const heldActors=(phase==="sealed"||persistentBarrier&&['reopening','closing','encounter'].includes(phase))?[...waiting.map(r=>({...presentRunner(r,0,now-openedAt,debug),distance:persistentBarrier?0:.30,...(!continuousPresentation?{lane:extendedWorld?r.lane:r.lane<0?-.8:.8}:{}),waiting:true,distressPose:distressPose(now-r.waitingAt),distressVibration:distressVibration(now-r.waitingAt)})),...Array.from(contacts.values(),c=>{const p=presentRunner(c.actor,0,now-openedAt,debug),retreating=c.retreatEnd!==null&&c.retreatAt===null;return continuousPresentation&&retreating?disengagePose(p,now-(c.retreatEnd-DISENGAGE_MS)):{...p,distance:retreating?(persistentBarrier?0:.18)+8*Math.min(1,Math.max(0,1-(c.retreatEnd-now)/1400)):(persistentBarrier?0:.18),retreating,contact:true};})]:[];
+    const heldActors=(phase==="sealed"||persistentBarrier&&['reopening','closing','encounter'].includes(phase))?[...waiting.map(r=>({...presentRunner(r,0,now-openedAt,debug),distance:persistentBarrier?0:.30,...(!continuousPresentation?{lane:extendedWorld?r.lane:r.lane<0?-.8:.8}:{}),waiting:true,distressPose:options.characterDistress?contactPose(now-r.waitingAt,r.appearance):distressPose(now-r.waitingAt),distressVibration:options.characterDistress?contactVibration(now-r.waitingAt,r.appearance):distressVibration(now-r.waitingAt)})),...Array.from(contacts.values(),c=>{const p=presentRunner(c.actor,0,now-openedAt,debug),retreating=c.retreatEnd!==null&&c.retreatAt===null;return continuousPresentation&&retreating?disengagePose(p,now-(c.retreatEnd-DISENGAGE_MS)):{...p,distance:retreating?(persistentBarrier?0:.18)+8*Math.min(1,Math.max(0,1-(c.retreatEnd-now)/1400)):(persistentBarrier?0:.18),retreating,contact:true};})]:[];
     const originVisible=travel?.portals.some(p=>p.floor===floor&&Math.abs(p.offsetY)<2.23);
     function presentBlocked(r){
       if(continuousPresentation&&hiddenThreats.has(r.id))return null;
@@ -306,7 +306,7 @@ export function createSession(options={}) {
     }
     return {seed,stage,stages,floor,displayFloor:travel?.displayFloor??(phase==="extracted"?0:floor),exterior:{...floorAppearance(seed,floor,extendedWorld),encounterLighting:encounter.lighting??"steady",lightElapsedMs:Math.max(0,now-openedAt),entrance:entranceState(encounter.entrance,Math.max(0,now-openedAt))},travel,
       blockedRunners:originVisible?blocked.filter(r=>now-openedAt>=(r.visibleFromMs??0)).map(presentBlocked).filter(Boolean):[],
-      now,phase,reason,holdMode,heldActors,extendedWorld,continuousPresentation,groundedCabin:!!options.groundedCabin,torsoInspection:!!options.torsoInspection&&!options.groundedCabin,inspectionLayout:[...inspectionLayout],mutationReviewArtwork:options.mutationReviewArtwork??'original',modularPanel:!!options.modularPanel,panelPower:options.modularPanel?panelPowerAt(now,openedAt,phase,departureAt,encounter.cabinFaultMs,options.panelPowerFaultMs):true,panelPress:{...panelPress},doorFault:phase==='door-fault'?{...doorFault}:null,tensionReview:!!options.tensionReview,tension:options.tensionReview?inspectionTension({phase,angle:angle(),now,firstTurnAt,turnMs,remaining:phase==='descent'?Math.max(0,arrival-returnMs-now):0,beat,fault:phase==='door-fault'?doorFault:null}):null,
+      now,phase,reason,holdMode,heldActors,extendedWorld,continuousPresentation,characterDistress:!!options.characterDistress,contextualAudio:!!options.contextualAudio,groundedCabin:!!options.groundedCabin,torsoInspection:!!options.torsoInspection&&!options.groundedCabin,inspectionLayout:[...inspectionLayout],mutationReviewArtwork:options.mutationReviewArtwork??'original',modularPanel:!!options.modularPanel,panelPower:options.modularPanel?panelPowerAt(now,openedAt,phase,departureAt,encounter.cabinFaultMs,options.panelPowerFaultMs):true,panelPress:{...panelPress},doorFault:phase==='door-fault'?{...doorFault}:null,tensionReview:!!options.tensionReview,tension:options.tensionReview?inspectionTension({phase,angle:angle(),now,firstTurnAt,turnMs,remaining:phase==='descent'?Math.max(0,arrival-returnMs-now):0,beat,fault:phase==='door-fault'?doorFault:null}):null,
       boardingActors:continuousPresentation?cabin.filter(o=>o.boardedStage===stage&&now-o.boardedAt<BOARDING_MS).map(o=>boardingPose(presentRunner(o,0,now-openedAt),now-o.boardedAt)):[],
       inspectionBlink:extendedWorld&&phase==="descent"&&firstTurnAt!==null&&beat==="quiet"?Math.max(0,1-Math.abs(now-firstTurnAt-turnMs-90)/90)*.72:0,urgentInspection:urgent,crowdMode:scheduled,
       stress:scheduled?Math.min(1,Math.max(.15,(phase==="descent"?(angle()>0?.65:.35):phase==="sealed"?.5:.25)+(extendedWorld?(encounter.cabinFaultMs!=null&&now-openedAt>encounter.cabinFaultMs?.18:0)+(interaction?.hit?.strength??0)*.25:0))):0,

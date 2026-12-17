@@ -57,3 +57,17 @@ import {PANEL_VP,PLATE_QUAD} from '../src/art/modular-control-panel.mjs';
 const slope=p=>(p[1]-PANEL_VP[1])/(p[0]-PANEL_VP[0]);assert(Math.abs(slope(PLATE_QUAD[0])-slope(PLATE_QUAD[1]))<1e-9);assert(Math.abs(slope(PLATE_QUAD[2])-slope(PLATE_QUAD[3]))<1e-9);assert(modularPanelHit(...panelPoint(135,510))==='door-toggle');assert(modularPanelHit(...panelPoint(135,663))==='depart');
 
 const immediate=createSession({...supernaturalOptions(1),stages:1,startFloor:1,torsoInspection:true,tensionReview:true,revealAfterTurn:true,encounterFactory:s=>pairedInspectionReview(s,'immediate')});immediate.advanceTo(5500);assert(immediate.input({type:'close'}));immediate.advanceTo(5850);assert(immediate.input({type:'depart'}));assert(immediate.input({type:'turn'}));const eyesClosed=immediate.advanceTo(7000);assert(eyesClosed.tension.blink>.15);assert(eyesClosed.cabin.every(o=>!o.clue));assert(!immediate.input({type:'select',id:'cd001-inspection-2-1'}));const eyesOpen=immediate.advanceTo(7350);assert.equal(eyesOpen.tension.blink,0);assert(eyesOpen.cabin.some(o=>o.clue==='eyes'));assert(immediate.input({type:'select',id:'cd001-inspection-2-1'}));assert.equal(immediate.advanceTo(13000).phase,'extracted');
+
+import {contactEvent,contactPose,contactVibration,distressEvent,distressPose,distressVibration} from '../src/core/door-distress.mjs';
+import {distressReview} from '../src/core/cd001-review.mjs';
+import {mechanicalMix} from '../src/audio/mechanical-mix.mjs';
+for(let i=0;i<20;i++)assert.deepEqual(contactEvent(i,'patient'),distressEvent(i));
+for(let t=0;t<13000;t+=31){assert.equal(contactPose(t,'patient'),distressPose(t));assert.equal(contactVibration(t,'patient'),distressVibration(t));}
+for(const role of ['nurse','doctor','janitor','businessman','salaryman','visitor','orderly','security']){let prior=-1;for(let i=0;i<24;i++){const e=contactEvent(i,role);assert(e.at>prior);prior=e.at;if(e.type==='knock'){assert.equal(contactPose(e.at,role),4);assert.notEqual(contactVibration(e.at+21,role),0);}}}
+assert.notDeepEqual(contactEvent(0,'nurse'),contactEvent(0,'doctor'));
+const distressGame=mode=>createSession({seed:1,stages:1,startFloor:1,holdMode:true,extendedWorld:true,persistentBarrier:true,characterDistress:true,contextualAudio:true,encounterFactory:()=>distressReview(1,mode)});
+const humanDistress=distressGame('human'),mimicDistress=distressGame('mimic');
+for(const g of [humanDistress,mimicDistress])g.input({type:'close'},1000);
+for(let t=2500;t<9200;t+=100){const x=humanDistress.advanceTo(t),y=mimicDistress.advanceTo(t);const visible=s=>s.heldActors.map(({id,appearance,distressPose,distressVibration})=>({id,appearance,distressPose,distressVibration}));assert.deepEqual(visible(x),visible(y));assert.deepEqual(humanDistress.drainEvents().filter(e=>e.type==='door-knock'||e.type==='door-plea'),mimicDistress.drainEvents().filter(e=>e.type==='door-knock'||e.type==='door-plea'));}
+const contexts=new Set();for(let floor=1;floor<=4;floor++){const open=mechanicalMix({contextualAudio:true,seed:1,floor,doorProgress:1}),closed=mechanicalMix({contextualAudio:true,seed:1,floor,doorProgress:0});contexts.add(open.hallContext);assert(open.hallway>closed.hallway);assert(open.hallCutoff>closed.hallCutoff);}assert.equal(contexts.size,4);
+console.log('CD001 matched distress, unchanged Patient reference, role timing, synchronized contact and environment mix checks passed.');

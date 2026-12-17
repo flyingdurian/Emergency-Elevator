@@ -89,11 +89,11 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
  function cancelPleas(){for(const source of activePleas.keys())try{source.stop();}catch{}activePleas.clear();}
  function distress(e,s){
   const q=spatialCue(e.lane*29,s.cameraAngle,1);
-  if(e.type==='door-knock'){counts['civilian-knock']=(counts['civilian-knock']??0)+1;cue([1050,2.5],.10,.075*q.gain,q.pan,0,'noise');cue([[420,240]],.14,.045*q.gain,q.pan);return;}
+  if(e.type==='door-knock'){counts['civilian-knock']=(counts['civilian-knock']??0)+1;const strength=e.strength??1;cue([1050,2.5],.10,.075*q.gain*strength,q.pan,0,'noise');cue([[420,240]],.14,.045*q.gain*strength,q.pan);return;}
   const clips=e.appearance==='patient'?pleas:characterVoices?.roles.get(e.appearance);if(!clips?.length||activePleas.size>=2||[...activePleas.values()].some(v=>v.id===e.id))return;
   const source=ctx.createBufferSource(),f=filter('lowpass',1100),g=gain(.42*q.gain),p=pan(q.pan);
   source.buffer=clips[(e.variant??0)%clips.length];source.connect(f).connect(g).connect(p).connect(voiceBus);activePleas.set(source,{id:e.id,lane:e.lane,filter:f,gain:g,panner:p});source.onended=()=>{activePleas.delete(source);source.disconnect();f.disconnect();g.disconnect();p.disconnect();};source.start();
-  counts['civilian-plea']=(counts['civilian-plea']??0)+1;lastPlea={pan:q.pan,gain:q.gain,at:e.at};
+  counts['civilian-plea']=(counts['civilian-plea']??0)+1;lastPlea={pan:q.pan,gain:q.gain,at:e.at,appearance:e.appearance,variant:e.variant??0};
  }
  function update(s,events=[]){
   if(!ctx||disposed||ctx.state!=='running')return;
@@ -110,7 +110,7 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
   if(!['sealed','reopening','encounter','closing'].includes(s.phase))cancelPleas();
   else for(const v of activePleas.values()){const q=spatialCue(v.lane*29,s.cameraAngle,1);smooth(v.filter.frequency,(1100+5400*s.doorProgress)*(q.rear?.64:1),.12);smooth(v.panner.pan,q.pan,.12);smooth(v.gain.gain,.42*q.gain,.12);}
   const travelling=s.phase==='descent'&&!s.departurePending,travel=s.travel,velocity=travel?Math.sin(Math.PI*travel.progress):0;
-  lastMix=mechanicalMix(s);smooth(ventGain.gain,lastMix.ventilation,.20);smooth(ballastGain.gain,lastMix.ballast,.20);smooth(shaftGain.gain,lastMix.shaft,.16);smooth(shaftFilter.frequency,lastMix.shaftCutoff,.16);smooth(tractionGain.gain,lastMix.motor,.18);smooth(traction.frequency,lastMix.motorHz,.16);smooth(tractionFilter.frequency,lastMix.motorCutoff,.18);smooth(hallGain.gain,lastMix.hallway,.18);smooth(hallFilter.frequency,lastMix.hallCutoff,.18);
+  lastMix=mechanicalMix(s);smooth(ventGain.gain,lastMix.ventilation,.20);smooth(ballastGain.gain,lastMix.ballast+(lastMix.hallHum??0),.20);smooth(shaftGain.gain,lastMix.shaft,.16);smooth(shaftFilter.frequency,lastMix.shaftCutoff,.16);smooth(tractionGain.gain,lastMix.motor,.18);smooth(traction.frequency,lastMix.motorHz,.16);smooth(tractionFilter.frequency,lastMix.motorCutoff,.18);smooth(hallGain.gain,lastMix.hallway,.18);smooth(hallFilter.frequency,lastMix.hallCutoff,.18);
   const near=travel?Math.max(0,...travel.portals.map(p=>1-Math.abs(p.offsetY)/1.0)):0;
   if(previous?.phase!==s.phase||Math.abs((previous?.doorProgress??0)-s.doorProgress)>.03||travelling){
    smooth(ambientFilter.frequency,travelling?170+near*400:lastMix.ventCutoff,.12);
