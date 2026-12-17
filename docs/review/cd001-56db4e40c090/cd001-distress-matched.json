@@ -1,0 +1,126 @@
+[
+  {
+    "kind": "human",
+    "roles": [
+      "patient",
+      "nurse",
+      "doctor"
+    ],
+    "open": {
+      "velocity": 0,
+      "near": 0,
+      "hallContext": "school",
+      "hallHum": 0.002,
+      "ventilation": 0.051000000000000004,
+      "ventCutoff": 780,
+      "ballast": 0.009,
+      "ballastHz": 120,
+      "shaft": 0,
+      "shaftCutoff": 180,
+      "motor": 0,
+      "motorHz": 42,
+      "motorCutoff": 100,
+      "hallway": 0.007,
+      "hallCutoff": 380
+    },
+    "closed": {
+      "velocity": 0,
+      "near": 0,
+      "hallContext": "school",
+      "hallHum": 0.00008999999999999999,
+      "ventilation": 0.051000000000000004,
+      "ventCutoff": 520,
+      "ballast": 0.009,
+      "ballastHz": 120,
+      "shaft": 0,
+      "shaftCutoff": 180,
+      "motor": 0,
+      "motorHz": 42,
+      "motorCutoff": 100,
+      "hallway": 0.000315,
+      "hallCutoff": 120
+    },
+    "counts": {
+      "opening": 1,
+      "foley-rail": 2,
+      "foley-soft": 4,
+      "physical-step": 21,
+      "foley-shoe": 17,
+      "closing": 1,
+      "latch": 1,
+      "foley-latch": 1,
+      "civilian-knock": 3,
+      "civilian-plea": 1
+    },
+    "voiceRoles": [],
+    "lastPlea": {
+      "pan": -0.39394190959095116,
+      "gain": 0.9773578949914656,
+      "at": 2780,
+      "appearance": "patient",
+      "variant": 1
+    }
+  },
+  {
+    "kind": "mimic",
+    "roles": [
+      "patient",
+      "nurse",
+      "doctor"
+    ],
+    "open": {
+      "velocity": 0,
+      "near": 0,
+      "hallContext": "school",
+      "hallHum": 0.002,
+      "ventilation": 0.051000000000000004,
+      "ventCutoff": 780,
+      "ballast": 0.009,
+      "ballastHz": 120,
+      "shaft": 0,
+      "shaftCutoff": 180,
+      "motor": 0,
+      "motorHz": 42,
+      "motorCutoff": 100,
+      "hallway": 0.007,
+      "hallCutoff": 380
+    },
+    "closed": {
+      "velocity": 0,
+      "near": 0,
+      "hallContext": "school",
+      "hallHum": 0.00008999999999999999,
+      "ventilation": 0.051000000000000004,
+      "ventCutoff": 520,
+      "ballast": 0.009,
+      "ballastHz": 120,
+      "shaft": 0,
+      "shaftCutoff": 180,
+      "motor": 0,
+      "motorHz": 42,
+      "motorCutoff": 100,
+      "hallway": 0.000315,
+      "hallCutoff": 120
+    },
+    "counts": {
+      "opening": 1,
+      "foley-rail": 2,
+      "foley-soft": 4,
+      "physical-step": 20,
+      "foley-shoe": 16,
+      "closing": 1,
+      "latch": 1,
+      "foley-latch": 1,
+      "civilian-knock": 3,
+      "civilian-plea": 1
+    },
+    "voiceRoles": [],
+    "lastPlea": {
+      "pan": -0.39394190959095116,
+      "gain": 0.9773578949914656,
+      "at": 2780,
+      "appearance": "patient",
+      "variant": 1
+    }
+  }
+]
