@@ -1,0 +1,57 @@
+name: Director Cabin Tuner — manual GitHub Pages
+on:
+  workflow_dispatch:
+    inputs:
+      tuner_branch:
+        description: Approved tuner source branch
+        required: true
+        default: dev/live-cabin-layout-tuner
+        type: string
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: manual-director-pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout isolated tuner source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tuner_branch }}
+          persist-credentials: false
+      - name: Restrict publishing to editor branch
+        shell: bash
+        run: |
+          test "${{ inputs.tuner_branch }}" = "dev/live-cabin-layout-tuner"
+          test -f src/dev/presets/ee-cabin-layout-director-27.json
+          test -f src/dev/presets/cabin_backplate_gemini.webp
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Build director tuner only (not candidate game)
+        env:
+          VITE_DIRECTOR_PAGES: '1'
+        run: |
+          npx vite build --config vite.tuner.config.mjs
+          rm -rf dist-pages/art
+          mkdir -p dist-pages/art
+          cp -R public/art/characters dist-pages/art/characters
+          printf '<!doctype html><html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=./dev-cabin-tuner.html"><title>Director Tuner</title><a href="./dev-cabin-tuner.html">Open director cabin tuner</a></html>' > dist-pages/index.html
+          test -f dist-pages/dev-cabin-tuner.html
+          test -f dist-pages/art/characters/manifest.json
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist-pages
+      - id: deployment
+        uses: actions/deploy-pages@v4

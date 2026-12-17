@@ -1,0 +1,9 @@
+# Emergency Elevator — repository deployment policy (director instruction, 2026-12-17)
+
+This repository must not create a deployment for every code change. GitHub Actions tests are not deployment approvals. Preserve all frozen builds and the isolated Instant branch.
+
+- **Vercel: automatic Git builds are disabled.** The connected emergency-elevator project has `commandForIgnoringBuildStep = "exit 0"` and preview deployments disabled. Never reverse these settings or trigger a Vercel deployment unless the creative director explicitly authorizes a specific release commit and destination.
+- **GitHub Pages: manual only.** The workflow `.github/workflows/director-pages.yml` uses `workflow_dispatch` only, with no push, pull-request or scheduled publishing. Currently it publishes the *isolated director tuner only*, not candidate gameplay. A human must enable GitHub Pages (Settings → Pages → Source: GitHub Actions) and explicitly run the workflow; no playable public link should be claimed before checking deployment success.
+- Only one immutable review build per approved milestone; no repeated deployment for screenshots, minor positioning, documentation, CI or checkpoint changes. Preserve revision/commit evidence, link and deployment success once published.
+- The uploaded director layout `src/dev/presets/ee-cabin-layout-director-27.json` has 27 distinct slots and its backplate is `src/dev/presets/cabin_backplate_gemini.webp`. This is the director **visual** baseline on `dev/live-cabin-layout-tuner`; do not silently alter production gameplay's 26-slot rules or hitboxes without a separately validated migration.
+- Develop features in substantial compatible batches, run targeted tests. Avoid unnecessary full release suites, duplicate screenshot polling or repetitive CI. Never auto-merge the tuner into production.
