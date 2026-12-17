@@ -57,7 +57,7 @@ export async function loadMutationArt(root='/art/mutations/'){
  await Promise.all(Object.entries(manifest.parts).map(async ([id,m])=>{
   const source=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('Missing mutation '+id));im.src=root+m.file;});
   if(source.naturalWidth!==m.width||source.naturalHeight!==m.height)throw Error('Mutation dimensions differ');
-  const image=document.createElement('canvas');image.width=m.width;image.height=m.height;const cleaned=image.getContext('2d');cleaned.drawImage(source,0,0);const matte=cleaned.getImageData(0,0,m.width,m.height);repairSpriteMatte(matte.data,m.width,m.height,{solid:false});cleaned.putImageData(matte,0,0);
+  const image=document.createElement('canvas');image.width=m.width;image.height=m.height;const cleaned=image.getContext('2d');cleaned.drawImage(source,0,0);const matte=cleaned.getImageData(0,0,m.width,m.height);if(!m.nativeAlpha)repairSpriteMatte(matte.data,m.width,m.height,{solid:false});cleaned.putImageData(matte,0,0);
   const variants={};
   if(id==='extra-arm'||id==='open-mouth-depth'||id==='opened-crown')for(const [role,palette] of Object.entries(ROLE_PALETTES)){
    const c=document.createElement('canvas');c.width=m.width;c.height=m.height;const g=c.getContext('2d');g.drawImage(image,0,0);

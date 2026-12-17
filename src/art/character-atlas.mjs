@@ -92,7 +92,7 @@ export async function loadCharacterAtlases(root='/art/characters/'){
  if(!atlases['entity-backturned']&&atlases['entity-tall'])atlases['entity-backturned']={...atlases['entity-tall'],role:'entity-backturned',intrinsicMask:16384|4};
  return atlases;
 }
-export function drawRunner(ctx,atlas,r,aperture,portalY,now,{parts=null,mask=0,dim=false,lighting="steady",enhanced=false,onModules=null}={}){
+export function drawRunner(ctx,atlas,r,aperture,portalY,now,{parts=null,mask=0,dim=false,lighting="steady",enhanced=false,chestArtwork='original',onModules=null}={}){
  const projection=runnerProjection(r,aperture,portalY),{cx,feet,body}=projection;
  const contact=entityContactPose(r.appearance??atlas.role,r.contactMode,r.contactMotion,r.lane);
  const rotation=(projection.rotation??0)+(contact?.rotation??((!projection.phase||projection.phase==='ground')&&!r.retreating?(r.motion?.entityLean??0):0));
@@ -107,7 +107,7 @@ export function drawRunner(ctx,atlas,r,aperture,portalY,now,{parts=null,mask=0,d
  try{
   const clip=r.retreating?null:environmentClip(r.motion,aperture,portalY);if(clip){ctx.beginPath();ctx.rect(...clip);ctx.clip();}
   if(rotation){ctx.translate(cx,feet);ctx.rotate(rotation);ctx.translate(-cx,-feet);}
-  const modules=composeCharacter(ctx,atlas,frame,rect,{parts,blood:r.bloodEffects!==false,mask:mask|(atlas.intrinsicMask??0),progress:atlas.intrinsicMask?1:progress,dim,visibility,chorusTime:now,materialAge:r.motion?.cueAgeMs??2600,pose:Math.floor(now/130)%8,contactPose:r.contactPose??null,contact:{mode:r.contactMode,beat:r.contactMotion}});
+  const modules=composeCharacter(ctx,atlas,frame,rect,{parts,blood:r.bloodEffects!==false,mask:mask|(atlas.intrinsicMask??0),progress:atlas.intrinsicMask?1:progress,dim,visibility,chorusTime:now,materialAge:r.motion?.cueAgeMs??2600,chestArtwork,pose:Math.floor(now/130)%8,contactPose:r.contactPose??null,contact:{mode:r.contactMode,beat:r.contactMotion}});
   onModules?.(modules);
  }finally{ctx.restore();}
  return frame;

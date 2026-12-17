@@ -791,6 +791,10 @@ test('part four review: cavity and material trials',async({page})=>{
 });
 
 
+test('part four review: authored chest asset in front rear and mirror',async({page})=>{
+ test.setTimeout(65000);await page.goto('http://127.0.0.1:4173/?cast=mutation-trial&controls=1',{waitUntil:'networkidle'});await expect(page.getByRole('region',{name:'Part 4 mutation audition'})).toBeVisible();await mkdir('review-captures',{recursive:true});for(const view of ['front','rear','mirror'])for(const progress of [0,.5,1]){const q=await page.evaluate(({view,progress})=>window.__eeMutationReview({kind:'chest',role:'businessman',artwork:'authored',rear:view==='rear'?'1':'0',mirror:view==='mirror'?'1':'0',frame:3,layout:'torso',progress}),{view,progress});const modules=view==='front'?q.drawn[0].modules:view==='rear'?q.passengers[0].modules:q.mirror.modules[0].modules;expect(modules.includes('chest-cavity-authored')).toBe(progress>0);const png=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.96));await writeFile('review-captures/part4-authored-chest-'+view+'-'+progress+'.jpg',Buffer.from(png.split(',')[1],'base64'));}for(const role of ['doctor','janitor','nurse','salaryman']){const q=await page.evaluate(role=>window.__eeMutationReview({kind:'chest',role,artwork:'authored',progress:1,frame:3}),role);expect(q.drawn[0].modules).toContain('chest-cavity-authored');const png=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.96));await writeFile('review-captures/part4-authored-chest-'+role+'.jpg',Buffer.from(png.split(',')[1],'base64'));}const old=await page.evaluate(()=>window.__eeMutationReview({kind:'chest',role:'businessman',artwork:'original',progress:1,frame:3}));expect(old.drawn[0].modules).toContain('chest-cavity');expect(old.drawn[0].modules).not.toContain('chest-cavity-authored');
+});
+
 test('part four review: playable delayed transformation and safe rejection',async({page})=>{
  test.setTimeout(45000);const errors=[];page.on('pageerror',e=>errors.push(e.message));await mkdir('review-captures',{recursive:true});
  await page.goto('http://127.0.0.1:4173/?cast=supernatural&scenario=mutation-head',{waitUntil:'networkidle'});

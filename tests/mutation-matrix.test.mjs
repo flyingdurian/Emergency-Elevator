@@ -70,3 +70,6 @@ assert.equal(footprintFogTransmission(1),1);assert(footprintFogTransmission(6)<f
 assert(!mouthBleeding({motion:{mutationMask:0,cueProgress:1}}));assert(mouthBleeding({motion:{mutationMask:B.bloodMouth,cueProgress:.9}}));
 
 const alternate=mutationTrial('chest',2,{dim:true,role:'businessman',postReject:'retreat'});assert.equal(alternate.lighting,'low-light');assert(alternate.runners.every(r=>r.appearance==='businessman'));assert.equal(alternate.runners[1].postReject,'retreat');assert.equal(alternate.runners[1].profile.mutationMask,B.chestCavity);
+
+import {authoredChestRect} from '../src/art/cavity-material.mjs';
+const chestAnchor={head:{x:72,w:26},top:20,h:240},chestRect={x:144,y:140,w:144,h:280};assert.equal(authoredChestRect(chestAnchor,chestRect,0),null);const halfChest=authoredChestRect(chestAnchor,chestRect,.5),fullChest=authoredChestRect(chestAnchor,chestRect,1);assert(halfChest.w<fullChest.w&&halfChest.h<fullChest.h);assert(Math.abs(halfChest.x+halfChest.w/2-fullChest.x-fullChest.w/2)<1e-8);assert.equal(fullChest.opacity,1);

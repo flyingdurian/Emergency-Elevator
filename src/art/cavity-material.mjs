@@ -50,3 +50,7 @@ export function drawCavityMaterial(ctx,atlas,frame,rect,mask,progress,pose){
  }
  return applied;
 }
+
+// Independent authored raster, fitted to the existing chest socket. The source-atop pass cannot expose the hallway.
+export function authoredChestRect(anchor,rect,progress){const p=clamp(progress);if(p<=0)return null;const g=cavityGeometry(anchor,'chest',1),growth=.30+.70*Math.sqrt(p),w=g.rx*2.30*growth,h=g.ry*2.32*growth;return {x:rect.x+g.x-w/2,y:rect.y+g.y-h/2,w,h,opacity:Math.min(1,p*2.4)};}
+export function drawAuthoredChest(ctx,atlas,frame,rect,progress,part){const q=authoredChestRect(atlas.anchors[frame],rect,progress);if(!q||!part?.image)return false;const cx=Math.round(q.x+q.w/2),cy=Math.round(q.y+q.h/2);if(cx<0||cy<0||cx>=ctx.canvas.width||cy>=ctx.canvas.height||ctx.getImageData(cx,cy,1,1).data[3]<150)return false;ctx.save();ctx.globalCompositeOperation='source-atop';ctx.globalAlpha=q.opacity;ctx.drawImage(part.image,q.x,q.y,q.w,q.h);ctx.restore();return true;}

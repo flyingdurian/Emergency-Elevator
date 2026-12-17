@@ -1,5 +1,5 @@
 import {drawMouthFlow} from './mouth-flow.mjs';
-import {drawCavityMaterial} from './cavity-material.mjs';
+import {drawCavityMaterial,drawAuthoredChest} from './cavity-material.mjs';
 import {HEAVY_BLADE} from './heavy-blade.mjs';
 import {bloodDecalImage} from './blood-decal-tone.mjs';
 import {reconstructContour} from './contour.mjs';
@@ -14,13 +14,13 @@ import {localDetail} from './hall-depth.mjs';
 const cache=new Map(),limit=72;
 let scratch;
 const quantize=(v,n)=>Math.round(Math.max(0,Math.min(1,v))*n)/n;
-export function composeCharacter(ctx,atlas,frame,rect,{parts=null,blood=true,mask=0,progress=1,dim=false,rear=false,visibility=null,pose=0,contactPose=null,contact=null,chorusTime=0,materialAge=2600,onComposite=null}={}){
+export function composeCharacter(ctx,atlas,frame,rect,{parts=null,blood=true,mask=0,progress=1,dim=false,rear=false,visibility=null,pose=0,contactPose=null,contact=null,chorusTime=0,materialAge=2600,chestArtwork='original',onComposite=null}={}){
  const detail=visibility?.detail??1,alpha=visibility?.alpha??1;
  if(alpha<.001)return [];
  const cw=atlas.cellWidth,ch=atlas.cellHeight,W=cw*3,H=ch*2;
  const d=quantize(detail,visibility?.enhanced?64:24),p=mask?quantize(progress,24):1;
  const flowAge=Math.min(3400,Math.max(0,Math.floor(materialAge/200)*200));
- const key=[atlas.role,atlas.reviewVariant??'',frame,mask,p,d,dim,rear,mask&2097152?flowAge:0,visibility?.enhanced??false,mask&(1|32|64|512|1024|2048|65536|1048576|2097152)?pose:0,mask&1?contactPose:null,atlas.role==='entity-chorus'?Math.floor(chorusTime/50):0,atlas.role==='entity-heavy'&&blood&&!!parts?.['blood-streaks']].join(':');
+ const key=[atlas.role,atlas.reviewVariant??'',frame,mask,p,d,dim,rear,mask&1048576?chestArtwork:'',mask&2097152?flowAge:0,visibility?.enhanced??false,mask&(1|32|64|512|1024|2048|65536|1048576|2097152)?pose:0,mask&1?contactPose:null,atlas.role==='entity-chorus'?Math.floor(chorusTime/50):0,atlas.role==='entity-heavy'&&blood&&!!parts?.['blood-streaks']].join(':');
  let entry=cache.get(key);
  if(entry){cache.delete(key);cache.set(key,entry);}
  else{
@@ -114,7 +114,9 @@ export function composeCharacter(ctx,atlas,frame,rect,{parts=null,blood=true,mas
   if(mask){const pixels=g.getImageData(0,0,W,H);reconstructContour(pixels.data,W,H,{solid:!/^entity-(apparition|plague|shadow|shadow-bare|tongue)$/.test(atlas.role)});polishSpriteEdge(pixels.data,W,H,false);g.putImageData(pixels,0,0);}
   // Perform the actual alpha cut AFTER contour recovery; the environment
   // remains visible through the opening, including during later sprite grading.
-  behind.push(...drawCavityMaterial(g,atlas,frame,r,mask,p,pose));
+  const useAuthored=chestArtwork==='authored'&&!!(mask&1048576)&&!!parts?.['chest-cavity-authored'];
+  const authoredApplied=useAuthored&&drawAuthoredChest(g,atlas,frame,r,p,parts['chest-cavity-authored']);
+  behind.push(...drawCavityMaterial(g,atlas,frame,r,authoredApplied?mask&~1048576:mask,p,pose));if(authoredApplied)behind.push('chest-cavity','chest-cavity-authored');
   if(d<1){
    g.save();g.globalCompositeOperation='source-atop';
    if(visibility?.enhanced){
