@@ -1,0 +1,168 @@
+{
+  "evidence": {
+    "remaining": 4487,
+    "targets": [
+      {
+        "id": "cd001-inspection-1-0",
+        "role": "nurse",
+        "slot": 0,
+        "face": {
+          "own": 114,
+          "visible": 114,
+          "fraction": 1,
+          "point": {
+            "x": 502.9401551734718,
+            "y": 329.9605858171482,
+            "score": 6
+          }
+        },
+        "torso": {
+          "own": 119,
+          "visible": 101,
+          "fraction": 0.8487394957983193,
+          "point": {
+            "x": 500.29686930857844,
+            "y": 371.6866631864851,
+            "score": 6
+          }
+        }
+      },
+      {
+        "id": "cd001-inspection-1-1",
+        "role": "doctor",
+        "slot": 1,
+        "face": {
+          "own": 117,
+          "visible": 115,
+          "fraction": 0.9829059829059829,
+          "point": {
+            "x": 372.0218969133673,
+            "y": 328.96006648019255,
+            "score": 6
+          }
+        },
+        "torso": {
+          "own": 121,
+          "visible": 84,
+          "fraction": 0.6942148760330579,
+          "point": {
+            "x": 360.2739597360635,
+            "y": 372.20910149244133,
+            "score": 6
+          }
+        }
+      },
+      {
+        "id": "cd001-inspection-1-2",
+        "role": "patient",
+        "slot": 2,
+        "face": {
+          "own": 121,
+          "visible": 121,
+          "fraction": 1,
+          "point": {
+            "x": 634.403594300328,
+            "y": 332.9726892331772,
+            "score": 6
+          }
+        },
+        "torso": {
+          "own": 120,
+          "visible": 120,
+          "fraction": 1,
+          "point": {
+            "x": 629.9981178588391,
+            "y": 372.448081669889,
+            "score": 6
+          }
+        }
+      },
+      {
+        "id": "cd001-inspection-2-0",
+        "role": "janitor",
+        "slot": 3,
+        "face": {
+          "own": 114,
+          "visible": 114,
+          "fraction": 1,
+          "point": {
+            "x": 241.39935939511744,
+            "y": 330.53303311663666,
+            "score": 6
+          }
+        },
+        "torso": {
+          "own": 121,
+          "visible": 121,
+          "fraction": 1,
+          "point": {
+            "x": 230.91012977252475,
+            "y": 372.9918987487821,
+            "score": 6
+          }
+        }
+      },
+      {
+        "id": "cd001-inspection-2-1",
+        "role": "visitor",
+        "slot": 4,
+        "face": {
+          "own": 121,
+          "visible": 121,
+          "fraction": 1,
+          "point": {
+            "x": 763.1451747922632,
+            "y": 334.50720001002935,
+            "score": 6
+          }
+        },
+        "torso": {
+          "own": 121,
+          "visible": 121,
+          "fraction": 1,
+          "point": {
+            "x": 759.5368798020912,
+            "y": 372.85767518809445,
+            "score": 6
+          }
+        }
+      },
+      {
+        "id": "cd001-inspection-2-2",
+        "role": "orderly",
+        "slot": 5,
+        "face": {
+          "own": 109,
+          "visible": 109,
+          "fraction": 1,
+          "point": {
+            "x": 429.7520323543977,
+            "y": 279.24392102755246,
+            "score": 6
+          }
+        },
+        "torso": {
+          "own": 121,
+          "visible": 121,
+          "fraction": 1,
+          "point": {
+            "x": 416.49455821836426,
+            "y": 333.10540488190105,
+            "score": 6
+          }
+        }
+      }
+    ]
+  },
+  "input": {
+    "type": "select",
+    "id": "cd001-inspection-2-1",
+    "at": 21626,
+    "accepted": true,
+    "before": 4320,
+    "remaining": 4149,
+    "angle": 180,
+    "selected": null
+  },
+  "result": "GROUND REACHED · 5/5 delivered · 0 left behind · 0 not yet visible · 0 wrongly ejected · 0 not delivered · 500 pts · 3/3 stars"
+}

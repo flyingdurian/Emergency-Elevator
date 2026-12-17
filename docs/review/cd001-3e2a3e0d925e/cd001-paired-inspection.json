@@ -1,0 +1,84 @@
+[
+  {
+    "kind": "ordinary",
+    "before": {
+      "level": 0.6599999999999999,
+      "bpm": 106,
+      "blink": 0,
+      "edge": 0.10919999999999995
+    },
+    "reveal": {
+      "level": 0.8599999999999999,
+      "bpm": 119,
+      "blink": 0,
+      "edge": 0.19319999999999993
+    },
+    "counts": {
+      "opening": 1,
+      "foley-rail": 4,
+      "foley-boot": 20,
+      "physical-step": 31,
+      "foley-shoe": 11,
+      "panel-door-press": 1,
+      "closing": 1,
+      "latch": 1,
+      "foley-latch": 1,
+      "drip": 1,
+      "foley-drip": 1,
+      "panel-down-press": 1,
+      "motor-start": 1,
+      "inspection-start": 1,
+      "inspection-breath": 1,
+      "heartbeat": 12,
+      "creak": 2,
+      "foley-hinge": 2,
+      "inspection-reveal": 1,
+      "arrival": 1,
+      "announcement": 1,
+      "motor-stop": 1
+    },
+    "result": "GROUND REACHED · 3/3 delivered · 0 left behind · 0 not yet visible · 0 wrongly ejected · 0 not delivered · 300 pts · 3/3 stars"
+  },
+  {
+    "kind": "delayed",
+    "before": {
+      "level": 0.6599999999999999,
+      "bpm": 106,
+      "blink": 0,
+      "edge": 0.10919999999999995
+    },
+    "reveal": {
+      "level": 0.8599999999999999,
+      "bpm": 119,
+      "blink": 0,
+      "edge": 0.19319999999999993
+    },
+    "counts": {
+      "opening": 1,
+      "foley-rail": 4,
+      "foley-shoe": 12,
+      "physical-step": 32,
+      "foley-boot": 20,
+      "panel-door-press": 1,
+      "closing": 1,
+      "latch": 1,
+      "foley-latch": 1,
+      "drip": 1,
+      "foley-drip": 1,
+      "panel-down-press": 1,
+      "motor-start": 1,
+      "inspection-start": 1,
+      "inspection-breath": 1,
+      "heartbeat": 12,
+      "creak": 2,
+      "foley-hinge": 2,
+      "inspection-reveal": 1,
+      "discovery": 1,
+      "ejection": 1,
+      "arrival": 1,
+      "announcement": 1,
+      "motor-stop": 1
+    },
+    "result": "GROUND REACHED · 2/2 delivered · 0 left behind · 0 not yet visible · 0 wrongly ejected · 0 not delivered · 200 pts · 3/3 stars"
+  }
+]
