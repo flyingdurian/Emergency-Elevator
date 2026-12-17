@@ -1,3 +1,4 @@
+import {doorJamMotion} from '../core/cabin-systems.mjs';
 import {createModularPanel,drawModularPanel,modularPanelHit,drawDoorFaultSparks,panelPoint} from './modular-control-panel.mjs';
 import {drawInspectionTension} from './inspection-tension.mjs';
 import {createSpatialCabinReview} from './spatial-cabin-review.mjs';
@@ -47,7 +48,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
  const atlases=provided?{}:await loadCharacterAtlases(root+'characters/');
  const parts=provided?{}:await loadMutationArt(root+'mutations/');
  const haze=createHallHaze(),blood=createBloodTrail(),glassBlood=createGlassBlood(reg);
- let director27Image=null,director27Loading=false,directorYaw=null;
+ let director27Image=null,director27Loading=false,directorYaw=null,directorPlatePromise=null;
  let lastRenderedState=null,drawn=[],passengers=[],yawRenderer=null,doorMotion=0,hazePlanes=0,mechanical={x:0,y:0,warp:0};
  const interior=provided?null:await fetch(root+'interior/manifest.json').then(r=>{if(!r.ok)throw Error('Missing interior registration');return r.json();});
  const views=interior?Object.fromEntries(await Promise.all(Object.entries(interior.views).map(async ([key,v])=>{const im=await loadImage(root+'interior/'+v.file);if(im.naturalWidth!==v.width||im.naturalHeight!==v.height)throw Error('Interior asset dimensions differ');return [key,im];}))):{};
@@ -62,8 +63,16 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
  const draw=(n,...a)=>ctx.drawImage(images[n],...a);
  const sampleBlood=s=>blood.update([s.seed,s.stage,s.floor].join(':'),s.now,[...s.runners,...(s.heldActors??[])],r=>runnerProjection(r,reg.aperture,y));
  const sampleGlassBlood=s=>glassBlood.update(s,r=>runnerProjection(r,reg.aperture,y));
+ function loadDirectorPlate(){
+  if(director27Image)return Promise.resolve(director27Image);
+  if(directorPlatePromise)return directorPlatePromise;
+  director27Loading=true;
+  directorPlatePromise=loadImage(root+'interior/director-cabin-27.webp').then(im=>{director27Image=im;directorYaw=null;return im;}).catch(e=>{yawError='Director backplate: '+String(e.message??e);throw e;}).finally(()=>{director27Loading=false;directorPlatePromise=null;});
+  return directorPlatePromise;
+ }
  function render(s,{reducedFlash=true,showPassengers=false,modular=false,playable=false,atmosphere=false}={}){
-  if(s.director27&&!director27Image&&!director27Loading){director27Loading=true;loadImage(root+'interior/director-cabin-27.webp').then(im=>{director27Image=im;directorYaw=null;}).catch(e=>{yawError='Director backplate: '+String(e.message??e);}).finally(()=>{director27Loading=false;});}
+  if(s.director27&&!director27Image&&!director27Loading)void loadDirectorPlate().catch(()=>{});
+  if(mirror)mirror.setRear(s.director27&&director27Image?director27Image:views.rear);
   lastRenderedState=s;passengers=[];panelInfo=null;doorSparks=[];hazePlanes=0;mirrorInfo=null;fixtureInfo=null;entranceInfo=null;doorMotion=(s.doorThreats??(s.doorThreat?[s.doorThreat]:[])).reduce((sum,t)=>sum+t.vibration,0)+(s.heldActors??[]).reduce((sum,r)=>sum+(hasDistress(r.appearance)?r.distressVibration??0:0),0);
   if(s.cameraAngle>0&&!interior)throw Error('Interior artwork unavailable');
   const f=exteriorFrame(s,reg,images[reg.exterior.shaft].naturalHeight);drawn=[];if(playable&&s.extendedWorld)sampleGlassBlood(s);
@@ -143,7 +152,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
    ctx.restore();
   }
   // Leaves and their corresponding glass move together; extend edges so a vibration never exposes a gap.
-  function leaf(side,px,pw){const dy=Math.max(-8,Math.min(8,(s.doorThreats??(s.doorThreat?[s.doorThreat]:[])).reduce((sum,t)=>sum+t.vibration*(t.hit?.side===side?1:.43),0)+(s.heldActors??[]).reduce((sum,r)=>sum+(hasDistress(r.appearance)?r.distressVibration??0:0)*((r.lane<0?-1:1)===side?1:.25),0))),extra=Math.abs(dy);const suffix=side<0?'left':'right';
+  function leaf(side,px,pw){const jam=doorJamMotion(s.doorFault,s.now,!!(reducedFlash&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches));const dy=Math.max(-8,Math.min(8,(s.doorThreats??(s.doorThreat?[s.doorThreat]:[])).reduce((sum,t)=>sum+t.vibration*(t.hit?.side===side?1:.43),0)+(s.heldActors??[]).reduce((sum,r)=>sum+(hasDistress(r.appearance)?r.distressVibration??0:0)*((r.lane<0?-1:1)===side?1:.25),0)+(side<0?jam.left:jam.right))),extra=Math.abs(dy);const suffix=side<0?'left':'right';
    draw('door-'+suffix+'.png',px,y+dy-extra,pw,h+2*extra);
    draw('glass-'+suffix+'.png',px,y+dy-extra,pw,h+2*extra);
    if(playable&&s.extendedWorld)glassBlood.draw(ctx,side,px,y+dy-extra,pw,h+2*extra,parts,s.now);
@@ -219,5 +228,5 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
     return {own,visible,fraction:own?visible/own:0,point:best};}
    return {id:p.id,role:p.appearance,slot:p.slot,face:sample(f.face.x,f.face.y+f.face.h*.5,f.face.w,f.face.h),torso:sample(f.head.x,f.top+f.h*.29,f.head.w*1.4,f.h*.16)};});
  }
- return {render,sampleBlood,sampleGlassBlood,hasDistress,closeHit,panelHit,hitPassenger,reviewTargets,setReviewPair,blinkMaster:()=>masterFrame(atlases.businessman),nativeRoleMaster:role=>nativeRoleMaster(atlases[role]),setAuthoredReview:(half,closed)=>{authoredReview=half&&closed?buildAuthoredReview(atlases.businessman,half,closed):null;return authoredReview?.changes??null;},loadBusinessmanPilot:async()=>{const result=await buildBusinessmanPilot(atlases.businessman);authoredReview=result.review;return {changes:authoredReview.changes,native:result.native};},registration:reg,inspect:()=>({authoredBlinkReady:!!authoredReview,authoredReactionReady:!!authoredReview?.reaction,authoredReactionError:authoredReview?.reactionError??null,framing,yawFallback,yawError,reviewPair:!!reviewPair,reviewYawError,torsoInspection:!!lastRenderedState?.torsoInspection,directorPlateReady:!!director27Image,rearFraming:lastRenderedState?.director27?'director27-wide':lastRenderedState?.staggeredCabin?'registered-wide':lastRenderedState?.torsoInspection?'legacy-crop':'registered',modularPanel:!!lastRenderedState?.modularPanel,panel:panelInfo,doorSparks,panelTargets:lastRenderedState?.modularPanel?{door:panelPoint(135,510),depart:panelPoint(135,663)}:null,spatialReview:lastRenderedState?.spatialReview?(lastRenderedState.spatialMaterialB?spatialMaterialB:spatialRoom)?.inspect():null,drawn:[...drawn],passengers:[...passengers],doorMotion,hazePlanes,mechanical,mirror:mirrorInfo,fixture:fixtureInfo,entrance:entranceInfo,blood:blood.inspect(),bloodDrops:blood.inspectDrops(),bloodStats:blood.stats(),glassBlood:glassBlood.inspect(),glassSeep:glassBlood.inspectSeep(),impactDust:impactDust(lastRenderedState??{},reg),roles:Object.keys(atlases)})};
+ return {render,loadDirectorPlate,sampleBlood,sampleGlassBlood,hasDistress,closeHit,panelHit,hitPassenger,reviewTargets,setReviewPair,blinkMaster:()=>masterFrame(atlases.businessman),nativeRoleMaster:role=>nativeRoleMaster(atlases[role]),setAuthoredReview:(half,closed)=>{authoredReview=half&&closed?buildAuthoredReview(atlases.businessman,half,closed):null;return authoredReview?.changes??null;},loadBusinessmanPilot:async()=>{const result=await buildBusinessmanPilot(atlases.businessman);authoredReview=result.review;return {changes:authoredReview.changes,native:result.native};},registration:reg,inspect:()=>({authoredBlinkReady:!!authoredReview,authoredReactionReady:!!authoredReview?.reaction,authoredReactionError:authoredReview?.reactionError??null,framing,yawFallback,yawError,reviewPair:!!reviewPair,reviewYawError,torsoInspection:!!lastRenderedState?.torsoInspection,directorPlateReady:!!director27Image,rearFraming:lastRenderedState?.director27?'director27-wide':lastRenderedState?.staggeredCabin?'registered-wide':lastRenderedState?.torsoInspection?'legacy-crop':'registered',modularPanel:!!lastRenderedState?.modularPanel,panel:panelInfo,doorSparks,panelTargets:lastRenderedState?.modularPanel?{door:panelPoint(135,510),depart:panelPoint(135,663)}:null,spatialReview:lastRenderedState?.spatialReview?(lastRenderedState.spatialMaterialB?spatialMaterialB:spatialRoom)?.inspect():null,drawn:[...drawn],passengers:[...passengers],doorMotion,hazePlanes,mechanical,mirror:mirrorInfo,fixture:fixtureInfo,entrance:entranceInfo,blood:blood.inspect(),bloodDrops:blood.inspectDrops(),bloodStats:blood.stats(),glassBlood:glassBlood.inspect(),glassSeep:glassBlood.inspectSeep(),impactDust:impactDust(lastRenderedState??{},reg),roles:Object.keys(atlases)})};
 }

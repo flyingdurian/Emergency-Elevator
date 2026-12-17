@@ -1,7 +1,8 @@
 import {floorSeed} from './transit.mjs';
-export const MAX_CABIN_CAPACITY=26;
-// Opt-in director review: separate from the original 26-passenger route.
-export const DIRECTOR_REVIEW_CAPACITY=27;
+// Active gameplay upper bound. Frozen 26-person releases are pinned separately.
+export const MAX_CABIN_CAPACITY=27;
+export const LEGACY_CABIN_CAPACITY=26;
+export const DIRECTOR_REVIEW_CAPACITY=MAX_CABIN_CAPACITY;
 // Capacity is an upper bound, NOT the number of arrivals or a rescue quota.
 export function seededStageCapacity(seed,stage,hardMax=MAX_CABIN_CAPACITY){
  if(!Number.isInteger(stage)||stage<1)throw Error('Invalid stage');

@@ -22,3 +22,11 @@ export function inspectionTension({phase,angle,now,firstTurnAt,turnMs,remaining,
 // Natural cabin failures affect panel power during descent; controlled fixture
 // can exercise a stationary outage without adding random pre-close unfairness.
 export function panelPowerAt(now,openedAt,phase,departureAt,cabinFaultMs,forcedMs){const start=forcedMs!=null?openedAt+forcedMs:phase==='descent'&&cabinFaultMs!=null?Math.max(departureAt??openedAt,openedAt+cabinFaultMs):Infinity;return now<start||now>=start+900;}
+
+export function doorJamMotion(fault,now,reducedMotion=false){
+ if(!fault?.active||!Number.isFinite(now)||now<fault.readyAt||reducedMotion)return {left:0,right:0,pulse:0};
+ const age=now-fault.readyAt,kick=Number.isFinite(fault.lastPressAt)&&fault.lastPressAt>=0?Math.max(0,1-(now-fault.lastPressAt)/210):0;
+ const resistance=Math.max(.15,1-(fault.presses??0)/Math.max(1,fault.required??4));
+ const amount=Math.max(-4,Math.min(4,Math.sin(age*.087)*Math.sin(age*.039)*1.8*resistance+Math.sin(Math.max(0,now-(fault.lastPressAt??-1e9))*.075)*2.8*kick));
+ return {left:amount*(fault.kind==='half'?1:-.65),right:amount*(fault.kind==='open'?1:-.78),pulse:Math.min(1,Math.abs(amount)/4+kick*.4)};
+}

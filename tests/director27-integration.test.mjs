@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {DIRECTOR27_PRESET,DIRECTOR27_CAPACITY,DIRECTOR27_ROWS,director27Face} from '../src/art/director27-layout.mjs';
-import {MAX_CABIN_CAPACITY,DIRECTOR_REVIEW_CAPACITY,authoredStageCapacity,seededStageCapacity,safeStageCapacity} from '../src/core/variable-cabin-capacity.mjs';
+import {MAX_CABIN_CAPACITY,LEGACY_CABIN_CAPACITY,DIRECTOR_REVIEW_CAPACITY,authoredStageCapacity,seededStageCapacity,safeStageCapacity} from '../src/core/variable-cabin-capacity.mjs';
 import {candidate02Options} from '../src/core/candidate02-review.mjs';
 import {createSession} from '../src/core/session.mjs';
 import {staggeredFace,MAX_STAGGERED_CAPACITY} from '../src/art/staggered-cabin.mjs';
@@ -11,7 +11,7 @@ assert.equal(DIRECTOR27_CAPACITY,27);assert.deepEqual(DIRECTOR27_ROWS,[5,5,6,5,6
 assert.equal(new Set(DIRECTOR27_PRESET.slots.map(s=>s.physical)).size,27);
 assert.equal(DIRECTOR27_PRESET.plate.source,'cabin_backplate_gemini.webp');
 assert.equal(DIRECTOR27_PRESET.slots[26].row,4);
-assert.equal(MAX_STAGGERED_CAPACITY,26);assert.equal(MAX_CABIN_CAPACITY,26);
+assert.equal(MAX_STAGGERED_CAPACITY,26);assert.equal(LEGACY_CABIN_CAPACITY,26);assert.equal(MAX_CABIN_CAPACITY,27);
 assert.throws(()=>staggeredFace(26,1280,720),/0–25/);
 assert.throws(()=>director27Face(27,1280,720),/0–26/);
 
@@ -27,11 +27,12 @@ for(let i=0;i<27;i++){
 assert(positions[26].x<positions[24].x);
 assert.equal(DIRECTOR_REVIEW_CAPACITY,27);
 assert.equal(safeStageCapacity(27,24,25,2),27);
-assert.throws(()=>authoredStageCapacity([27]),/10–26/);
+assert.throws(()=>authoredStageCapacity([28]),/10–27/);
+assert.throws(()=>authoredStageCapacity([27],LEGACY_CABIN_CAPACITY),/10–26/);
 assert.equal(authoredStageCapacity([27],27)(1,1),27);
 for(let stage=1;stage<=30;stage++){
  const cap=seededStageCapacity(15,stage,27);assert(cap>=10&&cap<=27);
- assert(seededStageCapacity(15,stage)>=10&&seededStageCapacity(15,stage)<=26);
+ assert(seededStageCapacity(15,stage)>=10&&seededStageCapacity(15,stage)<=27);
 }
 const normal=candidate02Options(14),director=candidate02Options(14,{layout:'director27',stageCaps:[27]});
 assert.equal(normal.capacity,26);assert(!normal.director27);

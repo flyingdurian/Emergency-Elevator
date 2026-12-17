@@ -8,7 +8,7 @@ export function createCornerMirror(rear,rim,glass,rect,atlases,parts){
  const g=scene.getContext('2d'),pane=document.createElement('canvas');pane.width=213;pane.height=198;
  const p=pane.getContext('2d');let key='',count=0,reveals=0,modules=[];
  const opening=new Path2D('M33 90 C37 62 75 42 118 35 C154 28 177 32 187 53 C196 73 190 116 175 143 C156 171 134 181 106 177 C70 172 43 142 33 90 Z');
- return {draw(ctx,state){
+ return {setRear(image){if(image&&image!==rear){rear=image;key='';}},draw(ctx,state){
   const view=mirrorState(state),signature=JSON.stringify([view.cabin.map(o=>[o.id,o.slot,o.appearance,o.benign,o.mutationMask]),Math.round((state.cabinPower??1)*8),Math.floor((state.now??0)/100),state.mutationReviewProgress??1,state.mutationReviewAge??2600,state.mutationReviewFrame??null,state.mutationReviewArtwork??'original',!!state.mutationReviewDim]);
   if(signature!==key){
    key=signature;g.clearRect(0,0,scene.width,scene.height);g.drawImage(rear,0,0,scene.width,scene.height);
