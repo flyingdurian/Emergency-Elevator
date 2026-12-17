@@ -1,0 +1,80 @@
+{
+  "results": [
+    {
+      "stage": 1,
+      "tension": {
+        "level": 0.6599999999999999,
+        "bpm": 106,
+        "blink": 0,
+        "edge": 0.10919999999999995
+      },
+      "remaining": 4162,
+      "sound": {
+        "opening": 1,
+        "foley-rail": 3,
+        "foley-shoe": 21,
+        "physical-step": 36,
+        "foley-soft": 15,
+        "boarding-step": 7,
+        "panel-door-press": 5,
+        "door-malfunction": 1,
+        "heartbeat": 7,
+        "door-repair-press": 4,
+        "drip": 1,
+        "foley-drip": 1,
+        "door-repaired": 1,
+        "closing": 1,
+        "latch": 1,
+        "foley-latch": 1,
+        "panel-down-press": 1,
+        "motor-start": 1,
+        "inspection-start": 1,
+        "inspection-breath": 1,
+        "creak": 1,
+        "foley-hinge": 1
+      }
+    },
+    {
+      "stage": 2,
+      "tension": {
+        "level": 0.6599999999999999,
+        "bpm": 106,
+        "blink": 0,
+        "edge": 0.10919999999999995
+      },
+      "remaining": 3968,
+      "sound": {
+        "opening": 2,
+        "foley-rail": 7,
+        "foley-shoe": 34,
+        "physical-step": 74,
+        "foley-soft": 15,
+        "boarding-step": 15,
+        "panel-door-press": 10,
+        "door-malfunction": 2,
+        "heartbeat": 21,
+        "door-repair-press": 8,
+        "drip": 2,
+        "foley-drip": 2,
+        "door-repaired": 2,
+        "closing": 2,
+        "latch": 2,
+        "foley-latch": 2,
+        "panel-down-press": 2,
+        "motor-start": 2,
+        "inspection-start": 2,
+        "inspection-breath": 2,
+        "creak": 3,
+        "foley-hinge": 3,
+        "arrival": 1,
+        "intercom-static": 1,
+        "announcement": 1,
+        "distorted": 1,
+        "motor-stop": 1,
+        "foley-boot": 25,
+        "discovery": 1
+      }
+    }
+  ],
+  "result": "GROUND REACHED · 5/5 delivered · 0 left behind · 0 not yet visible · 0 wrongly ejected · 0 not delivered · 500 pts · 3/3 stars"
+}
