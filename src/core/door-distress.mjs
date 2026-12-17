@@ -45,7 +45,28 @@ const performances=Object.freeze({
  salaryman:performance(7400,[310,1630],[830,3520],.76),
  visitor:performance(7100,[190,1520],[750,2950],.78),
  orderly:performance(6900,[240,580,2300],[1100,3900],.94),
- security:performance(8300,[220,620,3650],[1420,4900],1)
+ security:performance(8300,[220,620,3650],[1420,4900],1),
+ // Remaining authored civilian roles receive distinct *timing* performances.
+ // Every pose reuses its existing registered sprite frames; this neither
+ // synthesizes a generic facial rig nor implies completed expression artwork.
+ administrator:performance(8200,[340,790,2820],[1720,5220],.78),
+ relative:performance(6800,[180,1570,2040],[720,3880],.84),
+ technician:performance(7600,[300,960,3100],[1490,4370],.89),
+ grandmother:performance(9000,[620,2920],[1740,5680],.58),
+ courier:performance(6900,[150,460,2040],[850,3700],.94),
+ commuter:performance(7900,[250,1890,2390],[990,4380],.80),
+ retiree:performance(8800,[470,3270],[1830,5500],.61),
+ student:performance(6600,[220,1470,1890],[710,3650],.86),
+ teacher:performance(8200,[310,870,3450],[1680,4700],.73),
+ mechanic:performance(7300,[260,720,2530],[1260,4210],.97),
+ 'young-woman':performance(7000,[220,1650],[930,4050],.79),
+ 'young-man':performance(6700,[190,590,2250],[1070,3760],.91),
+ schoolgirl:performance(7600,[310,1540],[1010,4170],.71),
+ 'athletic-man':performance(7100,[170,540,2200],[1160,4120],.88),
+ 'athletic-woman':performance(7400,[230,1740,2150],[1030,4420],.81),
+ 'russian-schoolgirl':performance(7800,[390,1860],[1200,4670],.74),
+ 'delivery-man':performance(7200,[160,680,2490],[1260,4030],.94),
+ 'japanese-schoolboy':performance(6800,[200,1390,1880],[890,3670],.76)
 });
 export function roleDistress(role){return performances[role]??null;}
 export function contactEvent(index,role){const p=roleDistress(role);if(!p)return distressEvent(index);const e=p.events[index%p.events.length],cycle=Math.floor(index/p.events.length);return {...e,at:e.at+cycle*p.cycle,variant:index%2,strength:p.strength};}

@@ -981,6 +981,23 @@ test('CD001 reliability: original wide photographic enclosure and overhead row l
  const original=await page.evaluate(()=>window.__eeCrowdReview({count:1,layout:'torso',angle:180}));expect(original.passengers).toHaveLength(1);expect(await page.evaluate(()=>window.__eeReview().art.rearFraming)).toBe('legacy-crop');
 });
 
+test('CD001 reliability: Part 4 crowd-level visible anomaly, no slot displacement',async({page})=>{
+ test.setTimeout(75000);await mkdir('review-captures',{recursive:true});
+ await page.goto('http://127.0.0.1:4173/?cast=crowd-preview&layout=staggered&controls=1&count=26',{waitUntil:'networkidle'});
+ for(const [anomaly,module] of [['rib','chest-rib-director'],['clasp','face-clasp']]){
+  const q=await page.evaluate(anomaly=>window.__eeCrowdReview({count:26,layout:'staggered',angle:180,anomaly,blink:'neutral',light:'normal'}),anomaly);
+  expect(q.passengers).toHaveLength(26);
+  const changed=q.passengers.filter(p=>p.mask!==0);expect(changed).toHaveLength(1);
+  expect(changed[0].modules).toContain(module);
+  const targets=await page.evaluate(()=>window.__eeCrowdTargets());
+  expect(targets.filter(p=>p.face.visible>=5&&p.face.point?.score>=4)).toHaveLength(26);
+  const hit=targets.find(p=>p.id===changed[0].id),pt=hit.face.point;await page.mouse.click(pt.x,pt.y);
+  await expect(page.locator('#crowd-target')).toHaveText('Selected: '+changed[0].id);
+  const data=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.8));
+  await writeFile('review-captures/cd001-wide-part4-'+anomaly+'.jpg',Buffer.from(data.split(',')[1],'base64'));
+ }
+});
+
 test('CD001 reliability: 26-slot staggered crowd and pointer-selection audit',async({page})=>{
  test.setTimeout(150000);await page.goto('http://127.0.0.1:4173/?cast=crowd-preview&layout=staggered&controls=1&count=26',{waitUntil:'networkidle'});await expect(page.getByRole('region',{name:'Director crowd and face review'})).toBeVisible({timeout:20000});await mkdir('review-captures',{recursive:true});const results=[];for(const count of [1,5,10,15,16,20,25,26]){const q=await page.evaluate(count=>window.__eeCrowdReview({count,layout:'staggered',angle:180,blink:'neutral',light:'normal',anomaly:'0'}),count);const targets=await page.evaluate(()=>window.__eeCrowdTargets());const faces=targets.filter(r=>r.face.visible>=5&&r.face.point?.score>=4),robust=targets.filter(r=>[r.face,r.torso].some(v=>v.visible>=5&&v.point?.score>=4));for(const p of robust){const target=p.face.visible>=5&&p.face.point?.score>=4?p.face.point:p.torso.point;await page.mouse.click(target.x,target.y);await expect(page.locator('#crowd-target')).toHaveText('Selected: '+p.id);}results.push({count,drawn:q.passengers.length,faces:faces.length,robust:robust.length,unique:new Set(targets.map(r=>r.id)).size,rows:q.passengers.map(r=>({id:r.id,row:r.row,x:r.face?.x,y:r.face?.y,brightness:r.brightness,scale:r.h/941})),targets});await page.locator('#view').screenshot({path:'review-captures/cd001-staggered-'+count+'.png'});}await writeFile('review-captures/cd001-staggered-coverage.json',JSON.stringify({scope:'Experimental director composition, source-alpha visibility and real clicks; not creative approval',results},null,2));for(const row of results){expect(row.drawn).toBe(row.count);expect(row.unique).toBe(row.count);expect(row.faces).toBe(row.count);expect(row.robust).toBe(row.count);}const original=await page.evaluate(()=>window.__eeCrowdReview({count:20,layout:'torso',angle:180,blink:'neutral'}));expect(original.passengers).toHaveLength(20);});
 

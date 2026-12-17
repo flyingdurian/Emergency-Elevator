@@ -25,3 +25,32 @@ console.log('Civilian knock vibration is event synchronized and stops outside co
 // Each knock has a distinct preparation, contact and recoil, including repeats.
 for(const at of [180,1420,1770]){assert.equal(distressPose(at-50),3);assert.equal(distressPose(at),4);assert.equal(distressPose(at+120),5);}
 assert.equal(distressPose(680),6);assert.equal(distressPose(4200),2);assert.equal(distressPose(5300),7);
+
+import {CIVILIAN_ROLES} from '../src/core/civilian-roster.mjs';
+import {roleDistress,contactEvent,contactPose,contactVibration} from '../src/core/door-distress.mjs';
+// The original Patient uses its original, separately authored distress atlas.
+// No role timing profile may be based on hidden human/mimic nature.
+assert.equal(roleDistress('patient'),null);
+const signatures=new Set();
+for(const role of CIVILIAN_ROLES.filter(x=>x!=='patient')){
+ const profile=roleDistress(role);
+ assert(profile,'Missing civilian contact performance: '+role);
+ assert(profile.strength>0&&profile.strength<=1.1);
+ assert(profile.events.length>=4);
+ let last=-1;
+ for(let i=0;i<profile.events.length*3;i++){
+  const e=contactEvent(i,role);
+  assert(e.at>last,'Non-monotonic distress event for '+role);
+  assert(['knock','plea'].includes(e.type));
+  last=e.at;
+ }
+ for(const e of profile.events){
+  if(e.type==='knock'){
+   assert.equal(contactPose(e.at,role),4,'Knock reaction must synchronize: '+role);
+   assert(Math.abs(contactVibration(e.at+15,role))>.03,'Missing contact impulse: '+role);
+  }else assert.equal(contactPose(e.at+20,role),6,'Plea mouth/body state missing: '+role);
+ }
+ signatures.add(profile.events.map(x=>x.type+':'+x.at).join(','));
+}
+assert.equal(signatures.size,CIVILIAN_ROLES.length-1,'Civilian timings should not collapse to one generic performance');
+console.log('CD001 full civilian roster contact rhythms remain independent and synchronized to real knock/plea events.');
