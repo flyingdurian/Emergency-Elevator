@@ -1,0 +1,12 @@
+{
+  "closed": {
+    "blink": 0.9082110627106106,
+    "discovery": 0
+  },
+  "opened": {
+    "blink": 0,
+    "remaining": 4568,
+    "discovery": 1
+  },
+  "result": "GROUND REACHED · 2/2 delivered · 0 left behind · 0 not yet visible · 0 wrongly ejected · 0 not delivered · 200 pts · 3/3 stars"
+}
