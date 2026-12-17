@@ -56,3 +56,6 @@ assert.deepEqual(floorSampleRow(0),{left:FLOOR_SAMPLE.far[0],right:FLOOR_SAMPLE.
 
 import {torsoFrameHeight} from '../src/art/cabin-passengers.mjs';
 for(const f of [.2,.4,.65]){const h=torsoFrameHeight(f*941,941*.76,941,.12,.92);assert(f*941+h*(.92-.12)>941);}
+
+import {kneeFrameHeight,kneeFraction} from '../src/art/cabin-passengers.mjs';
+const k=kneeFraction({top:20,h:240},280);for(const f of [.32,.355,.65]){const h=kneeFrameHeight(f*941,941*.85,941,.13,k);assert(f*941+h*(k-.13)>941);}

@@ -22,6 +22,10 @@ export function crowdFace(slot,width,height,packed=false){
 // Director-selected close framing: preserve face anchors and uniformly scale the
 // source sprite until its feet are below the viewport. No per-axis distortion.
 export function torsoFrameHeight(faceY,base,viewportHeight,faceFraction,footFraction){return Math.max(base,(viewportHeight-faceY+viewportHeight*.035)/Math.max(.1,footFraction-faceFraction));}
+// Close view at knee level: estimate the knee from the registered body bounds,
+// rather than trusting the transparent bottom of an atlas cell.
+export function kneeFraction(anchor,cellHeight){return (anchor.top+anchor.h*.73)/cellHeight;}
+export function kneeFrameHeight(faceY,base,viewportHeight,faceFraction,knee){return Math.max(base,(viewportHeight-faceY+viewportHeight*.012)/Math.max(.1,knee-faceFraction));}
 export function passengerFrames(state,atlases,width,height,parts=null){
  const out=[],packed=state.cabin.some(o=>o.slot>=15)||state.ejection?.slot>=15;
  for(const o of [...state.cabin.filter(o=>!o.boarding),...(state.ejection?[{...state.ejection,ghost:true}]:[])]){
@@ -42,12 +46,15 @@ export function passengerFrames(state,atlases,width,height,parts=null){
    const layout=torso&&state.inspectionLayout?.length?state.inspectionLayout:[...state.cabin.map(c=>c.id),...(state.ejection?[state.ejection.id]:[])];const ordinal=Math.max(0,layout.indexOf(o.id)),n=layout.length;
    const f=(state.extendedWorld||state.mirrorView)&&n<=6?{x:width*(.5+(ordinal-(n-1)/2)*Math.min(.17,.80/Math.max(1,n-1))),y:height*(.32+(ordinal%2)*.035),depth:2-(ordinal%2)*.12,scale:.85}:crowdFace(o.slot,width,height,packed),a=atlas.anchors[frame];
    const faceFraction=(a.head.y+a.h*.065)/atlas.cellHeight;
-   hh=torso?torsoFrameHeight(f.y,height*f.scale,height,faceFraction,atlas.footAnchor):height*f.scale;ww=hh*atlas.cellWidth/atlas.cellHeight;
+   // Preserve the dense face arrangement; enlarge only the small cast or nearest row.
+   // More distant knees should be occluded by the foreground rather than huge sprites.
+   const kneeCrop=torso&&!state.mirrorView&&(n<=6||f.depth<=1.01||packed&&o.slot===4);
+   hh=torso?(kneeCrop?kneeFrameHeight(f.y,height*f.scale,height,faceFraction,kneeFraction(a,atlas.cellHeight)):torsoFrameHeight(f.y,height*f.scale,height,faceFraction,atlas.footAnchor)):height*f.scale;ww=hh*atlas.cellWidth/atlas.cellHeight;
    x0=f.x-a.head.x/atlas.cellWidth*ww;y0=f.y-(a.head.y+a.h*.065)/atlas.cellHeight*hh;
    depth=f.depth;face={x:f.x,y:f.y,r:height*.065};
   }
   if(x0>=width||x0+ww<=0||y0>=height||y0+hh<=0)continue;
-  out.push({id:o.id,slot:o.slot,appearance:o.appearance,atlas,mask,frame,ghost:!!o.ghost,alpha:o.alpha??1,x:x0,y:y0,w:ww,h:hh,depth,face,torsoInspection:torso,footY:y0+hh*atlas.footAnchor,...(grounded?{ground:{x:p.x,y:p.y,row:p.row}}:{})});
+  out.push({id:o.id,slot:o.slot,appearance:o.appearance,atlas,mask,frame,ghost:!!o.ghost,alpha:o.alpha??1,x:x0,y:y0,w:ww,h:hh,depth,face,torsoInspection:torso,footY:y0+hh*atlas.footAnchor,kneeY:y0+hh*kneeFraction(atlas.anchors[frame],atlas.cellHeight),...(grounded?{ground:{x:p.x,y:p.y,row:p.row}}:{})});
  }
  return out.sort((a,b)=>state.tensionReview&&a.ghost!==b.ghost?(a.ghost?-1:1):b.depth-a.depth);
 }

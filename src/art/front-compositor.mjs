@@ -180,7 +180,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
   }else if(s.torsoInspection&&s.cameraAngle>0){
    // Crop both registered photographic plates above the first visible rail.
    // Preserve aspect ratio, original assets and the original forward view.
-   if(!torsoViews){const crop=image=>{const c=document.createElement('canvas');c.width=W;c.height=H;const h=image.height*460/720,w=h*W/H;c.getContext('2d').drawImage(image,(image.width-w)/2,0,w,h,0,0,W,H);return c;};torsoViews={rear:crop(views.rear),right:crop(views.right)};}
+   if(!torsoViews){const crop=image=>{const c=document.createElement('canvas');c.width=W;c.height=H;const top=image.height*112/720,h=image.height*348/720,w=h*W/H;c.getContext('2d').drawImage(image,(image.width-w)/2,top,w,h,0,0,W,H);return c;};torsoViews={rear:crop(views.rear),right:crop(views.right)};}
    if(s.cameraAngle>=179.999)ctx.drawImage(torsoViews.rear,0,0,W,H);
    else{try{torsoYaw??=createCabinYaw(W,H,torsoViews.right,torsoViews.rear);torsoYaw.render(canvas,s.cameraAngle);}catch(e){yawError=String(e.message??e);yawFallback=true;torsoYaw=createCabinYawFallback(W,H,torsoViews.right,torsoViews.rear);torsoYaw.render(canvas,s.cameraAngle);}ctx.drawImage(torsoYaw.canvas,0,0,W,H);}
   }else if(s.cameraAngle>=179.999){ctx.drawImage(views.rear,0,0,W,H);}
