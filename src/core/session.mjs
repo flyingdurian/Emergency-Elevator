@@ -264,7 +264,7 @@ export function createSession(options={}) {
         if(options.tensionReview&&snapshot().tension.blink>.15)return false;
         if(urgent){
           const i=cabin.findIndex(o=>o.id===action.id),o=cabin[i];
-          const clue=o.nature==="mimic"&&((scheduled?scheduledBeat(now-departureAt,flickerPlan):inspectionBeat(firstTurnAt,now))==="reveal"||scheduled&&o.profile?.inspection?.mode==="persistent");
+          const clue=inspectionCueVisible(o,scheduled?scheduledBeat(now-departureAt,flickerPlan):inspectionBeat(firstTurnAt,now));
           ejection={id:o.id,slot:o.slot,appearance:o.appearance,variant:o.variant,clue:clue?"eyes":null,mutationMask:clue?(o.profile?.mutationMask??2):0,at:now};
           cabin.splice(i,1);if(o.nature==="mimic")stats.purgedMimics++;else stats.purgedHumans++;
           log("ejected",{id:o.id});return true;
@@ -283,6 +283,9 @@ export function createSession(options={}) {
   }
   function travelAt(t){return transitView({seed,fromFloor:routeFloor(startFloor,stages,stage),toFloor:routeFloor(startFloor,stages,stage+1),elapsedMs:Math.max(0,t-departureAt),durationMs:transitMs,extended:extendedWorld});}
   function couplingAt(t){const p=travelAt(t);return landingCoupling((p.position-p.fromFloor)*3.6);}
+  // Opt-in immediate-reveal review: the anomaly first becomes visible when the
+  // initial player eyelid sequence is complete, not while the screen closes.
+  function inspectionCueVisible(o,beat){return o.nature==='mimic'&&(!options.revealAfterTurn||firstTurnAt!==null&&angle()>=179.999&&now>=firstTurnAt+turnMs+180)&&(beat==='reveal'||scheduled&&o.profile?.inspection?.mode==='persistent');}
   function snapshot(debug=false){
     const rear=angle()>=160;
     const beat=urgent&&phase==="descent"?(scheduled?scheduledBeat(now-departureAt,flickerPlan):inspectionBeat(firstTurnAt,now)):null;
@@ -315,8 +318,8 @@ export function createSession(options={}) {
       brownout:!urgent&&phase==="descent"&&encounter.brownout&&now>=revealAt&&now<revealAt+800?(now<revealAt+400?"blackout":"red"):null,
       runners:["encounter","closing","sealed","reopening","door-fault"].includes(phase)?encounter.runners.slice(cursor).filter(r=>now-openedAt>=(r.visibleFromMs??0)).map(r=>presentRunner(r,openedAt+r.crossingMs-now,now-openedAt,debug)):[],
       cabin:cabin.map(o=>{
-        const clue=urgent?(rear&&o.nature==="mimic"&&(beat==="reveal"||scheduled&&o.profile?.inspection?.mode==="persistent")?"eyes":null):rear&&o.seenReveal?(o.profile?inspectionPresentation(o.profile,true,now-(revealAt??now),encounter.brownout&&now>=revealAt+400&&now<revealAt+800?"red":null)?.cue??null:o.clue):null;
-        return {id:o.id,slot:o.slot,appearance:o.appearance,variant:o.variant,benign:o.benign,...(continuousPresentation&&o.boardedStage===stage&&now-o.boardedAt<BOARDING_MS?{boarding:true}:{}),...(extendedWorld&&phase==='descent'&&beat==='reveal'&&o.nature==='mimic'?{mirrorMutationMask:o.profile?.mutationMask??2}:{}),clue,mutationMask:clue==="eyes"?(urgent?(scheduled?o.profile?.mutationMask??2:2):o.profile?.mutationMask??0):0,...(debug?{nature:o.nature,boardedStage:o.boardedStage}:{})};
+        const clue=urgent?(rear&&inspectionCueVisible(o,beat)?"eyes":null):rear&&o.seenReveal?(o.profile?inspectionPresentation(o.profile,true,now-(revealAt??now),encounter.brownout&&now>=revealAt+400&&now<revealAt+800?"red":null)?.cue??null:o.clue):null;
+        return {id:o.id,slot:o.slot,appearance:o.appearance,variant:o.variant,benign:o.benign,...(continuousPresentation&&o.boardedStage===stage&&now-o.boardedAt<BOARDING_MS?{boarding:true}:{}),...(extendedWorld&&phase==='descent'&&beat==='reveal'&&inspectionCueVisible(o,beat)?{mirrorMutationMask:o.profile?.mutationMask??2}:{}),clue,mutationMask:clue==="eyes"?(urgent?(scheduled?o.profile?.mutationMask??2:2):o.profile?.mutationMask??0):0,...(debug?{nature:o.nature,boardedStage:o.boardedStage}:{})};
       }),
       stats:{...stats},capacity,result:rescueResult({phase,opportunities,delivered:cabin.filter(o=>o.nature==="human").length,missed:stats.abandoned,lateMissed,purged:stats.purgedHumans})};
   }

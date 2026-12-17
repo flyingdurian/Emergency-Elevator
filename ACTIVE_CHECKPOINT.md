@@ -15,3 +15,5 @@ Legacy close inspection, no spatial reconstruction. Part4/CD001 in tandem with s
 
 ## Resume
 Read AGENTS.md + checkpoint, HEAD and targeted evidence. Cohesive substantive work, no spatial loops or redundant retrieval. Update checkpoint and applicable requirements; next concise activation.
+
+Additional opt-in immediate-reveal paired fixture (same cast): wait until full turn and initial eyelids reopen before exposing persistent anomaly, ejection presentation uses identical cue predicate, discovery remains visual-triggered. New unit and browser evidence checks (no clue/sound behind eyelids, accepted target and 2/2 rescue); ordinary/delayed and campaign unchanged. Prior 5bad5c7 full 49972632534 completed SUCCESS. Artwork/panel revision 99307e7 focused 49975782188, Part4 49975782285, full 49975782389 active at first check. Retrieve actual artifacts when complete; no approval yet.
