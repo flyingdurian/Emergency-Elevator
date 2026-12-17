@@ -51,7 +51,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
  const {width:W,height:H,aperture:[x,y,w,h],doorWidths:[lw,rw],display:[dx,dy,dw,dh],closeButton:[bx,by,bw,bh]}=reg;
  const mirror=reg.mirror&&views.rear?createCornerMirror(views.rear,images[reg.mirror.rim],images[reg.mirror.glass],reg.mirror.rect,atlases,parts):null;
  const hasDistress=role=>!!atlases[role+'-distress'];
- let yawFallback=false,yawError=null,reviewPair=null,reviewYaw=null,reviewYawError=null,authoredReview=null,spatialRoom=null,spatialMaterialB=null,torsoViews=null,torsoYaw=null,modularControlPlate=null,panelInfo=null,doorSparks=[];
+ let yawFallback=false,yawError=null,reviewPair=null,reviewYaw=null,reviewYawError=null,authoredReview=null,spatialRoom=null,spatialMaterialB=null,torsoViews=null,torsoYaw=null,modularControlPlate=null,modularControlPlateV3=null,panelInfo=null,doorSparks=[];
  // Review-only local photo inputs. Never replace registered production assets.
  function setReviewPair(pair){reviewYaw?.dispose?.();reviewYaw=null;reviewYawError=null;reviewPair=pair;}
  let mirrorInfo=null,framing=frontFraming(false,0),frontMatrix=null,fixtureInfo=null,entranceInfo=null;
@@ -158,7 +158,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
    ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.rect(x,y,w,h);ctx.rect(dx-3,dy-3,dw+6,dh+6);const buttonX=bx+bw*.5,buttonY=by+bh*.5,buttonRX=bw*.35,buttonRY=bh*.36;ctx.moveTo(buttonX+buttonRX,buttonY);ctx.ellipse(buttonX,buttonY,buttonRX,buttonRY,0,0,Math.PI*2);ctx.clip('evenodd');
    ctx.fillStyle='rgba(1,3,4,'+(.92*(1-s.cabinPower))+')';ctx.fillRect(0,0,W,H);ctx.restore();
   }
-  if(s.modularPanel){const reduced=!!(reducedFlash&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);modularControlPlate??=createModularPanel(images['control-plate-cd001.webp'],images['front-cabin.png']);panelInfo=drawModularPanel(ctx,modularControlPlate,s,reduced);doorSparks=drawDoorFaultSparks(ctx,s,reg,f,reduced);}
+  if(s.modularPanel){const reduced=!!(reducedFlash&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);const plate=s.panelMaterial==='v3'?(modularControlPlateV3??=createModularPanel(images['control-plate-cd001.webp'])):(modularControlPlate??=createModularPanel(images['control-plate-cd001.webp'],images['front-cabin.png']));panelInfo=drawModularPanel(ctx,plate,s,reduced);doorSparks=drawDoorFaultSparks(ctx,s,reg,f,reduced);}
   if(reg.intercom&&s.extendedWorld&&!s.modularPanel){
    const q=reg.intercom,[sx,sy,sw,sh]=q.source,[ix,iy,iw,ih]=q.rect;
    // Use the real grille pixels; mask off the copied rectangular plate edges.

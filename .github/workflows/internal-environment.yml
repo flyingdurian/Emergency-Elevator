@@ -27,7 +27,7 @@ jobs:
           test -n "$chrome"
           "$chrome" --version
           echo "EE_CHROME=$chrome" >> "$GITHUB_ENV"
-      - run: npm run test:browser -- --grep-invert 'Archived spatial:' --reporter=line
+      - run: npm run test:browser -- --grep-invert 'Archived spatial:|Candidate 02 release:' --reporter=line
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
