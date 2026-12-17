@@ -1,0 +1,155 @@
+{
+  "state": {
+    "seed": 1,
+    "stage": 1,
+    "stages": 1,
+    "floor": 1,
+    "displayFloor": 1,
+    "exterior": {
+      "floor": 1,
+      "hallId": "school",
+      "lighting": "normal",
+      "encounterLighting": "steady",
+      "lightElapsedMs": 10237,
+      "entrance": null
+    },
+    "travel": {
+      "direction": "down",
+      "fromFloor": 1,
+      "toFloor": 0,
+      "progress": 0.2815714285714286,
+      "position": 0.8067999481690962,
+      "displayFloor": 1,
+      "portals": [
+        {
+          "floor": 0,
+          "hallId": "extraction",
+          "lighting": "normal",
+          "offsetY": 2.9044798134087464,
+          "passing": false,
+          "sighting": null
+        },
+        {
+          "floor": 1,
+          "hallId": "school",
+          "lighting": "normal",
+          "offsetY": -0.6955201865912538,
+          "passing": false,
+          "sighting": null
+        }
+      ]
+    },
+    "blockedRunners": [
+      {
+        "id": "mutation-trial-hostile",
+        "appearance": "doctor",
+        "variant": 0,
+        "lane": 0.48,
+        "speed": 0.83,
+        "distance": 0.21829,
+        "silhouette": "distorted",
+        "motion": {
+          "distance": 0.21829,
+          "remainingMs": 263,
+          "lane": 0.48,
+          "targetLane": 0.48,
+          "entry": "corridor",
+          "entryProgress": 1,
+          "heightOffset": 0,
+          "gait": "walk",
+          "frame": 7,
+          "contactIndex": 27,
+          "mutationMask": 524288,
+          "cue": "face-warp",
+          "cueProgress": 0.9226470588235294
+        }
+      }
+    ],
+    "now": 10737,
+    "phase": "descent",
+    "reason": null,
+    "holdMode": true,
+    "heldActors": [],
+    "extendedWorld": true,
+    "continuousPresentation": true,
+    "groundedCabin": false,
+    "torsoInspection": true,
+    "inspectionLayout": [
+      "mutation-trial-human"
+    ],
+    "modularPanel": true,
+    "panelPower": true,
+    "panelPress": {
+      "door": 6256,
+      "down": 8766
+    },
+    "doorFault": null,
+    "tensionReview": true,
+    "tension": {
+      "level": 0.6599999999999999,
+      "bpm": 106,
+      "blink": 0,
+      "edge": 0.10919999999999995
+    },
+    "boardingActors": [],
+    "inspectionBlink": 0,
+    "urgentInspection": true,
+    "crowdMode": true,
+    "stress": 0.65,
+    "cabinPower": 1,
+    "inspectionBeat": "quiet",
+    "canTurn": true,
+    "ejection": null,
+    "departurePending": false,
+    "doorThreat": null,
+    "doorThreats": [],
+    "doorProgress": 0,
+    "cameraAngle": 180,
+    "inspectionRemainingMs": 4379,
+    "arrivalRemainingMs": 5029,
+    "selected": null,
+    "purgeConfirmed": false,
+    "brownout": null,
+    "runners": [],
+    "cabin": [
+      {
+        "id": "mutation-trial-human",
+        "slot": 0,
+        "appearance": "doctor",
+        "variant": 0,
+        "clue": null,
+        "mutationMask": 0
+      }
+    ],
+    "stats": {
+      "boarded": 1,
+      "abandoned": 0,
+      "purgedHumans": 0,
+      "purgedMimics": 0
+    },
+    "capacity": 20,
+    "result": null
+  },
+  "sound": {
+    "opening": 1,
+    "foley-rail": 3,
+    "foley-shoe": 17,
+    "physical-step": 17,
+    "panel-door-press": 5,
+    "door-malfunction": 1,
+    "heartbeat": 10,
+    "door-repair-press": 4,
+    "drip": 1,
+    "foley-drip": 1,
+    "door-repaired": 1,
+    "closing": 1,
+    "latch": 1,
+    "foley-latch": 1,
+    "panel-down-press": 1,
+    "motor-start": 1,
+    "inspection-start": 1,
+    "inspection-breath": 1,
+    "creak": 1,
+    "foley-hinge": 1
+  }
+}
