@@ -1,13 +1,5 @@
 name: Part two visual review
 on:
-  push:
-    branches:
-      - dev/milestone-01-foundation
-    paths:
-      - 'src/**'
-      - 'public/art/**'
-      - 'browser-tests/**'
-      - '.github/workflows/part-two-review.yml'
   workflow_dispatch:
 permissions:
   contents: read

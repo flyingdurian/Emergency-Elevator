@@ -22,3 +22,9 @@ Branch: dev/milestone-01-foundation. Follow AGENTS.md. Frozen Director01 (177818
 
 ## Remaining roadmap
 Continue with fuller door-jam physical response and state cues, reflection inconsistency intelligence that remains fair, native facial expression art, individual civilian fear/voice and meaningful horror mutation encounters. Avoid more editor/cabin revisits. Send concise meaningful player-observable changes, not repeated CI status reports.
+
+## Development batch completion and lean verification policy
+- Operator console now has an actual delayed intercom reply/no-signal feedback event: deterministic 1100ms after successful press, six-second cooldown; event scheduler enqueues it without delaying world or inspection events. Diagnostics only during jam, lamp remains independently toggleable through outage. Buttons and I/L/J keys, panel readouts, indicator lighting, sound effects.
+- Public reflection discrepancy is restricted to already exposed `mirrorMutationMask` (source alpha/seat coordinates unchanged). No hidden profile checking.
+- Heavy workflows `candidate02-release.yml`, `internal-environment.yml`, `part-two-review.yml` changed to manual `workflow_dispatch` only. They must not run automatically on each gameplay commit. Existing focused Part4/audio/control checks remain path-scoped. Manual deploy gate remains unchanged.
+- One new operator integration test covers six-second cooldown, 1100ms delayed reply, panel state, emergency lamp and unchanged gameplay outcome; no broad repeated testing requested. Next development should advance real CD001 mechanics in larger batches; no cabin QA loops unless a director-reported blocker.

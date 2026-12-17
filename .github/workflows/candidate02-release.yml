@@ -1,8 +1,5 @@
 name: Candidate 02 full route release gate
 on:
-  push:
-    branches:
-      - dev/milestone-01-foundation
   workflow_dispatch:
 permissions:
   contents: read

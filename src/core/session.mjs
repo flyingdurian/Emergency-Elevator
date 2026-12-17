@@ -92,7 +92,7 @@ export function createSession(options={}) {
   let opportunities=0,lateMissed=0,purgeConfirmed=false,firstTurnAt=null,ejection=null,flickerPlan=null;
   let threat=null,impactCursor=0,lastImpact=null,departureAt=null,departed=false;
   let waiting=[],reopenAt=null,closeFrom=1,doorFault=null,faultUsed=false,inspectionLayout=[],panelPress={door:-1e9,down:-1e9};
-  let operator={lamp:false,intercomAt:-1e9,intercomCalls:0,diagnosticAt:-1e9};
+  let operator={lamp:false,intercomAt:-1e9,intercomCalls:0,replyAt:null,responseCount:0,diagnosticAt:-1e9};
   // Each sealed hostile owns its own contact clock, hit cursor and retreat.
   const contacts=new Map(),hiddenThreats=new Map();
   let blocked=[], revealAt=null, revealed=false, events=[], stats={boarded:0,abandoned:0,purgedHumans:0,purgedMimics:0}, reason=null;
@@ -158,7 +158,7 @@ export function createSession(options={}) {
     threat=doorThreatPlan({seed,stage,hostile,latchAt:now,holdMs:hold});
     cursor=encounter.runners.length;arrival=departureAt+transitMs;revealAt=departureAt+1800;revealed=false;setPhase("descent");
   }
-  function nextEvent(){
+  function nextWorldEvent(){
     if(phase==="opening")return [openedAt,0,"open"];
     if(phase==="reopening"&&!persistentBarrier)return [reopenAt,0,"reopen-complete"];
     if(phase==="encounter"||phase==="closing"||phase==="sealed"||phase==="reopening"||phase==='door-fault'){
@@ -192,8 +192,10 @@ export function createSession(options={}) {
     }
     return null;
   }
+  function nextEvent(){const world=nextWorldEvent(),reply=operator.replyAt!==null&&!['failed','extracted'].includes(phase)?[operator.replyAt,6,'intercom-response']:null;return !reply||world&&world[0]<=reply[0]?world:reply;}
   function resolve(event,id){
     switch(event){
+      case 'intercom-response':operator.replyAt=null;operator.responseCount++;log('intercom-response',{count:operator.responseCount});break;
       case "open":setPhase("encounter");break;
       case "latch":seal();break;
       case "cross":{const r=encounter.runners[cursor++];if(phase==="sealed"||persistentBarrier&&phase==='reopening')sealedCross(r);else board(r);break;}
@@ -251,7 +253,7 @@ export function createSession(options={}) {
       if(phase==='failed'||phase==='extracted')return false;
       if(action.type==='emergency-lamp'){operator.lamp=!operator.lamp;log('emergency-lamp',{enabled:operator.lamp});return true;}
       if(!panelPowerAt(now,openedAt,phase,departureAt,encounter.cabinFaultMs,options.panelPowerFaultMs)){log('panel-dead');return false;}
-      if(action.type==='intercom'){if(now-operator.intercomAt<6000)return false;operator.intercomAt=now;operator.intercomCalls++;log('intercom-call',{count:operator.intercomCalls});return true;}
+      if(action.type==='intercom'){if(now-operator.intercomAt<6000)return false;operator.intercomAt=now;operator.intercomCalls++;operator.replyAt=now+1100;log('intercom-call',{count:operator.intercomCalls});return true;}
       if(phase!=='door-fault'||now-operator.diagnosticAt<450)return false;
       operator.diagnosticAt=now;log('panel-diagnostic',{jam:doorFault?.kind,required:doorFault?.required,remaining:Math.max(0,(doorFault?.required??0)-(doorFault?.presses??0))});return true;
     }

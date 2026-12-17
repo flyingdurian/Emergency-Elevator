@@ -1,18 +1,5 @@
 name: Internal photographic environment verification
 on:
-  push:
-    branches:
-      - dev/milestone-01-foundation
-    paths:
-      - 'src/**'
-      - '!src/dev/**'
-      - 'public/art/**'
-      - 'browser-tests/**'
-      - 'tests/**'
-      - 'scripts/**'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'playwright.config.mjs'
   workflow_dispatch:
 permissions:
   contents: read

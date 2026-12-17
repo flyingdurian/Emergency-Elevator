@@ -64,6 +64,7 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
    case 'motor-stop':cue([[105,36],[210,73]],.48,.10,0);cue([730,2.8],.16,.09,0,.14,'noise');break;
    case 'intercom-static':cue([1800,1.2],.23,.07,.38,.38,'noise');break;
    case 'intercom-call':cue([1050,1.9],.13,.052,.55);cue([1850,2.3],.16,.042,.55,.14,'noise');break;
+   case 'intercom-response':cue([420,1.5],.44,.045,.62,0,'noise');cue([[950,760],[1120,620]],.42,.035,.62,.12);break;
    case 'panel-diagnostic':cue([[540,440],[900,710]],.24,.048,.45);break;
    case 'emergency-lamp':cue([1300,2],.08,.032,.4);break;
    case 'inspection-start':cue([[74,46],[123,79],[213,151]],1.25,.095,0);cue([580,1.4],.65,.037,0,.18,'noise');cue([[395,253],[527,333]],.75,.045,0,.48);break;
