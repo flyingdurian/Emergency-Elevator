@@ -1,3 +1,5 @@
+import directorPreset from './presets/ee-cabin-layout-director-27.json';
+import directorPlate from './presets/cabin_backplate_gemini.webp?url';
 // Isolated Vite-dev visual tuner. Never imported from production gameplay.
 import {STAGGERED_FILL,STAGGERED_SLOTS,staggeredFace} from '../art/staggered-cabin.mjs';
 import {loadCharacterAtlases} from '../art/character-atlas.mjs';
@@ -22,7 +24,7 @@ const defaults=()=>({
  camera:{panX:0,panY:0,maxPanX:.10,maxPanY:.10,minRotation:-3,maxRotation:3},
  guides:structuredClone(guidesDefault)
 });
-let state=defaults(),count=26,slot=0,row=0,guide='left-rail',showGuides=true,mode='sprite',drag=null;
+let state=validate(directorPreset),count=27,slot=0,row=0,guide='left-rail',showGuides=true,mode='sprite',drag=null;
 let atlases=null,plate=null,replacementURL=null,facePoints=[];
 const status=(s,error=false)=>{$('status').textContent=s;$('status').style.color=error?'#ff9a8b':'#e4b47c';};
 function loadImage(src){return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('Could not load image'));im.src=src;});}
@@ -230,13 +232,13 @@ $('file').onchange=async e=>{let url;try{const f=e.target.files[0];if(!f||f.size
  url=URL.createObjectURL(f);const img=await loadImage(url);if(img.naturalWidth<640||img.naturalHeight<360)throw Error('Backplate must be at least 640×360');
  if(replacementURL)URL.revokeObjectURL(replacementURL);replacementURL=url;plate=img;state.plate.source=f.name;redraw();status('Local backplate loaded: '+f.name);}catch(err){if(url)URL.revokeObjectURL(url);status(err.message,true);}e.target.value='';};
 $('default-plate').onclick=async()=>{try{plate=await loadImage('/art/interior/rear.webp');if(replacementURL)URL.revokeObjectURL(replacementURL);replacementURL=null;state.plate.source='default';redraw();status('Original registered rear.webp restored.');}catch(err){status(err.message,true);}};
-$('reset').onclick=()=>{state=defaults();slot=0;row=0;guide='left-rail';count=26;syncControls();setOccupancy();redraw();status('Layout reset; loaded backplate retained.');};
+$('reset').onclick=()=>{state=validate(directorPreset);slot=0;row=0;guide='left-rail';count=27;syncControls();setOccupancy();redraw();status('Director layout reset; loaded backplate retained.');};
 globalThis.__eeTuner=Object.freeze({snapshot:()=>structuredClone(state),preview:n=>{count=clamp(Math.round(n),1,state.slots.length);setOccupancy();redraw();},import:j=>{state=validate(j);count=state.slots.length;slot=0;row=0;setOccupancy();syncControls();redraw();},guideNames:Object.keys(guidesDefault)});
 async function initialize(){
  // This page is served only in Vite dev. Production builds never include it.
  if(!import.meta.env.DEV){document.body.replaceChildren(document.createTextNode('Developer tuner disabled.'));return;}
  syncControls();setOccupancy();
- [plate,atlases]=await Promise.all([loadImage('/art/interior/rear.webp'),loadCharacterAtlases('/art/characters/')]);
- redraw();status('Ready · 26 registered slots · edits isolated to this page.');
+ [plate,atlases]=await Promise.all([loadImage(directorPlate),loadCharacterAtlases('/art/characters/')]);
+ redraw();status('Ready · 27 registered slots · edits isolated to this page.');
 }
 initialize().catch(e=>status('Tuner initialization failed: '+e.message,true));
