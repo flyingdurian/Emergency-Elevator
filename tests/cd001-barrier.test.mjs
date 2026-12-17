@@ -96,3 +96,9 @@ const plateRgb=[80,85,89],wallRgb=[74,51,35];assert.deepEqual(patinaPixel(plateR
 
 import {boardingTurn} from '../src/core/continuous-presentation.mjs';
 assert.equal(boardingTurn(.45),0);assert(boardingTurn(.64)<.4);assert.equal(boardingTurn(1),1);const nearBd=boardingProjection(baseBd,ap,.64,-.42,true);assert(nearBd.cx>0);assert(nearBd.feet-nearBd.body<baseBd.feet-baseBd.body+1);
+
+import {safeStageCapacity,seededStageCapacity,MAX_CABIN_CAPACITY} from '../src/core/variable-cabin-capacity.mjs';
+assert.equal(MAX_CABIN_CAPACITY,26);const stageCaps=new Set();for(let seed=1;seed<=6;seed++)for(let stage=1;stage<=10;stage++){const c=seededStageCapacity(seed,stage);assert(c>=10&&c<=26);stageCaps.add(c);}assert(stageCaps.size>=10);
+assert.equal(safeStageCapacity(26,10,11,3),14);assert.equal(safeStageCapacity(26,25,2,1),25);assert.equal(safeStageCapacity(26,26,16,3),26);assert.throws(()=>safeStageCapacity(26,10,25,2),/exceeds maximum/);
+const variable=candidate02Options(2);assert.equal(variable.capacity,26);assert(variable.staggeredCabin);assert.equal(variable.stageCapacityPlan(2,3),seededStageCapacity(2,3));assert.equal(supernaturalOptions(2).capacity,20);
+const variableGame=createSession({...variable,doorFault:null});const firstStage=variableGame.snapshot();assert.equal(firstStage.capacity,26);assert(firstStage.stageCapacity>=10&&firstStage.stageCapacity<=26);assert.equal(firstStage.cabin.length,0);assert(!('rescueTarget' in firstStage));const secondRun=createSession({...variable,doorFault:null});assert.equal(secondRun.snapshot().stageCapacity,firstStage.stageCapacity);
