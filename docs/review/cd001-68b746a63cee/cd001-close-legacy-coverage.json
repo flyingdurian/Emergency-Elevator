@@ -1,0 +1,1327 @@
+{
+  "scope": "New director-selected composition; coverage gate not yet accepted",
+  "rows": [
+    {
+      "count": 0,
+      "face": 0,
+      "faceOrTorso": 0,
+      "robust": 0,
+      "targets": []
+    },
+    {
+      "count": 1,
+      "face": 1,
+      "faceOrTorso": 1,
+      "robust": 1,
+      "targets": [
+        {
+          "id": "preview-0",
+          "role": "nurse",
+          "slot": 0,
+          "face": {
+            "own": 114,
+            "visible": 114,
+            "fraction": 1,
+            "point": {
+              "x": 458.92477389426995,
+              "y": 144.42567721036585,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 119,
+            "visible": 119,
+            "fraction": 1,
+            "point": {
+              "x": 426.95119938149134,
+              "y": 257.64571428571423,
+              "score": 6
+            }
+          }
+        }
+      ]
+    },
+    {
+      "count": 5,
+      "face": 5,
+      "faceOrTorso": 5,
+      "robust": 5,
+      "targets": [
+        {
+          "id": "preview-0",
+          "role": "nurse",
+          "slot": 0,
+          "face": {
+            "own": 114,
+            "visible": 114,
+            "fraction": 1,
+            "point": {
+              "x": 458.92477389426995,
+              "y": 144.42567721036585,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 119,
+            "visible": 98,
+            "fraction": 0.8235294117647058,
+            "point": {
+              "x": 426.95119938149134,
+              "y": 257.64571428571423,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-1",
+          "role": "doctor",
+          "slot": 1,
+          "face": {
+            "own": 116,
+            "visible": 116,
+            "fraction": 1,
+            "point": {
+              "x": 315.39070461751317,
+              "y": 152.26463418853984,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 121,
+            "visible": 116,
+            "fraction": 0.9586776859504132,
+            "point": {
+              "x": 284.52852287619373,
+              "y": 266.0406964285714,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-2",
+          "role": "patient",
+          "slot": 2,
+          "face": {
+            "own": 119,
+            "visible": 119,
+            "fraction": 1,
+            "point": {
+              "x": 637.2070119422725,
+              "y": 159.19061674893533,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 120,
+            "visible": 113,
+            "fraction": 0.9416666666666667,
+            "point": {
+              "x": 611.7261556255753,
+              "y": 264.64153273809524,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-3",
+          "role": "janitor",
+          "slot": 3,
+          "face": {
+            "own": 114,
+            "visible": 114,
+            "fraction": 1,
+            "point": {
+              "x": 144.60443874993607,
+              "y": 149.07269856960642,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 121,
+            "visible": 121,
+            "fraction": 1,
+            "point": {
+              "x": 116.37938306805972,
+              "y": 263.24236904761904,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-4",
+          "role": "visitor",
+          "slot": 4,
+          "face": {
+            "own": 113,
+            "visible": 113,
+            "fraction": 1,
+            "point": {
+              "x": 795.0123016410206,
+              "y": 158.39040712108016,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 121,
+            "visible": 121,
+            "fraction": 1,
+            "point": {
+              "x": 760.019875675886,
+              "y": 261.8432053571429,
+              "score": 6
+            }
+          }
+        }
+      ]
+    },
+    {
+      "count": 10,
+      "face": 10,
+      "faceOrTorso": 10,
+      "robust": 10,
+      "targets": [
+        {
+          "id": "preview-0",
+          "role": "nurse",
+          "slot": 0,
+          "face": {
+            "own": 114,
+            "visible": 114,
+            "fraction": 1,
+            "point": {
+              "x": 467.4367137583431,
+              "y": 154.6399442324955,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 119,
+            "visible": 88,
+            "fraction": 0.7394957983193278,
+            "point": {
+              "x": 453.41403341379396,
+              "y": 235.70935987152154,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-1",
+          "role": "doctor",
+          "slot": 1,
+          "face": {
+            "own": 117,
+            "visible": 107,
+            "fraction": 0.9145299145299145,
+            "point": {
+              "x": 323.40576429787103,
+              "y": 162.8749833543065,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 121,
+            "visible": 55,
+            "fraction": 0.45454545454545453,
+            "point": {
+              "x": 301.09297954893333,
+              "y": 245.13296523070466,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-2",
+          "role": "patient",
+          "slot": 2,
+          "face": {
+            "own": 119,
+            "visible": 103,
+            "fraction": 0.865546218487395,
+            "point": {
+              "x": 645.5441545692922,
+              "y": 167.60711062331688,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 120,
+            "visible": 51,
+            "fraction": 0.425,
+            "point": {
+              "x": 627.2888218626786,
+              "y": 243.15565309274012,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-3",
+          "role": "janitor",
+          "slot": 3,
+          "face": {
+            "own": 114,
+            "visible": 114,
+            "fraction": 1,
+            "point": {
+              "x": 153.41158184103793,
+              "y": 159.88140073653673,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 121,
+            "visible": 77,
+            "fraction": 0.6363636363636364,
+            "point": {
+              "x": 133.19301987834513,
+              "y": 241.66499694400628,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-4",
+          "role": "visitor",
+          "slot": 4,
+          "face": {
+            "own": 113,
+            "visible": 113,
+            "fraction": 1,
+            "point": {
+              "x": 803.0190268999168,
+              "y": 166.07681760547578,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 121,
+            "visible": 84,
+            "fraction": 0.6942148760330579,
+            "point": {
+              "x": 787.0103522046508,
+              "y": 240.17713580425274,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-5",
+          "role": "orderly",
+          "slot": 5,
+          "face": {
+            "own": 109,
+            "visible": 109,
+            "fraction": 1,
+            "point": {
+              "x": 516.5636455758479,
+              "y": 228.5388663592863,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 121,
+            "visible": 121,
+            "fraction": 1,
+            "point": {
+              "x": 493.0128616518172,
+              "y": 323.8727956349206,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-6",
+          "role": "security",
+          "slot": 6,
+          "face": {
+            "own": 116,
+            "visible": 116,
+            "fraction": 1,
+            "point": {
+              "x": 350.88608208399785,
+              "y": 221.97062777777776,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 121,
+            "visible": 121,
+            "fraction": 1,
+            "point": {
+              "x": 327.3197201063264,
+              "y": 322.4736319444445,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-7",
+          "role": "administrator",
+          "slot": 7,
+          "face": {
+            "own": 116,
+            "visible": 116,
+            "fraction": 1,
+            "point": {
+              "x": 672.9391055968387,
+              "y": 220.18718034339736,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 121,
+            "visible": 121,
+            "fraction": 1,
+            "point": {
+              "x": 649.167877517513,
+              "y": 321.0744682539683,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-8",
+          "role": "relative",
+          "slot": 8,
+          "face": {
+            "own": 120,
+            "visible": 120,
+            "fraction": 1,
+            "point": {
+              "x": 204.02033728260048,
+              "y": 233.4740502345776,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 120,
+            "visible": 120,
+            "fraction": 1,
+            "point": {
+              "x": 178.26257947900055,
+              "y": 329.4694503968254,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-9",
+          "role": "technician",
+          "slot": 9,
+          "face": {
+            "own": 113,
+            "visible": 113,
+            "fraction": 1,
+            "point": {
+              "x": 851.3731737221842,
+              "y": 231.7073720238095,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 121,
+            "visible": 121,
+            "fraction": 1,
+            "point": {
+              "x": 828.2459365018607,
+              "y": 328.0702867063492,
+              "score": 6
+            }
+          }
+        }
+      ]
+    },
+    {
+      "count": 15,
+      "face": 15,
+      "faceOrTorso": 15,
+      "robust": 15,
+      "targets": [
+        {
+          "id": "preview-0",
+          "role": "nurse",
+          "slot": 0,
+          "face": {
+            "own": 114,
+            "visible": 114,
+            "fraction": 1,
+            "point": {
+              "x": 467.4367137583431,
+              "y": 154.6399442324955,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 119,
+            "visible": 83,
+            "fraction": 0.6974789915966386,
+            "point": {
+              "x": 453.41403341379396,
+              "y": 235.70935987152154,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-1",
+          "role": "doctor",
+          "slot": 1,
+          "face": {
+            "own": 117,
+            "visible": 115,
+            "fraction": 0.9829059829059829,
+            "point": {
+              "x": 323.40576429787103,
+              "y": 162.8749833543065,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 121,
+            "visible": 50,
+            "fraction": 0.4132231404958678,
+            "point": {
+              "x": 301.09297954893333,
+              "y": 245.13296523070466,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-2",
+          "role": "patient",
+          "slot": 2,
+          "face": {
+            "own": 119,
+            "visible": 118,
+            "fraction": 0.9915966386554622,
+            "point": {
+              "x": 645.5441545692922,
+              "y": 167.60711062331688,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 120,
+            "visible": 47,
+            "fraction": 0.39166666666666666,
+            "point": {
+              "x": 627.2888218626786,
+              "y": 243.15565309274012,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-3",
+          "role": "janitor",
+          "slot": 3,
+          "face": {
+            "own": 114,
+            "visible": 114,
+            "fraction": 1,
+            "point": {
+              "x": 153.41158184103793,
+              "y": 159.88140073653673,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 121,
+            "visible": 62,
+            "fraction": 0.512396694214876,
+            "point": {
+              "x": 133.19301987834513,
+              "y": 241.66499694400628,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-4",
+          "role": "visitor",
+          "slot": 4,
+          "face": {
+            "own": 113,
+            "visible": 113,
+            "fraction": 1,
+            "point": {
+              "x": 803.0190268999168,
+              "y": 166.07681760547578,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 121,
+            "visible": 67,
+            "fraction": 0.5537190082644629,
+            "point": {
+              "x": 787.0103522046508,
+              "y": 240.17713580425274,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-5",
+          "role": "orderly",
+          "slot": 5,
+          "face": {
+            "own": 109,
+            "visible": 109,
+            "fraction": 1,
+            "point": {
+              "x": 523.0415812329118,
+              "y": 236.3686724051339,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 121,
+            "visible": 73,
+            "fraction": 0.6033057851239669,
+            "point": {
+              "x": 535.5400889174641,
+              "y": 308.44413465680805,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-6",
+          "role": "security",
+          "slot": 6,
+          "face": {
+            "own": 116,
+            "visible": 116,
+            "fraction": 1,
+            "point": {
+              "x": 357.3815812329118,
+              "y": 231.0077901785714,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 121,
+            "visible": 80,
+            "fraction": 0.6611570247933884,
+            "point": {
+              "x": 369.8800889174641,
+              "y": 306.94100906808035,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-7",
+          "role": "administrator",
+          "slot": 7,
+          "face": {
+            "own": 116,
+            "visible": 116,
+            "fraction": 1,
+            "point": {
+              "x": 679.6655812329119,
+              "y": 229.48720867745533,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 121,
+            "visible": 67,
+            "fraction": 0.5537190082644629,
+            "point": {
+              "x": 692.1640889174641,
+              "y": 305.053853406808,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-8",
+          "role": "relative",
+          "slot": 8,
+          "face": {
+            "own": 120,
+            "visible": 120,
+            "fraction": 1,
+            "point": {
+              "x": 209.79358123291186,
+              "y": 241.05452541852677,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 120,
+            "visible": 94,
+            "fraction": 0.7833333333333333,
+            "point": {
+              "x": 199.8087398983254,
+              "y": 315.6087272293527,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-9",
+          "role": "technician",
+          "slot": 9,
+          "face": {
+            "own": 113,
+            "visible": 113,
+            "fraction": 1,
+            "point": {
+              "x": 857.3735812329119,
+              "y": 239.5339439174107,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 121,
+            "visible": 104,
+            "fraction": 0.859504132231405,
+            "point": {
+              "x": 854.7202667523925,
+              "y": 313.7215715680803,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-10",
+          "role": "grandmother",
+          "slot": 10,
+          "face": {
+            "own": 118,
+            "visible": 118,
+            "fraction": 1,
+            "point": {
+              "x": 478.43680207621327,
+              "y": 317.18349268973213,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 120,
+            "visible": 120,
+            "fraction": 1,
+            "point": {
+              "x": 456.0039039712919,
+              "y": 394.9151750613839,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-11",
+          "role": "courier",
+          "slot": 11,
+          "face": {
+            "own": 116,
+            "visible": 116,
+            "fraction": 1,
+            "point": {
+              "x": 313.75554981203004,
+              "y": 321.5565518973214,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 121,
+            "visible": 121,
+            "fraction": 1,
+            "point": {
+              "x": 294.1805950956938,
+              "y": 393.0047112165179,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-12",
+          "role": "commuter",
+          "slot": 12,
+          "face": {
+            "own": 121,
+            "visible": 121,
+            "fraction": 1,
+            "point": {
+              "x": 635.0608020762132,
+              "y": 315.94644363839285,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 121,
+            "visible": 121,
+            "fraction": 1,
+            "point": {
+              "x": 617.0126938277513,
+              "y": 391.30957059151785,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-13",
+          "role": "retiree",
+          "slot": 13,
+          "face": {
+            "own": 116,
+            "visible": 116,
+            "fraction": 1,
+            "point": {
+              "x": 144.10480207621325,
+              "y": 304.8553806919642,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 121,
+            "visible": 121,
+            "fraction": 1,
+            "point": {
+              "x": 124.13834826555023,
+              "y": 389.18378352678565,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-14",
+          "role": "student",
+          "slot": 14,
+          "face": {
+            "own": 119,
+            "visible": 119,
+            "fraction": 1,
+            "point": {
+              "x": 790.7060543403963,
+              "y": 314.3178978236607,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 121,
+            "visible": 121,
+            "fraction": 1,
+            "point": {
+              "x": 767.6076077751196,
+              "y": 388.1346125613839,
+              "score": 6
+            }
+          }
+        }
+      ]
+    },
+    {
+      "count": 20,
+      "face": 20,
+      "faceOrTorso": 20,
+      "robust": 20,
+      "targets": [
+        {
+          "id": "preview-0",
+          "role": "nurse",
+          "slot": 0,
+          "face": {
+            "own": 114,
+            "visible": 114,
+            "fraction": 1,
+            "point": {
+              "x": 435.9557357769321,
+              "y": 191.654065108842,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 119,
+            "visible": 52,
+            "fraction": 0.4369747899159664,
+            "point": {
+              "x": 423.0117231511944,
+              "y": 266.48737185255834,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-1",
+          "role": "doctor",
+          "slot": 1,
+          "face": {
+            "own": 117,
+            "visible": 117,
+            "fraction": 1,
+            "point": {
+              "x": 291.919615330272,
+              "y": 200.08666990352347,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 121,
+            "visible": 30,
+            "fraction": 0.24793388429752067,
+            "point": {
+              "x": 271.36240501589543,
+              "y": 275.8725770637584,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-2",
+          "role": "patient",
+          "slot": 2,
+          "face": {
+            "own": 119,
+            "visible": 119,
+            "fraction": 1,
+            "point": {
+              "x": 613.6637357769322,
+              "y": 195.42780725426388,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 120,
+            "visible": 32,
+            "fraction": 0.26666666666666666,
+            "point": {
+              "x": 596.4931067836067,
+              "y": 266.48737185255834,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-3",
+          "role": "janitor",
+          "slot": 3,
+          "face": {
+            "own": 114,
+            "visible": 114,
+            "fraction": 1,
+            "point": {
+              "x": 772.7763027916795,
+              "y": 200.64218639449075,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 121,
+            "visible": 27,
+            "fraction": 0.2231404958677686,
+            "point": {
+              "x": 754.28930532957,
+              "y": 275.4216458990536,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-5",
+          "role": "orderly",
+          "slot": 5,
+          "face": {
+            "own": 109,
+            "visible": 109,
+            "fraction": 1,
+            "point": {
+              "x": 522.7059302848336,
+              "y": 214.49119372902686,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 121,
+            "visible": 61,
+            "fraction": 0.5041322314049587,
+            "point": {
+              "x": 535.4134171683634,
+              "y": 287.7717816442953,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-6",
+          "role": "security",
+          "slot": 6,
+          "face": {
+            "own": 116,
+            "visible": 116,
+            "fraction": 1,
+            "point": {
+              "x": 357.04091615600123,
+              "y": 209.062042947861,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 121,
+            "visible": 69,
+            "fraction": 0.5702479338842975,
+            "point": {
+              "x": 369.751524879743,
+              "y": 286.2838568474265,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-7",
+          "role": "administrator",
+          "slot": 7,
+          "face": {
+            "own": 116,
+            "visible": 116,
+            "fraction": 1,
+            "point": {
+              "x": 679.155485244533,
+              "y": 207.31016847734898,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 121,
+            "visible": 55,
+            "fraction": 0.45454545454545453,
+            "point": {
+              "x": 691.9715831270673,
+              "y": 284.796980499161,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-8",
+          "role": "relative",
+          "slot": 8,
+          "face": {
+            "own": 121,
+            "visible": 121,
+            "fraction": 1,
+            "point": {
+              "x": 209.79358123291186,
+              "y": 219.5827441685268,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 120,
+            "visible": 78,
+            "fraction": 0.65,
+            "point": {
+              "x": 199.8087398983254,
+              "y": 294.1369459793527,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-9",
+          "role": "technician",
+          "slot": 9,
+          "face": {
+            "own": 112,
+            "visible": 112,
+            "fraction": 1,
+            "point": {
+              "x": 857.3735812329119,
+              "y": 218.06216266741072,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 121,
+            "visible": 83,
+            "fraction": 0.6859504132231405,
+            "point": {
+              "x": 854.7202667523925,
+              "y": 292.2497903180804,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-10",
+          "role": "grandmother",
+          "slot": 10,
+          "face": {
+            "own": 118,
+            "visible": 118,
+            "fraction": 1,
+            "point": {
+              "x": 478.43680207621327,
+              "y": 295.71171143973214,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 120,
+            "visible": 75,
+            "fraction": 0.625,
+            "point": {
+              "x": 456.0039039712919,
+              "y": 373.44339381138394,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-11",
+          "role": "courier",
+          "slot": 11,
+          "face": {
+            "own": 115,
+            "visible": 115,
+            "fraction": 1,
+            "point": {
+              "x": 313.75554981203004,
+              "y": 300.0847706473214,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 121,
+            "visible": 92,
+            "fraction": 0.7603305785123967,
+            "point": {
+              "x": 294.1805950956938,
+              "y": 371.5329299665179,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-12",
+          "role": "commuter",
+          "slot": 12,
+          "face": {
+            "own": 121,
+            "visible": 121,
+            "fraction": 1,
+            "point": {
+              "x": 635.0608020762132,
+              "y": 294.47466238839286,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 121,
+            "visible": 85,
+            "fraction": 0.7024793388429752,
+            "point": {
+              "x": 617.0126938277513,
+              "y": 369.8377893415178,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-13",
+          "role": "retiree",
+          "slot": 13,
+          "face": {
+            "own": 117,
+            "visible": 117,
+            "fraction": 1,
+            "point": {
+              "x": 144.10480207621325,
+              "y": 283.3835994419643,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 121,
+            "visible": 75,
+            "fraction": 0.6198347107438017,
+            "point": {
+              "x": 124.13834826555023,
+              "y": 367.7120022767857,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-14",
+          "role": "student",
+          "slot": 14,
+          "face": {
+            "own": 119,
+            "visible": 119,
+            "fraction": 1,
+            "point": {
+              "x": 790.7060543403963,
+              "y": 292.8461165736607,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 121,
+            "visible": 85,
+            "fraction": 0.7024793388429752,
+            "point": {
+              "x": 767.6076077751196,
+              "y": 366.6628313113839,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-15",
+          "role": "teacher",
+          "slot": 15,
+          "face": {
+            "own": 119,
+            "visible": 119,
+            "fraction": 1,
+            "point": {
+              "x": 532.3854122308613,
+              "y": 377.72322028459826,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 119,
+            "visible": 119,
+            "fraction": 1,
+            "point": {
+              "x": 505.35482141148333,
+              "y": 459.5304041434151,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-16",
+          "role": "businessman",
+          "slot": 16,
+          "face": {
+            "own": 116,
+            "visible": 116,
+            "fraction": 1,
+            "point": {
+              "x": 367.8101068865346,
+              "y": 369.73688811383937,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 121,
+            "visible": 121,
+            "fraction": 1,
+            "point": {
+              "x": 343.94682446172254,
+              "y": 457.5966321149554,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-17",
+          "role": "mechanic",
+          "slot": 17,
+          "face": {
+            "own": 116,
+            "visible": 116,
+            "fraction": 1,
+            "point": {
+              "x": 686.8400229195147,
+              "y": 363.4860570591519,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 121,
+            "visible": 121,
+            "fraction": 1,
+            "point": {
+              "x": 661.6751069078947,
+              "y": 456.1401228934152,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-18",
+          "role": "young-woman",
+          "slot": 18,
+          "face": {
+            "own": 120,
+            "visible": 120,
+            "fraction": 1,
+            "point": {
+              "x": 193.9315725393028,
+              "y": 359.83847767857145,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 121,
+            "visible": 120,
+            "fraction": 0.9917355371900827,
+            "point": {
+              "x": 173.45253744019138,
+              "y": 454.20635086495537,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-19",
+          "role": "young-man",
+          "slot": 19,
+          "face": {
+            "own": 117,
+            "visible": 117,
+            "fraction": 1,
+            "point": {
+              "x": 845.6334122308614,
+              "y": 373.3289718191965,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 121,
+            "visible": 121,
+            "fraction": 1,
+            "point": {
+              "x": 821.3362519437801,
+              "y": 452.51121023995535,
+              "score": 6
+            }
+          }
+        },
+        {
+          "id": "preview-4",
+          "role": "visitor",
+          "slot": 4,
+          "face": {
+            "own": 113,
+            "visible": 113,
+            "fraction": 1,
+            "point": {
+              "x": 63.30041968557758,
+              "y": 392.48204285714286,
+              "score": 6
+            }
+          },
+          "torso": {
+            "own": 121,
+            "visible": 121,
+            "fraction": 1,
+            "point": {
+              "x": 46.678256076555016,
+              "y": 469.4220541964286,
+              "score": 6
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

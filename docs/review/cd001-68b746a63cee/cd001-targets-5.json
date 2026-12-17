@@ -1,0 +1,127 @@
+[
+  {
+    "id": "preview-0",
+    "role": "nurse",
+    "slot": 0,
+    "face": {
+      "own": 114,
+      "visible": 114,
+      "fraction": 1,
+      "point": {
+        "x": 502.98630889627776,
+        "y": 330.7086922921711,
+        "score": 6
+      }
+    },
+    "torso": {
+      "own": 119,
+      "visible": 119,
+      "fraction": 1,
+      "point": {
+        "x": 500.3430230313844,
+        "y": 372.3087292927764,
+        "score": 6
+      }
+    }
+  },
+  {
+    "id": "preview-1",
+    "role": "doctor",
+    "slot": 1,
+    "face": {
+      "own": 116,
+      "visible": 116,
+      "fraction": 1,
+      "point": {
+        "x": 372.4663088962777,
+        "y": 328.61085885794995,
+        "score": 6
+      }
+    },
+    "torso": {
+      "own": 121,
+      "visible": 121,
+      "fraction": 1,
+      "point": {
+        "x": 360.7183717189739,
+        "y": 371.92063010744556,
+        "score": 6
+      }
+    }
+  },
+  {
+    "id": "preview-2",
+    "role": "patient",
+    "slot": 2,
+    "face": {
+      "own": 119,
+      "visible": 119,
+      "fraction": 1,
+      "point": {
+        "x": 633.5063088962776,
+        "y": 332.80652572639224,
+        "score": 6
+      }
+    },
+    "torso": {
+      "own": 120,
+      "visible": 120,
+      "fraction": 1,
+      "point": {
+        "x": 629.1008324547887,
+        "y": 372.3087292927764,
+        "score": 6
+      }
+    }
+  },
+  {
+    "id": "preview-3",
+    "role": "janitor",
+    "slot": 3,
+    "face": {
+      "own": 114,
+      "visible": 114,
+      "fraction": 1,
+      "point": {
+        "x": 240.89738593401847,
+        "y": 330.7086922921711,
+        "score": 6
+      }
+    },
+    "torso": {
+      "own": 121,
+      "visible": 121,
+      "fraction": 1,
+      "point": {
+        "x": 230.40815631142578,
+        "y": 373.13737349929386,
+        "score": 6
+      }
+    }
+  },
+  {
+    "id": "preview-4",
+    "role": "visitor",
+    "slot": 4,
+    "face": {
+      "own": 113,
+      "visible": 113,
+      "fraction": 1,
+      "point": {
+        "x": 764.0263088962779,
+        "y": 333.85544244350285,
+        "score": 6
+      }
+    },
+    "torso": {
+      "own": 121,
+      "visible": 121,
+      "fraction": 1,
+      "point": {
+        "x": 760.4180139061059,
+        "y": 372.3087292927764,
+        "score": 6
+      }
+    }
+  }
+]
