@@ -18,7 +18,7 @@ const defaults=()=>({
  }),
  rows:Array.from({length:5},(_,row)=>({row,yOffset:0,scale:1,spread:1})),
  lighting:{overheadOpacity:.12,overheadFalloff:.64,edgeDarkening:.37,contactStrength:1,contactBlur:1,lowerDarkening:.22},
- plate:{offsetX:0,offsetY:0,scale:1.06,rotation:0,source:'default'},
+ plate:{offsetX:0,offsetY:0,scale:1,rotation:0,source:'default'},
  camera:{panX:0,panY:0,maxPanX:.10,maxPanY:.10,minRotation:-3,maxRotation:3},
  guides:structuredClone(guidesDefault)
 });

@@ -6,9 +6,9 @@ test('dev layout tuner: 26 native sprites, drag/nudge, occupancy, JSON and guide
  expect(original.schema).toBe('ee.dev.cabin-layout.v1');
  expect(original.slots).toHaveLength(26);
  expect(original.rows).toHaveLength(5);
- await page.getByRole('button',{name:'5 occupants'}).click();
- await expect(page.getByRole('button',{name:'5 occupants'})).toHaveAttribute('aria-pressed','true');
- await page.getByRole('button',{name:'26 occupants'}).click();
+ await page.getByRole('button',{name:'5 occupants',exact:true}).click();
+ await expect(page.getByRole('button',{name:'5 occupants',exact:true})).toHaveAttribute('aria-pressed','true');
+ await page.getByRole('button',{name:'26 occupants',exact:true}).click();
  await page.locator('#slot').selectOption('4');
  await page.locator('h1').click();await page.keyboard.press('ArrowRight');
  const afterArrow=await page.evaluate(()=>window.__eeTuner.snapshot());
