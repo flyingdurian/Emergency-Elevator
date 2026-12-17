@@ -4,6 +4,9 @@ on:
     branches: [dev/milestone-01-foundation]
     paths:
       - 'src/art/cabin-yaw.mjs'
+      - 'src/core/cabin-systems.mjs'
+      - 'src/art/modular-control-panel.mjs'
+      - 'src/art/inspection-tension.mjs'
       - 'src/art/cabin-passengers.mjs'
       - 'src/art/grounded-cabin.mjs'
       - 'src/art/spatial-cabin-review.mjs'

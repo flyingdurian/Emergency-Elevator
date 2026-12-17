@@ -1,3 +1,5 @@
+import {createModularPanel,drawModularPanel,modularPanelHit} from './modular-control-panel.mjs';
+import {drawInspectionTension} from './inspection-tension.mjs';
 import {createSpatialCabinReview} from './spatial-cabin-review.mjs';
 import {mergeHallExpansion,selectHall} from './hall-expansion.mjs';
 import {drawEnvironmentEntrance} from './environment-entrance.mjs';
@@ -49,7 +51,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
  const {width:W,height:H,aperture:[x,y,w,h],doorWidths:[lw,rw],display:[dx,dy,dw,dh],closeButton:[bx,by,bw,bh]}=reg;
  const mirror=reg.mirror&&views.rear?createCornerMirror(views.rear,images[reg.mirror.rim],images[reg.mirror.glass],reg.mirror.rect,atlases,parts):null;
  const hasDistress=role=>!!atlases[role+'-distress'];
- let yawFallback=false,yawError=null,reviewPair=null,reviewYaw=null,reviewYawError=null,authoredReview=null,spatialRoom=null,spatialMaterialB=null,torsoViews=null,torsoYaw=null;
+ let yawFallback=false,yawError=null,reviewPair=null,reviewYaw=null,reviewYawError=null,authoredReview=null,spatialRoom=null,spatialMaterialB=null,torsoViews=null,torsoYaw=null,modularControlPlate=null;
  // Review-only local photo inputs. Never replace registered production assets.
  function setReviewPair(pair){reviewYaw?.dispose?.();reviewYaw=null;reviewYawError=null;reviewPair=pair;}
  let mirrorInfo=null,framing=frontFraming(false,0),frontMatrix=null,fixtureInfo=null,entranceInfo=null;
@@ -148,7 +150,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
   // plate. Keep the same actor/scale at crossing and move it past the viewer.
   if(s.cameraAngle<1)for(const r of s.boardingActors??[]){const a=atlases[r.appearance];if(!a)continue;const projection=runnerProjection(r,reg.aperture,y),frame=drawRunner(ctx,a,r,reg.aperture,y,s.now,{parts,mask:r.benign==='blood-stain'?131072:0,enhanced:true});drawn.push({id:r.id,role:r.appearance,atlas:a.role,frame,projection,boarding:true});}
   if(playable&&s.extendedWorld)drawImpactDust(ctx,impactDust(s,reg),!!(reducedFlash&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches));
-  if(s.phase==='closing')draw('close-pressed.png',bx,by,bw,bh);
+  if(!s.modularPanel&&s.phase==='closing')draw('close-pressed.png',bx,by,bw,bh);
   drawFloorDisplay(ctx,s,[dx,dy,dw,dh],reducedFlash&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   // Cabin power is independent of corridor illumination. Keep the registered aperture
   // and original floor/close controls legible, without inventing a replacement panel.
@@ -156,7 +158,8 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
    ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.rect(x,y,w,h);ctx.rect(dx-3,dy-3,dw+6,dh+6);const buttonX=bx+bw*.5,buttonY=by+bh*.5,buttonRX=bw*.35,buttonRY=bh*.36;ctx.moveTo(buttonX+buttonRX,buttonY);ctx.ellipse(buttonX,buttonY,buttonRX,buttonRY,0,0,Math.PI*2);ctx.clip('evenodd');
    ctx.fillStyle='rgba(1,3,4,'+(.92*(1-s.cabinPower))+')';ctx.fillRect(0,0,W,H);ctx.restore();
   }
-  if(reg.intercom&&s.extendedWorld){
+  if(s.modularPanel){modularControlPlate??=createModularPanel(images['front-cabin.png']);drawModularPanel(ctx,modularControlPlate,s,!!(reducedFlash&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches));}
+  if(reg.intercom&&s.extendedWorld&&!s.modularPanel){
    const q=reg.intercom,[sx,sy,sw,sh]=q.source,[ix,iy,iw,ih]=q.rect;
    // Use the real grille pixels; mask off the copied rectangular plate edges.
    ctx.save();ctx.translate(ix,iy);ctx.transform(1,.12,-.10,1,0,0);
@@ -195,11 +198,12 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
    if(opacity>0){ctx.fillStyle='rgba(1,3,4,'+opacity*rearWeight+')';ctx.fillRect(0,0,W,H);}
    if(beat==='reveal'){ctx.fillStyle='rgba(108,18,12,'+(.18*rearWeight)+')';ctx.fillRect(0,0,W,H);}
   }
-  if(s.inspectionBlink>0){ctx.fillStyle='rgba(0,0,0,'+s.inspectionBlink+')';ctx.fillRect(0,0,W,H);}
+  if(s.tensionReview)drawInspectionTension(ctx,s,W,H,!!(reducedFlash&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches));
+  if(!s.tensionReview&&s.inspectionBlink>0){ctx.fillStyle='rgba(0,0,0,'+s.inspectionBlink+')';ctx.fillRect(0,0,W,H);}
   if(s.brownout){ctx.fillStyle=s.brownout==='red'?'rgba(105,7,5,.25)':reducedFlash?'rgba(0,0,0,.23)':'rgba(0,0,0,.75)';ctx.fillRect(0,0,W,H);}
   ctx.restore();
  }
- function panelHit(clientX,clientY){const r=canvas.getBoundingClientRect(),px=(clientX-r.left)*W/r.width,py=(clientY-r.top)*H/r.height;const [u,v]=frontMatrix?unframePoint(frontMatrix,px,py):[px,py];if(u>=bx-10&&u<=bx+bw+10&&v>=by-10&&v<=by+bh+10)return 'close';const [ox,oy,ow,oh]=reg.openButton??[1475,582,39,44];if(u>=ox&&u<=ox+ow&&v>=oy&&v<=oy+oh)return 'reopen';return null;}
+ function panelHit(clientX,clientY){const r=canvas.getBoundingClientRect(),px=(clientX-r.left)*W/r.width,py=(clientY-r.top)*H/r.height;const [u,v]=frontMatrix?unframePoint(frontMatrix,px,py):[px,py];if(lastRenderedState?.modularPanel)return modularPanelHit(u,v);if(u>=bx-10&&u<=bx+bw+10&&v>=by-10&&v<=by+bh+10)return 'close';const [ox,oy,ow,oh]=reg.openButton??[1475,582,39,44];if(u>=ox&&u<=ox+ow&&v>=oy&&v<=oy+oh)return 'reopen';return null;}
  function closeHit(x,y){return panelHit(x,y)==='close';}
  function hitPassenger(clientX,clientY){const r=canvas.getBoundingClientRect();const px=(clientX-r.left)*W/r.width,py=(clientY-r.top)*H/r.height;const [u,v]=frontMatrix?unframePoint(frontMatrix,px,py):[px,py];return passengerAt(passengers,u,v,(p,x,y)=>visiblePassengerPixel(atlases[p.atlas],p,x,y));}
  // Director-only sampled visibility audit; source alpha, same ordering and transform as actual hit testing.
@@ -209,5 +213,5 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
     return {own,visible,fraction:own?visible/own:0,point:best};}
    return {id:p.id,role:p.appearance,slot:p.slot,face:sample(f.face.x,f.face.y+f.face.h*.5,f.face.w,f.face.h),torso:sample(f.head.x,f.top+f.h*.29,f.head.w*1.4,f.h*.16)};});
  }
- return {render,sampleBlood,sampleGlassBlood,hasDistress,closeHit,panelHit,hitPassenger,reviewTargets,setReviewPair,blinkMaster:()=>masterFrame(atlases.businessman),setAuthoredReview:(half,closed)=>{authoredReview=half&&closed?buildAuthoredReview(atlases.businessman,half,closed):null;return authoredReview?.changes??null;},loadBusinessmanPilot:async()=>{const result=await buildBusinessmanPilot(atlases.businessman);authoredReview=result.review;return {changes:authoredReview.changes,native:result.native};},registration:reg,inspect:()=>({framing,yawFallback,yawError,reviewPair:!!reviewPair,reviewYawError,torsoInspection:!!lastRenderedState?.torsoInspection,spatialReview:lastRenderedState?.spatialReview?(lastRenderedState.spatialMaterialB?spatialMaterialB:spatialRoom)?.inspect():null,drawn:[...drawn],passengers:[...passengers],doorMotion,hazePlanes,mechanical,mirror:mirrorInfo,fixture:fixtureInfo,entrance:entranceInfo,blood:blood.inspect(),bloodDrops:blood.inspectDrops(),bloodStats:blood.stats(),glassBlood:glassBlood.inspect(),glassSeep:glassBlood.inspectSeep(),impactDust:impactDust(lastRenderedState??{},reg),roles:Object.keys(atlases)})};
+ return {render,sampleBlood,sampleGlassBlood,hasDistress,closeHit,panelHit,hitPassenger,reviewTargets,setReviewPair,blinkMaster:()=>masterFrame(atlases.businessman),setAuthoredReview:(half,closed)=>{authoredReview=half&&closed?buildAuthoredReview(atlases.businessman,half,closed):null;return authoredReview?.changes??null;},loadBusinessmanPilot:async()=>{const result=await buildBusinessmanPilot(atlases.businessman);authoredReview=result.review;return {changes:authoredReview.changes,native:result.native};},registration:reg,inspect:()=>({framing,yawFallback,yawError,reviewPair:!!reviewPair,reviewYawError,torsoInspection:!!lastRenderedState?.torsoInspection,modularPanel:!!lastRenderedState?.modularPanel,spatialReview:lastRenderedState?.spatialReview?(lastRenderedState.spatialMaterialB?spatialMaterialB:spatialRoom)?.inspect():null,drawn:[...drawn],passengers:[...passengers],doorMotion,hazePlanes,mechanical,mirror:mirrorInfo,fixture:fixtureInfo,entrance:entranceInfo,blood:blood.inspect(),bloodDrops:blood.inspectDrops(),bloodStats:blood.stats(),glassBlood:glassBlood.inspect(),glassSeep:glassBlood.inspectSeep(),impactDust:impactDust(lastRenderedState??{},reg),roles:Object.keys(atlases)})};
 }

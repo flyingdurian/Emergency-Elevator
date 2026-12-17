@@ -64,6 +64,10 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
    case 'inspection-reveal':cue([[211,145],[263,178],[311,202]],.65,.055,0);cue([970,2.2],.26,.035,0,0,'noise');break;
    case 'cabin-power-loss':cue([1450,1.8],.20,.08,0,0,'noise');cue([[108,32]],.35,.075);break;
    case 'ejection':cue([470,1.1],.42,.046,0,0,'noise');cue([[140,38]],.48,.06);break;
+   case 'door-malfunction':cue([1150,3.8],.22,.12,.35,0,'noise');cue([[160,65],[315,117]],.37,.09,.35);break;
+   case 'door-repair-press':cue([2200,2.4],.07,.045,.35,0,'noise');break;
+   case 'door-repaired':cue([[245,420],[510,690]],.14,.05,.35);break;
+   case 'heartbeat':cue([[57,32]],.16,.055);cue([[49,29]],.12,.034,0,.16);break;
    case 'relay':cue([2200,2],.06,.045,0,0,'noise');break;
   }
  }
@@ -91,7 +95,7 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
  }
  function update(s,events=[]){
   if(!ctx||disposed||ctx.state!=='running')return;
-  for(const e of events){if(e.type==='inspection-start'){event('inspection-start');if(s.extendedWorld)event('inspection-breath');}if(e.type==='ejected'&&s.urgentInspection)event('ejection');if((e.type==='door-knock'||e.type==='door-plea')&&s.phase==='sealed'&&s.now-e.at<500)distress(e,s);if(e.type==='door-impact'&&s.now-e.at<500)impact(e,s);if(e.type==='arrival'){event('arrival');if(voice){const distorted=voiceDistorted(s.seed,e.floor,s.stage,s.stages,s.stress);if(distorted)event('intercom-static');lastAnnouncement=voice.speak(e.floor,distorted);counts.announcement=(counts.announcement??0)+1;if(distorted)counts.distorted=(counts.distorted??0)+1;}}if(e.type==='phase'){if(e.phase==='opening'||e.phase==='reopening')event('opening');else if(e.phase==='closing')event('closing');else if(e.phase==='sealed')event('latch');else if(e.phase==='descent'){if(!s.holdMode)event('latch');}}}
+  for(const e of events){if(['door-malfunction','door-repair-press','door-repaired'].includes(e.type))event(e.type);if(e.type==='inspection-start'){event('inspection-start');if(s.extendedWorld)event('inspection-breath');}if(e.type==='ejected'&&s.urgentInspection)event('ejection');if((e.type==='door-knock'||e.type==='door-plea')&&s.phase==='sealed'&&s.now-e.at<500)distress(e,s);if(e.type==='door-impact'&&s.now-e.at<500)impact(e,s);if(e.type==='arrival'){event('arrival');if(voice){const distorted=voiceDistorted(s.seed,e.floor,s.stage,s.stages,s.stress);if(distorted)event('intercom-static');lastAnnouncement=voice.speak(e.floor,distorted);counts.announcement=(counts.announcement??0)+1;if(distorted)counts.distorted=(counts.distorted??0)+1;}}if(e.type==='phase'){if(e.phase==='opening'||e.phase==='reopening')event('opening');else if(e.phase==='closing')event('closing');else if(e.phase==='sealed')event('latch');else if(e.phase==='descent'){if(!s.holdMode)event('latch');}}}
   for(const name of lifecycle.update(s,events))event(name);
   for(const c of physical.update(s)){playFoley(c.material,{gain:c.gain*(c.kind==='step'?.15:.24),pan:c.pan,cutoff:c.cutoff,variant:c.variant,reflection:c.reflection,rate:c.rate});counts['physical-'+c.kind]=(counts['physical-'+c.kind]??0)+1;}
   for(const r of s.runners??[]){if(!['peek-left','peek-right'].includes(r.motion?.entry))continue;const k=s.stage+':'+r.id;if(seenPeeks.has(k))continue;seenPeeks.add(k);counts['peripheral-emerge']=(counts['peripheral-emerge']??0)+1;const side=r.motion.entry==='peek-left'?-1:1;cue([520,1.6],.75,.045,side*.8,0,'noise');cue([[91,44]],.65,.032,side*.8);}
@@ -99,7 +103,7 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
    if(s.cabinPower<.5&&(previous?.cabinPower??1)>=.5)event('cabin-power-loss');
    if(s.inspectionBeat==='reveal'&&previous?.inspectionBeat!=='reveal')event('inspection-reveal');
   }
-  const visibleAnomaly=s.cameraAngle>=160&&s.cabin.some(p=>p.clue);
+  const visibleAnomaly=s.cameraAngle>=160&&(!s.tensionReview||s.tension.blink<.15)&&s.cabin.some(p=>p.clue);
   if(s.extendedWorld&&visibleAnomaly&&!previous?.visibleAnomaly)event('discovery');
   if(!['sealed','reopening','encounter','closing'].includes(s.phase))cancelPleas();
   else for(const v of activePleas.values()){const q=spatialCue(v.lane*29,s.cameraAngle,1);smooth(v.filter.frequency,(1100+5400*s.doorProgress)*(q.rear?.64:1),.12);smooth(v.panner.pan,q.pan,.12);smooth(v.gain.gain,.42*q.gain,.12);}
@@ -113,7 +117,8 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
    smooth(motor.playbackRate,travelling?.58+.21*velocity:.58,.25);
   }
   const t=ctx.currentTime;
-  if(s.crowdMode&&s.phase==='descent'&&s.cameraAngle>0&&t-lastPulse>1.05-.38*s.stress){lastPulse=t;cue([[57,32]],.16,.045*s.stress);cue([[49,29]],.12,.03*s.stress,0,.18);}
+  if(s.tensionReview&&s.tension&&(s.phase==='door-fault'||s.phase==='descent'&&s.cameraAngle>0)&&t-lastPulse>=60/s.tension.bpm){lastPulse=t;event('heartbeat');}
+  if(!s.tensionReview&&s.crowdMode&&s.phase==='descent'&&s.cameraAngle>0&&t-lastPulse>1.05-.38*s.stress){lastPulse=t;cue([[57,32]],.16,.045*s.stress);cue([[49,29]],.12,.03*s.stress,0,.18);}
   if(s.crowdMode)smooth(ambientFilter.frequency,s.cameraAngle>0?240:travelling?280:230+1800*s.doorProgress,.25);
 
   previous={phase:s.phase,doorProgress:s.doorProgress,cabinPower:s.cabinPower,inspectionBeat:s.inspectionBeat,visibleAnomaly};
