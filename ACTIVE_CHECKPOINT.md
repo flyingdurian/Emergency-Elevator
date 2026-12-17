@@ -21,3 +21,7 @@ Replace repeated expensive composition CI loops with a browser-based WYSIWYG 26-
 - Director supplied cabin_backplate_gemini.webp (1344x756, 16:9) and ee-cabin-layout-v1 2nd.json (26 slots). Preserve all original transforms and settings. Proposed extra slot 26 / physical 26 / row 4: x .12, y .22, scale .84, zIndex 1, brightness .917; visual approval pending.
 - Commit daed960 adds backward-compatible 26/27-slot import, selector and occupancy controls, and row-spread-aware keyboard nudge. Original 26-slot default remains. Browser verification pending; do not claim pass.
 - Revised 27-slot JSON generated locally and round-trip checked; binary backplate and preset not yet committed. Direct git access unavailable in execution container. Use existing local photo/JSON import until persistent assets can be transferred. Correct rotation safe-crop math and test actual corner coverage, guide mapping and interactions. Provide verified dev-only preview; no production release gates or gameplay changes.
+
+## Crop correction
+- 60cfe43 replaces axis-aligned crop estimate with inverse-rotation viewport extents and translation constrained in image axes. Neutral 16:9 framing preserved; rotation automatically enlarges to cover corners. Browser verification pending.
+- Persistent binary/preset transfer and hosted dev preview remain unresolved. Do not repeat blocked direct git attempts; use a supported binary transfer or director repository upload. No gameplay changes.
