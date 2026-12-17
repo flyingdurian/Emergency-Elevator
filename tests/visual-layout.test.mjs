@@ -69,3 +69,14 @@ const slotSeries=STAGGERED_FILL.map((_,i)=>staggeredFace(i,1672,941));assert.equ
 for(const s of slotSeries){assert(s.x>75&&s.x<1590&&s.y>110&&s.y<520);assert(s.scale>=.78&&s.scale<=1.01);assert(s.brightness>=.77&&s.brightness<=1);assert.deepEqual(staggeredFace(s.slot,1672,941),s);assert.equal(s.depth,s.row+1);assert.equal(s.zIndex,5-s.row);}
 for(let row=0;row<4;row++){const front=slotSeries.filter(s=>s.row===row),back=slotSeries.filter(s=>s.row===row+1);assert(Math.min(...front.map(s=>s.y))>Math.max(...back.map(s=>s.y)));assert(Math.min(...front.map(s=>s.brightness))>Math.max(...back.map(s=>s.brightness)));}
 assert.throws(()=>staggeredFace(26,1672,941),/0–25/);console.log('CD001 26-slot five-row geometry, centered occupancy filling and deterministic depth passed.');
+
+
+// Director-approved row formation remains unchanged, but the foreground is
+// slightly smaller within the rails and the rear row gains chin clearance.
+const fronts=slotSeries.filter(s=>s.row===0),backs=slotSeries.filter(s=>s.row===4),
+ middleBack=slotSeries.filter(s=>s.row===3);
+assert.equal(fronts.length,5);assert.equal(backs.length,5);
+assert(fronts.every(s=>s.scale<.97&&s.x>180&&s.x<1490));
+assert(Math.min(...middleBack.map(s=>s.y))-Math.max(...backs.map(s=>s.y))>65);
+assert(backs.every(s=>s.y>130&&s.y<190));
+console.log('CD001 director row scale, handrail inset and rear-row chin clearance passed.');

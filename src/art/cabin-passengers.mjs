@@ -1,4 +1,4 @@
-import {staggeredFace,staggeredOverheadStrength} from './staggered-cabin.mjs';
+import {staggeredFace,staggeredOverheadStrength,drawStaggeredContactOcclusion,shadeStaggeredCrowd} from './staggered-cabin.mjs';
 import {publicReaction} from './businessman-reaction-art.mjs';
 import {disposalPose} from './inspection-tension.mjs';
 import {idlePose,roleIdlePose,drawBlink,drawRegisteredBlink} from './passenger-idle.mjs';
@@ -60,35 +60,48 @@ export function passengerFrames(state,atlases,width,height,parts=null){
  }
  return out.sort((a,b)=>state.tensionReview&&a.ghost!==b.ghost?(a.ghost?-1:1):b.depth-a.depth);
 }
+let sharedCrowdSurface=null;
 export function drawPassengers(ctx,state,atlases,width,height,parts=null){
+ const useShared=!!state.staggeredCabin&&state.cameraAngle>=160&&typeof document!=='undefined';
+ let target=ctx;
+ if(useShared){
+  if(!sharedCrowdSurface)sharedCrowdSurface=document.createElement('canvas');
+  if(sharedCrowdSurface.width!==width||sharedCrowdSurface.height!==height){sharedCrowdSurface.width=width;sharedCrowdSurface.height=height;}
+  target=sharedCrowdSurface.getContext('2d');
+  target.setTransform(1,0,0,1,0,0);target.globalAlpha=1;
+  target.globalCompositeOperation='source-over';target.filter='none';target.clearRect(0,0,width,height);
+ }
+
  const frames=passengerFrames(state,atlases,width,height,parts);
  for(const p of frames){
+  if(useShared)drawStaggeredContactOcclusion(target,p);
   const a=p.atlas, idle=state.extendedWorld||state.mirrorView?(state.roleIdle?roleIdlePose(p.id,p.appearance,state.now??0):idlePose(p.id,state.now??0)):{breath:0,sway:0,blink:0};
   const disposal=p.ghost&&state.tensionReview?disposalPose(p.alpha,!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches):null;
-  ctx.save();ctx.globalAlpha=disposal?.opacity??p.alpha;if(state.staggeredCabin&&p.row!=null){ctx.shadowColor='rgba(9,7,6,'+(.24+.11*(4-p.row)/4)+')';ctx.shadowBlur=6+(4-p.row)*1.2;ctx.shadowOffsetY=3;}
+  target.save();target.globalAlpha=disposal?.opacity??p.alpha;if(state.staggeredCabin&&p.row!=null){target.shadowColor='rgba(9,7,6,'+(.24+.11*(4-p.row)/4)+')';target.shadowBlur=6+(4-p.row)*1.2;target.shadowOffsetY=3;}
   // Project a soft floor contact shadow from the actual sprite alpha.
   const sx=(p.frame%a.columns)*a.cellWidth,sy=Math.floor(p.frame/a.columns)*a.cellHeight;
   const foot=p.y+p.h*a.footAnchor;
-  if(!p.torsoInspection){ctx.save();ctx.globalAlpha=.29;ctx.filter='brightness(0) blur(5px)';
-  ctx.drawImage(a.image,sx,sy,a.cellWidth,a.cellHeight,p.x+p.w*.08,foot-p.h*.018,p.w*.84,p.h*.052);
-  ctx.restore();}
+  if(!p.torsoInspection){target.save();target.globalAlpha=.29;target.filter='brightness(0) blur(5px)';
+  target.drawImage(a.image,sx,sy,a.cellWidth,a.cellHeight,p.x+p.w*.08,foot-p.h*.018,p.w*.84,p.h*.052);
+  target.restore();}
   // Keep feet anchored while upper body rises subtly. Face selection remains stable.
   const breath=p.h*.0035*idle.breath,fall=p.h*(disposal?.drop??0),squash=disposal?.squash??1,rect={...p,x:p.x+p.w*.006*idle.sway+p.w*(disposal?.recoil??0),y:p.y-breath+fall,h:(p.h+breath/a.footAnchor)*squash};
-  if(disposal?.tilt){const cx=rect.x+rect.w*.5,cy=rect.y+rect.h*.25;ctx.translate(cx,cy);ctx.rotate(disposal.tilt);ctx.translate(-cx,-cy);}
+  if(disposal?.tilt){const cx=rect.x+rect.w*.5,cy=rect.y+rect.h*.25;target.translate(cx,cy);target.rotate(disposal.tilt);target.translate(-cx,-cy);}
   const amount=state.blinkAmount??idle.blink,authored=(state.blinkReview==='authored'||state.roleIdle)&&state.authoredReview&&a.role==='businessman'&&p.frame===3&&p.mask===0;
   const authoredState=authored?authoredBlinkState(amount):null,reaction=authored&&state.authoredReview.reaction&&publicReaction(state);const renderAtlas=reaction?state.authoredReview.reaction[authoredState]:authoredState&&authoredState!=='open'?state.authoredReview[authoredState]:a;if(reaction)p.authoredReactionState='concern';
   const overhead=state.staggeredCabin&&p.row!=null?staggeredOverheadStrength(p.row,p.face.x,width):0;
   if(state.staggeredCabin)p.overhead=overhead;
   const progress=state.mutationReviewProgress??1;
-  p.modules=composeCharacter(ctx,renderAtlas,p.frame,rect,{parts,mask:p.mask,progress,materialAge:state.mutationReviewAge??(state.roleIdle&&p.mask&1048576?Math.max(0,Math.min(3400,state.inspectionElapsedMs??2600)):2600),chestArtwork:state.mutationReviewArtwork??'original',dim:!!state.mutationReviewDim,rear:true,...(state.staggeredCabin?{visibility:{light:p.brightness,saturation:p.saturation,overhead}}:{}),pose:Math.floor((state.now??0)/130)%8,onComposite:p.mask?image=>compositeHit.set(p,image):null});
-  ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;if(authored)p.authoredBlinkState=authoredState;
+  p.modules=composeCharacter(target,renderAtlas,p.frame,rect,{parts,mask:p.mask,progress,materialAge:state.mutationReviewAge??(state.roleIdle&&p.mask&1048576?Math.max(0,Math.min(3400,state.inspectionElapsedMs??2600)):2600),chestArtwork:state.mutationReviewArtwork??'original',dim:!!state.mutationReviewDim,rear:true,...(state.staggeredCabin?{visibility:{light:p.brightness,saturation:p.saturation,overhead}}:{}),pose:Math.floor((state.now??0)/130)%8,onComposite:p.mask?image=>compositeHit.set(p,image):null});
+  target.shadowColor='transparent';target.shadowBlur=0;target.shadowOffsetY=0;if(authored)p.authoredBlinkState=authoredState;
   p.hitRect={x:rect.x,y:rect.y,w:rect.w,h:rect.h};
   if(!authored&&state.blinkReview!=='neutral'&&!(p.mask&(2|16|128|512|4096|16384|65536|524288|4194304))){
-   p.registeredBlink=state.blinkReview==='registered'&&drawRegisteredBlink(ctx,a,p.frame,rect,amount);
-   if(!p.registeredBlink)drawBlink(ctx,a,p.frame,rect,amount);
+   p.registeredBlink=state.blinkReview==='registered'&&drawRegisteredBlink(target,a,p.frame,rect,amount);
+   if(!p.registeredBlink)drawBlink(target,a,p.frame,rect,amount);
   }
-  ctx.restore();
+  target.restore();
  }
+ if(useShared){shadeStaggeredCrowd(target,width,height);ctx.drawImage(sharedCrowdSurface,0,0,width,height);}
  return frames.filter(p=>!p.ghost).map(frame=>{const {atlas,...p}=frame,out={...p,atlas:atlas.role};const image=compositeHit.get(frame);if(image)compositeHit.set(out,image);return out;});
 }
 // Cache source alpha once per atlas frame. Select visible foreground pixels,

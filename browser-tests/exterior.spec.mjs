@@ -984,6 +984,7 @@ test('CD001 reliability: original wide photographic enclosure and overhead row l
 test('CD001 reliability: Part 4 crowd-level visible anomaly, no slot displacement',async({page})=>{
  test.setTimeout(75000);await mkdir('review-captures',{recursive:true});
  await page.goto('http://127.0.0.1:4173/?cast=crowd-preview&layout=staggered&controls=1&count=26',{waitUntil:'networkidle'});
+ await expect(page.getByRole('region',{name:'Director crowd and face review'})).toBeVisible({timeout:20000});
  for(const [anomaly,module] of [['rib','chest-rib-director'],['clasp','face-clasp']]){
   const q=await page.evaluate(anomaly=>window.__eeCrowdReview({count:26,layout:'staggered',angle:180,anomaly,blink:'neutral',light:'normal'}),anomaly);
   expect(q.passengers).toHaveLength(26);
@@ -996,6 +997,24 @@ test('CD001 reliability: Part 4 crowd-level visible anomaly, no slot displacemen
   const data=await page.locator('#view').evaluate(c=>c.toDataURL('image/jpeg',.8));
   await writeFile('review-captures/cd001-wide-part4-'+anomaly+'.jpg',Buffer.from(data.split(',')[1],'base64'));
  }
+});
+
+test('CD001 reliability: director crowd backplate, row clearance and unified vignette',async({page})=>{
+ test.setTimeout(90000);
+ await page.goto('http://127.0.0.1:4173/?cast=crowd-preview&layout=staggered&count=26&controls=1',{waitUntil:'networkidle'});
+ await expect(page.getByRole('region',{name:'Director crowd and face review'})).toBeVisible({timeout:20000});
+ const q=await page.evaluate(()=>window.__eeCrowdReview({count:26,layout:'staggered',angle:180,blink:'neutral',light:'normal',anomaly:'0'}));
+ expect(q.rearFraming).toBe('registered-wide');expect(q.passengers).toHaveLength(26);
+ const rows=[0,1,2,3,4].map(row=>q.passengers.filter(p=>p.row===row));
+ expect(rows.map(x=>x.length)).toEqual([5,5,6,5,5]);
+ const backMouthClearance=Math.min(...rows[3].map(p=>p.face.y))-Math.max(...rows[4].map(p=>p.face.y));
+ expect(backMouthClearance).toBeGreaterThan(65);
+ expect(Math.max(...rows[0].map(p=>p.h/941))).toBeLessThan(.97);
+ const target=await page.evaluate(()=>window.__eeCrowdTargets());
+ expect(target.filter(p=>p.face.visible>=5&&p.face.point?.score>=4)).toHaveLength(26);
+ await mkdir('review-captures',{recursive:true});
+ await page.locator('#view').screenshot({path:'review-captures/cd001-director-crowd-vignette-26.png'});
+ for(const row of [rows[0][0],rows[3][0],rows[4][0]]){const hit=target.find(p=>p.id===row.id),pt=hit.face.point;await page.mouse.click(pt.x,pt.y);await expect(page.locator('#crowd-target')).toHaveText('Selected: '+row.id);}
 });
 
 test('CD001 reliability: 26-slot staggered crowd and pointer-selection audit',async({page})=>{

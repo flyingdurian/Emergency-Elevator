@@ -20,7 +20,14 @@ export function staggeredFace(slot,width,height){
  // existing ceiling seam; the foreground moves slightly farther to retain
  // the face separation between depth rows. No new geometry or slot remapping.
  const headroom=.024+(4-s.row)*.0025;
- return {...s,slot,x:width*(s.x+jx),y:height*(s.y+jy+headroom),scale:s.scale+(hash(slot*3+2)-.5)*.010};
+ // Preserve the locked 5+5+6+5+5 identities. Extra chin clearance is shared
+ // between the two rear rows so no head is pushed into the caged fixture.
+ const rearClearance=s.row===4?-.014:s.row===3?.009:0;
+ // Compress the foreground inside the photographed converging handrails.
+ // Face positions remain centered; the source sprite keeps its aspect ratio.
+ const near=s.row===0,centered=near?.5+(s.x-.5)*.981:s.x;
+ return {...s,slot,x:width*(centered+jx),y:height*(s.y+jy+headroom+rearClearance),
+  scale:(s.scale+(hash(slot*3+2)-.5)*.010)*(near?.962:1)};
 }
 
 // Candidate02: fixture light is independent of character identity and hidden truth.
@@ -37,4 +44,40 @@ export function drawStaggeredOverheadSpill(ctx,width,height){
  spill.addColorStop(.45,'rgba(233,187,123,.065)');
  spill.addColorStop(1,'rgba(209,167,112,0)');
  ctx.fillStyle=spill;ctx.fillRect(0,0,width,height);ctx.restore();
+}
+
+// Soft ambient-occlusion shadow is placed *behind* each physical row while
+// drawing back-to-front. The final group pass retains it behind the distant
+// heads on the real steel wall; no new scenery or silhouette is fabricated.
+export function drawStaggeredContactOcclusion(ctx,p){
+ if(p.row==null||p.ghost&&p.alpha<=.04)return;
+ const cx=p.x+p.w*.5,cy=p.y+p.h*(p.row===4?.18:.20);
+ const rx=p.w*(p.row===4?.86:.69),ry=p.h*(p.row===4?.20:.155);
+ if(rx<=0||ry<=0)return;
+ ctx.save();ctx.globalAlpha*=p.row===4?.41:p.row===3?.33:.26;
+ ctx.translate(cx,cy);ctx.scale(rx,ry);
+ const shade=ctx.createRadialGradient(0,0,.04,0,0,1);
+ shade.addColorStop(0,'rgba(19,13,11,.78)');
+ shade.addColorStop(.55,'rgba(18,12,11,.48)');
+ shade.addColorStop(1,'rgba(18,12,11,0)');
+ ctx.fillStyle=shade;ctx.fillRect(-1,-1,2,2);ctx.restore();
+}
+// Apply a unified, alpha-preserving multiply-style grade ONLY to passengers,
+// not to photographic rails, clipboard, control panel, or ceiling light.
+// source-atop with dark translucent pixels is equivalent to a gentle
+// multiplicative falloff while retaining every pre-existing alpha/hit shape.
+export function shadeStaggeredCrowd(ctx,width,height){
+ ctx.save();ctx.globalCompositeOperation='source-atop';
+ const edge=ctx.createRadialGradient(width*.5,height*.22,width*.09,width*.5,height*.42,width*.73);
+ edge.addColorStop(0,'rgba(13,9,7,0)');
+ edge.addColorStop(.38,'rgba(13,9,7,.025)');
+ edge.addColorStop(.73,'rgba(11,8,7,.14)');
+ edge.addColorStop(1,'rgba(11,7,7,.37)');
+ ctx.fillStyle=edge;ctx.fillRect(0,0,width,height);
+ const lower=ctx.createLinearGradient(0,height*.36,0,height);
+ lower.addColorStop(0,'rgba(19,12,9,0)');
+ lower.addColorStop(.57,'rgba(16,11,9,.025)');
+ lower.addColorStop(1,'rgba(14,9,8,.22)');
+ ctx.fillStyle=lower;ctx.fillRect(0,0,width,height);
+ ctx.restore();
 }
