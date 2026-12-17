@@ -1,3 +1,4 @@
+import {disposalPose} from './inspection-tension.mjs';
 import {idlePose,drawBlink,drawRegisteredBlink} from './passenger-idle.mjs';
 import {authoredBlinkState} from './authored-blink-review.mjs';
 import {composeCharacter} from './character-composite.mjs';
@@ -48,13 +49,14 @@ export function passengerFrames(state,atlases,width,height,parts=null){
   if(x0>=width||x0+ww<=0||y0>=height||y0+hh<=0)continue;
   out.push({id:o.id,slot:o.slot,appearance:o.appearance,atlas,mask,frame,ghost:!!o.ghost,alpha:o.alpha??1,x:x0,y:y0,w:ww,h:hh,depth,face,torsoInspection:torso,footY:y0+hh*atlas.footAnchor,...(grounded?{ground:{x:p.x,y:p.y,row:p.row}}:{})});
  }
- return out.sort((a,b)=>b.depth-a.depth);
+ return out.sort((a,b)=>state.tensionReview&&a.ghost!==b.ghost?(a.ghost?-1:1):b.depth-a.depth);
 }
 export function drawPassengers(ctx,state,atlases,width,height,parts=null){
  const frames=passengerFrames(state,atlases,width,height,parts);
  for(const p of frames){
   const a=p.atlas, idle=state.extendedWorld||state.mirrorView?idlePose(p.id,state.now??0):{breath:0,sway:0,blink:0};
-  ctx.save();ctx.globalAlpha=p.alpha;
+  const disposal=p.ghost&&state.tensionReview?disposalPose(p.alpha,!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches):null;
+  ctx.save();ctx.globalAlpha=disposal?.opacity??p.alpha;
   // Project a soft floor contact shadow from the actual sprite alpha.
   const sx=(p.frame%a.columns)*a.cellWidth,sy=Math.floor(p.frame/a.columns)*a.cellHeight;
   const foot=p.y+p.h*a.footAnchor;
@@ -62,14 +64,15 @@ export function drawPassengers(ctx,state,atlases,width,height,parts=null){
   ctx.drawImage(a.image,sx,sy,a.cellWidth,a.cellHeight,p.x+p.w*.08,foot-p.h*.018,p.w*.84,p.h*.052);
   ctx.restore();}
   // Keep feet anchored while upper body rises subtly. Face selection remains stable.
-  const breath=p.h*.0035*idle.breath,fall=p.ghost&&state.tensionReview?p.h*.18*(1-p.alpha)*(1-p.alpha):0,rect={...p,x:p.x+p.w*.006*idle.sway,y:p.y-breath+fall,h:p.h+breath/a.footAnchor};
+  const breath=p.h*.0035*idle.breath,fall=p.h*(disposal?.drop??0),squash=disposal?.squash??1,rect={...p,x:p.x+p.w*.006*idle.sway+p.w*(disposal?.recoil??0),y:p.y-breath+fall,h:(p.h+breath/a.footAnchor)*squash};
+  if(disposal?.tilt){const cx=rect.x+rect.w*.5,cy=rect.y+rect.h*.25;ctx.translate(cx,cy);ctx.rotate(disposal.tilt);ctx.translate(-cx,-cy);}
   const amount=state.blinkAmount??idle.blink,authored=state.blinkReview==='authored'&&state.authoredReview&&a.role==='businessman'&&p.frame===3&&p.mask===0;
   const authoredState=authored?authoredBlinkState(amount):null;const renderAtlas=authoredState&&authoredState!=='open'?state.authoredReview[authoredState]:a;
   const progress=state.mutationReviewProgress??1;
   p.modules=composeCharacter(ctx,renderAtlas,p.frame,rect,{parts,mask:p.mask,progress,materialAge:state.mutationReviewAge??2600,chestArtwork:state.mutationReviewArtwork??'original',dim:!!state.mutationReviewDim,rear:true,pose:Math.floor((state.now??0)/130)%8,onComposite:p.mask?image=>compositeHit.set(p,image):null});
   if(authored)p.authoredBlinkState=authoredState;
   p.hitRect={x:rect.x,y:rect.y,w:rect.w,h:rect.h};
-  if(!authored&&state.blinkReview!=='neutral'&&!(p.mask&(2|16|128|512|4096|16384|65536|524288))){
+  if(!authored&&state.blinkReview!=='neutral'&&!(p.mask&(2|16|128|512|4096|16384|65536|524288|4194304))){
    p.registeredBlink=state.blinkReview==='registered'&&drawRegisteredBlink(ctx,a,p.frame,rect,amount);
    if(!p.registeredBlink)drawBlink(ctx,a,p.frame,rect,amount);
   }
