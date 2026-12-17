@@ -1,7 +1,7 @@
 name: Live Cabin Layout Tuner — isolated smoke
 on:
   push:
-    branches: [dev/live-cabin-layout-tuner]
+    branches: [dev/sol-live-cabin-layout-tuner]
     paths:
       - 'dev-cabin-tuner.html'
       - 'src/dev/**'
