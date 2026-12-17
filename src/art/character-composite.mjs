@@ -1,3 +1,4 @@
+import {drawChestFlow,claspFrame} from './mutation-material-motion.mjs';
 import {drawMouthFlow} from './mouth-flow.mjs';
 import {drawCavityMaterial,drawAuthoredChest,drawRibBreakout} from './cavity-material.mjs';
 import {HEAVY_BLADE} from './heavy-blade.mjs';
@@ -20,7 +21,7 @@ export function composeCharacter(ctx,atlas,frame,rect,{parts=null,blood=true,mas
  const cw=atlas.cellWidth,ch=atlas.cellHeight,W=cw*3,H=ch*2;
  const d=quantize(detail,visibility?.enhanced?64:24),p=mask?quantize(progress,24):1;
  const flowAge=Math.min(3400,Math.max(0,Math.floor(materialAge/200)*200));
- const key=[atlas.role,atlas.reviewVariant??'',frame,mask,p,d,dim,rear,mask&1048576?chestArtwork:'',mask&2097152?flowAge:0,visibility?.enhanced??false,mask&(1|32|64|512|1024|2048|65536|1048576|2097152)?pose:0,mask&1?contactPose:null,atlas.role==='entity-chorus'?Math.floor(chorusTime/50):0,atlas.role==='entity-heavy'&&blood&&!!parts?.['blood-streaks']].join(':');
+ const key=[atlas.role,atlas.reviewVariant??'',frame,mask,p,d,dim,rear,mask&1048576?chestArtwork:'',mask&(2097152|1048576)?flowAge:0,visibility?.enhanced??false,mask&(1|32|64|512|1024|2048|65536|1048576|2097152|4194304)?pose:0,mask&1?contactPose:null,atlas.role==='entity-chorus'?Math.floor(chorusTime/50):0,atlas.role==='entity-heavy'&&blood&&!!parts?.['blood-streaks']].join(':');
  let entry=cache.get(key);
  if(entry){cache.delete(key);cache.set(key,entry);}
  else{
@@ -93,7 +94,7 @@ export function composeCharacter(ctx,atlas,frame,rect,{parts=null,blood=true,mas
   const front=drawMutationLayer(g,atlas,frame,r,mask,p,parts,'front',0,pose);g.restore();
   if((mask&4194304)&&p>0&&parts?.['chest-rib-breakout']){
    const part=parts['chest-rib-breakout'],growth=.42+.58*Math.sqrt(p),w=a.head.w*1.23*growth,h=Math.max(a.face.h*1.35,w*part.height/part.width),x=r.x+a.head.x-w/2,y=r.y+a.face.y+a.face.h*.46-h/2;
-   g.save();g.globalAlpha=Math.min(1,p*2.5);g.drawImage(part.image,x,y,w,h);g.restore();behind.push('face-clasp');
+   g.save();g.globalAlpha=Math.min(1,p*2.5);g.drawImage(claspFrame(part,pose),x,y,w,h);g.restore();behind.push('face-clasp');
   }
   if(mask&512){
    // Warp original face pixels only, preserving the real hair and surrounding silhouette.
@@ -122,7 +123,7 @@ export function composeCharacter(ctx,atlas,frame,rect,{parts=null,blood=true,mas
   const ribApplied=!!ribAsset&&!!(mask&1048576)&&drawRibBreakout(g,atlas,frame,r,p,parts?.[ribAsset]);
   const useAuthored=chestArtwork==='authored'&&!!(mask&1048576)&&!!parts?.['chest-cavity-authored'];
   const authoredApplied=useAuthored&&drawAuthoredChest(g,atlas,frame,r,p,parts['chest-cavity-authored']);
-  behind.push(...drawCavityMaterial(g,atlas,frame,r,(ribApplied||authoredApplied)?mask&~1048576:mask,p,pose));if(ribApplied)behind.push('chest-cavity',ribAsset);else if(authoredApplied)behind.push('chest-cavity','chest-cavity-authored');
+  behind.push(...drawCavityMaterial(g,atlas,frame,r,(ribApplied||authoredApplied)?mask&~1048576:mask,p,pose));if(ribApplied){behind.push('chest-cavity',ribAsset);if(ribAsset==='chest-rib-director'&&drawChestFlow(g,a,r,p,flowAge,pose,parts?.['blood-streaks']))behind.push('chest-flow');}else if(authoredApplied)behind.push('chest-cavity','chest-cavity-authored');
   if(d<1){
    g.save();g.globalCompositeOperation='source-atop';
    if(visibility?.enhanced){

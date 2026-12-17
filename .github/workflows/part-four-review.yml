@@ -4,6 +4,7 @@ on:
     branches: [dev/milestone-01-foundation]
     paths:
       - 'src/art/cavity-material.mjs'
+      - 'src/art/mutation-material-motion.mjs'
       - 'public/art/mutations/chest-cavity-authored.webp'
       - 'public/art/mutations/chest-rib-breakout.webp'
       - 'public/art/mutations/chest-rib-director.webp'

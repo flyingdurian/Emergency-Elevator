@@ -9,7 +9,7 @@ import {loadCharacterVoices} from './character-voices.mjs';
 // Original synthesized Foley and offline synthetic intercom. No music.
 import {loadFloorVoice,createFloorVoice,voiceDistorted} from "./floor-voice.mjs";
 export function createExteriorSound({volume=.48,contextFactory=()=>new (window.AudioContext||window.webkitAudioContext)()}={}){
- const discoveryTracker=createDiscoveryTracker();let lastDiscovery=null;
+ const discoveryTracker=createDiscoveryTracker();let lastDiscovery=null;const claspCues=new Map();let claspStage=null;
  let ctx,master,limiter,ambient,ambientFilter,motor,motorGain,motorFilter,room,roomGain,noise,analyser,voiceBus,foleyBus,mechanicalBus,ambienceBus,ventGain,ballast,ballastGain,shaftGain,shaftFilter,traction,tractionGain,tractionFilter,hallGain,hallFilter,lastMix,disposed=false,previous=null,lastPulse=-Infinity;
  let voice=null,voiceError=null,lastAnnouncement=null,lastImpact=null,pleas=[],pleaError=null,lastPlea=null,characterVoices=null,characterVoiceError=null,playerSource=null;const activePleas=new Map();
  const active=new Set(),counts={},physical=createPhysicalCues(),lifecycle=createAudioLifecycle();let foley=null,lastFoley=null,foleyIndex=0,recordedFoley=null,recordedFoleyError=null;const seenPeeks=new Set();
@@ -62,6 +62,7 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
    case 'intercom-static':cue([1800,1.2],.23,.07,.38,.38,'noise');break;
    case 'inspection-start':cue([[74,46],[123,79],[213,151]],1.25,.095,0);cue([580,1.4],.65,.037,0,.18,'noise');cue([[395,253],[527,333]],.75,.045,0,.48);break;
    case 'inspection-breath':cue([450,1.3],.6,.038,0,.05,'noise');cue([330,1.7],.7,.024,0,.65,'noise');break;
+   case 'face-clasp-motion':cue([680,1.1],.23,.038,position,0,'noise');cue([[145,88],[230,115]],.28,.035,position,.035);cue([1120,1.7],.14,.024,position,.14,'noise');break;
    case 'discovery':cue([[415,190],[622,290],[831,390]],.48,.070,0);cue([1850,2.2],.22,.045,0,0,'noise');break;
    case 'inspection-reveal':cue([[211,145],[263,178],[311,202]],.65,.055,0);cue([970,2.2],.26,.035,0,0,'noise');break;
    case 'cabin-power-loss':cue([1450,1.8],.20,.08,0,0,'noise');cue([[108,32]],.35,.075);break;
@@ -128,10 +129,12 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
 
   previous={phase:s.phase,doorProgress:s.doorProgress,cabinPower:s.cabinPower,inspectionBeat:s.inspectionBeat,visibleAnomaly,heartbeatBpm:s.tension?.bpm};
  }
+ // Only trigger from modules that were actually rendered. No nature or concealed mask reads.
+ function visibleMutation(s,art){if(!ctx||ctx.state!=='running'||disposed)return;if(claspStage!==s.stage){claspCues.clear();claspStage=s.stage;}if(s.tension?.blink>.15)return;const rear=s.cameraAngle>=160,front=s.cameraAngle<1&&s.doorProgress>.72;const actors=rear?art.passengers:front?art.drawn:[];for(const actor of actors??[]){if(!actor.modules?.includes('face-clasp')||actor.visibility?.alpha<.5)continue;const t=ctx.currentTime,last=claspCues.get(actor.id)??-Infinity;if(t-last<1.25)continue;claspCues.set(actor.id,t);event('face-clasp-motion',{position:0});break;}}
  function cancelPlayer(){if(playerSource){try{playerSource.stop();}catch{}playerSource=null;}}
  function playerDialogue(index){const b=characterVoices?.player.get(index);if(!b||!ctx||ctx.state!=='running'||disposed)return false;cancelPlayer();const source=ctx.createBufferSource(),g=gain(.62);source.buffer=b;source.connect(g).connect(voiceBus);playerSource=source;source.onended=()=>{source.disconnect();g.disconnect();if(playerSource===source)playerSource=null;};source.start();counts['player-dialogue']=(counts['player-dialogue']??0)+1;return true;}
  function setVolume(v){volume=clamp(Number(v)||0,0,1);if(ctx&&!disposed)smooth(master.gain,volume,.08);}
- function reset(){discoveryTracker.reset();lastDiscovery=null;cancelPlayer();physical.reset();lifecycle.reset();lastPulse=-Infinity;foleyIndex=0;for(const source of active)try{source.stop();}catch{}active.clear();lastFoley=null;lastMix=null;seenPeeks.clear();cancelPleas();lastPlea=null;voice?.cancel();lastAnnouncement=null;lastImpact=null;previous=null;if(ctx&&!disposed){for(const g of [motorGain,shaftGain,tractionGain,hallGain])smooth(g.gain,0,.05);}}
+ function reset(){claspCues.clear();claspStage=null;discoveryTracker.reset();lastDiscovery=null;cancelPlayer();physical.reset();lifecycle.reset();lastPulse=-Infinity;foleyIndex=0;for(const source of active)try{source.stop();}catch{}active.clear();lastFoley=null;lastMix=null;seenPeeks.clear();cancelPleas();lastPlea=null;voice?.cancel();lastAnnouncement=null;lastImpact=null;previous=null;if(ctx&&!disposed){for(const g of [motorGain,shaftGain,tractionGain,hallGain])smooth(g.gain,0,.05);}}
  function inspect(){if(!analyser)return {state:'locked',counts:{...counts},peak:0};const samples=new Float32Array(analyser.fftSize);analyser.getFloatTimeDomainData(samples);return {state:ctx.state,counts:{...counts},peak:Math.max(...samples.map(Math.abs)),voiceReady:!!voice,voiceError,lastAnnouncement,lastImpact,lastDiscovery,foleyReady:!!foley,foleyCached:foley?.size??0,lastFoley,recordedFoley:recordedFoley?.loaded??[],recordedFoleyErrors:recordedFoley?.errors??[],recordedFoleyError,mix:lastMix,activeOneShots:active.size,pleaReady:pleas.length===2,pleaError,lastPlea,characterVoiceRoles:characterVoices?[...characterVoices.roles.keys()]:[],playerVoiceLines:characterVoices?[...characterVoices.player.keys()]:[],characterVoiceErrors:characterVoices?.errors??[],characterVoiceError};}
  async function dispose(){disposed=true;cancelPlayer();cancelPleas();voice?.cancel();if(!ctx)return;for(const o of active)try{o.stop();}catch{}await ctx.close();}
  // Director-only isolated dispatch through the actual contact handlers. No live state changes.
@@ -139,5 +142,5 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
   if(name.startsWith('impact-')&&['tap','scratch','punch','headbang','ram'].includes(kind)){impact({kind,side:clamp(lane,-1,1),coupling:1,strength:.72,index:variant,at:0},s);return true;}
   if(name==='civilian-knock'||name==='patient-plea'){distress({type:name==='civilian-knock'?'door-knock':'door-plea',appearance:'patient',id:'director-review',lane:clamp(lane,-1,1),variant,at:0},s);return true;}return false;
  }
- return {unlock,update,event,setVolume,inspect,dispose,reset,playerDialogue,reviewContact,heartbeatPhase:()=>ctx&&Number.isFinite(lastPulse)?Math.max(0,(ctx.currentTime-lastPulse)/(60/Math.max(64,previous?.heartbeatBpm??106))):null};
+ return {unlock,update,event,setVolume,inspect,dispose,reset,playerDialogue,reviewContact,visibleMutation,heartbeatPhase:()=>ctx&&Number.isFinite(lastPulse)?Math.max(0,(ctx.currentTime-lastPulse)/(60/Math.max(64,previous?.heartbeatBpm??106))):null};
 }

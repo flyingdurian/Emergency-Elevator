@@ -76,3 +76,6 @@ const chestAnchor={head:{x:72,w:26},top:20,h:240},chestRect={x:144,y:140,w:144,h
 
 import {ribBreakoutRect} from '../src/art/cavity-material.mjs';
 assert.equal(ribBreakoutRect(chestAnchor,chestRect,0),null);const ribHalf=ribBreakoutRect(chestAnchor,chestRect,.5),ribFull=ribBreakoutRect(chestAnchor,chestRect,1);assert(ribHalf.w<ribFull.w&&ribHalf.h<ribFull.h);assert(ribFull.w>fullChest.w);assert.equal(ribFull.opacity,1);
+
+import {chestFlow,claspOffset} from '../src/art/mutation-material-motion.mjs';
+assert(chestFlow(2600,1).every(x=>x.length>0));assert(chestFlow(0,1).every(x=>x.length===0));assert(chestFlow(2600,0).every(x=>x.length===0));assert.deepEqual(claspOffset(.5,.5,0),claspOffset(.5,.5,4));assert.notDeepEqual(claspOffset(.9,.65,0),claspOffset(.9,.65,4));

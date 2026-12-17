@@ -3,7 +3,7 @@ import {corridorAcoustics} from './physical-cues.mjs';
 import {createExteriorSound} from './exterior-sound.mjs';
 // Dev-only audition, deliberately isolated from game assignments. All local
 // alternatives stay in browser memory and export contains settings only.
-const events=['opening','closing','latch','arrival','motor-start','motor-stop','intercom-static','inspection-start','inspection-breath','discovery','inspection-reveal','cabin-power-loss','ejection','relay','drip','creak','impact-tap','impact-scratch','impact-punch','impact-headbang','impact-ram','civilian-knock','patient-plea','door-malfunction','door-repair-press','door-repaired','heartbeat','panel-dead','panel-door-press','panel-down-press'];
+const events=['opening','closing','latch','arrival','motor-start','motor-stop','intercom-static','inspection-start','inspection-breath','discovery','inspection-reveal','cabin-power-loss','ejection','relay','drip','creak','impact-tap','impact-scratch','impact-punch','impact-headbang','impact-ram','civilian-knock','patient-plea','door-malfunction','door-repair-press','door-repaired','heartbeat','panel-dead','panel-door-press','panel-down-press','face-clasp-motion'];
 const defaults={family:'boot',variant:0,context:'open',distance:1,lane:.4,gain:.4,rate:1,cutoff:6500,fade:.025,event:'opening'};
 export function mountDirectorAudio(main){
  main.replaceChildren();main.style.cssText='display:block;width:min(850px,calc(100vw - 32px));margin:24px auto;text-align:left;line-height:1.5';
