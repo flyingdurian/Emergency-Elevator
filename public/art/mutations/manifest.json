@@ -223,6 +223,16 @@
       "active": false,
       "nativeAlpha": true,
       "sourceTask": "CD001 director-requested illustrated ribcage breakout pilot, 2026-12-16"
+    },
+    "chest-rib-director": {
+      "file": "chest-rib-director.webp",
+      "width": 240,
+      "height": 288,
+      "sha256": "05c740f8acc8b09eb928fa6639f824cea9603f85cc089281e9e558078d6e4e26",
+      "bytes": 31470,
+      "active": false,
+      "nativeAlpha": true,
+      "sourceTask": "Director-supplied chest-rib-breakout_revised.webp; aspect-preserving downsample, WebP quality 93, alpha 100. Original source SHA256 ec703c597c88916a0821a671adbb8e459254fb58040b970d8f43d4a4b6208b49."
     }
   }
 }
