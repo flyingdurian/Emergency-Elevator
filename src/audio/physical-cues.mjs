@@ -31,27 +31,28 @@ export function createPhysicalCues(){
   const current=[s.seed,s.stage,s.floor].join(':'),dt=s.now-lastTime,out=[];
   if(current!==key||dt<0){actors.clear();entrance=null;key=current;}else if(dt>500)actors.clear();
   lastTime=s.now;
-  if(!s.extendedWorld||s.travel||!['opening','encounter','closing','sealed','reopening'].includes(s.phase)){actors.clear();entrance=null;return out;}
+  const corridor=!s.travel&&['opening','encounter','closing','sealed','reopening','door-fault'].includes(s.phase),boarding=s.enhancedBoarding?(s.boardingActors??[]):[];
+  if(!s.extendedWorld||(!corridor&&!boarding.length)){actors.clear();entrance=null;return out;}
   const opening=s.exterior?.entrance;
   if(opening&&opening.progress>0&&opening.progress<1&&entrance!==opening.kind){
    entrance=opening.kind;const material=opening.kind==='side'?'hinge':opening.kind==='hatch'?'hatch':'grate';
    out.push({kind:'entrance',material,variant:0,...corridorAcoustics(s,{distance:1,lane:opening.kind==='side'?-1:.35})});
   }
   const live=new Set();
-  for(const r of s.runners??[]){
+  for(const r of [...(corridor?s.runners??[]:[]),...boarding]){
    if(r.waiting||r.contact||r.retreating||!r.motion)continue;
    live.add(r.id);const frame=r.motion.frame??0,half=frame<4?0:1,old=actors.get(r.id),material=stepMaterial(r);
    const ingress=r.motion.entry,age=r.motion.ingressAgeMs??0;
    const air=ingress==='environment-hatch'&&age<900||ingress==='environment-grate'&&age<1500||ingress==='ceiling-crawl'&&age<900;
-   const d=Math.max(0,r.distance??0),lane=r.motion.projectionLane??r.lane??0;
+   const inside=!!r.enhancedBoarding,t=r.boardingProgress??0,d=inside?-t*2:Math.max(0,r.distance??0),lane=inside?(r.motion.projectionLane??r.lane??0)+(r.lane<0?-1:1)*Math.max(0,t-.33)*3:(r.motion.projectionLane??r.lane??0);
    const current={half,d,lane,age,index:old?.index??0,air,lastStep:old?.lastStep??-Infinity,travelled:old?.travelled??0};
    if(old&&dt>0&&dt<=500){
     const moved=Math.hypot(old.d-d,(old.lane-lane)*.7);current.travelled+=moved;
     if(old.air&&!air){out.push({kind:'landing',material:ingress==='environment-grate'?'grate':'boot',variant:current.index%3,...corridorAcoustics(s,r)});current.lastStep=s.now;current.travelled=0;}
     else if(!air&&material&&half!==old.half&&moved>.0001&&current.travelled>.012&&s.now-old.lastStep>=90){
      current.index++;current.lastStep=s.now;current.travelled=0;
-     const a=corridorAcoustics(s,r),surface=hallSurface(s.exterior?.hallId),pace=clamp(moved*1000/dt,.2,4),contact=stepContact(key,r,r.motion?.contactIndex??current.index);
-     out.push({kind:'step',material,variant:current.index%3,...a,gain:a.gain*surface.gain*(.85+.10*Math.min(2,pace))*contact.soundGain,weight:contact.weight,cutoff:a.cutoff*surface.cutoff,reflection:surface.reflection,rate:clamp(.95+.035*pace+(current.index%3-1)*.035,.88,1.13)});
+     const a=inside?{pan:clamp(lane*.52,-.85,.85),gain:.94,cutoff:5200,rear:false}:corridorAcoustics(s,r),surface=inside?{gain:1.12,cutoff:1,reflection:.18}:hallSurface(s.exterior?.hallId),pace=clamp(moved*1000/dt,.2,4),contact=stepContact(key,r,r.motion?.contactIndex??current.index);
+     out.push({kind:'step',boarding:inside,actorId:r.id,frame,variant:current.index%3,material,...a,gain:a.gain*surface.gain*(.85+.10*Math.min(2,pace))*contact.soundGain,weight:contact.weight,cutoff:a.cutoff*surface.cutoff,reflection:surface.reflection,rate:clamp(.95+.035*pace+(current.index%3-1)*.035,.88,1.13)});
     }
    }
    actors.set(r.id,current);

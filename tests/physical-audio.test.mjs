@@ -77,3 +77,5 @@ console.log('Optional recorded Foley provenance, hashes, normalized mono and per
 import {stepContact} from '../src/core/step-contact.mjs';
 assert.equal(first[0].weight,stepContact('1:1:1',step.runners[0],1).weight);
 assert.deepEqual(stepContact('x',{...actor,nature:'mimic',bloodEffects:true},3),stepContact('x',{...actor,nature:'human'},3));
+
+const boardSound=createPhysicalCues(),bs={...state,enhancedBoarding:true,runners:[],boardingActors:[{...actor,distance:0,enhancedBoarding:true,boardingProgress:0,motion:{frame:0}}]};assert.deepEqual(boardSound.update(bs),[]);const entered=boardSound.update({...bs,now:420,phase:'sealed',doorProgress:0,boardingActors:[{...bs.boardingActors[0],boardingProgress:.35,motion:{frame:4}}]});assert.equal(entered.length,1);assert(entered[0].boarding);assert(entered[0].gain>.8);assert.equal(entered[0].frame,4);assert.deepEqual(boardSound.update({...bs,now:420,boardingActors:[]}),[]);

@@ -104,7 +104,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
     }
    }
    function liquidBefore(distance){while(liquidIndex<liquid.length&&liquid[liquidIndex].depth>=distance){const q=liquid[liquidIndex++];hazeBefore(q.depth);if(q.mark)blood.draw(ctx,parts['blood-streaks'],[q.mark]);else blood.drawDrops(ctx,parts['blood-streaks'],[q.drop]);}}
-   if(!s.travel&&['encounter','closing','sealed','reopening'].includes(s.phase)){
+   if(!s.travel&&['encounter','closing','sealed','reopening','door-fault'].includes(s.phase)){
     for(const r of [...s.runners,...(s.heldActors??[])].sort((a,b)=>b.distance-a.distance)){
      liquidBefore(r.distance);hazeBefore(r.distance);
      const mask=modular?((r.motion?.mutationMask??0)|(r.benign==="blood-stain"?131072:0)):0;
@@ -148,7 +148,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
   draw('front-cabin.png',0,0,W,H);
   // A passenger already across the threshold belongs in front of the cabin
   // plate. Keep the same actor/scale at crossing and move it past the viewer.
-  if(s.cameraAngle<1)for(const r of s.boardingActors??[]){const a=atlases[r.appearance];if(!a)continue;const projection=runnerProjection(r,reg.aperture,y),frame=drawRunner(ctx,a,r,reg.aperture,y,s.now,{parts,mask:r.benign==='blood-stain'?131072:0,enhanced:true});drawn.push({id:r.id,role:r.appearance,atlas:a.role,frame,projection,boarding:true});}
+  if(s.cameraAngle<1)for(const r of s.boardingActors??[]){const a=atlases[r.appearance];if(!a)continue;const projection=runnerProjection(r,reg.aperture,y),light=r.boardingLight??1,frame=drawRunner(ctx,a,r,reg.aperture,y,s.now,{parts,mask:r.benign==='blood-stain'?131072:0,enhanced:true});drawn.push({id:r.id,role:r.appearance,atlas:a.role,frame,projection,boarding:true,boardingProgress:r.boardingProgress,boardingLight:light});}
   if(playable&&s.extendedWorld)drawImpactDust(ctx,impactDust(s,reg),!!(reducedFlash&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches));
   if(!s.modularPanel&&s.phase==='closing')draw('close-pressed.png',bx,by,bw,bh);
   drawFloorDisplay(ctx,s,[dx,dy,dw,dh],reducedFlash&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
@@ -158,7 +158,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
    ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.rect(x,y,w,h);ctx.rect(dx-3,dy-3,dw+6,dh+6);const buttonX=bx+bw*.5,buttonY=by+bh*.5,buttonRX=bw*.35,buttonRY=bh*.36;ctx.moveTo(buttonX+buttonRX,buttonY);ctx.ellipse(buttonX,buttonY,buttonRX,buttonRY,0,0,Math.PI*2);ctx.clip('evenodd');
    ctx.fillStyle='rgba(1,3,4,'+(.92*(1-s.cabinPower))+')';ctx.fillRect(0,0,W,H);ctx.restore();
   }
-  if(s.modularPanel){const reduced=!!(reducedFlash&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);modularControlPlate??=createModularPanel(images['control-plate-cd001.webp']);panelInfo=drawModularPanel(ctx,modularControlPlate,s,reduced);doorSparks=drawDoorFaultSparks(ctx,s,reg,f,reduced);}
+  if(s.modularPanel){const reduced=!!(reducedFlash&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);modularControlPlate??=createModularPanel(images['control-plate-cd001.webp'],images['front-cabin.png']);panelInfo=drawModularPanel(ctx,modularControlPlate,s,reduced);doorSparks=drawDoorFaultSparks(ctx,s,reg,f,reduced);}
   if(reg.intercom&&s.extendedWorld&&!s.modularPanel){
    const q=reg.intercom,[sx,sy,sw,sh]=q.source,[ix,iy,iw,ih]=q.rect;
    // Use the real grille pixels; mask off the copied rectangular plate edges.

@@ -23,7 +23,7 @@ export function runnerProjection(r,aperture,portalY=aperture[1]){
  const side=r.motion?.entry==='side-left'?-1:r.motion?.entry==='side-right'?1:0;
  const t=r.motion?.entryProgress??1,ease=t*t*(3-2*t);
  const cx=x+w*.5+(side?(side*w*.53*(1-ease)+(r.motion.targetLane??0)*w*.36*perspective*ease):(r.motion?.projectionLane??r.lane)*w*.36*perspective);
- if(r.boardingProgress!==undefined)return boardingProjection({cx,feet,body},aperture,r.boardingProgress,r.lane);
+ if(r.boardingProgress!==undefined)return boardingProjection({cx,feet,body},aperture,r.boardingProgress,r.lane,r.enhancedBoarding);
  if(r.retreating)return {cx,feet,body};
  const ingress=ingressPose(r.motion,{x,w,h,portalY,distance:d,body,cx,feet});
  return ingress?{body,...ingress}:environmentProjection(r.motion,{cx,feet,body},{x,w,h,portalY,heightScale:ENTITIES[r.appearance]?.height??1})??{cx,feet,body};
@@ -102,10 +102,10 @@ export function drawRunner(ctx,atlas,r,aperture,portalY,now,{parts=null,mask=0,d
  frame=r.waiting&&!atlas.role.endsWith('-distress')?(atlas.idleFrame??0):nativePose(atlas,r,frame);
  const sh=body*(contact?.scale??1)/atlas.bodyHeightFraction,sw=sh*atlas.cellWidth/atlas.cellHeight;
  const rect={x:cx-sw/2,y:feet-sh*atlas.footAnchor,w:sw,h:sh},progress=r.benign==="blood-stain"?1:(r.motion?.cueProgress??1);
- const visibility=ingressVisibility(r.motion,depthVisibility(r.distance,lighting,r.motion?.remainingMs,enhanced));
+ const visibility=r.enhancedBoarding?{alpha:1,detail:1,enhanced:true,light:r.boardingLight}:ingressVisibility(r.motion,depthVisibility(r.distance,lighting,r.motion?.remainingMs,enhanced));
  ctx.save();
  try{
-  const clip=r.retreating?null:environmentClip(r.motion,aperture,portalY);if(clip){ctx.beginPath();ctx.rect(...clip);ctx.clip();}
+  const clip=r.retreating||r.enhancedBoarding?null:environmentClip(r.motion,aperture,portalY);if(clip){ctx.beginPath();ctx.rect(...clip);ctx.clip();}
   if(rotation){ctx.translate(cx,feet);ctx.rotate(rotation);ctx.translate(-cx,-feet);}
   const modules=composeCharacter(ctx,atlas,frame,rect,{parts,blood:r.bloodEffects!==false,mask:mask|(atlas.intrinsicMask??0),progress:atlas.intrinsicMask?1:progress,dim,visibility,chorusTime:now,materialAge:r.motion?.cueAgeMs??2600,chestArtwork,pose:Math.floor(now/130)%8,contactPose:r.contactPose??null,contact:{mode:r.contactMode,beat:r.contactMotion}});
   onModules?.(modules);
