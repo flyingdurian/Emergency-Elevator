@@ -25,3 +25,9 @@ Replace repeated expensive composition CI loops with a browser-based WYSIWYG 26-
 ## Crop correction
 - 60cfe43 replaces axis-aligned crop estimate with inverse-rotation viewport extents and translation constrained in image axes. Neutral 16:9 framing preserved; rotation automatically enlarges to cover corners. Browser verification pending.
 - Persistent binary/preset transfer and hosted dev preview remain unresolved. Do not repeat blocked direct git attempts; use a supported binary transfer or director repository upload. No gameplay changes.
+
+## Director submission and deployment budget decision (2026-12-17)
+- Files now uploaded and verified in repo `src/dev/presets/ee-cabin-layout-director-27.json` and `src/dev/presets/cabin_backplate_gemini.webp`. JSON has 27 distinct physical slots 0–26 in rows 5/5/6/5/6, new back-left slot at (.12,.22), photo 1344×756. Use as tuner default. Game capacity stays 26 until separate reviewed migration.
+- Vercel project `emergency-elevator` ignored Git build step set to `exit 0`, preview deployments disabled in account. Do not deploy absent specific director approval. Agents policy amended.
+- GitHub Pages is the alternative, initially tuner-only, static. Manual workflow on default GitHub branch is needed. Pages enabled in GitHub Settings before first deployment; no login-free link verified yet. The standalone build uses project-prefixed Vite base, built Pages page imports director JPEG/WebP and the 27 JSON from source, has no gameplay integration. No push-trigger.
+- Prior isolated tuner CI 50034746195: 1/2 browser smoke passed, main UI test timed out selecting closed guide inspector. New test should open guide section and calculate face coordinates including row transforms. This is an editor test issue, not proof of the director visual being wrong. Verify only lightweight smoke, not full Candidate02 suite.

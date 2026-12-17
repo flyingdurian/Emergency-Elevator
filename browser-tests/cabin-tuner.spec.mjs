@@ -14,7 +14,7 @@ test('dev layout tuner: 26 native sprites, drag/nudge, occupancy, JSON and guide
  const afterArrow=await page.evaluate(()=>window.__eeTuner.snapshot());
  expect(afterArrow.slots[4].x).toBeGreaterThan(original.slots[4].x);
  const box=await page.locator('#scene').boundingBox();
- const pt=afterArrow.slots[4],x=box.x+pt.x*box.width,y=box.y+pt.y*box.height;
+ const pt=afterArrow.slots[4],mod=afterArrow.rows[pt.row],x=box.x+(.5+(pt.x-.5)*mod.spread)*box.width,y=box.y+(pt.y+mod.yOffset)*box.height;
  await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+14,y+9,{steps:3});await page.mouse.up();
  const moved=await page.evaluate(()=>window.__eeTuner.snapshot());
  expect(moved.slots[4].x).toBeGreaterThan(afterArrow.slots[4].x);

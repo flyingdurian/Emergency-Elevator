@@ -2,6 +2,9 @@
 import {STAGGERED_FILL,STAGGERED_SLOTS,staggeredFace} from '../art/staggered-cabin.mjs';
 import {loadCharacterAtlases} from '../art/character-atlas.mjs';
 import {CIVILIAN_ROLES} from '../core/civilian-roster.mjs';
+import directorPreset from './presets/ee-cabin-layout-director-27.json';
+import directorPlate from './presets/cabin_backplate_gemini.webp?url';
+const assetRoot=import.meta.env.BASE_URL+'art/';
 const $=id=>document.getElementById(id), canvas=$('scene'),ctx=canvas.getContext('2d'),W=1280,H=720;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v)),round=(n,p=5)=>Number(n.toFixed(p));
 const guidesDefault={
@@ -229,14 +232,15 @@ $('replace-plate').onclick=()=>$('file').click();
 $('file').onchange=async e=>{let url;try{const f=e.target.files[0];if(!f||f.size>15000000||!/^image\/(png|jpeg|webp)$/.test(f.type))throw Error('Use PNG, JPEG or WEBP under 15 MB');
  url=URL.createObjectURL(f);const img=await loadImage(url);if(img.naturalWidth<640||img.naturalHeight<360)throw Error('Backplate must be at least 640×360');
  if(replacementURL)URL.revokeObjectURL(replacementURL);replacementURL=url;plate=img;state.plate.source=f.name;redraw();status('Local backplate loaded: '+f.name);}catch(err){if(url)URL.revokeObjectURL(url);status(err.message,true);}e.target.value='';};
-$('default-plate').onclick=async()=>{try{plate=await loadImage('/art/interior/rear.webp');if(replacementURL)URL.revokeObjectURL(replacementURL);replacementURL=null;state.plate.source='default';redraw();status('Original registered rear.webp restored.');}catch(err){status(err.message,true);}};
-$('reset').onclick=()=>{state=defaults();slot=0;row=0;guide='left-rail';count=26;syncControls();setOccupancy();redraw();status('Layout reset; loaded backplate retained.');};
+$('default-plate').onclick=async()=>{try{plate=await loadImage(directorPlate);if(replacementURL)URL.revokeObjectURL(replacementURL);replacementURL=null;state.plate.source='cabin_backplate_gemini.webp';redraw();status('Director-selected photographic backplate restored.');}catch(err){status(err.message,true);}};
+$('reset').onclick=()=>{state=validate(directorPreset);slot=0;row=0;guide='left-rail';count=27;plate=null;syncControls();setOccupancy();loadImage(directorPlate).then(im=>{plate=im;redraw();status('Director 27-person layout and backplate restored.');}).catch(e=>status(e.message,true));};
 globalThis.__eeTuner=Object.freeze({snapshot:()=>structuredClone(state),preview:n=>{count=clamp(Math.round(n),1,state.slots.length);setOccupancy();redraw();},import:j=>{state=validate(j);count=state.slots.length;slot=0;row=0;setOccupancy();syncControls();redraw();},guideNames:Object.keys(guidesDefault)});
 async function initialize(){
  // This page is served only in Vite dev. Production builds never include it.
- if(!import.meta.env.DEV){document.body.replaceChildren(document.createTextNode('Developer tuner disabled.'));return;}
+ if(!import.meta.env.DEV&&import.meta.env.VITE_DIRECTOR_PAGES!=='1'){document.body.replaceChildren(document.createTextNode('Director tuner disabled for production gameplay.'));return;}
+ state=validate(directorPreset);count=state.slots.length;
  syncControls();setOccupancy();
- [plate,atlases]=await Promise.all([loadImage('/art/interior/rear.webp'),loadCharacterAtlases('/art/characters/')]);
- redraw();status('Ready · 26 registered slots · edits isolated to this page.');
+ [plate,atlases]=await Promise.all([loadImage(directorPlate),loadCharacterAtlases(assetRoot+'characters/')]);
+ redraw();status('Ready · director 27-slot preset · new backplate · edits isolated to this page.');
 }
 initialize().catch(e=>status('Tuner initialization failed: '+e.message,true));
