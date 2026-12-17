@@ -1,0 +1,20 @@
+// Director's 26-person compositional target. Fixed 2D slot geometry in the
+// existing close photographic cabin — no spatial reconstruction.
+export const MAX_STAGGERED_CAPACITY=26;
+// Hardcoded: row (front 0 → rear 4), normalized face X/Y, scale, brightness.
+const composition=[
+ [0,.115,.502,.95,1],[0,.305,.491,.98,1],[0,.500,.500,1,1],[0,.695,.491,.98,1],[0,.885,.502,.95,1],
+ [1,.174,.405,.94,.945],[1,.341,.397,.95,.945],[1,.508,.410,.96,.945],[1,.675,.396,.95,.945],[1,.842,.406,.94,.945],
+ [2,.100,.319,.88,.890],[2,.260,.310,.90,.890],[2,.420,.320,.91,.890],[2,.580,.309,.91,.890],[2,.740,.318,.90,.890],[2,.900,.310,.88,.890],
+ [3,.157,.235,.84,.836],[3,.329,.246,.85,.836],[3,.501,.231,.86,.836],[3,.673,.244,.85,.836],[3,.845,.234,.84,.836],
+ [4,.125,.158,.79,.777],[4,.312,.163,.80,.777],[4,.499,.153,.81,.777],[4,.686,.161,.80,.777],[4,.873,.158,.79,.777]
+];
+export const STAGGERED_ROWS=Object.freeze([5,5,6,5,5]);
+export const STAGGERED_FILL=Object.freeze([2,1,3,0,4,7,6,8,5,9,12,13,11,14,10,15,18,17,19,16,20,23,22,24,21,25]);
+export const STAGGERED_SLOTS=Object.freeze(composition.map(([row,x,y,scale,brightness],physical)=>Object.freeze({physical,row,x,y,scale,brightness,saturation:1-row*.045,depth:row+1,zIndex:5-row})));
+const hash=n=>{const x=Math.sin((n+1)*91.17)*43758.5453;return x-Math.floor(x)};
+export function staggeredFace(slot,width,height){
+ if(!Number.isInteger(slot)||slot<0||slot>=MAX_STAGGERED_CAPACITY)throw Error('Staggered slot must be 0–25');
+ const s=STAGGERED_SLOTS[STAGGERED_FILL[slot]],jx=(hash(slot*3)-.5)*.007,jy=(hash(slot*3+1)-.5)*.010;
+ return {...s,slot,x:width*(s.x+jx),y:height*(s.y+jy),scale:s.scale+(hash(slot*3+2)-.5)*.010};
+}
