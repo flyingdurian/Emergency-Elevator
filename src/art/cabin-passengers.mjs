@@ -62,19 +62,31 @@ export function passengerFrames(state,atlases,width,height,parts=null){
 }
 let sharedCrowdSurface=null;
 export function drawPassengers(ctx,state,atlases,width,height,parts=null){
- const useShared=!!state.staggeredCabin&&state.cameraAngle>=160&&typeof document!=='undefined';
+ // The unified group mask is a dense-crowd feature. During a deadline-
+ // bound inspection with fewer than ten actors, render directly to avoid
+ // paying for a full-canvas offscreen layer that can delay touch dispatch.
+ const useShared=!!state.staggeredCabin&&state.cameraAngle>=160&&typeof document!=='undefined'&&
+  ((state.cabin?.length??0)>=10||state.phase!=='descent');
  let target=ctx;
  if(useShared){
   if(!sharedCrowdSurface)sharedCrowdSurface=document.createElement('canvas');
-  if(sharedCrowdSurface.width!==width||sharedCrowdSurface.height!==height){sharedCrowdSurface.width=width;sharedCrowdSurface.height=height;}
+  // The photographic canvas is 1672 px wide even when a phone displays
+  // ~360 CSS px. Bound the offscreen actor pass to mobile's actual display
+  // scale, then composite back into the original registration coordinates.
+  // This changes pixels only, never actor geometry, alpha hit targets or time.
+  const cssWidth=ctx.canvas?.getBoundingClientRect?.().width??width;
+  const mobile=cssWidth<700;
+  const pw=mobile?Math.max(480,Math.min(width,Math.ceil(cssWidth*Math.min(2,globalThis.devicePixelRatio??1)))):width;
+  const ph=Math.max(1,Math.round(height*pw/width)),scale=pw/width;
+  if(sharedCrowdSurface.width!==pw||sharedCrowdSurface.height!==ph){sharedCrowdSurface.width=pw;sharedCrowdSurface.height=ph;}
   target=sharedCrowdSurface.getContext('2d');
-  target.setTransform(1,0,0,1,0,0);target.globalAlpha=1;
+  target.setTransform(scale,0,0,scale,0,0);target.globalAlpha=1;
   target.globalCompositeOperation='source-over';target.filter='none';target.clearRect(0,0,width,height);
  }
 
  const frames=passengerFrames(state,atlases,width,height,parts);
  for(const p of frames){
-  if(useShared)drawStaggeredContactOcclusion(target,p);
+  if(state.staggeredCabin&&state.cameraAngle>=160)drawStaggeredContactOcclusion(target,p);
   const a=p.atlas, idle=state.extendedWorld||state.mirrorView?(state.roleIdle?roleIdlePose(p.id,p.appearance,state.now??0):idlePose(p.id,state.now??0)):{breath:0,sway:0,blink:0};
   const disposal=p.ghost&&state.tensionReview?disposalPose(p.alpha,!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches):null;
   target.save();target.globalAlpha=disposal?.opacity??p.alpha;if(state.staggeredCabin&&p.row!=null){target.shadowColor='rgba(9,7,6,'+(.24+.11*(4-p.row)/4)+')';target.shadowBlur=6+(4-p.row)*1.2;target.shadowOffsetY=3;}
