@@ -53,3 +53,6 @@ console.log('CD001 spatial camera and shared-floor sprite feet agree at five ang
 
 import {floorSampleRow,FLOOR_SAMPLE} from '../src/art/spatial-cabin-review.mjs';
 assert.deepEqual(floorSampleRow(0),{left:FLOOR_SAMPLE.far[0],right:FLOOR_SAMPLE.far[1],y:FLOOR_SAMPLE.far[2]});assert.deepEqual(floorSampleRow(1),{left:FLOOR_SAMPLE.near[0],right:FLOOR_SAMPLE.near[1],y:FLOOR_SAMPLE.near[2]});assert(floorSampleRow(.5).y>(FLOOR_SAMPLE.far[2]+FLOOR_SAMPLE.near[2])/2);
+
+import {torsoFrameHeight} from '../src/art/cabin-passengers.mjs';
+for(const f of [.2,.4,.65]){const h=torsoFrameHeight(f*941,941*.76,941,.12,.92);assert(f*941+h*(.92-.12)>941);}

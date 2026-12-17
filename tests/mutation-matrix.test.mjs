@@ -68,3 +68,5 @@ const f0=mouthFlow(0,1),f1=mouthFlow(900,1),f2=mouthFlow(3500,1);
 assert.equal(f0.chest,0);assert(f2.chest>f1.chest&&f2.lower>f1.lower);assert.equal(f2.lower,1);assert.notEqual(mouthFlow(3500,1,2).pulse,mouthFlow(3500,1,6).pulse);assert.equal(mouthFlow(3500,0).chest,0);
 assert.equal(footprintFogTransmission(1),1);assert(footprintFogTransmission(6)<footprintFogTransmission(3));assert(footprintFogTransmission(20)>=.7);
 assert(!mouthBleeding({motion:{mutationMask:0,cueProgress:1}}));assert(mouthBleeding({motion:{mutationMask:B.bloodMouth,cueProgress:.9}}));
+
+const alternate=mutationTrial('chest',2,{dim:true,role:'businessman',postReject:'retreat'});assert.equal(alternate.lighting,'low-light');assert(alternate.runners.every(r=>r.appearance==='businessman'));assert.equal(alternate.runners[1].postReject,'retreat');assert.equal(alternate.runners[1].profile.mutationMask,B.chestCavity);

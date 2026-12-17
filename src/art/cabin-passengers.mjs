@@ -18,12 +18,16 @@ export function crowdFace(slot,width,height,packed=false){
  }
  return {x:width*(.16+col*.162+(row%2)*.048+jitter),y:height*((packed?.20:.238)+row*.136+jitter),depth:4-row,scale:.76+row*.105};
 }
+// Director-selected close framing: preserve face anchors and uniformly scale the
+// source sprite until its feet are below the viewport. No per-axis distortion.
+export function torsoFrameHeight(faceY,base,viewportHeight,faceFraction,footFraction){return Math.max(base,(viewportHeight-faceY+viewportHeight*.035)/Math.max(.1,footFraction-faceFraction));}
 export function passengerFrames(state,atlases,width,height,parts=null){
  const out=[],packed=state.cabin.some(o=>o.slot>=15)||state.ejection?.slot>=15;
  for(const o of [...state.cabin.filter(o=>!o.boarding),...(state.ejection?[{...state.ejection,ghost:true}]:[])]){
   const {x,z}=passengerSlot(o.slot);
   const grounded=!!state.groundedCabin;
-  const crowded=!grounded&&state.crowdMode&&(state.cabin.length>6||state.extendedWorld||state.mirrorView)&&state.cameraAngle>=160;
+  const torso=!!state.torsoInspection&&!grounded&&state.cameraAngle>=160;
+  const crowded=!grounded&&(torso||state.crowdMode&&(state.cabin.length>6||state.extendedWorld||state.mirrorView))&&state.cameraAngle>=160;
   const p=grounded?(state.planarReview?planarReviewProjection:groundedProjection)(o.slot,state.cameraAngle,width,height):crowded?{x:width/2,y:height/2,scale:1,depth:1}:projectCabinPoint(x,z,.98,state.cameraAngle,width,height);
   if(!p)continue;
   const mask=parts?((o.mutationMask??0)|(o.benign==="blood-stain"?131072:0)):0;
@@ -36,12 +40,13 @@ export function passengerFrames(state,atlases,width,height,parts=null){
   if(crowded){
    const ordinal=state.cabin.findIndex(c=>c.id===o.id),n=state.cabin.length;
    const f=(state.extendedWorld||state.mirrorView)&&n<=6?{x:width*(.5+(ordinal-(n-1)/2)*Math.min(.17,.80/Math.max(1,n-1))),y:height*(.32+(ordinal%2)*.035),depth:2-(ordinal%2)*.12,scale:.85}:crowdFace(o.slot,width,height,packed),a=atlas.anchors[frame];
-   hh=height*f.scale;ww=hh*atlas.cellWidth/atlas.cellHeight;
+   const faceFraction=(a.head.y+a.h*.065)/atlas.cellHeight;
+   hh=torso?torsoFrameHeight(f.y,height*f.scale,height,faceFraction,atlas.footAnchor):height*f.scale;ww=hh*atlas.cellWidth/atlas.cellHeight;
    x0=f.x-a.head.x/atlas.cellWidth*ww;y0=f.y-(a.head.y+a.h*.065)/atlas.cellHeight*hh;
    depth=f.depth;face={x:f.x,y:f.y,r:height*.065};
   }
   if(x0>=width||x0+ww<=0||y0>=height||y0+hh<=0)continue;
-  out.push({id:o.id,slot:o.slot,appearance:o.appearance,atlas,mask,frame,ghost:!!o.ghost,alpha:o.alpha??1,x:x0,y:y0,w:ww,h:hh,depth,face,...(grounded?{ground:{x:p.x,y:p.y,row:p.row}}:{})});
+  out.push({id:o.id,slot:o.slot,appearance:o.appearance,atlas,mask,frame,ghost:!!o.ghost,alpha:o.alpha??1,x:x0,y:y0,w:ww,h:hh,depth,face,torsoInspection:torso,footY:y0+hh*atlas.footAnchor,...(grounded?{ground:{x:p.x,y:p.y,row:p.row}}:{})});
  }
  return out.sort((a,b)=>b.depth-a.depth);
 }
@@ -53,14 +58,15 @@ export function drawPassengers(ctx,state,atlases,width,height,parts=null){
   // Project a soft floor contact shadow from the actual sprite alpha.
   const sx=(p.frame%a.columns)*a.cellWidth,sy=Math.floor(p.frame/a.columns)*a.cellHeight;
   const foot=p.y+p.h*a.footAnchor;
-  ctx.save();ctx.globalAlpha=.29;ctx.filter='brightness(0) blur(5px)';
+  if(!p.torsoInspection){ctx.save();ctx.globalAlpha=.29;ctx.filter='brightness(0) blur(5px)';
   ctx.drawImage(a.image,sx,sy,a.cellWidth,a.cellHeight,p.x+p.w*.08,foot-p.h*.018,p.w*.84,p.h*.052);
-  ctx.restore();
+  ctx.restore();}
   // Keep feet anchored while upper body rises subtly. Face selection remains stable.
   const breath=p.h*.0035*idle.breath,rect={...p,x:p.x+p.w*.006*idle.sway,y:p.y-breath,h:p.h+breath/a.footAnchor};
   const amount=state.blinkAmount??idle.blink,authored=state.blinkReview==='authored'&&state.authoredReview&&a.role==='businessman'&&p.frame===3&&p.mask===0;
   const authoredState=authored?authoredBlinkState(amount):null;const renderAtlas=authoredState&&authoredState!=='open'?state.authoredReview[authoredState]:a;
-  composeCharacter(ctx,renderAtlas,p.frame,rect,{parts,mask:p.mask,rear:true,pose:Math.floor((state.now??0)/130)%8});
+  const progress=state.mutationReviewProgress??1;
+  p.modules=composeCharacter(ctx,renderAtlas,p.frame,rect,{parts,mask:p.mask,progress,materialAge:state.mutationReviewAge??2600,rear:true,pose:Math.floor((state.now??0)/130)%8,onComposite:p.mask?image=>compositeHit.set(p,image):null});
   if(authored)p.authoredBlinkState=authoredState;
   p.hitRect={x:rect.x,y:rect.y,w:rect.w,h:rect.h};
   if(!authored&&state.blinkReview!=='neutral'&&!(p.mask&(2|16|128|512|4096|16384|65536|524288))){
@@ -69,14 +75,16 @@ export function drawPassengers(ctx,state,atlases,width,height,parts=null){
   }
   ctx.restore();
  }
- return frames.filter(p=>!p.ghost).map(({atlas,...p})=>({...p,atlas:atlas.role}));
+ return frames.filter(p=>!p.ghost).map(frame=>{const {atlas,...p}=frame,out={...p,atlas:atlas.role};const image=compositeHit.get(frame);if(image)compositeHit.set(out,image);return out;});
 }
 // Cache source alpha once per atlas frame. Select visible foreground pixels,
 // not an arbitrary rectangle covering a neighbouring passenger.
-const alphaCache=new WeakMap();
+const alphaCache=new WeakMap(),compositeHit=new WeakMap(),compositeAlpha=new WeakMap();
 export function visiblePassengerPixel(atlas,p,x,y){
  if(!atlas||!atlas.image||typeof document==='undefined')return false;
- const rect=p.hitRect??p,u=Math.floor((x-rect.x)/rect.w*atlas.cellWidth),v=Math.floor((y-rect.y)/rect.h*atlas.cellHeight);
+ const rect=p.hitRect??p,composite=compositeHit.get(p);
+ if(composite){const u=Math.floor((x-(rect.x-rect.w))/(rect.w*3)*composite.width),v=Math.floor((y-(rect.y-rect.h*.5))/(rect.h*2)*composite.height);if(u<0||v<0||u>=composite.width||v>=composite.height)return false;if(!compositeAlpha.has(composite))compositeAlpha.set(composite,composite.getContext('2d',{willReadFrequently:true}).getImageData(0,0,composite.width,composite.height).data);return compositeAlpha.get(composite)[(v*composite.width+u)*4+3]>96;}
+ const u=Math.floor((x-rect.x)/rect.w*atlas.cellWidth),v=Math.floor((y-rect.y)/rect.h*atlas.cellHeight);
  if(u<0||v<0||u>=atlas.cellWidth||v>=atlas.cellHeight)return false;
  let frames=alphaCache.get(atlas);if(!frames){frames=new Map();alphaCache.set(atlas,frames);}
  if(!frames.has(p.frame)){const c=document.createElement('canvas');c.width=atlas.cellWidth;c.height=atlas.cellHeight;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(atlas.image,p.frame%atlas.columns*atlas.cellWidth,Math.floor(p.frame/atlas.columns)*atlas.cellHeight,atlas.cellWidth,atlas.cellHeight,0,0,c.width,c.height);frames.set(p.frame,g.getImageData(0,0,c.width,c.height).data);}

@@ -14,7 +14,7 @@ import {localDetail} from './hall-depth.mjs';
 const cache=new Map(),limit=72;
 let scratch;
 const quantize=(v,n)=>Math.round(Math.max(0,Math.min(1,v))*n)/n;
-export function composeCharacter(ctx,atlas,frame,rect,{parts=null,blood=true,mask=0,progress=1,dim=false,rear=false,visibility=null,pose=0,contactPose=null,contact=null,chorusTime=0,materialAge=2600}={}){
+export function composeCharacter(ctx,atlas,frame,rect,{parts=null,blood=true,mask=0,progress=1,dim=false,rear=false,visibility=null,pose=0,contactPose=null,contact=null,chorusTime=0,materialAge=2600,onComposite=null}={}){
  const detail=visibility?.detail??1,alpha=visibility?.alpha??1;
  if(alpha<.001)return [];
  const cw=atlas.cellWidth,ch=atlas.cellHeight,W=cw*3,H=ch*2;
@@ -131,5 +131,6 @@ export function composeCharacter(ctx,atlas,frame,rect,{parts=null,blood=true,mas
  }
  ctx.save();ctx.globalAlpha*=alpha;ctx.filter='none';ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
  if((atlas.nativeAlpha&&atlas.role.endsWith('-impact'))||!drawContactDeform(ctx,entry.image,rect,atlas,frame,contact))ctx.drawImage(entry.image,rect.x-rect.w,rect.y-rect.h*.5,rect.w*3,rect.h*2);ctx.restore();
+ if(onComposite)onComposite(entry.image);
  return entry.modules;
 }
