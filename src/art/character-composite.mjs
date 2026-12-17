@@ -19,9 +19,9 @@ export function composeCharacter(ctx,atlas,frame,rect,{parts=null,blood=true,mas
  const detail=visibility?.detail??1,alpha=visibility?.alpha??1;
  if(alpha<.001)return [];
  const cw=atlas.cellWidth,ch=atlas.cellHeight,W=cw*3,H=ch*2;
- const d=quantize(detail,visibility?.enhanced?64:24),p=mask?quantize(progress,24):1;
+ const d=quantize(detail,visibility?.enhanced?64:24),p=mask?quantize(progress,24):1,overhead=quantize(visibility?.overhead??0,20);
  const flowAge=Math.min(3400,Math.max(0,Math.floor(materialAge/200)*200));
- const key=[atlas.role,atlas.reviewVariant??'',frame,mask,p,d,dim,rear,mask&1048576?chestArtwork:'',mask&(2097152|1048576)?flowAge:0,visibility?.enhanced??false,mask&(1|32|64|512|1024|2048|65536|1048576|2097152|4194304)?pose:0,mask&1?contactPose:null,atlas.role==='entity-chorus'?Math.floor(chorusTime/50):0,atlas.role==='entity-heavy'&&blood&&!!parts?.['blood-streaks']].join(':');
+ const key=[atlas.role,atlas.reviewVariant??'',frame,mask,p,d,dim,rear,overhead,mask&1048576?chestArtwork:'',mask&(2097152|1048576)?flowAge:0,visibility?.enhanced??false,mask&(1|32|64|512|1024|2048|65536|1048576|2097152|4194304)?pose:0,mask&1?contactPose:null,atlas.role==='entity-chorus'?Math.floor(chorusTime/50):0,atlas.role==='entity-heavy'&&blood&&!!parts?.['blood-streaks']].join(':');
  let entry=cache.get(key);
  if(entry){cache.delete(key);cache.set(key,entry);}
  else{
@@ -135,6 +135,17 @@ export function composeCharacter(ctx,atlas,frame,rect,{parts=null,blood=true,mas
   }
   const image=document.createElement('canvas');image.width=W;image.height=H;
   const dest=image.getContext('2d');dest.filter=characterGrade({dim,rear});dest.drawImage(scratch,0,0);
+  if(overhead>0){
+   // Diffuse fixture highlight on the registered head/shoulders.
+   // Source-atop preserves the original outline and alpha hit shape.
+   const anchor=atlas.anchors[frame],top=r.y+Math.max(0,anchor.top-10),bottom=Math.min(H,r.y+anchor.top+anchor.h*1.08);
+   const glow=dest.createLinearGradient(0,top,0,Math.max(top+2,bottom));
+   glow.addColorStop(0,'rgba(255,227,184,'+(overhead*.75)+')');
+   glow.addColorStop(.46,'rgba(248,207,151,'+overhead+')');
+   glow.addColorStop(1,'rgba(225,175,116,0)');
+   dest.save();dest.filter='none';dest.globalCompositeOperation='source-atop';dest.fillStyle=glow;
+   dest.fillRect(r.x,top,r.w,Math.max(2,bottom-top));dest.restore();
+  }
   entry={image,modules:[...behind,...front]};cache.set(key,entry);
   if(cache.size>limit)cache.delete(cache.keys().next().value);
  }

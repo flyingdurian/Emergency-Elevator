@@ -1,4 +1,4 @@
-import {staggeredFace} from './staggered-cabin.mjs';
+import {staggeredFace,staggeredOverheadStrength} from './staggered-cabin.mjs';
 import {publicReaction} from './businessman-reaction-art.mjs';
 import {disposalPose} from './inspection-tension.mjs';
 import {idlePose,roleIdlePose,drawBlink,drawRegisteredBlink} from './passenger-idle.mjs';
@@ -77,8 +77,10 @@ export function drawPassengers(ctx,state,atlases,width,height,parts=null){
   if(disposal?.tilt){const cx=rect.x+rect.w*.5,cy=rect.y+rect.h*.25;ctx.translate(cx,cy);ctx.rotate(disposal.tilt);ctx.translate(-cx,-cy);}
   const amount=state.blinkAmount??idle.blink,authored=(state.blinkReview==='authored'||state.roleIdle)&&state.authoredReview&&a.role==='businessman'&&p.frame===3&&p.mask===0;
   const authoredState=authored?authoredBlinkState(amount):null,reaction=authored&&state.authoredReview.reaction&&publicReaction(state);const renderAtlas=reaction?state.authoredReview.reaction[authoredState]:authoredState&&authoredState!=='open'?state.authoredReview[authoredState]:a;if(reaction)p.authoredReactionState='concern';
+  const overhead=state.staggeredCabin&&p.row!=null?staggeredOverheadStrength(p.row,p.face.x,width):0;
+  if(state.staggeredCabin)p.overhead=overhead;
   const progress=state.mutationReviewProgress??1;
-  p.modules=composeCharacter(ctx,renderAtlas,p.frame,rect,{parts,mask:p.mask,progress,materialAge:state.mutationReviewAge??(state.roleIdle&&p.mask&1048576?Math.max(0,Math.min(3400,state.inspectionElapsedMs??2600)):2600),chestArtwork:state.mutationReviewArtwork??'original',dim:!!state.mutationReviewDim,rear:true,...(state.staggeredCabin?{visibility:{light:p.brightness,saturation:p.saturation}}:{}),pose:Math.floor((state.now??0)/130)%8,onComposite:p.mask?image=>compositeHit.set(p,image):null});
+  p.modules=composeCharacter(ctx,renderAtlas,p.frame,rect,{parts,mask:p.mask,progress,materialAge:state.mutationReviewAge??(state.roleIdle&&p.mask&1048576?Math.max(0,Math.min(3400,state.inspectionElapsedMs??2600)):2600),chestArtwork:state.mutationReviewArtwork??'original',dim:!!state.mutationReviewDim,rear:true,...(state.staggeredCabin?{visibility:{light:p.brightness,saturation:p.saturation,overhead}}:{}),pose:Math.floor((state.now??0)/130)%8,onComposite:p.mask?image=>compositeHit.set(p,image):null});
   ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;if(authored)p.authoredBlinkState=authoredState;
   p.hitRect={x:rect.x,y:rect.y,w:rect.w,h:rect.h};
   if(!authored&&state.blinkReview!=='neutral'&&!(p.mask&(2|16|128|512|4096|16384|65536|524288|4194304))){
