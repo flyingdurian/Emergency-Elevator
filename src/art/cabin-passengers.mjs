@@ -106,7 +106,7 @@ export function passengerAt(frames,x,y,pixel=null){
  if(pixel){
   // The nearest opaque sprite wins, including its torso. Empty alpha allows
   // the head of a more distant passenger to remain independently selectable.
-  return [...frames].reverse().find(p=>pixel(p,x,y))?.id??null;
+  for(let i=frames.length-1;i>=0;i--)if(pixel(frames[i],x,y))return frames[i].id;return null;
  }
  const face=frames.filter(p=>p.face&&Math.hypot(x-p.face.x,y-p.face.y)<p.face.r).sort((a,b)=>Math.hypot(x-a.face.x,y-a.face.y)-Math.hypot(x-b.face.x,y-b.face.y))[0];if(face)return face.id;
  if(frames.some(p=>p.face))return null;
