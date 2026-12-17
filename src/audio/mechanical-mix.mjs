@@ -20,4 +20,5 @@ export function mechanicalMix(s){
 // Environment-only palette: derived from visible floor, never from encounter truth.
 // Low-pass texture rather than prominent static; preserve original mix when off.
 const rooms=Object.freeze([{id:'quiet',gain:.006,cutoff:310,hum:.002},{id:'ventilation',gain:.018,cutoff:430,hum:.003},{id:'equipment',gain:.011,cutoff:650,hum:.009},{id:'infrastructure',gain:.016,cutoff:350,hum:.006}]);
-export function hallwayContext(s){const index=((Math.trunc(s.floor??0)+Math.trunc(s.seed??0))%rooms.length+rooms.length)%rooms.length;return rooms[index];}
+const hallProfiles=Object.freeze({'school':{id:'school',gain:.007,cutoff:380,hum:.002},'patient-ward':{id:'ward',gain:.012,cutoff:420,hum:.004},'library':{id:'library',gain:.004,cutoff:260,hum:.001},'maintenance':{id:'maintenance',gain:.018,cutoff:570,hum:.008},'basement':{id:'basement',gain:.016,cutoff:320,hum:.006},'surgical-ward':{id:'surgical',gain:.010,cutoff:610,hum:.007}});
+export function hallwayContext(s){const hall=hallProfiles[s.exterior?.hallId];if(hall)return hall;const index=((Math.trunc(s.floor??0)+Math.trunc(s.seed??0))%rooms.length+rooms.length)%rooms.length;return rooms[index];}

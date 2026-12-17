@@ -16,3 +16,7 @@ Readable close legacy inspection; no spatial reconstruction. Panel V2 placement 
 
 ## Resume
 Read AGENTS.md + checkpoint and targeted evidence. Recommend effort by complexity; High for cross-system regression, Medium for routine. Bypass isolated blockers, prioritize committed implementation.
+
+## New evidence and batch
+- 3e2a3e0 focused 49987498120, Part4 49987498082, Part2 49987498132, inspection 49987498140 SUCCESS; full 49987498124 active at check. Actual artifact 17086001651: two integrated landings, two half-jams, eight repair taps, 5/5 delivered, zero wrong/left, 4604ms available at second rear, 51/51 face and robust targets. Actual screenshots inspected; medium background legs partly visible but retain readable composition. Art acceptance still director-dependent. No deadline changes.
+- New candidate-only authored businessman blink pilot loaded at Start, original fallback on failure, no new role artwork; six physically named hallway ambience profiles, candidate-only discovery timbre based on visible mutation modules, original cue retained. Developer cue audit for six seeded routes covers actual recipes, event timing and potential exposure windows (not actual full gameplay); smoke-only console accessor; tests pending. No campaign mutation recipes changed. Need verify latest CI and actual live clasp audio report, full ten-landing gameplay, then immutable login-free review deployment. Authored expressions for other roles and continuous sound listening remain open.

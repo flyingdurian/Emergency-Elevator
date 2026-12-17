@@ -1,4 +1,4 @@
-import {createDiscoveryTracker,disposalPan} from './inspection-cues.mjs';
+import {createDiscoveryTracker,disposalPan,discoveryStyle} from './inspection-cues.mjs';
 import {spatialCue} from './spatial-cue.mjs';
 import {createFoleyBank} from './foley-bank.mjs';
 import {loadRecordedFoley} from './recorded-foley.mjs';
@@ -47,7 +47,7 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
    traction=ctx.createOscillator();traction.type='triangle';traction.frequency.value=42;tractionFilter=filter('lowpass',160);tractionGain=gain(0);traction.connect(tractionFilter).connect(tractionGain).connect(mechanicalBus);traction.start();
   }await ctx.resume();if(!recordedFoley&&!recordedFoleyError){try{recordedFoley=await loadRecordedFoley(ctx,foley);}catch(e){recordedFoleyError=e.message;}}if(!voice&&!voiceError){try{voice=createFloorVoice(ctx,await loadFloorVoice(ctx),voiceBus);}catch(e){voiceError=e.message;}}if(!pleas.length&&!pleaError){try{const m=await fetch('/audio/patient-plea.json').then(r=>{if(!r.ok)throw Error('Missing plea manifest');return r.json();});pleas=await Promise.all(m.clips.map(async c=>ctx.decodeAudioData(await fetch('/audio/'+c.file).then(r=>{if(!r.ok)throw Error('Missing plea audio');return r.arrayBuffer();}))));}catch(e){pleaError=e.message;}}if(!characterVoices&&!characterVoiceError){try{characterVoices=await loadCharacterVoices(ctx);}catch(e){characterVoiceError=e.message;}}return ctx.state==='running';
  }
- function event(name,{position=0,enhanced=false}={}){
+ function event(name,{position=0,enhanced=false,style='original'}={}){
   if(!ctx||disposed||ctx.state!=='running')return;counts[name]=(counts[name]??0)+1;
   if(['opening','closing','latch','motor-start','motor-stop'].includes(name))playFoley(name==='latch'?'latch':'rail',{gain:name==='latch'?.13:.065,variant:foleyIndex++%3,cutoff:2500});
   switch(name){
@@ -63,7 +63,7 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
    case 'inspection-start':cue([[74,46],[123,79],[213,151]],1.25,.095,0);cue([580,1.4],.65,.037,0,.18,'noise');cue([[395,253],[527,333]],.75,.045,0,.48);break;
    case 'inspection-breath':cue([450,1.3],.6,.038,0,.05,'noise');cue([330,1.7],.7,.024,0,.65,'noise');break;
    case 'face-clasp-motion':cue([680,1.1],.23,.038,position,0,'noise');cue([[145,88],[230,115]],.28,.035,position,.035);cue([1120,1.7],.14,.024,position,.14,'noise');break;
-   case 'discovery':cue([[415,190],[622,290],[831,390]],.48,.070,0);cue([1850,2.2],.22,.045,0,0,'noise');break;
+   case 'discovery':if(style==='organic'){cue([[250,84],[345,120]],.55,.066,position);cue([920,1.4],.35,.042,position,.04,'noise');}else if(style==='sharp'){cue([[680,380],[932,490],[1310,630]],.40,.060,position);cue([2100,2.2],.18,.037,position,0,'noise');}else{cue([[415,190],[622,290],[831,390]],.48,.070,0);cue([1850,2.2],.22,.045,0,0,'noise');}break;
    case 'inspection-reveal':cue([[211,145],[263,178],[311,202]],.65,.055,0);cue([970,2.2],.26,.035,0,0,'noise');break;
    case 'cabin-power-loss':cue([1450,1.8],.20,.08,0,0,'noise');cue([[108,32]],.35,.075);break;
    case 'ejection':if(enhanced){cue([780,1.6],.17,.047,position,0,'noise');cue([[185,67],[94,37]],.31,.085,position,.07);cue([480,1.8],.24,.037,position,.16,'noise');cue([[92,32]],.34,.06,position,.19);}else{cue([470,1.1],.42,.046,0,0,'noise');cue([[140,38]],.48,.06);}break;
@@ -110,7 +110,7 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
   }
   const visibleAnomaly=s.cameraAngle>=160&&(!s.tensionReview||s.tension.blink<.15)&&s.cabin.some(p=>p.clue);
   const newlyVisible=s.tensionReview?discoveryTracker.update(s):[];
-  if(s.extendedWorld&&(s.tensionReview?newlyVisible.length>0:visibleAnomaly&&!previous?.visibleAnomaly)){event('discovery');lastDiscovery={at:s.now,stage:s.stage,count:s.tensionReview?newlyVisible.length:1};}
+  if(s.extendedWorld&&(s.tensionReview?newlyVisible.length>0:visibleAnomaly&&!previous?.visibleAnomaly)){const style=s.roleIdle?discoveryStyle(s.cabin,newlyVisible):'original';event('discovery',{style});lastDiscovery={at:s.now,stage:s.stage,count:s.tensionReview?newlyVisible.length:1,style};}
   if(!['sealed','reopening','encounter','closing'].includes(s.phase))cancelPleas();
   else for(const v of activePleas.values()){const q=spatialCue(v.lane*29,s.cameraAngle,1);smooth(v.filter.frequency,(1100+5400*s.doorProgress)*(q.rear?.64:1),.12);smooth(v.panner.pan,q.pan,.12);smooth(v.gain.gain,.42*q.gain,.12);}
   const travelling=s.phase==='descent'&&!s.departurePending,travel=s.travel,velocity=travel?Math.sin(Math.PI*travel.progress):0;

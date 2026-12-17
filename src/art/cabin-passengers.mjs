@@ -73,7 +73,7 @@ export function drawPassengers(ctx,state,atlases,width,height,parts=null){
   // Keep feet anchored while upper body rises subtly. Face selection remains stable.
   const breath=p.h*.0035*idle.breath,fall=p.h*(disposal?.drop??0),squash=disposal?.squash??1,rect={...p,x:p.x+p.w*.006*idle.sway+p.w*(disposal?.recoil??0),y:p.y-breath+fall,h:(p.h+breath/a.footAnchor)*squash};
   if(disposal?.tilt){const cx=rect.x+rect.w*.5,cy=rect.y+rect.h*.25;ctx.translate(cx,cy);ctx.rotate(disposal.tilt);ctx.translate(-cx,-cy);}
-  const amount=state.blinkAmount??idle.blink,authored=state.blinkReview==='authored'&&state.authoredReview&&a.role==='businessman'&&p.frame===3&&p.mask===0;
+  const amount=state.blinkAmount??idle.blink,authored=(state.blinkReview==='authored'||state.roleIdle)&&state.authoredReview&&a.role==='businessman'&&p.frame===3&&p.mask===0;
   const authoredState=authored?authoredBlinkState(amount):null;const renderAtlas=authoredState&&authoredState!=='open'?state.authoredReview[authoredState]:a;
   const progress=state.mutationReviewProgress??1;
   p.modules=composeCharacter(ctx,renderAtlas,p.frame,rect,{parts,mask:p.mask,progress,materialAge:state.mutationReviewAge??(state.roleIdle&&p.mask&1048576?Math.max(0,Math.min(3400,state.inspectionElapsedMs??2600)):2600),chestArtwork:state.mutationReviewArtwork??'original',dim:!!state.mutationReviewDim,rear:true,pose:Math.floor((state.now??0)/130)%8,onComposite:p.mask?image=>compositeHit.set(p,image):null});

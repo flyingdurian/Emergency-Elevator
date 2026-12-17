@@ -1,4 +1,4 @@
-import {candidate02Options} from '../core/candidate02-review.mjs';
+import {candidate02Options,candidateCueAudit} from '../core/candidate02-review.mjs';
 import {supernaturalOptions,supernaturalEncounter,entityReview,ENTITY_ROUTES,ENTITIES,NEW_RECIPES} from '../core/supernatural-route.mjs';
 import {crowdOptions,CROWD_ROLES,recipeEncounter} from '../core/crowd-route.mjs';
 import {trialOptions} from '../core/trial-route.mjs';
@@ -137,7 +137,7 @@ async function initialize(){
  }
  if(state.result){result.textContent=resultText(state.result);result.hidden=false;}}
  function frame(t){if(!running)return;try{update(t);raf=requestAnimationFrame(frame);}catch(e){running=false;error.textContent=e.message;console.error('Emergency Elevator render loop stopped',e);}}
- async function begin(){start.disabled=true;try{await sound.unlock();}catch(e){error.textContent='Audio unavailable: '+e.message;}reset();running=true;start.textContent='Running';raf=requestAnimationFrame(frame);}
+ async function begin(){start.disabled=true;try{await sound.unlock();}catch(e){error.textContent='Audio unavailable: '+e.message;}if(candidate02){try{await compositor.loadBusinessmanPilot();}catch(e){console.warn('Candidate authored blink unavailable; retaining original',e.message);}}reset();running=true;start.textContent='Running';raf=requestAnimationFrame(frame);}
  function requestClose(){if(!running)return;if(systemsReview){action('door-toggle');return;}game.input({type:'close'},Math.max(state.now,Math.floor(performance.now()-epoch)));state=game.snapshot();}
  function action(type,id){if(!running)return;const at=Math.max(state.now,Math.floor(performance.now()-epoch)),before=state.inspectionRemainingMs,accepted=game.input({type,id},at);state=game.snapshot();lastInput={type,id,at,accepted,before,remaining:state.inspectionRemainingMs,angle:state.cameraAngle,selected:state.selected};syncInspectionControls();if(type==='confirm-purge'&&accepted){purge.disabled=true;selection.textContent='Purge queued for next landing';}}
  reopen.onclick=()=>action('reopen');depart.onclick=()=>action('depart');turn.onclick=()=>action('turn');// A primary press on the explicit legacy confirmation button is intentional input.
@@ -330,6 +330,7 @@ async function initialize(){
  // Internal inspection only: allows browser smoke tests to inspect event delivery without modifying simulation.
  if(!crowdPreview&&!recipePreview&&!facePreview&&!entityPreview&&!mirrorPreview&&!behaviorPreview&&!lanePreview&&!floorPreview&&!followerPreview&&!fixturePreview&&!hallPreview&&!survivorPreview&&!dualPreview&&!nativeReactionPreview&&!entrancePreview&&!bloodPreview&&!distressPreview&&!glassBloodPreview&&!mutationTrial)start.disabled=false;
  globalThis.__eeReview=()=>({state, sound:sound.inspect(),art:compositor.inspect(),lastInput,purgePointer,running,error:error.textContent});
+ if(candidateSmoke)globalThis.__eeCandidateAudit=()=>candidateCueAudit(demoSeed,{schoolgirl:hasSchoolgirl,additionalCivilians});
  if(inspectionReview||systemsInspection||pairedMode||candidateSmoke)globalThis.__eeLiveTargets=()=>compositor.reviewTargets();
  window.addEventListener('pagehide',()=>{running=false;cancelAnimationFrame(raf);sound.dispose();wheel.dispose();},{once:true});
 }

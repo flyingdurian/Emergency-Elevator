@@ -189,7 +189,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
    catch(e){yawError=String(e.message??e);yawFallback=true;yawRenderer=createCabinYawFallback(W,H,views.right,views.rear);yawRenderer.render(canvas,s.cameraAngle);}
    ctx.drawImage(yawRenderer.canvas,0,0,W,H);
   }
-  if(showPassengers&&s.cameraAngle>0)passengers=drawPassengers(ctx,s.blinkReview==='authored'?{...s,authoredReview}:s,atlases,W,H,modular?parts:null);
+  if(showPassengers&&s.cameraAngle>0)passengers=drawPassengers(ctx,s.blinkReview==='authored'||s.roleIdle&&authoredReview?{...s,authoredReview}:s,atlases,W,H,modular?parts:null);
   if(s.urgentInspection&&s.cameraAngle>0){
    // A single dim/reveal cycle, not a rapid strobe. Hallway spill remains visible in the front view.
    const rearWeight=Math.min(1,s.cameraAngle/160),off=1-s.cabinPower;
