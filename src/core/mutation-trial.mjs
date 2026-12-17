@@ -2,6 +2,7 @@ import {characterProfile} from './character-profile.mjs';
 import {MUTATION_BITS as B,activeModules} from './mutation-matrix.mjs';
 // Explicit opt-in art/playtest scenario. Never used by the normal encounter generator.
 export const MUTATION_TRIALS=Object.freeze({
+ clasp:Object.freeze({appearance:'doctor',mask:B.faceClasp}),
  head:Object.freeze({appearance:'doctor',mask:B.headThroughHole}),
  chest:Object.freeze({appearance:'janitor',mask:B.chestCavity}),
  mouth:Object.freeze({appearance:'nurse',mask:B.bloodMouth}),

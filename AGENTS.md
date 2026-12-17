@@ -10,3 +10,5 @@ For director playtest releases supply a login-free link (deployment-scoped shari
 
 ## Director continuation rule
 End each lead developer response with a short ready-to-copy activation prompt referencing the latest HEAD and ACTIVE_CHECKPOINT.md, plus only material new director instructions or unusual blockers. Do not imply background execution. State director actions separately when needed.
+
+Recommend Medium thinking effort for routine activations and High only for difficult diagnosis/architecture; explicitly state the recommended setting with the next lean prompt. Do not claim to change model settings or predict allowance.

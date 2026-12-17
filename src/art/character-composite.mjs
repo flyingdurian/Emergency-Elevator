@@ -91,6 +91,10 @@ export function composeCharacter(ctx,atlas,frame,rect,{parts=null,blood=true,mas
    g.drawImage(part.variants?.[atlas.role]??part.image,px-w/2,r.y+bottom-h*(.64+.36*p)+2,w,h*(.64+.36*p));g.restore();behind.push('opened-crown');
   }
   const front=drawMutationLayer(g,atlas,frame,r,mask,p,parts,'front',0,pose);g.restore();
+  if((mask&4194304)&&p>0&&parts?.['chest-rib-breakout']){
+   const part=parts['chest-rib-breakout'],growth=.42+.58*Math.sqrt(p),w=a.head.w*1.23*growth,h=Math.max(a.face.h*1.35,w*part.height/part.width),x=r.x+a.head.x-w/2,y=r.y+a.face.y+a.face.h*.46-h/2;
+   g.save();g.globalAlpha=Math.min(1,p*2.5);g.drawImage(part.image,x,y,w,h);g.restore();behind.push('face-clasp');
+  }
   if(mask&512){
    // Warp original face pixels only, preserving the real hair and surrounding silhouette.
    const f=a.face,x=Math.round(r.x+f.x-f.w/2),y=Math.round(r.y+f.y),w=Math.max(2,Math.round(f.w)),h=Math.max(2,Math.round(f.h));
