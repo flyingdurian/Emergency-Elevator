@@ -1,3 +1,6 @@
+# Sol branch isolation — mandatory
+Current branch: `dev/sol-live-cabin-layout-tuner`. All Sol writes must target only dev/sol-live-cabin-layout-tuner or dev/sol-milestone-01-foundation, with explicit branch selection. Never modify original dev branches, Instant evaluation, main, frozen builds or production deployments. No cross-branch merge or promotion without director authorization. This overrides inherited branch directions below.
+
 # Emergency Elevator — Live Cabin Tuner checkpoint (2026-12-17 PST)
 Isolated branch `dev/live-cabin-layout-tuner`, created from production development HEAD `d76e2aa`. This branch does NOT merge into `dev/milestone-01-foundation` unless the creative director explicitly requests reviewed preset integration.
 
