@@ -44,7 +44,7 @@ const atlas={role:'doctor',cellWidth:144,cellHeight:280,frames:8,bodyHeightFract
 const fake={doctor:atlas};
 for(const n of [1,5,10,15,20,26,27]){
  const cabin=Array.from({length:n},(_,i)=>({id:'p'+i,slot:i,appearance:'doctor'}));
- const frames=passengerFrames({cabin,staggeredCabin:true,director27:true,cameraAngle:180,inspectionLayout:cabin.map(x=>x.id),tensionReview:true},fake,1280,720);
+ const frames=passengerFrames({cabin,staggeredCabin:true,director27:true,torsoInspection:true,crowdMode:true,cameraAngle:180,inspectionLayout:cabin.map(x=>x.id),tensionReview:true},fake,1280,720);
  assert.equal(frames.length,n,'27 layout count '+n);
  const unique=new Set();
  for(const p of frames){const f=positions[p.slot];assert.equal(p.face.x,f.x);assert.equal(p.face.y,f.y);
