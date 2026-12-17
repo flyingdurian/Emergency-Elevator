@@ -16,3 +16,8 @@ Replace repeated expensive composition CI loops with a browser-based WYSIWYG 26-
 - Do NOT claim production renderer consumes tuner JSON: currently the native dev tool itself consumes v1 schema; director-approved export must later be explicitly reviewed and integrated into runtime with new hitbox checks. Do not merge preview-only interaction into gameplay.
 - The main branch's previous Candidate02 mobile performance issue from `d76e2aa` is independent and still requires release-gate validation. Preserve Director01 frozen 1778187, Candidate01 frozen 713abb7, Instant separate. No Candidate02 release.
 - Keep future director iteration local: edit preset in browser and send JSON. No CI for each adjustment. Recommended Medium effort for tool polish; High only if severe runtime defect.
+
+## Director integration update
+- Director supplied cabin_backplate_gemini.webp (1344x756, 16:9) and ee-cabin-layout-v1 2nd.json (26 slots). Preserve all original transforms and settings. Proposed extra slot 26 / physical 26 / row 4: x .12, y .22, scale .84, zIndex 1, brightness .917; visual approval pending.
+- Commit daed960 adds backward-compatible 26/27-slot import, selector and occupancy controls, and row-spread-aware keyboard nudge. Original 26-slot default remains. Browser verification pending; do not claim pass.
+- Revised 27-slot JSON generated locally and round-trip checked; binary backplate and preset not yet committed. Direct git access unavailable in execution container. Use existing local photo/JSON import until persistent assets can be transferred. Correct rotation safe-crop math and test actual corner coverage, guide mapping and interactions. Provide verified dev-only preview; no production release gates or gameplay changes.
