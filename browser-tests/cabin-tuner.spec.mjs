@@ -1,14 +1,16 @@
 import {test,expect} from '@playwright/test';
-test('dev layout tuner: 26 native sprites, drag/nudge, occupancy, JSON and guide mapping',async({page})=>{
+test('dev layout tuner: director 27 native sprites, drag/nudge, occupancy, JSON and guide mapping',async({page})=>{
  await page.goto('http://127.0.0.1:4174/dev-cabin-tuner.html',{waitUntil:'domcontentloaded'});
  await expect(page.locator('#status')).toContainText('Ready',{timeout:60000});
  const original=await page.evaluate(()=>window.__eeTuner.snapshot());
  expect(original.schema).toBe('ee.dev.cabin-layout.v1');
- expect(original.slots).toHaveLength(26);
+ expect(original.slots).toHaveLength(27);
+ expect(original.plate.source).toBe('cabin_backplate_gemini.webp');
+ expect(original.slots[26]).toMatchObject({slot:26,physical:26,row:4});
  expect(original.rows).toHaveLength(5);
  await page.getByRole('button',{name:'5 occupants',exact:true}).click();
  await expect(page.getByRole('button',{name:'5 occupants',exact:true})).toHaveAttribute('aria-pressed','true');
- await page.getByRole('button',{name:'26 occupants',exact:true}).click();
+ await page.getByRole('button',{name:'27 occupants',exact:true}).click();
  await page.locator('#slot').selectOption('4');
  await page.locator('h1').click();await page.keyboard.press('ArrowRight');
  const afterArrow=await page.evaluate(()=>window.__eeTuner.snapshot());
