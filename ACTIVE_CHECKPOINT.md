@@ -23,3 +23,7 @@ Branch: `dev/milestone-01-foundation`; verify latest HEAD. Read AGENTS.md first.
 1. Inspect completed `50079700376` photographic browser and `50079700222` independent release results once. If failure, diagnose exact test/artifact, do not weaken target/clock.
 2. Run the new Part4 sound tests and verify no regressions; evaluate 27/27 source alpha and mobile touch with actual rendered evidence. Protect original 26 and frozen builds.
 3. Continue true identity-matched native facial expression artwork, distinctive contextual dread and character audio in substantial compatible batches. No more speculative cabin reconstruction or auto builds. Recommend Medium thinking effort, High only for evidence-backed difficult mobile diagnosis.
+
+## Latest handoff — 8b4b444
+- Code batch committed: spatial, visible-module-only face-clasp/rib-breakout audio; new pure tracker and test; production game deadlines/hidden truth untouched. Fresh CI still pending at final read.
+- Explicit deploy gate maintained: NO Vercel build and NO GitHub Pages workflow dispatched. Default director 26 baseline and frozen branches remain unchanged. Focus next effort on exact 27/27 target evidence and mobile timed input, then native face-specific reaction art rather than reworking cabin positions.
