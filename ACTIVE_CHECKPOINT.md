@@ -16,3 +16,5 @@ Branch dev/milestone-01-foundation, verify HEAD. Frozen Director01 1778187, Cand
 
 ## Resume
 AGENTS.md, checkpoint, latest HEAD and targeted CI artifacts only. Correct actual new regression, no repetitive polling; continue substantive CD001 work. Recommend High if cross-system regression persists, Medium otherwise. Report actual verification distinctly from creative approval.
+
+Director close 26 face/pointer alpha audit PASSED actual browser at all 8 occupancies incl 26/26. First release retry stage9 saw intermittent click rejection in a narrow timing window; Candidate-only rear selection now commits at pointerdown, mirroring legacy purge reliability and preserving deadlines, real-alpha hit and eyelid gate. Full-route regression now checks lastInput ID, acceptance and stores diagnostics if unsuccessful; no stale prior acceptance. Verify fresh full ten-landing and mobile tap before release.
