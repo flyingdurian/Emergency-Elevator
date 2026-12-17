@@ -121,7 +121,7 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
   if(!s.tensionReview&&s.crowdMode&&s.phase==='descent'&&s.cameraAngle>0&&t-lastPulse>1.05-.38*s.stress){lastPulse=t;cue([[57,32]],.16,.045*s.stress);cue([[49,29]],.12,.03*s.stress,0,.18);}
   if(s.crowdMode)smooth(ambientFilter.frequency,s.cameraAngle>0?240:travelling?280:230+1800*s.doorProgress,.25);
 
-  previous={phase:s.phase,doorProgress:s.doorProgress,cabinPower:s.cabinPower,inspectionBeat:s.inspectionBeat,visibleAnomaly};
+  previous={phase:s.phase,doorProgress:s.doorProgress,cabinPower:s.cabinPower,inspectionBeat:s.inspectionBeat,visibleAnomaly,heartbeatBpm:s.tension?.bpm};
  }
  function cancelPlayer(){if(playerSource){try{playerSource.stop();}catch{}playerSource=null;}}
  function playerDialogue(index){const b=characterVoices?.player.get(index);if(!b||!ctx||ctx.state!=='running'||disposed)return false;cancelPlayer();const source=ctx.createBufferSource(),g=gain(.62);source.buffer=b;source.connect(g).connect(voiceBus);playerSource=source;source.onended=()=>{source.disconnect();g.disconnect();if(playerSource===source)playerSource=null;};source.start();counts['player-dialogue']=(counts['player-dialogue']??0)+1;return true;}
@@ -134,5 +134,5 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
   if(name.startsWith('impact-')&&['tap','scratch','punch','headbang','ram'].includes(kind)){impact({kind,side:clamp(lane,-1,1),coupling:1,strength:.72,index:variant,at:0},s);return true;}
   if(name==='civilian-knock'||name==='patient-plea'){distress({type:name==='civilian-knock'?'door-knock':'door-plea',appearance:'patient',id:'director-review',lane:clamp(lane,-1,1),variant,at:0},s);return true;}return false;
  }
- return {unlock,update,event,setVolume,inspect,dispose,reset,playerDialogue,reviewContact};
+ return {unlock,update,event,setVolume,inspect,dispose,reset,playerDialogue,reviewContact,heartbeatPhase:()=>ctx&&Number.isFinite(lastPulse)?Math.max(0,(ctx.currentTime-lastPulse)/(60/Math.max(64,previous?.heartbeatBpm??106))):null};
 }
