@@ -1,0 +1,38 @@
+{
+  "scope": "Static model coverage with real pointer verification; no campaign change",
+  "rows": [
+    {
+      "rosterOffset": 0,
+      "face": 18,
+      "faceOrTorso": 19,
+      "robust": 19,
+      "hidden": [
+        {
+          "slot": 13,
+          "role": "retiree"
+        }
+      ]
+    },
+    {
+      "rosterOffset": 1,
+      "face": 19,
+      "faceOrTorso": 20,
+      "robust": 20,
+      "hidden": []
+    },
+    {
+      "rosterOffset": 3,
+      "face": 19,
+      "faceOrTorso": 20,
+      "robust": 20,
+      "hidden": []
+    },
+    {
+      "rosterOffset": 7,
+      "face": 19,
+      "faceOrTorso": 20,
+      "robust": 20,
+      "hidden": []
+    }
+  ]
+}

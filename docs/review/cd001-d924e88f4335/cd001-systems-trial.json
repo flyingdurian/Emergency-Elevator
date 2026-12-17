@@ -1,0 +1,160 @@
+{
+  "state": {
+    "seed": 1,
+    "stage": 1,
+    "stages": 1,
+    "floor": 1,
+    "displayFloor": 1,
+    "exterior": {
+      "floor": 1,
+      "hallId": "school",
+      "lighting": "normal",
+      "encounterLighting": "steady",
+      "lightElapsedMs": 10064,
+      "entrance": null
+    },
+    "travel": {
+      "direction": "down",
+      "fromFloor": 1,
+      "toFloor": 0,
+      "progress": 0.38742857142857146,
+      "position": 0.6660040590553935,
+      "displayFloor": 1,
+      "portals": [
+        {
+          "floor": 0,
+          "hallId": "extraction",
+          "lighting": "normal",
+          "offsetY": 2.397614612599417,
+          "passing": false,
+          "sighting": null
+        },
+        {
+          "floor": 1,
+          "hallId": "school",
+          "lighting": "normal",
+          "offsetY": -1.2023853874005834,
+          "passing": false,
+          "sighting": null
+        }
+      ]
+    },
+    "blockedRunners": [
+      {
+        "id": "mutation-trial-human",
+        "appearance": "doctor",
+        "variant": 0,
+        "lane": -0.65,
+        "speed": 1.35,
+        "distance": 0,
+        "silhouette": "normal",
+        "motion": {
+          "distance": 0,
+          "remainingMs": 0,
+          "lane": -0.65,
+          "targetLane": -0.65,
+          "entry": "corridor",
+          "entryProgress": 1,
+          "heightOffset": 0,
+          "gait": "walk",
+          "frame": 5,
+          "contactIndex": 27,
+          "mutationMask": 0,
+          "cue": null,
+          "cueProgress": 0
+        }
+      },
+      {
+        "id": "mutation-trial-hostile",
+        "appearance": "doctor",
+        "variant": 0,
+        "lane": 0.48,
+        "speed": 0.83,
+        "distance": 0.36188,
+        "silhouette": "distorted",
+        "motion": {
+          "distance": 0.36188,
+          "remainingMs": 436,
+          "lane": 0.48,
+          "targetLane": 0.48,
+          "entry": "corridor",
+          "entryProgress": 1,
+          "heightOffset": 0,
+          "gait": "walk",
+          "frame": 5,
+          "contactIndex": 27,
+          "mutationMask": 524288,
+          "cue": "face-warp",
+          "cueProgress": 0.871764705882353
+        }
+      }
+    ],
+    "now": 10564,
+    "phase": "descent",
+    "reason": null,
+    "holdMode": true,
+    "heldActors": [],
+    "extendedWorld": true,
+    "continuousPresentation": true,
+    "groundedCabin": false,
+    "torsoInspection": true,
+    "modularPanel": true,
+    "doorFault": null,
+    "tensionReview": true,
+    "tension": {
+      "level": 0.6599999999999999,
+      "bpm": 106,
+      "blink": 0,
+      "edge": 0.10919999999999995
+    },
+    "boardingActors": [],
+    "inspectionBlink": 0,
+    "urgentInspection": true,
+    "crowdMode": true,
+    "stress": 0.65,
+    "cabinPower": 1,
+    "inspectionBeat": "quiet",
+    "canTurn": true,
+    "ejection": null,
+    "departurePending": false,
+    "doorThreat": null,
+    "doorThreats": [],
+    "doorProgress": 0,
+    "cameraAngle": 180,
+    "inspectionRemainingMs": 3638,
+    "arrivalRemainingMs": 4288,
+    "selected": null,
+    "purgeConfirmed": false,
+    "brownout": null,
+    "runners": [],
+    "cabin": [],
+    "stats": {
+      "boarded": 0,
+      "abandoned": 1,
+      "purgedHumans": 0,
+      "purgedMimics": 0
+    },
+    "capacity": 20,
+    "result": null
+  },
+  "sound": {
+    "opening": 1,
+    "foley-rail": 3,
+    "foley-shoe": 17,
+    "physical-step": 17,
+    "door-malfunction": 1,
+    "heartbeat": 11,
+    "door-repair-press": 4,
+    "door-repaired": 1,
+    "closing": 1,
+    "latch": 1,
+    "foley-latch": 1,
+    "drip": 1,
+    "foley-drip": 1,
+    "motor-start": 1,
+    "inspection-start": 1,
+    "inspection-breath": 1,
+    "creak": 1,
+    "foley-hinge": 1
+  }
+}
