@@ -1,0 +1,37 @@
+[
+  {
+    "angle": 90,
+    "fallback": true,
+    "error": "Cabin rotation requires WebGL"
+  },
+  {
+    "angle": 120,
+    "fallback": true,
+    "error": "Cabin rotation requires WebGL"
+  },
+  {
+    "angle": 150,
+    "fallback": true,
+    "error": "Cabin rotation requires WebGL"
+  },
+  {
+    "angle": 159,
+    "fallback": true,
+    "error": "Cabin rotation requires WebGL"
+  },
+  {
+    "angle": 160,
+    "fallback": true,
+    "error": "Cabin rotation requires WebGL"
+  },
+  {
+    "angle": 180,
+    "fallback": true,
+    "error": "Cabin rotation requires WebGL"
+  },
+  {
+    "angle": 0,
+    "fallback": true,
+    "error": "Cabin rotation requires WebGL"
+  }
+]

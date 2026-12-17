@@ -1,0 +1,252 @@
+[
+  {
+    "now": 2984,
+    "id": "cd001-inspection-1-0",
+    "progress": 0.07,
+    "light": 0.7681591796874999,
+    "cx": 701.756,
+    "body": 541.7353256225585,
+    "frame": 0,
+    "steps": 0
+  },
+  {
+    "now": 3134,
+    "id": "cd001-inspection-1-0",
+    "progress": 0.195,
+    "light": 0.4429482122085673,
+    "cx": 701.756,
+    "body": 596.9374235153198,
+    "frame": 2,
+    "steps": 0
+  },
+  {
+    "now": 3284,
+    "id": "cd001-inspection-1-0",
+    "progress": 0.32,
+    "light": 0.639093207909776,
+    "cx": 701.756,
+    "body": 678.3,
+    "frame": 3,
+    "steps": 0
+  },
+  {
+    "now": 3434,
+    "id": "cd001-inspection-1-0",
+    "progress": 0.445,
+    "light": 0.8982976786527084,
+    "cx": 701.756,
+    "body": 759.6625764846801,
+    "frame": 5,
+    "steps": 1
+  },
+  {
+    "now": 3584,
+    "id": "cd001-inspection-1-0",
+    "progress": 0.57,
+    "light": 1,
+    "cx": 523.0546206370982,
+    "body": 814.8646743774414,
+    "frame": 6,
+    "steps": 1
+  },
+  {
+    "now": 3734,
+    "id": "cd001-inspection-1-0",
+    "progress": 0.695,
+    "light": 1,
+    "cx": 31.79724990474051,
+    "body": 824.6,
+    "frame": 7,
+    "steps": 1
+  },
+  {
+    "now": 3884,
+    "id": "cd001-inspection-1-0",
+    "progress": 0.82,
+    "light": 1,
+    "cx": -528.6884444444444,
+    "body": 824.6,
+    "frame": 1,
+    "steps": 2
+  },
+  {
+    "now": 4018,
+    "id": "cd001-inspection-1-0",
+    "progress": 0.9316666666666666,
+    "light": 1,
+    "cx": -886.277472536227,
+    "body": 824.6,
+    "frame": 2,
+    "steps": 2
+  },
+  {
+    "now": 4151,
+    "id": "cd001-inspection-1-1",
+    "progress": 0.08416666666666667,
+    "light": 0.6927545081244575,
+    "cx": 970.244,
+    "body": 545.8505213463748,
+    "frame": 4,
+    "steps": 2
+  },
+  {
+    "now": 4301,
+    "id": "cd001-inspection-1-1",
+    "progress": 0.20916666666666667,
+    "light": 0.4548932894135475,
+    "cx": 970.244,
+    "body": 605.3318921928053,
+    "frame": 6,
+    "steps": 2
+  },
+  {
+    "now": 4451,
+    "id": "cd001-inspection-1-1",
+    "progress": 0.33416666666666667,
+    "light": 0.6695006980853052,
+    "cx": 970.244,
+    "body": 688.0088873907372,
+    "frame": 7,
+    "steps": 2
+  },
+  {
+    "now": 4584,
+    "id": "cd001-inspection-1-1",
+    "progress": 0.445,
+    "light": 0.8982976786527084,
+    "cx": 970.244,
+    "body": 759.6625764846801,
+    "frame": 1,
+    "steps": 3
+  },
+  {
+    "now": 4734,
+    "id": "cd001-inspection-1-1",
+    "progress": 0.57,
+    "light": 1,
+    "cx": 1148.9453793629018,
+    "body": 814.8646743774414,
+    "frame": 2,
+    "steps": 3
+  },
+  {
+    "now": 4901,
+    "id": "cd001-inspection-1-1",
+    "progress": 0.7091666666666666,
+    "light": 1,
+    "cx": 1704.8563024791024,
+    "body": 824.6,
+    "frame": 4,
+    "steps": 4
+  },
+  {
+    "now": 5034,
+    "id": "cd001-inspection-1-1",
+    "progress": 0.82,
+    "light": 1,
+    "cx": 2200.6884444444445,
+    "body": 824.6,
+    "frame": 5,
+    "steps": 4
+  },
+  {
+    "now": 5168,
+    "id": "cd001-inspection-1-1",
+    "progress": 0.9316666666666666,
+    "light": 1,
+    "cx": 2558.277472536227,
+    "body": 824.6,
+    "frame": 6,
+    "steps": 4
+  },
+  {
+    "now": 5284,
+    "id": "cd001-inspection-1-2",
+    "progress": 0.07,
+    "light": 0.7681591796874999,
+    "cx": 938.5136,
+    "body": 541.7353256225585,
+    "frame": 4,
+    "steps": 5
+  },
+  {
+    "now": 5434,
+    "id": "cd001-inspection-1-2",
+    "progress": 0.195,
+    "light": 0.4429482122085673,
+    "cx": 938.5136,
+    "body": 596.9374235153198,
+    "frame": 6,
+    "steps": 5
+  },
+  {
+    "now": 5568,
+    "id": "cd001-inspection-1-2",
+    "progress": 0.30666666666666664,
+    "light": 0.6112084192623312,
+    "cx": 938.5136,
+    "body": 669.1615415219908,
+    "frame": 7,
+    "steps": 5
+  },
+  {
+    "now": 5718,
+    "id": "cd001-inspection-1-2",
+    "progress": 0.43166666666666664,
+    "light": 0.8744166661983886,
+    "cx": 938.5136,
+    "body": 751.7705194755837,
+    "frame": 0,
+    "steps": 6
+  },
+  {
+    "now": 5868,
+    "id": "cd001-inspection-1-2",
+    "progress": 0.5566666666666666,
+    "light": 1,
+    "cx": 1079.1476550503253,
+    "body": 811.0094698870623,
+    "frame": 2,
+    "steps": 6
+  },
+  {
+    "now": 6001,
+    "id": "cd001-inspection-1-2",
+    "progress": 0.6675,
+    "light": 1,
+    "cx": 1485.829100269109,
+    "body": 824.6,
+    "frame": 3,
+    "steps": 6
+  },
+  {
+    "now": 6134,
+    "id": "cd001-inspection-1-2",
+    "progress": 0.7783333333333333,
+    "light": 1,
+    "cx": 1989.69941980996,
+    "body": 824.6,
+    "frame": 4,
+    "steps": 7
+  },
+  {
+    "now": 6267,
+    "id": "cd001-inspection-1-2",
+    "progress": 0.8891666666666667,
+    "light": 1,
+    "cx": 2418.410343208412,
+    "body": 824.6,
+    "frame": 6,
+    "steps": 7
+  },
+  {
+    "now": 6384,
+    "id": "cd001-inspection-1-2",
+    "progress": 0.9866666666666667,
+    "light": 1,
+    "cx": 2596.625476012577,
+    "body": 824.6,
+    "frame": 7,
+    "steps": 7
+  }
+]
