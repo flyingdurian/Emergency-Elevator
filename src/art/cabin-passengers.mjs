@@ -1,5 +1,6 @@
 import {staggeredFace,staggeredOverheadStrength,drawStaggeredContactOcclusion,shadeStaggeredCrowd} from './staggered-cabin.mjs';
 import {director27Face,DIRECTOR27_PRESET} from './director27-layout.mjs';
+import {inspectionReaction} from '../core/crowd-reactivity.mjs';
 import {publicReaction} from './businessman-reaction-art.mjs';
 import {disposalPose} from './inspection-tension.mjs';
 import {idlePose,roleIdlePose,drawBlink,drawRegisteredBlink} from './passenger-idle.mjs';
@@ -98,7 +99,9 @@ export function drawPassengers(ctx,state,atlases,width,height,parts=null){
   target.drawImage(a.image,sx,sy,a.cellWidth,a.cellHeight,p.x+p.w*.08,foot-p.h*.018,p.w*.84,p.h*.052);
   target.restore();}
   // Keep feet anchored while upper body rises subtly. Face selection remains stable.
-  const breath=p.h*.0035*idle.breath,fall=p.h*(disposal?.drop??0),squash=disposal?.squash??1;const reflected=state.mirrorView&&p.mask?Math.sin((state.now??0)/180+p.slot)*Math.min(3,p.w*.015):0;const rect={...p,x:p.x+p.w*.006*idle.sway+p.w*(disposal?.recoil??0)+reflected,y:p.y-breath+fall,h:(p.h+breath/a.footAnchor)*squash};
+  const breath=p.h*.0035*idle.breath,fall=p.h*(disposal?.drop??0),squash=disposal?.squash??1;const reflected=state.mirrorView&&p.mask?Math.sin((state.now??0)/180+p.slot)*Math.min(3,p.w*.015):0;
+  const response=state.roleIdle&&state.phase==='descent'&&state.cameraAngle>=160&&Number.isFinite(state.inspectionStartedAt)?inspectionReaction(p.id,p.appearance,(state.now??0)-state.inspectionStartedAt,{visibleAnomaly:!!p.mask,impact:state.doorThreat?.vibration??0,reducedMotion:!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches}):null;
+  const rect={...p,x:p.x+p.w*.006*idle.sway+p.w*(disposal?.recoil??0)+reflected+(response?.dx??0),y:p.y-breath+fall+(response?.dy??0),h:(p.h+breath/a.footAnchor)*squash};
   if(disposal?.tilt){const cx=rect.x+rect.w*.5,cy=rect.y+rect.h*.25;target.translate(cx,cy);target.rotate(disposal.tilt);target.translate(-cx,-cy);}
   const amount=state.blinkAmount??idle.blink,authored=(state.blinkReview==='authored'||state.roleIdle)&&state.authoredReview&&a.role==='businessman'&&p.frame===3&&p.mask===0;
   const authoredState=authored?authoredBlinkState(amount):null,reaction=authored&&state.authoredReview.reaction&&publicReaction(state);const renderAtlas=reaction?state.authoredReview.reaction[authoredState]:authoredState&&authoredState!=='open'?state.authoredReview[authoredState]:a;if(reaction)p.authoredReactionState='concern';
