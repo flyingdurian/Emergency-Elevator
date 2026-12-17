@@ -1,0 +1,39 @@
+[
+  {
+    "probe": {
+      "id": "cd001-inspection-2-1",
+      "p": {
+        "x": 330.3466594663078,
+        "y": 194.46899823138716,
+        "score": 6
+      },
+      "hit": "cd001-inspection-2-1",
+      "element": "view",
+      "remaining": 2274
+    },
+    "input": {
+      "type": "select",
+      "id": "cd001-inspection-2-1",
+      "at": 43279,
+      "accepted": true,
+      "before": 1357,
+      "remaining": 1048,
+      "angle": 180,
+      "selected": null
+    },
+    "pointer": {
+      "at": 43279,
+      "pointerId": 17,
+      "pointerType": "touch",
+      "x": 330.3466491699219,
+      "y": 194.468994140625,
+      "phase": "descent",
+      "angle": 180,
+      "blink": 0,
+      "remaining": 1357,
+      "eligible": true,
+      "id": "cd001-inspection-2-1",
+      "accepted": true
+    }
+  }
+]
