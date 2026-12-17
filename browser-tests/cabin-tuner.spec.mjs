@@ -44,3 +44,13 @@ test('dev layout tuner: import rejects mismatched slot identities and does not a
  });
  expect(result).toEqual({rejected:true,unchanged:true});
 });
+
+test('director preview renders every slot and reset preserves photo identity',async({page})=>{
+ await page.goto('http://127.0.0.1:4174/dev-cabin-tuner.html');
+ await expect(page.locator('#status')).toContainText('Ready',{timeout:60000});
+ expect(await page.evaluate(()=>window.__eeTuner.renderedSlots().sort((a,b)=>a-b))).toEqual(Array.from({length:27},(_,i)=>i));
+ await page.locator('#default-plate').click();
+ await expect(page.locator('#status')).toContainText('Original registered rear.webp restored');
+ await page.locator('#reset').click();
+ expect(await page.evaluate(()=>window.__eeTuner.snapshot().plate.source)).toBe('default');
+});
