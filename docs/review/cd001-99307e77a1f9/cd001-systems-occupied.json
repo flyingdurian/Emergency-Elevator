@@ -1,0 +1,28 @@
+{
+  "before": {
+    "remaining": 4484,
+    "layout": [
+      "cd001-inspection-2-0",
+      "cd001-inspection-2-1",
+      "cd001-inspection-2-2"
+    ]
+  },
+  "after": {
+    "input": {
+      "type": "select",
+      "id": "cd001-inspection-2-1",
+      "at": 8948,
+      "accepted": true,
+      "before": 3418,
+      "remaining": 3370,
+      "angle": 180,
+      "selected": null
+    },
+    "layout": [
+      "cd001-inspection-2-0",
+      "cd001-inspection-2-1",
+      "cd001-inspection-2-2"
+    ]
+  },
+  "result": "GROUND REACHED · 2/2 delivered · 0 left behind · 0 not yet visible · 0 wrongly ejected · 0 not delivered · 200 pts · 3/3 stars"
+}
