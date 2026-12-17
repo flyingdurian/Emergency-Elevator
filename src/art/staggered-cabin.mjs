@@ -37,11 +37,13 @@ export function staggeredOverheadStrength(row,faceX,width){
  return energy*(.60+.40*centered);
 }
 // A restrained warm bounce over the original registered photographic rear.
-export function drawStaggeredOverheadSpill(ctx,width,height){
+export function drawStaggeredOverheadSpill(ctx,width,height,lighting=null){
  ctx.save();ctx.globalCompositeOperation='screen';
- const spill=ctx.createRadialGradient(width*.5,height*.055,width*.035,width*.5,height*.32,width*.64);
- spill.addColorStop(0,'rgba(250,214,158,.115)');
- spill.addColorStop(.45,'rgba(233,187,123,.065)');
+ const falloff=lighting?Math.max(.25,Math.min(1.25,lighting.overheadFalloff)):.64;
+ const intensity=lighting?Math.max(0,Math.min(.5,lighting.overheadOpacity))/.12:1;
+ const spill=ctx.createRadialGradient(width*.5,height*.055,width*.035,width*.5,height*.32,width*falloff);
+ spill.addColorStop(0,'rgba(250,214,158,'+Math.min(.6,.115*intensity)+')');
+ spill.addColorStop(.45,'rgba(233,187,123,'+Math.min(.35,.065*intensity)+')');
  spill.addColorStop(1,'rgba(209,167,112,0)');
  ctx.fillStyle=spill;ctx.fillRect(0,0,width,height);ctx.restore();
 }
@@ -49,12 +51,13 @@ export function drawStaggeredOverheadSpill(ctx,width,height){
 // Soft ambient-occlusion shadow is placed *behind* each physical row while
 // drawing back-to-front. The final group pass retains it behind the distant
 // heads on the real steel wall; no new scenery or silhouette is fabricated.
-export function drawStaggeredContactOcclusion(ctx,p){
+export function drawStaggeredContactOcclusion(ctx,p,lighting=null){
  if(p.row==null||p.ghost&&p.alpha<=.04)return;
  const cx=p.x+p.w*.5,cy=p.y+p.h*(p.row===4?.18:.20);
- const rx=p.w*(p.row===4?.86:.69),ry=p.h*(p.row===4?.20:.155);
+ const strength=lighting?lighting.contactStrength:1,blur=lighting?lighting.contactBlur:1;
+ const rx=p.w*(p.row===4?.86:.69)*(0.85+blur*.15),ry=p.h*(p.row===4?.20:.155)*(0.8+blur*.2);
  if(rx<=0||ry<=0)return;
- ctx.save();ctx.globalAlpha*=p.row===4?.41:p.row===3?.33:.26;
+ ctx.save();ctx.globalAlpha*=Math.max(0,Math.min(2,strength))*(p.row===4?.41:p.row===3?.33:.26);
  ctx.translate(cx,cy);ctx.scale(rx,ry);
  const shade=ctx.createRadialGradient(0,0,.04,0,0,1);
  shade.addColorStop(0,'rgba(19,13,11,.78)');
@@ -66,18 +69,20 @@ export function drawStaggeredContactOcclusion(ctx,p){
 // not to photographic rails, clipboard, control panel, or ceiling light.
 // source-atop with dark translucent pixels is equivalent to a gentle
 // multiplicative falloff while retaining every pre-existing alpha/hit shape.
-export function shadeStaggeredCrowd(ctx,width,height){
+export function shadeStaggeredCrowd(ctx,width,height,lighting=null){
  ctx.save();ctx.globalCompositeOperation='source-atop';
+ const edgeOpacity=lighting?Math.max(0,Math.min(1,lighting.edgeDarkening)):.37;
+ const lowerOpacity=lighting?Math.max(0,Math.min(.75,lighting.lowerDarkening)):.22;
  const edge=ctx.createRadialGradient(width*.5,height*.22,width*.09,width*.5,height*.42,width*.73);
  edge.addColorStop(0,'rgba(13,9,7,0)');
  edge.addColorStop(.38,'rgba(13,9,7,.025)');
- edge.addColorStop(.73,'rgba(11,8,7,.14)');
- edge.addColorStop(1,'rgba(11,7,7,.37)');
+ edge.addColorStop(.73,'rgba(11,8,7,'+(.14*edgeOpacity/.37)+')');
+ edge.addColorStop(1,'rgba(11,7,7,'+edgeOpacity+')');
  ctx.fillStyle=edge;ctx.fillRect(0,0,width,height);
  const lower=ctx.createLinearGradient(0,height*.36,0,height);
  lower.addColorStop(0,'rgba(19,12,9,0)');
  lower.addColorStop(.57,'rgba(16,11,9,.025)');
- lower.addColorStop(1,'rgba(14,9,8,.22)');
+ lower.addColorStop(1,'rgba(14,9,8,'+lowerOpacity+')');
  ctx.fillStyle=lower;ctx.fillRect(0,0,width,height);
  ctx.restore();
 }

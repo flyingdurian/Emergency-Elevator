@@ -970,6 +970,32 @@ test('CD001 reliability: Candidate 02 live mobile ejection',async({browser})=>{
  if(stage===2){await poll(()=>window.__eeReview().state.cabin.some(p=>p.clue)).toBe(true);const probe=await page.evaluate(()=>{const q=window.__eeReview(),id=q.state.cabin.find(p=>p.clue)?.id,t=window.__eeLiveTargets(id)[0],p=t?.face.point;return {id,p,hit:p?window.__eeLiveHit(p.x,p.y):null,element:p?document.elementFromPoint(p.x,p.y)?.id:null,remaining:q.state.inspectionRemainingMs};});expect(probe.p).toBeTruthy();expect(probe.hit).toBe(probe.id);expect(probe.element).toBe('view');await page.touchscreen.tap(probe.p.x,probe.p.y);const after=await page.evaluate(()=>window.__eeReview());evidence.push({probe,input:after.lastInput,pointer:after.rearPointer});await writeFile('review-captures/cd001-candidate-mobile-live.json',JSON.stringify(evidence,null,2));expect(after.rearPointer?.pointerType).toBe('touch');expect(after.lastInput?.id).toBe(probe.id);expect(after.lastInput?.accepted).toBe(true);await poll(()=>window.__eeReview().state.cabin.length).toBe(5);}
  }await expect(page.locator('#rescue-result')).toContainText('5/5 delivered',{timeout:15000});}finally{await context.close();}});
 
+test('Director27: director submitted wide photo, 27 individually targetable faces',async({page})=>{
+ test.setTimeout(65000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('http://127.0.0.1:4173/?cast=crowd-preview&layout=director27&count=27&controls=1',{waitUntil:'networkidle'});
+ await expect(page.getByRole('region',{name:'Director crowd and face review'})).toBeVisible({timeout:20000});
+ await expect.poll(()=>page.evaluate(()=>window.__eeReview().art.directorPlateReady),{timeout:15000}).toBe(true);
+ for(const n of [1,5,10,15,20,26,27]){
+  const result=await page.evaluate(count=>window.__eeCrowdReview({layout:'director27',count,angle:180,light:'normal',anomaly:'0',blink:'neutral'}),n);
+  expect(result.rearFraming).toBe('director27-wide');
+  expect(result.passengers).toHaveLength(n);
+  const targets=await page.evaluate(()=>window.__eeCrowdTargets());
+  expect(targets).toHaveLength(n);
+  const visible=targets.filter(x=>x.face.visible>=5&&x.face.point?.score>=4);
+  expect(visible.length,'Director27 face occlusion at '+n).toBe(n);
+  if(n===27){
+   expect(new Set(visible.map(x=>x.slot)).size).toBe(27);
+   const rearLeft=visible.find(x=>x.slot===26);
+   expect(rearLeft?.face.point).toBeTruthy();
+   await page.mouse.click(rearLeft.face.point.x,rearLeft.face.point.y);
+   await expect(page.locator('#crowd-target')).toHaveText('Selected: '+rearLeft.id);
+   await mkdir('review-captures',{recursive:true});
+   await page.locator('#view').screenshot({path:'review-captures/cd001-director27-approved-plate.png'});
+  }
+ }
+ expect(errors).toEqual([]);
+});
+
 test('CD001 reliability: original wide photographic enclosure and overhead row lighting',async({page})=>{
  test.setTimeout(60000);await page.goto('http://127.0.0.1:4173/?cast=crowd-preview&layout=staggered&count=26&controls=1',{waitUntil:'networkidle'});await expect(page.getByRole('region',{name:'Director crowd and face review'})).toBeVisible({timeout:20000});await mkdir('review-captures',{recursive:true});
  for(const count of [0,26]){

@@ -1,4 +1,5 @@
 import {staggeredFace,staggeredOverheadStrength,drawStaggeredContactOcclusion,shadeStaggeredCrowd} from './staggered-cabin.mjs';
+import {director27Face,DIRECTOR27_PRESET} from './director27-layout.mjs';
 import {publicReaction} from './businessman-reaction-art.mjs';
 import {disposalPose} from './inspection-tension.mjs';
 import {idlePose,roleIdlePose,drawBlink,drawRegisteredBlink} from './passenger-idle.mjs';
@@ -46,7 +47,7 @@ export function passengerFrames(state,atlases,width,height,parts=null){
   if(grounded){const a=atlas.anchors[frame];face={x:x0+a.head.x/atlas.cellWidth*ww,y:y0+(a.head.y+a.h*.065)/atlas.cellHeight*hh,r:Math.max(7,hh*a.head.w/atlas.cellWidth*.46)};}
   if(crowded){
    const layout=torso&&state.inspectionLayout?.length?state.inspectionLayout:[...state.cabin.map(c=>c.id),...(state.ejection?[state.ejection.id]:[])];const ordinal=Math.max(0,layout.indexOf(o.id)),n=layout.length;
-   const f=state.staggeredCabin?staggeredFace(o.slot,width,height):(state.extendedWorld||state.mirrorView)&&n<=6?{x:width*(.5+(ordinal-(n-1)/2)*Math.min(.17,.80/Math.max(1,n-1))),y:height*((torso&&!state.mirrorView?.355:.32)+(ordinal%2)*.035),depth:2-(ordinal%2)*.12,scale:.85}:crowdFace(o.slot,width,height,packed),a=atlas.anchors[frame];
+   const f=state.staggeredCabin?(state.director27?director27Face(o.slot,width,height):staggeredFace(o.slot,width,height)):(state.extendedWorld||state.mirrorView)&&n<=6?{x:width*(.5+(ordinal-(n-1)/2)*Math.min(.17,.80/Math.max(1,n-1))),y:height*((torso&&!state.mirrorView?.355:.32)+(ordinal%2)*.035),depth:2-(ordinal%2)*.12,scale:.85}:crowdFace(o.slot,width,height,packed),a=atlas.anchors[frame];
    const faceFraction=(a.head.y+a.h*.065)/atlas.cellHeight;
    // Preserve the dense face arrangement; enlarge only the small cast or nearest row.
    // More distant knees should be occluded by the foreground rather than huge sprites.
@@ -58,7 +59,7 @@ export function passengerFrames(state,atlases,width,height,parts=null){
   if(x0>=width||x0+ww<=0||y0>=height||y0+hh<=0)continue;
   out.push({id:o.id,slot:o.slot,appearance:o.appearance,atlas,mask,frame,ghost:!!o.ghost,alpha:o.alpha??1,x:x0,y:y0,w:ww,h:hh,depth,face,torsoInspection:torso,...(state.staggeredCabin?{row:p.row,brightness:p.rowBrightness,saturation:p.rowSaturation,zIndex:p.zIndex}:{}),footY:y0+hh*atlas.footAnchor,kneeY:atlas.anchors?.[frame]?y0+hh*kneeFraction(atlas.anchors[frame],atlas.cellHeight):null,...(grounded?{ground:{x:p.x,y:p.y,row:p.row}}:{})});
  }
- return out.sort((a,b)=>state.tensionReview&&a.ghost!==b.ghost?(a.ghost?-1:1):b.depth-a.depth);
+ return out.sort((a,b)=>state.tensionReview&&a.ghost!==b.ghost?(a.ghost?-1:1):state.director27?(a.zIndex-b.zIndex||b.depth-a.depth):b.depth-a.depth);
 }
 let sharedCrowdSurface=null;
 export function drawPassengers(ctx,state,atlases,width,height,parts=null){
@@ -86,7 +87,7 @@ export function drawPassengers(ctx,state,atlases,width,height,parts=null){
 
  const frames=passengerFrames(state,atlases,width,height,parts);
  for(const p of frames){
-  if(state.staggeredCabin&&state.cameraAngle>=160)drawStaggeredContactOcclusion(target,p);
+  if(state.staggeredCabin&&state.cameraAngle>=160)drawStaggeredContactOcclusion(target,p,state.director27?DIRECTOR27_PRESET.lighting:null);
   const a=p.atlas, idle=state.extendedWorld||state.mirrorView?(state.roleIdle?roleIdlePose(p.id,p.appearance,state.now??0):idlePose(p.id,state.now??0)):{breath:0,sway:0,blink:0};
   const disposal=p.ghost&&state.tensionReview?disposalPose(p.alpha,!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches):null;
   target.save();target.globalAlpha=disposal?.opacity??p.alpha;if(state.staggeredCabin&&p.row!=null){target.shadowColor='rgba(9,7,6,'+(.24+.11*(4-p.row)/4)+')';target.shadowBlur=6+(4-p.row)*1.2;target.shadowOffsetY=3;}
@@ -113,7 +114,7 @@ export function drawPassengers(ctx,state,atlases,width,height,parts=null){
   }
   target.restore();
  }
- if(useShared){shadeStaggeredCrowd(target,width,height);ctx.drawImage(sharedCrowdSurface,0,0,width,height);}
+ if(useShared){shadeStaggeredCrowd(target,width,height,state.director27?DIRECTOR27_PRESET.lighting:null);ctx.drawImage(sharedCrowdSurface,0,0,width,height);}
  return frames.filter(p=>!p.ghost).map(frame=>{const {atlas,...p}=frame,out={...p,atlas:atlas.role};const image=compositeHit.get(frame);if(image)compositeHit.set(out,image);return out;});
 }
 // Cache source alpha once per atlas frame. Select visible foreground pixels,

@@ -16,6 +16,7 @@ import {PLANAR_REVIEW} from './grounded-cabin.mjs';
 import {masterFrame,buildAuthoredReview,buildBusinessmanPilot,nativeRoleMaster} from './authored-blink-review.mjs';
 import {drawPassengers,passengerAt,visiblePassengerPixel} from './cabin-passengers.mjs';
 import {drawStaggeredOverheadSpill} from './staggered-cabin.mjs';
+import {DIRECTOR27_PRESET} from './director27-layout.mjs';
 import {applyHallLight,hallLight,fixtureLayers,drawHallFixture,drawSparkRain} from './hall-light.mjs';
 import {loadCharacterAtlases,drawRunner,runnerProjection} from './character-atlas.mjs';
 import {drawFloorDisplay} from './floor-display.mjs';
@@ -46,6 +47,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
  const atlases=provided?{}:await loadCharacterAtlases(root+'characters/');
  const parts=provided?{}:await loadMutationArt(root+'mutations/');
  const haze=createHallHaze(),blood=createBloodTrail(),glassBlood=createGlassBlood(reg);
+ let director27Image=null,director27Loading=false,directorYaw=null;
  let lastRenderedState=null,drawn=[],passengers=[],yawRenderer=null,doorMotion=0,hazePlanes=0,mechanical={x:0,y:0,warp:0};
  const interior=provided?null:await fetch(root+'interior/manifest.json').then(r=>{if(!r.ok)throw Error('Missing interior registration');return r.json();});
  const views=interior?Object.fromEntries(await Promise.all(Object.entries(interior.views).map(async ([key,v])=>{const im=await loadImage(root+'interior/'+v.file);if(im.naturalWidth!==v.width||im.naturalHeight!==v.height)throw Error('Interior asset dimensions differ');return [key,im];}))):{};
@@ -61,6 +63,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
  const sampleBlood=s=>blood.update([s.seed,s.stage,s.floor].join(':'),s.now,[...s.runners,...(s.heldActors??[])],r=>runnerProjection(r,reg.aperture,y));
  const sampleGlassBlood=s=>glassBlood.update(s,r=>runnerProjection(r,reg.aperture,y));
  function render(s,{reducedFlash=true,showPassengers=false,modular=false,playable=false,atmosphere=false}={}){
+  if(s.director27&&!director27Image&&!director27Loading){director27Loading=true;loadImage(root+'interior/director-cabin-27.webp').then(im=>{director27Image=im;directorYaw=null;}).catch(e=>{yawError='Director backplate: '+String(e.message??e);}).finally(()=>{director27Loading=false;});}
   lastRenderedState=s;passengers=[];panelInfo=null;doorSparks=[];hazePlanes=0;mirrorInfo=null;fixtureInfo=null;entranceInfo=null;doorMotion=(s.doorThreats??(s.doorThreat?[s.doorThreat]:[])).reduce((sum,t)=>sum+t.vibration,0)+(s.heldActors??[]).reduce((sum,r)=>sum+(hasDistress(r.appearance)?r.distressVibration??0:0),0);
   if(s.cameraAngle>0&&!interior)throw Error('Interior artwork unavailable');
   const f=exteriorFrame(s,reg,images[reg.exterior.shaft].naturalHeight);drawn=[];if(playable&&s.extendedWorld)sampleGlassBlood(s);
@@ -184,13 +187,13 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
    if(!torsoViews){const crop=image=>{const c=document.createElement('canvas');c.width=W;c.height=H;const top=image.height*112/720,h=image.height*348/720,w=h*W/H;c.getContext('2d').drawImage(image,(image.width-w)/2,top,w,h,0,0,W,H);return c;};torsoViews={rear:crop(views.rear),right:crop(views.right)};}
    if(s.cameraAngle>=179.999)ctx.drawImage(torsoViews.rear,0,0,W,H);
    else{try{torsoYaw??=createCabinYaw(W,H,torsoViews.right,torsoViews.rear);torsoYaw.render(canvas,s.cameraAngle);}catch(e){yawError=String(e.message??e);yawFallback=true;torsoYaw=createCabinYawFallback(W,H,torsoViews.right,torsoViews.rear);torsoYaw.render(canvas,s.cameraAngle);}ctx.drawImage(torsoYaw.canvas,0,0,W,H);}
-  }else if(s.cameraAngle>=179.999){ctx.drawImage(views.rear,0,0,W,H);}
+  }else if(s.cameraAngle>=179.999){ctx.drawImage(s.director27&&director27Image?director27Image:views.rear,0,0,W,H);}
   else if(s.cameraAngle>0){
-   try{yawRenderer??=createCabinYaw(W,H,views.right,views.rear);yawRenderer.render(canvas,s.cameraAngle);}
-   catch(e){yawError=String(e.message??e);yawFallback=true;yawRenderer=createCabinYawFallback(W,H,views.right,views.rear);yawRenderer.render(canvas,s.cameraAngle);}
-   ctx.drawImage(yawRenderer.canvas,0,0,W,H);
+   try{if(s.director27&&director27Image){directorYaw??=createCabinYaw(W,H,views.right,director27Image);directorYaw.render(canvas,s.cameraAngle);}else{yawRenderer??=createCabinYaw(W,H,views.right,views.rear);yawRenderer.render(canvas,s.cameraAngle);}}
+   catch(e){yawError=String(e.message??e);yawFallback=true;if(s.director27&&director27Image){directorYaw=createCabinYawFallback(W,H,views.right,director27Image);directorYaw.render(canvas,s.cameraAngle);}else{yawRenderer=createCabinYawFallback(W,H,views.right,views.rear);yawRenderer.render(canvas,s.cameraAngle);}}
+   ctx.drawImage(s.director27&&directorYaw?directorYaw.canvas:yawRenderer.canvas,0,0,W,H);
   }
-  if(s.staggeredCabin&&s.cameraAngle>=160&&!s.spatialReview&&!s.planarReview)drawStaggeredOverheadSpill(ctx,W,H);
+  if(s.staggeredCabin&&s.cameraAngle>=160&&!s.spatialReview&&!s.planarReview)drawStaggeredOverheadSpill(ctx,W,H,s.director27?DIRECTOR27_PRESET.lighting:null);
   if(showPassengers&&s.cameraAngle>0)passengers=drawPassengers(ctx,s.blinkReview==='authored'||s.roleIdle&&authoredReview?{...s,authoredReview}:s,atlases,W,H,modular?parts:null);
   if(s.urgentInspection&&s.cameraAngle>0){
    // A single dim/reveal cycle, not a rapid strobe. Hallway spill remains visible in the front view.
@@ -215,5 +218,5 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
     return {own,visible,fraction:own?visible/own:0,point:best};}
    return {id:p.id,role:p.appearance,slot:p.slot,face:sample(f.face.x,f.face.y+f.face.h*.5,f.face.w,f.face.h),torso:sample(f.head.x,f.top+f.h*.29,f.head.w*1.4,f.h*.16)};});
  }
- return {render,sampleBlood,sampleGlassBlood,hasDistress,closeHit,panelHit,hitPassenger,reviewTargets,setReviewPair,blinkMaster:()=>masterFrame(atlases.businessman),nativeRoleMaster:role=>nativeRoleMaster(atlases[role]),setAuthoredReview:(half,closed)=>{authoredReview=half&&closed?buildAuthoredReview(atlases.businessman,half,closed):null;return authoredReview?.changes??null;},loadBusinessmanPilot:async()=>{const result=await buildBusinessmanPilot(atlases.businessman);authoredReview=result.review;return {changes:authoredReview.changes,native:result.native};},registration:reg,inspect:()=>({authoredBlinkReady:!!authoredReview,authoredReactionReady:!!authoredReview?.reaction,authoredReactionError:authoredReview?.reactionError??null,framing,yawFallback,yawError,reviewPair:!!reviewPair,reviewYawError,torsoInspection:!!lastRenderedState?.torsoInspection,rearFraming:lastRenderedState?.staggeredCabin?'registered-wide':lastRenderedState?.torsoInspection?'legacy-crop':'registered',modularPanel:!!lastRenderedState?.modularPanel,panel:panelInfo,doorSparks,panelTargets:lastRenderedState?.modularPanel?{door:panelPoint(135,510),depart:panelPoint(135,663)}:null,spatialReview:lastRenderedState?.spatialReview?(lastRenderedState.spatialMaterialB?spatialMaterialB:spatialRoom)?.inspect():null,drawn:[...drawn],passengers:[...passengers],doorMotion,hazePlanes,mechanical,mirror:mirrorInfo,fixture:fixtureInfo,entrance:entranceInfo,blood:blood.inspect(),bloodDrops:blood.inspectDrops(),bloodStats:blood.stats(),glassBlood:glassBlood.inspect(),glassSeep:glassBlood.inspectSeep(),impactDust:impactDust(lastRenderedState??{},reg),roles:Object.keys(atlases)})};
+ return {render,sampleBlood,sampleGlassBlood,hasDistress,closeHit,panelHit,hitPassenger,reviewTargets,setReviewPair,blinkMaster:()=>masterFrame(atlases.businessman),nativeRoleMaster:role=>nativeRoleMaster(atlases[role]),setAuthoredReview:(half,closed)=>{authoredReview=half&&closed?buildAuthoredReview(atlases.businessman,half,closed):null;return authoredReview?.changes??null;},loadBusinessmanPilot:async()=>{const result=await buildBusinessmanPilot(atlases.businessman);authoredReview=result.review;return {changes:authoredReview.changes,native:result.native};},registration:reg,inspect:()=>({authoredBlinkReady:!!authoredReview,authoredReactionReady:!!authoredReview?.reaction,authoredReactionError:authoredReview?.reactionError??null,framing,yawFallback,yawError,reviewPair:!!reviewPair,reviewYawError,torsoInspection:!!lastRenderedState?.torsoInspection,directorPlateReady:!!director27Image,rearFraming:lastRenderedState?.director27?'director27-wide':lastRenderedState?.staggeredCabin?'registered-wide':lastRenderedState?.torsoInspection?'legacy-crop':'registered',modularPanel:!!lastRenderedState?.modularPanel,panel:panelInfo,doorSparks,panelTargets:lastRenderedState?.modularPanel?{door:panelPoint(135,510),depart:panelPoint(135,663)}:null,spatialReview:lastRenderedState?.spatialReview?(lastRenderedState.spatialMaterialB?spatialMaterialB:spatialRoom)?.inspect():null,drawn:[...drawn],passengers:[...passengers],doorMotion,hazePlanes,mechanical,mirror:mirrorInfo,fixture:fixtureInfo,entrance:entranceInfo,blood:blood.inspect(),bloodDrops:blood.inspectDrops(),bloodStats:blood.stats(),glassBlood:glassBlood.inspect(),glassSeep:glassBlood.inspectSeep(),impactDust:impactDust(lastRenderedState??{},reg),roles:Object.keys(atlases)})};
 }
