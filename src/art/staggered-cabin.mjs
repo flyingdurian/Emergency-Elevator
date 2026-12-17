@@ -16,5 +16,9 @@ const hash=n=>{const x=Math.sin((n+1)*91.17)*43758.5453;return x-Math.floor(x)};
 export function staggeredFace(slot,width,height){
  if(!Number.isInteger(slot)||slot<0||slot>=MAX_STAGGERED_CAPACITY)throw Error('Staggered slot must be 0–25');
  const s=STAGGERED_SLOTS[STAGGERED_FILL[slot]],jx=(hash(slot*3)-.5)*.007,jy=(hash(slot*3+1)-.5)*.010;
- return {...s,slot,x:width*(s.x+jx),y:height*(s.y+jy),scale:s.scale+(hash(slot*3+2)-.5)*.010};
+ // A small common downward composition shift restores headroom beneath the
+ // existing ceiling seam; the foreground moves slightly farther to retain
+ // the face separation between depth rows. No new geometry or slot remapping.
+ const headroom=.024+(4-s.row)*.0025;
+ return {...s,slot,x:width*(s.x+jx),y:height*(s.y+jy+headroom),scale:s.scale+(hash(slot*3+2)-.5)*.010};
 }
