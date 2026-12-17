@@ -1,0 +1,168 @@
+{
+  "version": 2,
+  "projection": "equirectangular",
+  "panorama": {
+    "width": 4096,
+    "height": 2048,
+    "yawZero": "forward",
+    "pitchZero": "horizon",
+    "seam": "rear-left or rear-right; calibrated before use"
+  },
+  "assets": {
+    "cabin": {
+      "path": "/art/cabin-panorama.png",
+      "kind": "panorama",
+      "alpha": true,
+      "notes": "No baked corridor, door leaves, floor digits or HUD. Genuine open doorway mask."
+    },
+    "leftDoor": {
+      "path": "/art/door-left.png",
+      "kind": "overlay",
+      "alpha": true
+    },
+    "rightDoor": {
+      "path": "/art/door-right.png",
+      "kind": "overlay",
+      "alpha": true
+    },
+    "jamb": {
+      "path": "/art/front-occlusion.png",
+      "kind": "overlay",
+      "alpha": true
+    },
+    "shaft": {
+      "path": "/art/shaft.webp",
+      "kind": "tileable-vertical-plate",
+      "alpha": false
+    },
+    "emergency": {
+      "path": "/art/emergency-light.png",
+      "kind": "overlay",
+      "alpha": true
+    },
+    "hallways": {
+      "patient-ward": {
+        "path": "/art/halls/patient-ward.webp",
+        "kind": "plate",
+        "alpha": false
+      },
+      "isolation-wing": {
+        "path": "/art/halls/isolation-wing.webp",
+        "kind": "plate",
+        "alpha": false
+      },
+      "surgical-ward": {
+        "path": "/art/halls/surgical-ward.webp",
+        "kind": "plate",
+        "alpha": false
+      },
+      "maintenance": {
+        "path": "/art/halls/maintenance.webp",
+        "kind": "plate",
+        "alpha": false
+      },
+      "utility": {
+        "path": "/art/halls/utility.webp",
+        "kind": "plate",
+        "alpha": false
+      },
+      "extraction": {
+        "path": "/art/halls/extraction.webp",
+        "kind": "plate",
+        "alpha": false
+      }
+    },
+    "glassLeft": {
+      "path": "/art/glass-left.png",
+      "kind": "overlay",
+      "alpha": true
+    },
+    "glassRight": {
+      "path": "/art/glass-right.png",
+      "kind": "overlay",
+      "alpha": true
+    },
+    "panel": {
+      "path": "/art/panel.png",
+      "kind": "overlay",
+      "alpha": true
+    },
+    "closePressed": {
+      "path": "/art/close-pressed.png",
+      "kind": "overlay",
+      "alpha": true
+    },
+    "indicator": {
+      "path": "/art/indicator-blank.png",
+      "kind": "overlay",
+      "alpha": true
+    },
+    "speaker": {
+      "path": "/art/intercom.png",
+      "kind": "overlay",
+      "alpha": true
+    },
+    "sightings": {
+      "motionless": {
+        "path": "/art/sightings/motionless.png",
+        "kind": "sprite",
+        "alpha": true
+      },
+      "near-glass": {
+        "path": "/art/sightings/near-glass.png",
+        "kind": "sprite",
+        "alpha": true
+      },
+      "head-tracking": {
+        "path": "/art/sightings/head-tracking.png",
+        "kind": "sprite",
+        "alpha": true
+      }
+    }
+  },
+  "front": {
+    "planeDepth": 1.63,
+    "doorwayWidth": 1.9,
+    "doorwayHeight": 2.23,
+    "eyeHeight": 1.62,
+    "doorWidth": 0.96,
+    "doorTravel": 0.97,
+    "notes": "Provisional geometry. Match close-framed approved concept; large windows. Actual pixel registration awaits clean assets."
+  },
+  "characters": {
+    "initialRoles": [
+      "doctor",
+      "nurse",
+      "patient",
+      "orderly",
+      "security"
+    ],
+    "requiredClips": [
+      "run",
+      "idle",
+      "breath",
+      "look",
+      "uncanny"
+    ],
+    "clues": [
+      "eyes",
+      "badge",
+      "neck",
+      "hands",
+      "breathing"
+    ],
+    "alpha": true,
+    "cellAlignment": "fixed foot pivot and stable anatomy"
+  },
+  "status": "Contract only: no generated binaries installed; do not deploy.",
+  "layerOrder": [
+    "shaft or hall opening",
+    "exterior creature and runner sprites",
+    "door leaves and separate transparent glass on same transforms",
+    "cabin jamb and interior foreground",
+    "functional control panel and blank indicator live digits",
+    "cabin occupants in world depth",
+    "photographic illumination and optical overlays",
+    "accessible controls if needed"
+  ]
+}

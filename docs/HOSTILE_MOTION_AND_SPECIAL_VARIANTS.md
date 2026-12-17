@@ -1,0 +1,23 @@
+# Part 4 expansion — owner direction and proposed implementation
+Owner approved weighted footprints and refined head through-hole visually (playtest still pending). Small distant fog integration only; no global haze increase. Mouth bleeding must be persistent animated flow, with accumulated neck/clothing transfer and detached drops, not a human nosebleed. Chest position accepted, authored rim/interior required. Ordinary civilian distress remains authored-only (Patient preserved).
+
+## Separate channels
+Identity, visible anatomical mutation, material, locomotion and rare special encounter ability are independent channels, with explicit socket/pose compatibility. No profession is inherently hostile. Rigging is now authorized ONLY for visibly revealed hostile mutants, intentionally uncanny; no human distress reintroduction. A rig must preserve texture, limbs and deliberate contacts, not repeat accidental elbow clipping. Start from per-role/frame joint anchors, source segmentation, constrained transforms, authored replacement poses for silhouette changes that a frontal atlas cannot convincingly support. Validate contact, collision, depth, shadow and sound. No campaign activation without actual review.
+
+Candidate locomotion/anatomy (review-only until verified):
+- Puppetry: asymmetric shoulder/arm swing, stuttering posture and irregular gait; bounded limb motion. First reusable rig trial.
+- Head turn: progressive full rotation, with front/side/back source art where available; hollow/bleeding eyes only when face is visible. Do not rotate a flat face like a wheel and call it a full spatial turn.
+- Forward all-fours rush: transition from standing, four grounded contacts, head tilted up, optional grin. Requires authored pose support or validated segmented rig; existing front walk alone is not adequate.
+- Backward bridge crawl: deliberately unnatural arch, neck orientation and four contacts; stronger silhouette change, likely authored support.
+- Head separation: detached head is a floor-local object, falls and stays at release location; headless body continues. Registered neck termination and material source, independent of surviving body. No automatic blood footprints unless selected.
+- Lateral lurch: continuous lane trajectory, clear readable displacement, collision-safe, no teleport or accelerated deadline. Pair with a compatible face/material reveal.
+
+## Rare special variants
+Special ability is separate from creature identity or ordinary mutation; curated sequences, not unrestricted random stacks. Names are working labels, not accepted final names.
+- The Herald (first prototype): stops, eye change, audible shriek and gesture, localized hallway blackout, movement hidden until sparks reveal actual position. Existing burnout fixture can be adapted; darkness temporary, bounded, no false visibility or fabricated positions. Human may wait at sealed door. Door closure remains available; reopening is a real choice with adequate evidence. Consider short residual emergency light and a reliable physical cue, not a guaranteed death trap. Do not automatically reward abandoning all survivors. The special variant must not borrow a real person's name or depend on a particular civilian role.
+- The Interrupter: brief cabin power disturbance with visible/audible warning and accessible one-button reset/hold (no mandatory rapid clicking). Mechanical emergency close remains available or failure window pauses while input unavailable; no unavoidable loss. Optional recovery can restore light/indicator/normal controls. No simultaneous forced blackout attack until individually tested.
+- The Mimic Caller (future): misleading location/voice timing, never exact identity substitution that makes a fair decision impossible. Needs authored voice assets.
+- The Still One (future): remains motionless, then advances during a clearly signaled interruption; no hidden teleport across threshold or arbitrary timer penalty.
+
+## Quality and balance gates
+Start with one isolated encounter per movement or special ability. Reveal before altered motion/ability, preserve existing rescue/close deadlines except explicit trial design with sufficient margin. Use real simulation state and floor-local events, no debug truth in public presentation. Test closing before/during ability, reopening, human rescue, departure, reset, reduced motion/no strobe, mute, keyboard/touch, and readable alternative cues. Rare specials should feel memorable: avoid stacking multiple special abilities on a landing until playtesting. These are design candidates, not implemented behaviors. Implement only after current visual and inspection regression checks; no paid assets or deployment without owner permission.

@@ -1,0 +1,61 @@
+import {mutationMask} from './mutation-matrix.mjs';
+import {entityApproach} from './entity-behavior.mjs';
+// Seeded character presentation. State contains no hidden truth until a visible cue fires.
+import {floorSeed} from './transit.mjs';
+export const ROLES=Object.freeze(['doctor','nurse','patient','orderly','security','janitor','visitor','administrator']);
+export const APPROACH_MORPHS=Object.freeze(['face-warp','neck-turn','finger-contortion','eye-enlargement','mouth-distortion','backward-gait','crawl','sudden-rush','dark-emergence']);
+const pick=(a,r)=>a[Math.min(a.length-1,Math.floor(r*a.length))];
+export function characterProfile(seed,stage,index,nature,clue=null){
+ const roll=salt=>floorSeed(seed,stage,salt+index*997);
+ const appearance=pick(ROLES,roll(201));
+ const variant=Math.floor(roll(202)*8);
+ // Truth and identity are independent; roles must never identify threats.
+ const speed=.95+roll(203)*.60;
+ const hostile=nature==='hostile';
+ const morph=hostile?pick(APPROACH_MORPHS,roll(204)):null;
+ const tellLeadMs=hostile?1250+Math.floor(roll(205)*651):0;
+ const cadence=1.35+roll(206)*.30;
+ const phase=roll(207);
+ const inspection=nature==='mimic'?{clue,mode:pick(['persistent','brief','brownout','subtle'],roll(208)),offsetMs:Math.floor(roll(209)*500)}:null;
+ return {appearance,variant,speed,morph,tellLeadMs,cadence,phase,inspection,mutationMask:mutationMask(seed,stage,index,nature)};
+}
+export function approachPresentation(r,remainingMs,elapsedMs){
+ const p=r.profile,remaining=Math.max(0,remainingMs);
+ const rush=p?.morph==="sudden-rush",t=remaining/1000,u=Math.min(t,.9);
+ // Continuous position; velocity increases smoothly toward threshold for rush only.
+ const distance=r.speed*(t+(rush?1.8*(u-u*u/1.8):0));
+ const active=Boolean(p?.morph&&(p.alreadyHostile||remaining<=p.tellLeadMs));
+ const cue=active?p.morph:null;
+ // Frames are independent of actual rendering frame rate. No animation asset is implied.
+ const entry=r.entry??"corridor",since=Math.max(0,elapsedMs-(r.visibleFromMs??0));
+ const entryProgress=Math.min(1,since/(entry==="ceiling"?650:1050)),smooth=entryProgress*entryProgress*(3-2*entryProgress);
+ const lane=r.lane??0,side=entry==="side-left"?-1:entry==="side-right"?1:0;
+ const visibleLane=side?side*2.1*(1-smooth)+lane*smooth:lane;
+ const heightOffset=entry==="ceiling"?1-entryProgress*entryProgress:0;
+ const stride=Math.max(0,elapsedMs)/1000*(p?.cadence??1.5)+(p?.phase??0),cycle=((stride%1)+1)%1;
+ const entity=entityApproach(r,remaining);
+ return {distance:entity?.distance??distance,remainingMs:remaining,lane:visibleLane,targetLane:lane,entry,entryProgress,...(['ceiling-crawl','peek-left','peek-right','environment-side','environment-hatch','environment-grate'].includes(entry)?{ingressAgeMs:since}:{}),heightOffset,gait:active&&['backward-gait','crawl','sudden-rush'].includes(cue)?cue:'walk',frame:entity?.frame??Math.floor(cycle*8),contactIndex:entity?.contactIndex??Math.floor(stride*2),...(entity?{entityStyle:entity.style,entityLean:entity.lean}:{}),mutationMask:active?(p.mutationMask??0):0,...(active&&(p.mutationMask&(2097152|1048576|4194304))?{cueAgeMs:p.alreadyHostile?since:Math.max(0,p.tellLeadMs-remaining)}:{}),cue,cueProgress:active?(p.alreadyHostile?1:Math.max(0,1-remaining/p.tellLeadMs)):0};
+}
+export function inspectionPresentation(profile,revealed,elapsedMs,brownout){
+ const i=profile?.inspection;if(!revealed||!i)return null;
+ const t=Math.max(0,elapsedMs-i.offsetMs);
+ // Rare flashes repeat; a quiet landing cannot make a mimic permanently impossible to detect.
+ const visible=i.mode==='persistent'||i.mode==='subtle'||(i.mode==='brownout'&&brownout==='red')||t%1500<380;
+ return visible?{cue:i.clue,mode:i.mode}:null;
+}
+
+// A deliberate occlusion encounter: the follower shares the leader's lane and
+// cadence. Keep a positive depth gap so painter ordering never flips.
+export function followingPresentation(motion,leader,follower,elapsed){
+ if(!leader||follower.reentry||leader.crossingMs>=follower.crossingMs)return motion;
+ const before=leader.crossingMs-elapsed,tight=follower.followStyle==='tight',gap=tight?.28:.65;
+ const lead=approachPresentation(leader,Math.max(0,before),elapsed);
+ const smooth=x=>{const t=Math.max(0,Math.min(1,x));return t*t*(3-2*t);};
+ const distance=before>=0?gap+lead.distance*smooth(lead.distance/.8):gap*(1-smooth((elapsed-leader.crossingMs)/(follower.crossingMs-leader.crossingMs)));
+ // Same physical lane alone projects the distant actor toward the vanishing point.
+ // Tight pairs align screen-space silhouettes, then smoothly expose a shoulder.
+ const reveal=smooth((elapsed-leader.crossingMs+650)/650);
+ const aligned=lead.lane*(1+.5*distance)/(1+.5*lead.distance);
+ const projectionLane=tight?lead.lane+(aligned-lead.lane)*(1-reveal):lead.lane;
+ return {...motion,distance,lane:lead.lane,projectionLane,frame:before>=0?lead.frame:motion.frame,contactIndex:before>=0?lead.contactIndex:motion.contactIndex};
+}

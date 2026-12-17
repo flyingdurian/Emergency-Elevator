@@ -1,0 +1,46 @@
+name: Part three audio review
+on:
+  push:
+    branches: [dev/milestone-01-foundation]
+    paths:
+      - 'src/audio/**'
+      - 'public/audio/**'
+      - 'scripts/export-foley.mjs'
+      - 'tests/physical-audio.test.mjs'
+      - 'browser-tests/audio.spec.mjs'
+      - '.github/workflows/part-three-audio.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audio:
+    if: github.ref == 'refs/heads/dev/milestone-01-foundation'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: npm install
+      - run: npm test
+      - run: npm run build
+      - run: npm run audio:export -- review-captures/foley-wav
+      - name: Locate Chrome
+        run: |
+          chrome="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || true)"
+          test -n "$chrome"
+          echo "EE_CHROME=$chrome" >> "$GITHUB_ENV"
+      - run: npm run test:browser -- --grep 'part three audio:' --reporter=line
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: part-three-audio-review
+          path: |
+            review-captures/foley-wav/
+            review-captures/part3-audio-browser.json
+            review-captures/part3-live-browser-mix.webm
+          if-no-files-found: ignore
+          retention-days: 14

@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "enabled": true,
+  "halls": {
+    "service-hall": "service-hall.webp",
+    "construction-interior": "construction-interior.webp",
+    "isolation-ward": "isolation-ward.webp",
+    "nurses-station": "nurses-station.webp",
+    "observation-ward": "observation-ward.webp",
+    "school-night": "school-night.webp"
+  },
+  "variants": {
+    "maintenance": "service-hall",
+    "basement": "construction-interior",
+    "surgical-ward": "isolation-ward",
+    "library": "nurses-station",
+    "patient-ward": "observation-ward",
+    "school": "school-night"
+  },
+  "assets": {
+    "service-hall.webp": {
+      "sha256": "cd344dcbe3bc2136efd960296fb4d2b9db744fe92d38c3deb511eac995fb6e21",
+      "bytes": 104520,
+      "width": 678,
+      "height": 665,
+      "source": "gem_hallway.jpeg"
+    },
+    "construction-interior.webp": {
+      "sha256": "35a99bab06e68c17cdd69849b85bc3538f6f0fab3d70d4d92c8c589083b3b5bd",
+      "bytes": 135088,
+      "width": 678,
+      "height": 665,
+      "source": "gem_indoor_construction_site.jpeg"
+    },
+    "isolation-ward.webp": {
+      "sha256": "5a7f0ee3e1e154713bc234f7c43458544bdc20999bdb09b979f27e384a3a2d60",
+      "bytes": 113584,
+      "width": 678,
+      "height": 665,
+      "source": "gem_isolation_ward.jpeg"
+    },
+    "nurses-station.webp": {
+      "sha256": "5a6b2a6a6b4248e146462eb35051838d29162e1f1419bb0769fe2cd321fb2557",
+      "bytes": 75086,
+      "width": 678,
+      "height": 665,
+      "source": "gem_nurses_station.jpeg"
+    },
+    "observation-ward.webp": {
+      "sha256": "ea245c88139f581dbc8546db8497916a0df22cdf37d523941d53e3ae5edc167b",
+      "bytes": 106856,
+      "width": 678,
+      "height": 665,
+      "source": "gem_observation_ward.jpeg"
+    },
+    "school-night.webp": {
+      "sha256": "55139431d52a59de80e9da746873e9de0ca3c2dbdb2c221d76a823294ed8c753",
+      "bytes": 102892,
+      "width": 678,
+      "height": 665,
+      "source": "gem_school_after_hours.jpeg"
+    }
+  }
+}

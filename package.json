@@ -1,0 +1,24 @@
+{
+  "name": "emergency-elevator",
+  "version": "0.0.6",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/entity-behavior.test.mjs && node tests/ingress-motion.test.mjs && node tests/supernatural-route.test.mjs && node tests/crowd-route.test.mjs && node tests/urgent-inspection.test.mjs && node tests/door-distress.test.mjs && node tests/hold-route.test.mjs && node tests/cd001-barrier.test.mjs && node tests/demo-route.test.mjs && node tests/hall-depth.test.mjs && node tests/mutation-matrix.test.mjs && node tests/door-threat.test.mjs && node tests/cabin-inspection.test.mjs && node tests/waiting-score.test.mjs && node tests/encounter-dread.test.mjs && node tests/character-atlas.test.mjs && node tests/floor-voice.test.mjs && node tests/physical-audio.test.mjs && node tests/step-contact.test.mjs && node tests/floor-display.test.mjs && node tests/character-profile.test.mjs && node tests/session.test.mjs && node tests/visual-layout.test.mjs && node tests/art-projection.test.mjs && node tests/transit.test.mjs && node tests/exterior.test.mjs && node scripts/verify-front-art.mjs",
+    "audio:export": "node scripts/export-foley.mjs",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test:browser": "playwright test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "vite": "5.4.21",
+    "@playwright/test": "1.51.1"
+  }
+}

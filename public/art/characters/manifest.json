@@ -1,0 +1,2753 @@
+{
+  "status": "20 civilian identities and 18 standalone bodies",
+  "atlases": {
+    "nurse": {
+      "role": "nurse",
+      "sourceTask": "c5cf6d9c-b9da-43f4-b55f-0139b032badb",
+      "file": "nurse-walk.webp",
+      "width": 448,
+      "height": 560,
+      "cellWidth": 112,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.955,
+      "bodyHeightFraction": 0.885,
+      "sha256": "f1b0fdc850bac1ec62751d826c6961207d475a0c398aed2318a9756d974469cb",
+      "bytes": 60974,
+      "sourceBounds": [
+        [
+          166,
+          62,
+          425,
+          833
+        ],
+        [
+          166,
+          61,
+          412,
+          835
+        ],
+        [
+          171,
+          60,
+          415,
+          831
+        ],
+        [
+          162,
+          61,
+          420,
+          834
+        ],
+        [
+          169,
+          61,
+          418,
+          835
+        ],
+        [
+          172,
+          61,
+          420,
+          837
+        ],
+        [
+          167,
+          60,
+          415,
+          835
+        ],
+        [
+          162,
+          61,
+          414,
+          835
+        ]
+      ]
+    },
+    "doctor": {
+      "role": "doctor",
+      "sourceTask": "97a9ce3f-72e8-439a-9c8c-7e3673c19c37",
+      "file": "doctor-walk.webp",
+      "width": 448,
+      "height": 560,
+      "cellWidth": 112,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.955,
+      "bodyHeightFraction": 0.885,
+      "sha256": "c943efda6b98f8a7d8893f769c1dbf35afa178288bae4ba66af20b1bd476cd3d",
+      "bytes": 64762,
+      "sourceBounds": [
+        [
+          150,
+          52,
+          433,
+          840
+        ],
+        [
+          152,
+          53,
+          429,
+          846
+        ],
+        [
+          155,
+          52,
+          430,
+          844
+        ],
+        [
+          152,
+          54,
+          434,
+          839
+        ],
+        [
+          152,
+          51,
+          431,
+          840
+        ],
+        [
+          153,
+          51,
+          430,
+          845
+        ],
+        [
+          152,
+          51,
+          432,
+          846
+        ],
+        [
+          152,
+          50,
+          433,
+          839
+        ]
+      ]
+    },
+    "janitor": {
+      "role": "janitor",
+      "sourceTask": "5a2ba341-7cce-4ac3-b409-a6d168b3c982",
+      "file": "janitor-walk.webp",
+      "width": 576,
+      "height": 560,
+      "cellWidth": 144,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.955,
+      "bodyHeightFraction": 0.885,
+      "sha256": "0579b1229e7112fb1a33264cebfa13414b4a5931b40bff5e4767da51d9a152e1",
+      "bytes": 61258,
+      "sourceBounds": [
+        [
+          155,
+          63,
+          429,
+          835
+        ],
+        [
+          157,
+          62,
+          423,
+          836
+        ],
+        [
+          161,
+          61,
+          426,
+          832
+        ],
+        [
+          155,
+          62,
+          429,
+          835
+        ],
+        [
+          156,
+          61,
+          427,
+          836
+        ],
+        [
+          161,
+          61,
+          427,
+          837
+        ],
+        [
+          158,
+          61,
+          427,
+          836
+        ],
+        [
+          155,
+          61,
+          429,
+          836
+        ]
+      ]
+    },
+    "patient": {
+      "role": "patient",
+      "sourceTask": "86c48ab7-d674-44dc-b64a-b3bd6e9905df",
+      "file": "patient-walk.webp",
+      "width": 576,
+      "height": 560,
+      "cellWidth": 144,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.955,
+      "bodyHeightFraction": 0.885,
+      "sha256": "2fc532d9b182703a64f016b81b5ee10e0c1f1be0ac3a3a688ba8a1033817ba62",
+      "bytes": 59262,
+      "sourceBounds": [
+        [
+          160,
+          61,
+          427,
+          834
+        ],
+        [
+          163,
+          60,
+          412,
+          836
+        ],
+        [
+          170,
+          59,
+          419,
+          831
+        ],
+        [
+          159,
+          60,
+          425,
+          835
+        ],
+        [
+          162,
+          61,
+          421,
+          836
+        ],
+        [
+          169,
+          60,
+          423,
+          838
+        ],
+        [
+          162,
+          60,
+          420,
+          836
+        ],
+        [
+          160,
+          60,
+          421,
+          836
+        ]
+      ]
+    },
+    "visitor": {
+      "role": "visitor",
+      "sourceTask": "721370bf-f332-425f-aaec-aff5a70e3a4d",
+      "file": "visitor-walk.webp",
+      "width": 576,
+      "height": 560,
+      "cellWidth": 144,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.955,
+      "bodyHeightFraction": 0.885,
+      "sha256": "bec10b4e7e5d3f0abf4f4934afd5cdc823cc2ee81268dad392bdc929eb35a0cd",
+      "bytes": 58944,
+      "sourceBounds": [
+        [
+          161,
+          59,
+          425,
+          833
+        ],
+        [
+          166,
+          59,
+          413,
+          835
+        ],
+        [
+          169,
+          57,
+          416,
+          831
+        ],
+        [
+          162,
+          58,
+          423,
+          834
+        ],
+        [
+          162,
+          58,
+          419,
+          835
+        ],
+        [
+          171,
+          57,
+          421,
+          837
+        ],
+        [
+          166,
+          57,
+          418,
+          835
+        ],
+        [
+          162,
+          57,
+          422,
+          835
+        ]
+      ]
+    },
+    "nurse-hostile": {
+      "role": "nurse-hostile",
+      "sourceTask": "253e943d-4b23-483a-9dc4-09e10b435dbf",
+      "file": "nurse-hostile-walk.webp",
+      "width": 576,
+      "height": 560,
+      "cellWidth": 144,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.955,
+      "bodyHeightFraction": 0.885,
+      "sha256": "cce48cd843e5f32c093c3a1d72bdf721cf9bb340f09e81e6e20c267c1fbb3fa8",
+      "bytes": 67298,
+      "sourceBounds": [
+        [
+          166,
+          62,
+          425,
+          833
+        ],
+        [
+          165,
+          63,
+          413,
+          836
+        ],
+        [
+          173,
+          64,
+          417,
+          832
+        ],
+        [
+          158,
+          63,
+          424,
+          835
+        ],
+        [
+          162,
+          64,
+          425,
+          835
+        ],
+        [
+          160,
+          80,
+          436,
+          837
+        ],
+        [
+          135,
+          97,
+          453,
+          836
+        ],
+        [
+          124,
+          117,
+          458,
+          835
+        ]
+      ]
+    },
+    "nurse-impact": {
+      "role": "nurse-impact",
+      "sourceTask": "0048ca9b-0f41-48d3-8875-4663722111db",
+      "file": "nurse-impact-walk.webp",
+      "width": 576,
+      "height": 560,
+      "cellWidth": 144,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.955,
+      "bodyHeightFraction": 0.885,
+      "sha256": "427208e75d482d5dfeafb24e41a52a9a52e7d3f3c3a56824e828cd36f9d0d18a",
+      "bytes": 63748,
+      "sourceBounds": [
+        [
+          173,
+          63,
+          407,
+          834
+        ],
+        [
+          160,
+          64,
+          440,
+          836
+        ],
+        [
+          172,
+          65,
+          417,
+          832
+        ],
+        [
+          118,
+          67,
+          440,
+          835
+        ],
+        [
+          152,
+          66,
+          468,
+          835
+        ],
+        [
+          105,
+          80,
+          452,
+          837
+        ],
+        [
+          172,
+          101,
+          410,
+          836
+        ],
+        [
+          113,
+          115,
+          462,
+          836
+        ]
+      ]
+    },
+    "patient-distress": {
+      "role": "patient-distress",
+      "sourceTask": "9c112e88-1d9a-4617-9f2b-f92e24ca3322",
+      "file": "patient-distress-walk.webp",
+      "width": 576,
+      "height": 560,
+      "cellWidth": 144,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.955,
+      "bodyHeightFraction": 0.885,
+      "sha256": "e25d54533ae4c9af1427791d8c6abe47e9b8648605ccdcc73705962ee069e342",
+      "bytes": 65568,
+      "sourceBounds": [
+        [
+          160,
+          61,
+          422,
+          836
+        ],
+        [
+          137,
+          61,
+          447,
+          836
+        ],
+        [
+          150,
+          62,
+          435,
+          836
+        ],
+        [
+          143,
+          62,
+          435,
+          836
+        ],
+        [
+          139,
+          61,
+          434,
+          836
+        ],
+        [
+          141,
+          61,
+          435,
+          836
+        ],
+        [
+          149,
+          61,
+          437,
+          836
+        ],
+        [
+          141,
+          67,
+          443,
+          836
+        ]
+      ]
+    },
+    "nurse-scratch": {
+      "role": "nurse-scratch",
+      "sourceTask": "fe1289b5-53c6-465d-8e48-5883009937aa",
+      "file": "nurse-scratch-walk.webp",
+      "width": 640,
+      "height": 560,
+      "cellWidth": 160,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.955,
+      "bodyHeightFraction": 0.885,
+      "sha256": "598a585ddf5cbdcbd7b029d4b03e093709b56b940f0c247cb17075f11f6cc120",
+      "bytes": 70598,
+      "sourceBounds": [
+        [
+          173,
+          62,
+          410,
+          835
+        ],
+        [
+          132,
+          63,
+          452,
+          835
+        ],
+        [
+          124,
+          90,
+          458,
+          835
+        ],
+        [
+          134,
+          98,
+          448,
+          835
+        ],
+        [
+          142,
+          72,
+          441,
+          835
+        ],
+        [
+          97,
+          81,
+          490,
+          837
+        ],
+        [
+          118,
+          98,
+          474,
+          835
+        ],
+        [
+          120,
+          71,
+          464,
+          836
+        ]
+      ]
+    },
+    "orderly": {
+      "role": "orderly",
+      "sourceTask": "15cb5e7e-01bb-43f7-8eca-6be72abfcd1c",
+      "file": "orderly-walk.webp",
+      "width": 576,
+      "height": 560,
+      "cellWidth": 144,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.955,
+      "bodyHeightFraction": 0.885,
+      "sha256": "556f0a6f2d228ec189474a9178d9f29f0c6d8a06ce56b9178393088e2cef1b9c",
+      "bytes": 65014,
+      "sourceBounds": [
+        [
+          155,
+          53,
+          435,
+          840
+        ],
+        [
+          158,
+          53,
+          433,
+          846
+        ],
+        [
+          152,
+          53,
+          426,
+          844
+        ],
+        [
+          150,
+          55,
+          429,
+          839
+        ],
+        [
+          158,
+          51,
+          435,
+          840
+        ],
+        [
+          152,
+          51,
+          426,
+          845
+        ],
+        [
+          154,
+          52,
+          428,
+          846
+        ],
+        [
+          150,
+          50,
+          428,
+          839
+        ]
+      ]
+    },
+    "security": {
+      "role": "security",
+      "sourceTask": "e3002acc-43ce-4269-8184-14653009f8c2",
+      "file": "security-walk.webp",
+      "width": 576,
+      "height": 560,
+      "cellWidth": 144,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.955,
+      "bodyHeightFraction": 0.885,
+      "sha256": "60594a17b0c774b9807f63771a1b6e8561ccc0659b2cbbe3110a347148623888",
+      "bytes": 62856,
+      "sourceBounds": [
+        [
+          155,
+          53,
+          431,
+          841
+        ],
+        [
+          155,
+          54,
+          427,
+          846
+        ],
+        [
+          157,
+          54,
+          427,
+          845
+        ],
+        [
+          154,
+          54,
+          429,
+          840
+        ],
+        [
+          156,
+          53,
+          429,
+          840
+        ],
+        [
+          155,
+          53,
+          428,
+          845
+        ],
+        [
+          153,
+          53,
+          429,
+          846
+        ],
+        [
+          153,
+          52,
+          428,
+          840
+        ]
+      ]
+    },
+    "administrator": {
+      "role": "administrator",
+      "sourceTask": "285cd6ab-b3d7-4496-8b52-c85e8d8fe3a1",
+      "file": "administrator-walk.webp",
+      "width": 576,
+      "height": 560,
+      "cellWidth": 144,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.955,
+      "bodyHeightFraction": 0.885,
+      "sha256": "5bfc935f0ac87f4bfdb040e4ec1cd49c6583ed1d774303ade0bd55cf28e1f2a8",
+      "bytes": 64324,
+      "sourceBounds": [
+        [
+          152,
+          56,
+          433,
+          841
+        ],
+        [
+          153,
+          56,
+          429,
+          846
+        ],
+        [
+          154,
+          55,
+          430,
+          845
+        ],
+        [
+          151,
+          56,
+          432,
+          840
+        ],
+        [
+          154,
+          54,
+          432,
+          841
+        ],
+        [
+          153,
+          53,
+          429,
+          845
+        ],
+        [
+          152,
+          54,
+          431,
+          846
+        ],
+        [
+          151,
+          52,
+          431,
+          840
+        ]
+      ]
+    },
+    "relative": {
+      "role": "relative",
+      "sourceTask": "00f9dcf0-f9a0-4781-82ee-818a41e9cc3a",
+      "file": "relative-walk.webp",
+      "width": 576,
+      "height": 560,
+      "cellWidth": 144,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.955,
+      "bodyHeightFraction": 0.885,
+      "sha256": "c0fb5f86ccf5ef0308c4fe0541e8cf42734ab56cdea24baf9be8ad7fc8794503",
+      "bytes": 65366,
+      "sourceBounds": [
+        [
+          150,
+          50,
+          432,
+          840
+        ],
+        [
+          152,
+          51,
+          428,
+          846
+        ],
+        [
+          155,
+          50,
+          430,
+          845
+        ],
+        [
+          153,
+          52,
+          434,
+          840
+        ],
+        [
+          152,
+          49,
+          430,
+          840
+        ],
+        [
+          154,
+          49,
+          430,
+          845
+        ],
+        [
+          152,
+          49,
+          432,
+          846
+        ],
+        [
+          153,
+          49,
+          433,
+          839
+        ]
+      ]
+    },
+    "technician": {
+      "role": "technician",
+      "sourceTask": "6e0889da-da3f-4627-8211-12c619da902c",
+      "file": "technician-walk.webp",
+      "width": 576,
+      "height": 560,
+      "cellWidth": 144,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.955,
+      "bodyHeightFraction": 0.885,
+      "sha256": "fc1680077b8621788a27edaa76e97ca3c52fa9f802d9db46e21a1bfe99bb4617",
+      "bytes": 65590,
+      "sourceBounds": [
+        [
+          151,
+          52,
+          434,
+          841
+        ],
+        [
+          152,
+          52,
+          430,
+          847
+        ],
+        [
+          153,
+          52,
+          431,
+          846
+        ],
+        [
+          150,
+          53,
+          433,
+          841
+        ],
+        [
+          153,
+          52,
+          433,
+          841
+        ],
+        [
+          152,
+          51,
+          430,
+          846
+        ],
+        [
+          151,
+          52,
+          432,
+          847
+        ],
+        [
+          149,
+          51,
+          432,
+          841
+        ]
+      ]
+    },
+    "grandmother": {
+      "role": "grandmother",
+      "sourceTask": "0245de68-8260-4439-9fdd-4dc4353244dd",
+      "file": "grandmother-walk.webp",
+      "width": 576,
+      "height": 560,
+      "cellWidth": 144,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.955,
+      "bodyHeightFraction": 0.885,
+      "sha256": "a0aad70d3f2e99820030e7ef3b5a827fe0d88352158402d5c402083874c5670d",
+      "bytes": 61918,
+      "sourceBounds": [
+        [
+          154,
+          52,
+          432,
+          840
+        ],
+        [
+          155,
+          53,
+          428,
+          846
+        ],
+        [
+          155,
+          52,
+          428,
+          844
+        ],
+        [
+          153,
+          52,
+          431,
+          839
+        ],
+        [
+          156,
+          51,
+          430,
+          840
+        ],
+        [
+          155,
+          51,
+          428,
+          844
+        ],
+        [
+          153,
+          51,
+          429,
+          846
+        ],
+        [
+          153,
+          50,
+          429,
+          839
+        ]
+      ]
+    },
+    "courier": {
+      "role": "courier",
+      "sourceTask": "2866a731-0fa8-42da-876d-627ca55e80db",
+      "file": "courier-walk.webp",
+      "width": 576,
+      "height": 560,
+      "cellWidth": 144,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.955,
+      "bodyHeightFraction": 0.885,
+      "sha256": "98926222857444894853542d9dcb39ea2aa15c52adb66b17a6624648d3107f7b",
+      "bytes": 85018,
+      "sourceBounds": [
+        [
+          153,
+          51,
+          434,
+          840
+        ],
+        [
+          153,
+          52,
+          430,
+          846
+        ],
+        [
+          153,
+          50,
+          430,
+          844
+        ],
+        [
+          151,
+          52,
+          431,
+          839
+        ],
+        [
+          154,
+          49,
+          433,
+          840
+        ],
+        [
+          152,
+          49,
+          429,
+          845
+        ],
+        [
+          151,
+          50,
+          431,
+          846
+        ],
+        [
+          151,
+          48,
+          431,
+          839
+        ]
+      ]
+    },
+    "commuter": {
+      "role": "commuter",
+      "sourceTask": "5b9160d1-2864-4c0a-b3d4-60a21711138c",
+      "file": "commuter-walk.webp",
+      "width": 576,
+      "height": 560,
+      "cellWidth": 144,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.955,
+      "bodyHeightFraction": 0.885,
+      "sha256": "89eade78de84359aa664639848060666454df704e97dd126e1842e24af48e4ca",
+      "bytes": 63290,
+      "sourceBounds": [
+        [
+          153,
+          51,
+          430,
+          839
+        ],
+        [
+          155,
+          52,
+          427,
+          845
+        ],
+        [
+          157,
+          52,
+          428,
+          844
+        ],
+        [
+          155,
+          52,
+          431,
+          839
+        ],
+        [
+          155,
+          50,
+          428,
+          839
+        ],
+        [
+          157,
+          51,
+          427,
+          844
+        ],
+        [
+          156,
+          51,
+          429,
+          845
+        ],
+        [
+          155,
+          50,
+          430,
+          838
+        ]
+      ]
+    },
+    "retiree": {
+      "role": "retiree",
+      "sourceTask": "85e231ea-23c6-4a66-b29a-85944d3e4233",
+      "file": "retiree-walk.webp",
+      "width": 576,
+      "height": 560,
+      "cellWidth": 144,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.955,
+      "bodyHeightFraction": 0.885,
+      "sha256": "733d76ec0b61aabcc33245c0ff620860879c729fa28e4da317cccb2c1c41e748",
+      "bytes": 61036,
+      "sourceBounds": [
+        [
+          153,
+          58,
+          433,
+          840
+        ],
+        [
+          154,
+          58,
+          429,
+          846
+        ],
+        [
+          154,
+          58,
+          429,
+          844
+        ],
+        [
+          151,
+          59,
+          431,
+          839
+        ],
+        [
+          155,
+          58,
+          432,
+          840
+        ],
+        [
+          153,
+          57,
+          428,
+          845
+        ],
+        [
+          152,
+          57,
+          431,
+          846
+        ],
+        [
+          151,
+          57,
+          430,
+          839
+        ]
+      ]
+    },
+    "student": {
+      "role": "student",
+      "sourceTask": "6b543b6d-4ced-4a52-9a84-88798de77ec2",
+      "file": "student-walk.webp",
+      "width": 576,
+      "height": 560,
+      "cellWidth": 144,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.955,
+      "bodyHeightFraction": 0.885,
+      "sha256": "5fde6447ab5986061c79cf5412ee482adc49fba0a93b831ade218db498391b7b",
+      "bytes": 66408,
+      "sourceBounds": [
+        [
+          151,
+          48,
+          433,
+          839
+        ],
+        [
+          153,
+          48,
+          429,
+          846
+        ],
+        [
+          154,
+          48,
+          430,
+          844
+        ],
+        [
+          151,
+          48,
+          433,
+          839
+        ],
+        [
+          154,
+          47,
+          432,
+          840
+        ],
+        [
+          153,
+          47,
+          429,
+          845
+        ],
+        [
+          151,
+          47,
+          431,
+          846
+        ],
+        [
+          150,
+          47,
+          431,
+          838
+        ]
+      ]
+    },
+    "entity-crawler": {
+      "role": "entity-crawler",
+      "sourceTask": "9e212644-cd24-4095-8ec2-db4fd09b7d68",
+      "file": "entity-crawler-walk.webp",
+      "width": 720,
+      "height": 560,
+      "cellWidth": 180,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.9170947488584474,
+      "bodyHeightFraction": 0.6910673515981736,
+      "sha256": "06c40650b5bd82b34986747915dde7ef99ddc3e636b85b63cd90947e8f1d8262",
+      "bytes": 93874,
+      "sourceBounds": [
+        [
+          58,
+          201,
+          531,
+          796
+        ],
+        [
+          67,
+          194,
+          518,
+          803
+        ],
+        [
+          56,
+          196,
+          526,
+          799
+        ],
+        [
+          64,
+          193,
+          529,
+          800
+        ],
+        [
+          61,
+          194,
+          549,
+          811
+        ],
+        [
+          38,
+          198,
+          541,
+          805
+        ],
+        [
+          30,
+          201,
+          553,
+          812
+        ],
+        [
+          36,
+          207,
+          550,
+          801
+        ]
+      ],
+      "category": "supernatural"
+    },
+    "entity-tall": {
+      "role": "entity-tall",
+      "sourceTask": "0a4244d0-a0de-4a08-a53b-6df0caf6e7fb",
+      "file": "entity-tall-walk.webp",
+      "width": 720,
+      "height": 560,
+      "cellWidth": 180,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.9594748858447488,
+      "bodyHeightFraction": 0.8954052511415526,
+      "sha256": "cce55e4474fd46889990d706ad12ba28c8d6f5c3006bb4e66be74c1cbff7e0df",
+      "bytes": 72540,
+      "sourceBounds": [
+        [
+          152,
+          56,
+          428,
+          838
+        ],
+        [
+          154,
+          56,
+          425,
+          844
+        ],
+        [
+          159,
+          57,
+          430,
+          842
+        ],
+        [
+          155,
+          57,
+          432,
+          838
+        ],
+        [
+          154,
+          55,
+          429,
+          839
+        ],
+        [
+          151,
+          56,
+          432,
+          842
+        ],
+        [
+          153,
+          56,
+          432,
+          843
+        ],
+        [
+          156,
+          56,
+          432,
+          838
+        ]
+      ],
+      "category": "supernatural"
+    },
+    "entity-apparition": {
+      "role": "entity-apparition",
+      "sourceTask": "8105f08a-b26c-4a57-afac-7f448173afdf",
+      "file": "entity-apparition-walk.webp",
+      "width": 720,
+      "height": 560,
+      "cellWidth": 180,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.9200913242009132,
+      "bodyHeightFraction": 0.8563070776255708,
+      "sha256": "94defa124e07058131051cb122a7f30a81f879d7c512c821fe876018a9b972a7",
+      "bytes": 61754,
+      "sourceBounds": [
+        [
+          147,
+          54,
+          435,
+          821
+        ],
+        [
+          145,
+          56,
+          443,
+          813
+        ],
+        [
+          125,
+          59,
+          440,
+          804
+        ],
+        [
+          128,
+          60,
+          443,
+          797
+        ],
+        [
+          140,
+          55,
+          460,
+          806
+        ],
+        [
+          126,
+          53,
+          445,
+          795
+        ],
+        [
+          104,
+          54,
+          454,
+          787
+        ],
+        [
+          142,
+          56,
+          436,
+          825
+        ]
+      ],
+      "category": "supernatural"
+    },
+    "entity-chorus": {
+      "role": "entity-chorus",
+      "sourceTask": "b6c3ca94-4584-49a6-bb3e-967df9e99d78",
+      "file": "entity-chorus-walk.webp",
+      "width": 720,
+      "height": 560,
+      "cellWidth": 180,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.961615296803653,
+      "bodyHeightFraction": 0.8961187214611872,
+      "sha256": "7f5ed9fd18beee5f087f760d49579ffe818aa5a8db74347a91e4ac1d1c33c52f",
+      "bytes": 65896,
+      "sourceBounds": [
+        [
+          137,
+          58,
+          464,
+          840
+        ],
+        [
+          136,
+          58,
+          456,
+          846
+        ],
+        [
+          125,
+          58,
+          446,
+          844
+        ],
+        [
+          120,
+          58,
+          448,
+          839
+        ],
+        [
+          138,
+          57,
+          460,
+          840
+        ],
+        [
+          131,
+          56,
+          456,
+          845
+        ],
+        [
+          117,
+          57,
+          446,
+          846
+        ],
+        [
+          118,
+          57,
+          448,
+          839
+        ]
+      ],
+      "category": "supernatural"
+    },
+    "teacher": {
+      "role": "teacher",
+      "sourceTask": "aa530dd4-3b6b-4122-9bca-7cf9dafc5ee9",
+      "file": "teacher-walk.webp",
+      "width": 576,
+      "height": 560,
+      "cellWidth": 144,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.955,
+      "bodyHeightFraction": 0.885,
+      "sha256": "f3612aed58cffb6e469fb32401325f9fa5924a087cb15201d28d4adb435aff8f",
+      "bytes": 66566,
+      "sourceBounds": [
+        [
+          155,
+          51,
+          427,
+          839
+        ],
+        [
+          158,
+          51,
+          424,
+          845
+        ],
+        [
+          158,
+          51,
+          425,
+          844
+        ],
+        [
+          156,
+          52,
+          429,
+          839
+        ],
+        [
+          158,
+          50,
+          425,
+          839
+        ],
+        [
+          159,
+          50,
+          425,
+          844
+        ],
+        [
+          155,
+          50,
+          427,
+          845
+        ],
+        [
+          156,
+          50,
+          428,
+          839
+        ]
+      ]
+    },
+    "businessman": {
+      "role": "businessman",
+      "sourceTask": "257c36ee-7469-4005-a4c6-13ee28b4aa56",
+      "file": "businessman-walk.webp",
+      "width": 576,
+      "height": 560,
+      "cellWidth": 144,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.955,
+      "bodyHeightFraction": 0.885,
+      "sha256": "55e00be39c092d095cf5ce0a0d0db52a504a060dc28a51f6a7d7547e93ba412a",
+      "bytes": 63950,
+      "sourceBounds": [
+        [
+          151,
+          53,
+          433,
+          840
+        ],
+        [
+          153,
+          53,
+          429,
+          846
+        ],
+        [
+          154,
+          53,
+          429,
+          844
+        ],
+        [
+          152,
+          54,
+          432,
+          839
+        ],
+        [
+          154,
+          51,
+          431,
+          840
+        ],
+        [
+          154,
+          51,
+          429,
+          845
+        ],
+        [
+          153,
+          51,
+          431,
+          846
+        ],
+        [
+          151,
+          50,
+          431,
+          839
+        ]
+      ]
+    },
+    "mechanic": {
+      "role": "mechanic",
+      "sourceTask": "ead92623-c3db-4fb3-aeaa-69b7bfca2339",
+      "file": "mechanic-walk.webp",
+      "width": 576,
+      "height": 560,
+      "cellWidth": 144,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.955,
+      "bodyHeightFraction": 0.885,
+      "sha256": "1984fa767eda8fb6ec14aa64014f8291816fa80e963d47c108f42d11078b2c1e",
+      "bytes": 69482,
+      "sourceBounds": [
+        [
+          155,
+          52,
+          435,
+          842
+        ],
+        [
+          156,
+          52,
+          432,
+          847
+        ],
+        [
+          152,
+          52,
+          427,
+          845
+        ],
+        [
+          150,
+          52,
+          429,
+          841
+        ],
+        [
+          156,
+          50,
+          434,
+          841
+        ],
+        [
+          151,
+          50,
+          428,
+          846
+        ],
+        [
+          151,
+          50,
+          430,
+          847
+        ],
+        [
+          149,
+          49,
+          429,
+          840
+        ]
+      ]
+    },
+    "young-woman": {
+      "role": "young-woman",
+      "sourceTask": "1160c5f7-f08c-4c5b-b588-571b906bd54e",
+      "file": "young-woman-walk.webp",
+      "width": 576,
+      "height": 560,
+      "cellWidth": 144,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.955,
+      "bodyHeightFraction": 0.885,
+      "sha256": "12176a782752b7e4dbe30d14e8f0ad761dcfdb1ac07f6447294e73201a2efad6",
+      "bytes": 61158,
+      "sourceBounds": [
+        [
+          153,
+          51,
+          432,
+          840
+        ],
+        [
+          153,
+          52,
+          429,
+          846
+        ],
+        [
+          155,
+          52,
+          430,
+          845
+        ],
+        [
+          153,
+          52,
+          432,
+          840
+        ],
+        [
+          154,
+          50,
+          431,
+          841
+        ],
+        [
+          154,
+          50,
+          429,
+          844
+        ],
+        [
+          152,
+          50,
+          431,
+          846
+        ],
+        [
+          153,
+          50,
+          431,
+          839
+        ]
+      ]
+    },
+    "young-man": {
+      "role": "young-man",
+      "sourceTask": "f7f635e0-2d8e-447c-bc8f-4a77bb9143db",
+      "file": "young-man-walk.webp",
+      "width": 576,
+      "height": 560,
+      "cellWidth": 144,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.955,
+      "bodyHeightFraction": 0.885,
+      "sha256": "896f31b61c2dd586031160bcc753a24397c529be7d73f3396d77aa1f538452b3",
+      "bytes": 83272,
+      "sourceBounds": [
+        [
+          151,
+          48,
+          435,
+          839
+        ],
+        [
+          152,
+          49,
+          431,
+          845
+        ],
+        [
+          152,
+          49,
+          430,
+          844
+        ],
+        [
+          150,
+          50,
+          432,
+          839
+        ],
+        [
+          153,
+          47,
+          433,
+          839
+        ],
+        [
+          153,
+          47,
+          430,
+          844
+        ],
+        [
+          150,
+          47,
+          431,
+          845
+        ],
+        [
+          150,
+          46,
+          431,
+          838
+        ]
+      ]
+    },
+    "entity-heavy": {
+      "role": "entity-heavy",
+      "sourceTask": "d0526c17-5478-4381-b125-1bbfbfdd940e",
+      "file": "entity-heavy-walk.webp",
+      "width": 720,
+      "height": 560,
+      "cellWidth": 180,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.955,
+      "bodyHeightFraction": 0.885,
+      "sha256": "830841b9852d74d346f44badb405f2a1645db2d35133e2d06250463b6c50a66d",
+      "bytes": 67024,
+      "sourceBounds": [
+        [
+          102,
+          62,
+          437,
+          841
+        ],
+        [
+          109,
+          63,
+          433,
+          846
+        ],
+        [
+          131,
+          62,
+          432,
+          845
+        ],
+        [
+          132,
+          63,
+          435,
+          841
+        ],
+        [
+          102,
+          61,
+          437,
+          842
+        ],
+        [
+          132,
+          62,
+          431,
+          846
+        ],
+        [
+          125,
+          62,
+          433,
+          847
+        ],
+        [
+          128,
+          59,
+          434,
+          840
+        ]
+      ],
+      "category": "supernatural"
+    },
+    "entity-mannequin": {
+      "role": "entity-mannequin",
+      "sourceTask": "ca726d09-fffa-44f1-ba68-570350004ca3",
+      "file": "entity-mannequin-walk.webp",
+      "width": 720,
+      "height": 560,
+      "cellWidth": 180,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.9597602739726028,
+      "bodyHeightFraction": 0.8928367579908676,
+      "sha256": "0c707fbef4f2248c4b8add9a916ac6195907938b4a7d5d6064c7542013c072a9",
+      "bytes": 63490,
+      "sourceBounds": [
+        [
+          149,
+          60,
+          434,
+          838
+        ],
+        [
+          150,
+          60,
+          430,
+          844
+        ],
+        [
+          154,
+          60,
+          431,
+          843
+        ],
+        [
+          151,
+          61,
+          434,
+          838
+        ],
+        [
+          152,
+          57,
+          432,
+          839
+        ],
+        [
+          153,
+          57,
+          431,
+          843
+        ],
+        [
+          152,
+          57,
+          433,
+          844
+        ],
+        [
+          151,
+          57,
+          433,
+          837
+        ]
+      ],
+      "category": "supernatural"
+    },
+    "entity-plague": {
+      "role": "entity-plague",
+      "sourceTask": "c6b0b704-6ee6-4721-8819-6b73168032c5",
+      "file": "entity-plague-walk.webp",
+      "width": 720,
+      "height": 560,
+      "cellWidth": 180,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.961615296803653,
+      "bodyHeightFraction": 0.9066780821917808,
+      "sha256": "0973acdcdf59958f800fbeceb1da849f0d58e73e0d372f3f4a8ed5abda6e48b1",
+      "bytes": 73052,
+      "sourceBounds": [
+        [
+          147,
+          48,
+          445,
+          840
+        ],
+        [
+          149,
+          49,
+          445,
+          846
+        ],
+        [
+          144,
+          48,
+          441,
+          844
+        ],
+        [
+          139,
+          49,
+          436,
+          839
+        ],
+        [
+          148,
+          48,
+          448,
+          840
+        ],
+        [
+          141,
+          48,
+          437,
+          845
+        ],
+        [
+          139,
+          48,
+          435,
+          846
+        ],
+        [
+          141,
+          47,
+          435,
+          839
+        ]
+      ],
+      "category": "supernatural"
+    },
+    "entity-shadow": {
+      "role": "entity-shadow",
+      "sourceTask": "f16287da-46c1-4ad0-a21b-90796413130b",
+      "file": "entity-shadow-walk.webp",
+      "width": 720,
+      "height": 560,
+      "cellWidth": 180,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.9570490867579908,
+      "bodyHeightFraction": 0.8851312785388128,
+      "sha256": "60b1ae913050ef8d81b2ab7028ac6b71853287ed1ad3fa2a60dc1a690993ca47",
+      "bytes": 67870,
+      "sourceBounds": [
+        [
+          154,
+          62,
+          425,
+          835
+        ],
+        [
+          157,
+          62,
+          424,
+          841
+        ],
+        [
+          157,
+          63,
+          426,
+          839
+        ],
+        [
+          159,
+          64,
+          430,
+          835
+        ],
+        [
+          156,
+          62,
+          424,
+          840
+        ],
+        [
+          162,
+          64,
+          425,
+          840
+        ],
+        [
+          160,
+          64,
+          427,
+          842
+        ],
+        [
+          160,
+          63,
+          428,
+          835
+        ]
+      ],
+      "category": "supernatural"
+    },
+    "entity-needle": {
+      "role": "entity-needle",
+      "sourceTask": "b97385c0-4cb6-4667-a3ac-1183f0a9861f",
+      "file": "entity-needle-walk.webp",
+      "width": 720,
+      "height": 560,
+      "cellWidth": 180,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.9579052511415526,
+      "bodyHeightFraction": 0.8981164383561644,
+      "sha256": "4102369036239c402e3d48ba8700cee591d844f00755828e122d991d328e0c52",
+      "bytes": 73204,
+      "sourceBounds": [
+        [
+          132,
+          49,
+          439,
+          836
+        ],
+        [
+          132,
+          53,
+          441,
+          842
+        ],
+        [
+          138,
+          56,
+          450,
+          840
+        ],
+        [
+          144,
+          51,
+          453,
+          835
+        ],
+        [
+          135,
+          50,
+          438,
+          840
+        ],
+        [
+          142,
+          56,
+          450,
+          841
+        ],
+        [
+          132,
+          56,
+          453,
+          842
+        ],
+        [
+          140,
+          48,
+          450,
+          837
+        ]
+      ],
+      "category": "supernatural"
+    },
+    "entity-ward": {
+      "role": "entity-ward",
+      "sourceTask": "166c623a-d6b2-49d7-ba1d-31e51dbfeacc",
+      "file": "entity-ward-walk.webp",
+      "width": 720,
+      "height": 560,
+      "cellWidth": 180,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.961615296803653,
+      "bodyHeightFraction": 0.8984018264840182,
+      "sha256": "3e80b233c88b3e75f785869ee353a046850d41ec35e9c2ca091cb7d25d0de301",
+      "bytes": 68706,
+      "sourceBounds": [
+        [
+          121,
+          56,
+          435,
+          840
+        ],
+        [
+          132,
+          56,
+          431,
+          846
+        ],
+        [
+          153,
+          56,
+          431,
+          844
+        ],
+        [
+          149,
+          57,
+          435,
+          839
+        ],
+        [
+          130,
+          55,
+          434,
+          840
+        ],
+        [
+          151,
+          54,
+          430,
+          845
+        ],
+        [
+          150,
+          55,
+          433,
+          846
+        ],
+        [
+          149,
+          54,
+          434,
+          839
+        ]
+      ],
+      "category": "supernatural"
+    },
+    "entity-jaw": {
+      "role": "entity-jaw",
+      "sourceTask": "6e6c6e6b-5812-4f0b-b98b-acc3d8fba680",
+      "file": "entity-jaw-walk.webp",
+      "width": 720,
+      "height": 560,
+      "cellWidth": 180,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.959189497716895,
+      "bodyHeightFraction": 0.8928367579908676,
+      "sha256": "e9215ec654f2a5d5dd7de8a7750a86b1c55d65656ff5f03df1f165563537980d",
+      "bytes": 75362,
+      "sourceBounds": [
+        [
+          153,
+          58,
+          434,
+          838
+        ],
+        [
+          146,
+          58,
+          432,
+          845
+        ],
+        [
+          149,
+          57,
+          428,
+          843
+        ],
+        [
+          150,
+          58,
+          432,
+          834
+        ],
+        [
+          154,
+          58,
+          431,
+          838
+        ],
+        [
+          148,
+          60,
+          428,
+          843
+        ],
+        [
+          146,
+          58,
+          448,
+          845
+        ],
+        [
+          147,
+          58,
+          431,
+          836
+        ]
+      ],
+      "category": "supernatural"
+    },
+    "entity-asymmetric": {
+      "role": "entity-asymmetric",
+      "sourceTask": "a7d7d8f7-0964-4967-b771-90d117bec7c5",
+      "file": "entity-asymmetric-walk.webp",
+      "width": 720,
+      "height": 560,
+      "cellWidth": 180,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.9643264840182648,
+      "bodyHeightFraction": 0.9002568493150684,
+      "sha256": "8c1525a1294328d0643b2d7ae85ed87c6985da26b11bbaf05a1f6f016e0f2233",
+      "bytes": 90414,
+      "sourceBounds": [
+        [
+          107,
+          52,
+          460,
+          842
+        ],
+        [
+          107,
+          54,
+          459,
+          846
+        ],
+        [
+          108,
+          56,
+          469,
+          845
+        ],
+        [
+          111,
+          57,
+          471,
+          843
+        ],
+        [
+          110,
+          56,
+          463,
+          846
+        ],
+        [
+          109,
+          56,
+          470,
+          847
+        ],
+        [
+          109,
+          58,
+          469,
+          848
+        ],
+        [
+          110,
+          60,
+          471,
+          841
+        ]
+      ],
+      "category": "supernatural"
+    },
+    "entity-shadow-bare": {
+      "role": "entity-shadow-bare",
+      "sourceTask": "1740a379-98d8-4b5d-b768-be032f28e11d",
+      "file": "entity-shadow-bare-walk.webp",
+      "width": 720,
+      "height": 560,
+      "cellWidth": 180,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.9577625570776256,
+      "bodyHeightFraction": 0.8922659817351598,
+      "sha256": "f1b02638713d83e0de8d4564aa05e741956de0cf4aed0f156e74301bfc15d2e4",
+      "bytes": 68084,
+      "sourceBounds": [
+        [
+          153,
+          56,
+          420,
+          836
+        ],
+        [
+          157,
+          57,
+          417,
+          842
+        ],
+        [
+          166,
+          57,
+          426,
+          840
+        ],
+        [
+          163,
+          59,
+          430,
+          836
+        ],
+        [
+          156,
+          56,
+          417,
+          837
+        ],
+        [
+          165,
+          58,
+          425,
+          842
+        ],
+        [
+          161,
+          58,
+          428,
+          843
+        ],
+        [
+          164,
+          58,
+          430,
+          836
+        ]
+      ],
+      "category": "supernatural"
+    },
+    "entity-display-doll": {
+      "role": "entity-display-doll",
+      "sourceTask": "b2401bf7-fd22-4d27-9212-b06a116a15b0",
+      "file": "entity-display-doll-walk.webp",
+      "width": 720,
+      "height": 560,
+      "cellWidth": 180,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.958904109589041,
+      "bodyHeightFraction": 0.8922659817351598,
+      "sha256": "ea2f9439e8c60050d71e4c611aba602f4167bc490a3cec686fe12c43363f3cc2",
+      "bytes": 72072,
+      "sourceBounds": [
+        [
+          155,
+          60,
+          429,
+          838
+        ],
+        [
+          158,
+          61,
+          427,
+          844
+        ],
+        [
+          158,
+          61,
+          424,
+          842
+        ],
+        [
+          155,
+          60,
+          429,
+          838
+        ],
+        [
+          158,
+          56,
+          428,
+          837
+        ],
+        [
+          158,
+          56,
+          424,
+          842
+        ],
+        [
+          158,
+          57,
+          428,
+          842
+        ],
+        [
+          154,
+          56,
+          428,
+          837
+        ]
+      ],
+      "category": "supernatural"
+    },
+    "entity-nurse": {
+      "role": "entity-nurse",
+      "sourceTask": "148be55f-437d-4c97-afae-f031bb523d9b",
+      "file": "entity-nurse-walk.webp",
+      "width": 720,
+      "height": 560,
+      "cellWidth": 180,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.961472602739726,
+      "bodyHeightFraction": 0.9105308219178082,
+      "sha256": "94f93a62ce6b62b91bd010af67b6f55f1f6f53caf443bd7c87785f2aba347d7e",
+      "bytes": 75510,
+      "sourceBounds": [
+        [
+          131,
+          45,
+          427,
+          839
+        ],
+        [
+          143,
+          45,
+          424,
+          846
+        ],
+        [
+          160,
+          45,
+          424,
+          844
+        ],
+        [
+          157,
+          46,
+          429,
+          839
+        ],
+        [
+          137,
+          44,
+          427,
+          840
+        ],
+        [
+          160,
+          44,
+          424,
+          845
+        ],
+        [
+          158,
+          44,
+          428,
+          846
+        ],
+        [
+          157,
+          44,
+          428,
+          839
+        ]
+      ],
+      "category": "supernatural"
+    },
+    "entity-tongue": {
+      "role": "entity-tongue",
+      "sourceTask": "32af4f4a-624e-463f-b44f-a61db9b52c8e",
+      "file": "entity-tongue-walk.webp",
+      "width": 720,
+      "height": 560,
+      "cellWidth": 180,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.961329908675799,
+      "bodyHeightFraction": 0.8934075342465754,
+      "sha256": "f3fe6c2a51731c542b205fcb9c1f9f79b7d65b3542fe7885821e09b011042824",
+      "bytes": 65788,
+      "sourceBounds": [
+        [
+          138,
+          59,
+          449,
+          840
+        ],
+        [
+          137,
+          60,
+          445,
+          845
+        ],
+        [
+          136,
+          61,
+          444,
+          844
+        ],
+        [
+          136,
+          61,
+          445,
+          839
+        ],
+        [
+          140,
+          58,
+          445,
+          840
+        ],
+        [
+          137,
+          59,
+          444,
+          845
+        ],
+        [
+          133,
+          59,
+          445,
+          846
+        ],
+        [
+          133,
+          59,
+          442,
+          838
+        ]
+      ],
+      "category": "supernatural"
+    },
+    "entity-red-knife": {
+      "role": "entity-red-knife",
+      "sourceTask": "ed8abe32-d02f-48cf-8be2-9736723fa86f",
+      "file": "entity-red-knife-walk.webp",
+      "width": 720,
+      "height": 560,
+      "cellWidth": 180,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.9564783105022832,
+      "bodyHeightFraction": 0.884417808219178,
+      "sha256": "745f0a6a9b338c923e2c933eff2ed899b7a94dc0c3aa5ff6a57bd92d4e8759ba",
+      "bytes": 90404,
+      "sourceBounds": [
+        [
+          100,
+          62,
+          416,
+          839
+        ],
+        [
+          99,
+          63,
+          447,
+          838
+        ],
+        [
+          98,
+          64,
+          429,
+          839
+        ],
+        [
+          98,
+          65,
+          434,
+          838
+        ],
+        [
+          96,
+          61,
+          430,
+          837
+        ],
+        [
+          97,
+          62,
+          427,
+          837
+        ],
+        [
+          100,
+          62,
+          446,
+          837
+        ],
+        [
+          99,
+          66,
+          420,
+          838
+        ]
+      ],
+      "category": "supernatural"
+    },
+    "entity-dragger": {
+      "role": "entity-dragger",
+      "sourceTask": "0376fba5-0d92-4ae3-9601-16401e8c01cd",
+      "file": "entity-dragger-walk.webp",
+      "width": 760,
+      "height": 560,
+      "cellWidth": 190,
+      "cellHeight": 280,
+      "columns": 4,
+      "frames": 8,
+      "footAnchor": 0.913670091324201,
+      "bodyHeightFraction": 0.7568493150684932,
+      "sha256": "52fc49c18c2dfd9c92aca836389cb2a0675d8b50c82450af82c78d9b42391afb",
+      "bytes": 88414,
+      "sourceBounds": [
+        [
+          88,
+          143,
+          563,
+          798
+        ],
+        [
+          91,
+          134,
+          554,
+          796
+        ],
+        [
+          94,
+          131,
+          547,
+          801
+        ],
+        [
+          96,
+          130,
+          547,
+          804
+        ],
+        [
+          94,
+          128,
+          551,
+          797
+        ],
+        [
+          103,
+          135,
+          553,
+          805
+        ],
+        [
+          110,
+          142,
+          543,
+          800
+        ],
+        [
+          115,
+          156,
+          544,
+          802
+        ]
+      ],
+      "category": "supernatural"
+    }
+  }
+}

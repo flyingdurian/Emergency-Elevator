@@ -1,0 +1,238 @@
+{
+  "sourceTask": "ccbaa006-0cb2-4e4d-a7ea-d678c7ee95a3",
+  "parts": {
+    "extra-arm": {
+      "file": "extra-arm.webp",
+      "width": 239,
+      "height": 260,
+      "sha256": "61914a9747a045c7b4314c4086f8d52038b003e58d6c162f408f45047986d6b8",
+      "bytes": 9008,
+      "active": true
+    },
+    "reptilian-foot": {
+      "file": "reptilian-foot.webp",
+      "width": 105,
+      "height": 260,
+      "sha256": "fb2a0533fb8e9188881d9201f400e531210f0958e9c1bd1713a393088ac2e0c0",
+      "bytes": 5876,
+      "active": false
+    },
+    "veiled-eyes": {
+      "file": "veiled-eyes.webp",
+      "width": 208,
+      "height": 260,
+      "sha256": "2ec5b370d962023140bfacd4a2412e308b8a92e1ae50ce72e40810613dbe0eac",
+      "bytes": 13762,
+      "active": false
+    },
+    "withered-hand": {
+      "file": "withered-hand.webp",
+      "width": 117,
+      "height": 260,
+      "sha256": "1f5abae05e629134ab19cb87b55c85a3feb6d4ad62b687d7a844a9e6ebdf44b4",
+      "bytes": 8674,
+      "active": false
+    },
+    "long-neck": {
+      "file": "long-neck.webp",
+      "width": 190,
+      "height": 260,
+      "sha256": "2017347c9e7a52b8b73d316e12f065ef9800c424c75a3fb29b43ce44c3317c04",
+      "bytes": 9034,
+      "active": true,
+      "sourceTask": "d0edf529-37eb-4605-946e-5d48a59ad5f7"
+    },
+    "sunken-face": {
+      "file": "sunken-face.webp",
+      "width": 260,
+      "height": 256,
+      "sha256": "bfc27e9b3d928d70ee9b10bc76550ecc919510501c961b4d629af0f3850dbdb0",
+      "bytes": 14222,
+      "active": false,
+      "sourceTask": "d0edf529-37eb-4605-946e-5d48a59ad5f7"
+    },
+    "undead-hand": {
+      "file": "undead-hand.webp",
+      "width": 118,
+      "height": 260,
+      "sha256": "9841b5642b44792b148f85551a19950ab736179abc6650293d6c99796c8bcbb5",
+      "bytes": 9756,
+      "active": false,
+      "sourceTask": "d0edf529-37eb-4605-946e-5d48a59ad5f7"
+    },
+    "hanging-hair": {
+      "file": "hanging-hair.webp",
+      "width": 162,
+      "height": 260,
+      "sha256": "b086b19b941969e5da405f07d403fc25602ab6d6759c98141b24a2a317126f63",
+      "bytes": 17274,
+      "active": false,
+      "sourceTask": "d0edf529-37eb-4605-946e-5d48a59ad5f7"
+    },
+    "face-hair": {
+      "file": "face-hair.webp",
+      "width": 196,
+      "height": 260,
+      "sha256": "ae5b7da0b74839926a610248f68192da7b552414b2a9a66e931a0bf122f285b8",
+      "bytes": 14788,
+      "active": true,
+      "sourceTask": "9bf01c80-c54b-40b7-bdb3-fc6f7bcfbfd7"
+    },
+    "wide-eyes": {
+      "file": "wide-eyes.webp",
+      "width": 260,
+      "height": 91,
+      "sha256": "9ab0ef280ec62ab1e7e936cf226d9dee16e093bf058c65640221eac8c0f4479c",
+      "bytes": 9350,
+      "active": true,
+      "sourceTask": "9bf01c80-c54b-40b7-bdb3-fc6f7bcfbfd7"
+    },
+    "uncanny-grin": {
+      "file": "uncanny-grin.webp",
+      "width": 260,
+      "height": 127,
+      "sha256": "20967f19467d7104c2f8d1437d74883a3dd4d8955ae0ceffc243bbef538807d4",
+      "bytes": 9544,
+      "active": true,
+      "sourceTask": "9bf01c80-c54b-40b7-bdb3-fc6f7bcfbfd7"
+    },
+    "hollow-eyes": {
+      "file": "hollow-eyes.webp",
+      "width": 260,
+      "height": 88,
+      "sha256": "578c406371aa7c70e6f29b5e4d9642ad70ed57de1e3baff0c72d6766917e089b",
+      "bytes": 7966,
+      "active": true,
+      "sourceTask": "9bf01c80-c54b-40b7-bdb3-fc6f7bcfbfd7"
+    },
+    "face-tendrils": {
+      "file": "face-tendrils.webp",
+      "width": 162,
+      "height": 260,
+      "sha256": "515aa40dec29b62ea5307df783633a4ba9d3a808a5064b05fe36d32cd5ee1bf3",
+      "bytes": 13326,
+      "active": true,
+      "sourceTask": "e85cb499-3a28-43ec-8864-e387763b08bb"
+    },
+    "open-mouth": {
+      "file": "open-mouth.webp",
+      "width": 125,
+      "height": 260,
+      "sha256": "ca0027953c5e56c11331b79c31d9458e7f1c7db2269172f83b68e610186ef4c2",
+      "bytes": 8316,
+      "active": false,
+      "sourceTask": "e85cb499-3a28-43ec-8864-e387763b08bb"
+    },
+    "waist-hair": {
+      "file": "waist-hair.webp",
+      "width": 157,
+      "height": 260,
+      "sha256": "7b527f7d782a10dcabb52ec3d30733ab7b2957eac9cd2525095c88d11811326e",
+      "bytes": 8678,
+      "active": false,
+      "sourceTask": "e85cb499-3a28-43ec-8864-e387763b08bb"
+    },
+    "slit-head": {
+      "file": "slit-head.webp",
+      "width": 177,
+      "height": 260,
+      "sha256": "5883e5af05049bdebfbf8ecd991164639f5500b5a634a3c487bccda2a2d82941",
+      "bytes": 6154,
+      "active": false,
+      "sourceTask": "e85cb499-3a28-43ec-8864-e387763b08bb"
+    },
+    "waist-hair-front": {
+      "file": "waist-hair-front.webp",
+      "width": 124,
+      "height": 280,
+      "sha256": "424f73d16e8a9074c8c7b97ee6336a2c1312697a9df64e75d4a28b72a8d1f58f",
+      "bytes": 13620,
+      "active": true,
+      "sourceTask": "af30819e-1b30-4ddc-b1d3-ba4e863f3584"
+    },
+    "open-mouth-depth": {
+      "file": "open-mouth-depth.webp",
+      "width": 212,
+      "height": 280,
+      "sha256": "e8e0f1bc1437f06d42e4a281345df242db53d9a0cb7cf3d72e30e541326df5f7",
+      "bytes": 18396,
+      "active": true,
+      "sourceTask": "3197d2b5-56b9-47cd-8254-9986b50ced35"
+    },
+    "back-head": {
+      "file": "back-head.webp",
+      "width": 235,
+      "height": 280,
+      "sha256": "d93fdcf9f2f048ac4247bf6e1dab60f41e2cbb6f4cf2972abfbc7f97711bcaa3",
+      "bytes": 10748,
+      "active": true,
+      "sourceTask": "08042a2a-d595-418c-8bcf-41685644fc6a"
+    },
+    "opened-crown": {
+      "file": "opened-crown.webp",
+      "width": 280,
+      "height": 139,
+      "sha256": "5dfc707e2d867ab82e5a61580f05f3cffe8396000380ee070db439a8452f255c",
+      "bytes": 10258,
+      "active": true,
+      "sourceTask": "914934c1-af00-47a6-8101-be62df8d0b66"
+    },
+    "blood-streaks": {
+      "file": "blood-streaks.webp",
+      "width": 280,
+      "height": 271,
+      "sha256": "feb880b32f50c7b52fec988aab5399e934f7d78a11f7295f3b032af70dab13c3",
+      "bytes": 13854,
+      "active": true,
+      "sourceTask": "914934c1-af00-47a6-8101-be62df8d0b66"
+    },
+    "blood-eyes": {
+      "file": "blood-eyes.webp",
+      "width": 280,
+      "height": 231,
+      "sha256": "d220c014e419f55433ce5c8a5a492b20dc841bf928e8eff82a47bc0a1c7c304c",
+      "bytes": 10320,
+      "active": true,
+      "sourceTask": "914934c1-af00-47a6-8101-be62df8d0b66"
+    },
+    "blood-handprint": {
+      "file": "blood-handprint.webp",
+      "width": 220,
+      "height": 280,
+      "sha256": "c31013443be2eae72aa1b66b6f95f2ee38946e20ee1f2bfab8f445c31124ee49",
+      "bytes": 18836,
+      "active": true,
+      "sourceTask": "914934c1-af00-47a6-8101-be62df8d0b66"
+    },
+    "chest-cavity-authored": {
+      "file": "chest-cavity-authored.webp",
+      "width": 96,
+      "height": 128,
+      "sha256": "26e504de7db923b701b9f209459cc63a678f3b1636f0a6d2467111f8efd21572",
+      "bytes": 9054,
+      "active": false,
+      "nativeAlpha": true,
+      "sourceTask": "CD001 independently illustrated recessed cavity pilot, 2026-12-16"
+    },
+    "chest-rib-breakout": {
+      "file": "chest-rib-breakout.webp",
+      "width": 120,
+      "height": 144,
+      "sha256": "14a5645c2909ae9f9f64ac75b8438d483cd2e6a55a8275720bf67d62c645df9b",
+      "bytes": 16838,
+      "active": false,
+      "nativeAlpha": true,
+      "sourceTask": "CD001 director-requested illustrated ribcage breakout pilot, 2026-12-16"
+    },
+    "chest-rib-director": {
+      "file": "chest-rib-director.webp",
+      "width": 240,
+      "height": 288,
+      "sha256": "05c740f8acc8b09eb928fa6639f824cea9603f85cc089281e9e558078d6e4e26",
+      "bytes": 31470,
+      "active": false,
+      "nativeAlpha": true,
+      "sourceTask": "Director-supplied chest-rib-breakout_revised.webp; aspect-preserving downsample, WebP quality 93, alpha 100. Original source SHA256 ec703c597c88916a0821a671adbb8e459254fb58040b970d8f43d4a4b6208b49."
+    }
+  }
+}

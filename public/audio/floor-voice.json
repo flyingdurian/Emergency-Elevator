@@ -1,0 +1,54 @@
+{
+  "source": "offline Flite slt; filtered intercom",
+  "asset": "floor-voice.mp3",
+  "segments": {
+    "ground": {
+      "start": 0.0,
+      "duration": 0.87675
+    },
+    "basement": {
+      "start": 0.99675,
+      "duration": 0.62125
+    },
+    "0": {
+      "start": 1.738,
+      "duration": 0.5115
+    },
+    "1": {
+      "start": 2.3695,
+      "duration": 0.496
+    },
+    "2": {
+      "start": 2.9855,
+      "duration": 0.4059375
+    },
+    "3": {
+      "start": 3.5114375,
+      "duration": 0.56025
+    },
+    "4": {
+      "start": 4.1916875,
+      "duration": 0.4508125
+    },
+    "5": {
+      "start": 4.7625,
+      "duration": 0.5101875
+    },
+    "6": {
+      "start": 5.3926875,
+      "duration": 0.4213125
+    },
+    "7": {
+      "start": 5.934,
+      "duration": 0.5183125
+    },
+    "8": {
+      "start": 6.5723125,
+      "duration": 0.360125
+    },
+    "9": {
+      "start": 7.0524375,
+      "duration": 0.5135625
+    }
+  }
+}

@@ -1,0 +1,166 @@
+{
+  "version": 4,
+  "status": "internal exterior review, not release",
+  "width": 1672,
+  "height": 941,
+  "aperture": [
+    497,
+    210,
+    678,
+    665
+  ],
+  "windowBoxes": [
+    [
+      67,
+      49,
+      270,
+      503
+    ],
+    [
+      73,
+      50,
+      270,
+      500
+    ]
+  ],
+  "doorWidths": [
+    339,
+    339
+  ],
+  "display": [
+    761,
+    133,
+    149,
+    41
+  ],
+  "closeButton": [
+    1518,
+    583,
+    45,
+    50
+  ],
+  "assets": {
+    "door-right.png": {
+      "sha256": "033feba0d8320308de81aafa6a3099ad41c68bae230a8383a5f972a2799ad207",
+      "bytes": 405678
+    },
+    "front-cabin.png": {
+      "sha256": "c89d084f7cab455c700d325ff7765995a55a7dd35335e4c9f65eafeabaa48603",
+      "bytes": 2379997
+    },
+    "glass-right.png": {
+      "sha256": "0107b96316838dbd91a1e46d3e077b94a70e1ef294c2e0b73fbb178ff239c1ea",
+      "bytes": 68061
+    },
+    "patient-ward.webp": {
+      "sha256": "0e8e67d8dde7d94b7fbefd45d056e19c63b1b3a90312387057f664da4f97c578",
+      "bytes": 81714
+    },
+    "glass-left.png": {
+      "sha256": "72528c92c8f969018b3a4b5e2fb303694c7b237d93d30f18d75fbec1b2583c5c",
+      "bytes": 69873
+    },
+    "close-pressed.png": {
+      "sha256": "2a4f27f200e576cbc03d38b22bf52613427f83e81cb208b7fb041d8f17f64f74",
+      "bytes": 4635
+    },
+    "door-left.png": {
+      "sha256": "093f80a31648211eb8339254bb582c68eaf09d96336e1be15ecff229f511aff1",
+      "bytes": 418248
+    },
+    "shaft.webp": {
+      "sha256": "915c418204db658c51e40df10d8ad9b31ae85a9591a1b7aa84b5f605e692f628",
+      "bytes": 47216
+    },
+    "shaft-v2.webp": {
+      "sha256": "29c015538e6ba733904906b81baeef168a2cd9552743382fe6d56241aecfee83",
+      "bytes": 229074
+    },
+    "surgical-ward.webp": {
+      "sha256": "1f937024bd064781dd6a3f5381f87ef645089cfdeebcb552f47b42322fa5aff6",
+      "bytes": 83640
+    },
+    "maintenance.webp": {
+      "sha256": "09906409a3ec9b0ba2cf46d4536ed8791875329adcc54068ee09ed03e5dcc112",
+      "bytes": 106218
+    },
+    "watcher.webp": {
+      "sha256": "bf162355401d85e79635e604040e2d483cc958f083ab169e87fb561aedfb6a85",
+      "bytes": 44286
+    },
+    "school.webp": {
+      "sha256": "2af2ee697eadc8cdc27abedf3110de58428e414e099b666f3fce8b56bdbd46b8",
+      "bytes": 37650
+    },
+    "library.webp": {
+      "sha256": "29d2670efc9774ba0c1dc66c11b5a8aa384ee89c453abbe558d96f818e7785cc",
+      "bytes": 42686
+    },
+    "basement.webp": {
+      "sha256": "d8312582448fd6f352b159746871747afeefa16569b5a1fd7c08f48948e890fc",
+      "bytes": 52824
+    },
+    "mirror-rim.webp": {
+      "sha256": "34953084c8d3ea72c8a65d0a95beaf54a4709e0c6803b1c58b6ae847b64e240a",
+      "bytes": 35064
+    },
+    "mirror-glass.webp": {
+      "sha256": "784ff8b4e6eab5683efb254b583f000b412a2ac1b95067c28ad21323d1b7edc8",
+      "bytes": 328
+    },
+    "mirror-housing-v2.webp": {
+      "sha256": "c144ebed1ad2037dad0c4c174a4bda11c342f316e8ea58e5070ee82a215fdba5",
+      "bytes": 1964
+    }
+  },
+  "notes": [
+    "Cabin has real alpha; original numbered buttons are decorative, only Close is actionable.",
+    "Door leaves and glass are separate crops from generated photographic source; large windows retain actual transparency.",
+    "Three distinct corridors, dedicated shaft texture and one stationary watcher; no rear, runner or cabin occupant artwork. No final art signoff."
+  ],
+  "exterior": {
+    "shaft": "shaft-v2.webp",
+    "halls": {
+      "patient-ward": "patient-ward.webp",
+      "surgical-ward": "surgical-ward.webp",
+      "maintenance": "maintenance.webp",
+      "school": "school.webp",
+      "library": "library.webp",
+      "basement": "basement.webp"
+    },
+    "aliases": {
+      "isolation-wing": "patient-ward",
+      "utility": "maintenance",
+      "extraction": "patient-ward"
+    },
+    "watcher": "watcher.webp",
+    "sourceNotes": "New shaft generated independently and overlap-blended; two separately generated corridor plates; one alpha-cutout stationary watcher. Aliases are explicit development reuse, not additional art."
+  },
+  "mirror": {
+    "rim": "mirror-housing-v2.webp",
+    "glass": "mirror-glass.webp",
+    "rect": [
+      1215,
+      49,
+      213,
+      198
+    ],
+    "sourceTask": "imagegen ffc7fed9-7411-4b61-9a63-1aa5d842109d",
+    "mount": "Photographic corner-mounted housing, independent alpha opening and curved live reflection; no static people or digits."
+  },
+  "intercom": {
+    "source": [
+      1482,
+      151,
+      76,
+      75
+    ],
+    "rect": [
+      254,
+      80,
+      76,
+      75
+    ],
+    "notes": "Independent crop of existing photographed speaker grille; upper-left wall. Original panel grille retained."
+  }
+}

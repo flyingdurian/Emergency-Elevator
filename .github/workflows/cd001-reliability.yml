@@ -1,0 +1,96 @@
+name: CD001 focused reliability
+on:
+  push:
+    branches: [dev/milestone-01-foundation]
+    paths:
+      - 'src/art/cabin-yaw.mjs'
+      - 'src/core/cabin-systems.mjs'
+      - 'src/art/modular-control-panel.mjs'
+      - 'public/art/control-plate-cd001.webp'
+      - 'src/art/inspection-tension.mjs'
+      - 'src/art/cabin-passengers.mjs'
+      - 'src/art/staggered-cabin.mjs'
+      - 'src/core/variable-cabin-capacity.mjs'
+      - 'src/core/candidate02-review.mjs'
+      - 'src/art/grounded-cabin.mjs'
+      - 'src/art/spatial-cabin-review.mjs'
+      - 'src/art/photo-registration-study.mjs'
+      - 'docs/creative-direction/planar-c-photo-landmarks.json'
+      - 'src/art/passenger-idle.mjs'
+      - 'src/art/authored-blink-review.mjs'
+      - 'src/art/businessman-blink-art.mjs'
+      - 'src/art/character-composite.mjs'
+      - 'src/audio/exterior-sound.mjs'
+      - 'tests/visual-layout.test.mjs'
+      - 'src/audio/director-console.mjs'
+      - 'src/art/front-compositor.mjs'
+      - 'src/art/front-lab.mjs'
+      - 'src/core/continuous-presentation.mjs'
+      - 'src/core/cd001-review.mjs'
+      - 'tests/cd001-barrier.test.mjs'
+      - 'src/core/session.mjs'
+      - 'browser-tests/exterior.spec.mjs'
+      - '.github/workflows/cd001-reliability.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: npm install
+      - run: npm test
+      - run: npm run build
+      - run: |
+          chrome="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || true)"
+          test -n "$chrome"
+          echo "EE_CHROME=$chrome" >> "$GITHUB_ENV"
+      - run: npm run test:browser -- --grep 'CD001 reliability:' --reporter=line
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: cd001-reliability-captures
+          path: review-captures/cd001-*
+          if-no-files-found: ignore
+          retention-days: 14
+
+  publish:
+    needs: verify
+    if: github.ref == 'refs/heads/dev/milestone-01-foundation'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Publish immutable director review captures
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          short="${GITHUB_SHA:0:12}"
+          branch="review/cd001-${short}"
+          mkdir -p "$RUNNER_TEMP/cd001"
+          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n cd001-reliability-captures -D "$RUNNER_TEMP/cd001"
+          git switch --orphan "$branch"
+          dest="docs/review/cd001-${short}"
+          mkdir -p "$dest"
+          cp "$RUNNER_TEMP/cd001"/cd001-* "$dest/"
+          printf '# CD001 actual review captures\n\nSource commit: %s\nWorkflow: %s\n\nAutomated verification is not creative approval.\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" > "$dest/README.md"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "$dest"
+          git commit -m "Publish CD001 review for $short"
+          gh auth setup-git
+          git push origin "HEAD:refs/heads/$branch"
