@@ -89,7 +89,7 @@ export function drawMutationLayer(ctx,atlas,frame,rect,mask,progress,parts,layer
    ctx.rotate(.27+.13*(1-t)+Math.sin(pose*Math.PI/4)*.22+reach*.95);
    ctx.globalAlpha*=Math.min(1,t*4);ctx.drawImage(image,-w*.17,-h*.10,w*(1+reach*.12),h*(1+reach*.14));ctx.restore();
   }else{
-   if([2,4096,16384,32768].includes(m.bit))continue; // Full head replacement is handled by the assembled head pass.
+   if([2,4096,16384,32768,4194304].includes(m.bit))continue; // Full head replacement is handled by the assembled head pass.
    const f=a.face,eye=m.bit===16||m.bit===128;
    if(m.bit===65536){const w=f.w*scaleX*.94,h=f.h*scaleY*(.34+.46*t+.07*Math.sin(pose*Math.PI/4)*t);ctx.save();ctx.globalAlpha*=Math.min(1,t*2);ctx.drawImage(part.image,rect.x+f.x*scaleX-w/2,rect.y+(f.y+f.h*.31)*scaleY,w,h);ctx.restore();applied.push(m.id);continue;}
    const tentacle=m.bit===1024,mouth=m.bit===2048;

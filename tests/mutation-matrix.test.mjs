@@ -35,7 +35,7 @@ const B=MUTATION_BITS;
 assert.equal(B.bloodTrail,262144);assert.equal(activeModules(B.headThroughHole)[0].id,'head-through-hole');
 assert.equal(activeModules(B.chestCavity|B.bloodMouth|B.undeadSkin).length,3);
 assert.throws(()=>activeModules(B.headThroughHole|B.wideEyes));assert.throws(()=>activeModules(B.headThroughHole|B.bloodMouth));
-assert(MUTATION_MODULES.filter(m=>m.trial).length===3);assert([...recipes].every(mask=>(mask&(B.headThroughHole|B.chestCavity|B.bloodMouth))===0));
+assert.deepEqual(MUTATION_MODULES.filter(m=>m.trial).map(m=>m.id).sort(),['head-through-hole','chest-cavity','blood-mouth','face-clasp'].sort());assert([...recipes].every(mask=>(mask&(B.headThroughHole|B.chestCavity|B.bloodMouth|B.faceClasp))===0));assert.equal(activeModules(B.faceClasp)[0].id,'face-clasp');assert.equal(activeModules(B.faceClasp,0).length,0);assert.throws(()=>activeModules(B.faceClasp|B.wideEyes));assert.throws(()=>activeModules(B.faceClasp|B.headThroughHole));
 const rgba=new Uint8ClampedArray(80*80*4);for(let i=0;i<rgba.length;i+=4)rgba.set([144,115,98,255],i);
 const geometry={x:40,y:40,rx:12,ry:14},hole=rgba.slice(),center=(40*80+40)*4;
 assert(applyCavity(hole,80,80,geometry,'head'));assert.equal(hole[center+3],0);assert.equal(hole[3],255);assert.deepEqual(hole.slice(0,4),rgba.slice(0,4));
@@ -60,7 +60,7 @@ for(const [kind,spec] of Object.entries(MUTATION_TRIALS)){
  const failed=make();failed.advanceTo(500+hostile.crossingMs);assert.equal(failed.snapshot().reason,'hostile-breach');
 }
 assert.throws(()=>mutationTrial('invalid'));
-console.log('All four isolated playable mutation scenarios preserve hidden tells, human rescue and hostile breach/latch rules.');
+console.log('All isolated playable mutation scenarios preserve hidden tells, human rescue and hostile breach/latch rules.');
 
 import {mouthFlow} from '../src/art/mouth-flow.mjs';
 import {footprintFogTransmission,mouthBleeding} from '../src/art/blood-trail.mjs';
