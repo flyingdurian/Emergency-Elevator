@@ -4,6 +4,7 @@ on:
     branches: [dev/sol-live-cabin-layout-tuner]
     paths:
       - 'dev-cabin-tuner.html'
+      - 'vite.tuner.config.mjs'
       - 'src/dev/**'
       - 'playwright.tuner.config.mjs'
       - 'browser-tests/cabin-tuner.spec.mjs'
@@ -27,6 +28,9 @@ jobs:
       - run: npm run build
       - name: Verify production build excludes developer tuner
         run: test ! -e dist/dev-cabin-tuner.html && test ! -e dist/src/dev/cabin-tuner.mjs
+      - run: npx vite build --config vite.tuner.config.mjs
+      - name: Verify isolated tuner bundle
+        run: test -f dist-tuner/dev-cabin-tuner.html && test ! -e dist-tuner/index.html
       - name: Locate Chrome
         shell: bash
         run: |
