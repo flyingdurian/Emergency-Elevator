@@ -59,3 +59,6 @@ for(const f of [.2,.4,.65]){const h=torsoFrameHeight(f*941,941*.76,941,.12,.92);
 
 import {kneeFrameHeight,kneeFraction} from '../src/art/cabin-passengers.mjs';
 const k=kneeFraction({top:20,h:240},280);for(const f of [.32,.355,.65]){const h=kneeFrameHeight(f*941,941*.85,941,.13,k);assert(f*941+h*(k-.13)>941);}
+
+import {REACTION_EDITS,applyBusinessmanReaction,publicReaction} from '../src/art/businessman-reaction-art.mjs';
+const reactionMaster=new Uint8ClampedArray(144*280*4);for(const [x,y,r,g,b] of REACTION_EDITS)reactionMaster.set([r,g,b,255],(y*144+x)*4);const reactionCopy=new Uint8ClampedArray(reactionMaster),reactionResult=applyBusinessmanReaction(reactionMaster);assert.deepEqual(reactionMaster,reactionCopy);assert.equal(reactionResult.filter((v,i)=>i%4===3&&v!==reactionMaster[i]).length,0);assert.throws(()=>applyBusinessmanReaction(new Uint8ClampedArray(reactionMaster.length)),/source mismatch/);assert(publicReaction({roleIdle:true,inspectionBeat:'dim'}));assert(!publicReaction({roleIdle:true,inspectionBeat:'reveal',cabin:[{clue:'eyes'}]}));

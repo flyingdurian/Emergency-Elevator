@@ -21,8 +21,9 @@ export function boardingPose(p,age,enhanced=false){
  const frame=enhanced?((p.motion?.frame??0)+Math.floor(age/105))%8:Math.floor(age/95)%8;
  return {...p,distance:0,boardingProgress:t,...(enhanced?{enhancedBoarding:true,boardingLight:boardingLight(t)}:{}),motion:{...p.motion,frame,remainingMs:Infinity}};
 }
+export function boardingTurn(t){return ease((t-.46)/.54);}
 export function boardingProjection(root,aperture,t,lane,enhanced=false){
  const [, ,w,h]=aperture,u=ease(t),side=lane<0?-1:1;
- if(enhanced){const forward=ease(t/.64),turn=ease((t-.33)/.67);return {...root,cx:root.cx+side*w*2.45*turn,feet:root.feet+h*.64*forward,body:root.body*(1+.55*forward),phase:'boarding'};}
+ if(enhanced){const forward=ease(t/.64),turn=boardingTurn(t);return {...root,cx:root.cx+side*w*2.45*turn,feet:root.feet+h*.38*forward,body:root.body*(1+.55*forward),phase:'boarding'};}
  return {...root,cx:root.cx+side*w*2.45*u,feet:root.feet+h*.85*u,body:root.body*(1+.68*u),phase:'boarding'};
 }

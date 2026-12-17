@@ -1,3 +1,4 @@
+import {applyBusinessmanReaction} from './businessman-reaction-art.mjs';
 import {BUSINESSMAN_ART} from './businessman-blink-art.mjs';
 // CD001 local art audition. No runtime campaign assignment or generated replacement.
 export const BUSINESSMAN_BLINK={role:'businessman',frame:3,width:144,height:280,windows:[{x:62,y:37,w:10,h:8},{x:74,y:37,w:10,h:8}]};
@@ -43,8 +44,10 @@ export function applyBusinessmanArt(original,state){
  for(const [x,y,r,g,b,R,G,B] of edits){const k=(y*m.width+x)*4;if(original[k]!==r||original[k+1]!==g||original[k+2]!==b||original[k+3]!==255)throw Error('Authored businessman native source pixel mismatch at '+x+','+y);result[k]=R;result[k+1]=G;result[k+2]=B;}
  validateAuthoredPixels(original,result,m.width,m.height);return result;
 }
+export function nativeRoleMaster(atlas){if(!atlas||atlas.role.startsWith('entity-')||atlas.role.includes('-distress'))throw Error('Select a civilian role');const frame=atlas.idleFrame??3,c=document.createElement('canvas');c.width=atlas.cellWidth;c.height=atlas.cellHeight;c.getContext('2d').drawImage(atlas.image,frame%atlas.columns*c.width,Math.floor(frame/atlas.columns)*c.height,c.width,c.height,0,0,c.width,c.height);return {role:atlas.role,frame,width:c.width,height:c.height,anchors:atlas.anchors[frame],png:c.toDataURL('image/png')};}
 export async function buildBusinessmanPilot(atlas){
  const master=masterFrame(atlas),m=BUSINESSMAN_BLINK,original=master.getContext('2d').getImageData(0,0,m.width,m.height).data;
  const make=state=>{const c=document.createElement('canvas');c.width=m.width;c.height=m.height;c.getContext('2d').putImageData(new ImageData(applyBusinessmanArt(original,state),m.width,m.height),0,0);return c;};
- const half=make('half'),closed=make('closed');return {review:buildAuthoredReview(atlas,half,closed),native:{master:master.toDataURL('image/png'),half:half.toDataURL('image/png'),closed:closed.toDataURL('image/png')}};
+ const half=make('half'),closed=make('closed'),review=buildAuthoredReview(atlas,half,closed),native={master:master.toDataURL('image/png'),half:half.toDataURL('image/png'),closed:closed.toDataURL('image/png')};
+ try{const reaction={};for(const [name,source] of Object.entries({open:atlas,half:review.half,closed:review.closed})){const cell=masterFrame(source),g=cell.getContext('2d'),pixels=g.getImageData(0,0,m.width,m.height);g.putImageData(new ImageData(applyBusinessmanReaction(pixels.data),m.width,m.height),0,0);const image=document.createElement('canvas');image.width=atlas.image.width;image.height=atlas.image.height;const dest=image.getContext('2d'),sx=m.frame%atlas.columns*m.width,sy=Math.floor(m.frame/atlas.columns)*m.height;dest.drawImage(source.image,0,0);dest.clearRect(sx,sy,m.width,m.height);dest.drawImage(cell,sx,sy);reaction[name]={...source,image,reviewVariant:'reaction-'+(++serial)+'-'+name};native['reaction-'+name]=cell.toDataURL('image/png');}review.reaction=reaction;}catch(e){review.reactionError=e.message;}return {review,native};
 }

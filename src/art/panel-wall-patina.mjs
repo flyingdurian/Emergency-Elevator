@@ -11,8 +11,8 @@ export function patinaPixel(base,wall,x,y,W,H){
  const t=y/H,top=1-smooth(t/.58),Y=lum(...base),L=lum(...wall);
  // Real oxidized steel chroma and local streak structure; retain original
  // relief via the base luminance instead of printing texture over the grille.
- const w= y<176?.32:y>437?.40:.73,relief=clamp(Y-65,-55,110),sheen=Math.max(0,L-70)*.14;
- const light=.78+.20*top,metal=clamp((L*.60+26+relief*.50+sheen)*light,9,176);
+ const w= y<176?.32:y>437?.40:.79,relief=clamp(Y-65,-55,110),sheen=Math.max(0,L-70)*.14;
+ const light=.76+.24*top,metal=clamp((L*.82+13+relief*.52+sheen*1.7)*light,8,183);
  const result=[0,1,2].map(i=>{const chroma=wall[i]-L,weather=metal+chroma*(i===2?.82:1.05)+(i===0?4:i===2?-2:0)+top*Math.max(0,relief)*.10;return Math.round(clamp(base[i]*(1-w)*(.83+.14*top)+weather*w,0,255));});
  return result;
 }

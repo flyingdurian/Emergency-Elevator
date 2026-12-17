@@ -8,7 +8,7 @@ export function mechanicalMix(s){
  const near=moving?Math.max(0,...(s.travel?.portals??[]).map(q=>clamp(1-Math.abs(q.offsetY)/1.4))):0;
  const travellingGain=moving?.035+.095*velocity:0;
  const context=s.contextualAudio?hallwayContext(s):null,leak=context?(.045+.955*door)*(1-.42*rear):door*(1-.42*rear);
- return {velocity,near,...(context?{hallContext:context.id,hallHum:context.hum*leak}:{}),
+ return {velocity,near,...(context?{hallContext:context.id,hallHum:context.hum*leak,hallHumHz:context.hz??90}:{}),
   ventilation:.026+.025*power,ventCutoff:240+power*280+door*260,
   ballast:.009*power*(1-.3*rear),ballastHz:120,
   shaft:travellingGain*(.72+.28*near),shaftCutoff:180+velocity*620+near*350,
@@ -20,5 +20,5 @@ export function mechanicalMix(s){
 // Environment-only palette: derived from visible floor, never from encounter truth.
 // Low-pass texture rather than prominent static; preserve original mix when off.
 const rooms=Object.freeze([{id:'quiet',gain:.006,cutoff:310,hum:.002},{id:'ventilation',gain:.018,cutoff:430,hum:.003},{id:'equipment',gain:.011,cutoff:650,hum:.009},{id:'infrastructure',gain:.016,cutoff:350,hum:.006}]);
-const hallProfiles=Object.freeze({'school':{id:'school',gain:.007,cutoff:380,hum:.002},'patient-ward':{id:'ward',gain:.012,cutoff:420,hum:.004},'library':{id:'library',gain:.004,cutoff:260,hum:.001},'maintenance':{id:'maintenance',gain:.018,cutoff:570,hum:.008},'basement':{id:'basement',gain:.016,cutoff:320,hum:.006},'surgical-ward':{id:'surgical',gain:.010,cutoff:610,hum:.007}});
+const hallProfiles=Object.freeze({'school':{id:'school',hz:86,gain:.007,cutoff:380,hum:.002},'patient-ward':{id:'ward',hz:96,gain:.012,cutoff:420,hum:.004},'library':{id:'library',hz:76,gain:.004,cutoff:260,hum:.001},'maintenance':{id:'maintenance',hz:59,gain:.018,cutoff:570,hum:.008},'basement':{id:'basement',hz:43,gain:.016,cutoff:320,hum:.006},'surgical-ward':{id:'surgical',hz:112,gain:.010,cutoff:610,hum:.007}});
 export function hallwayContext(s){const hall=hallProfiles[s.exterior?.hallId];if(hall)return hall;const index=((Math.trunc(s.floor??0)+Math.trunc(s.seed??0))%rooms.length+rooms.length)%rooms.length;return rooms[index];}
