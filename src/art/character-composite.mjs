@@ -1,5 +1,5 @@
 import {drawMouthFlow} from './mouth-flow.mjs';
-import {drawCavityMaterial,drawAuthoredChest} from './cavity-material.mjs';
+import {drawCavityMaterial,drawAuthoredChest,drawRibBreakout} from './cavity-material.mjs';
 import {HEAVY_BLADE} from './heavy-blade.mjs';
 import {bloodDecalImage} from './blood-decal-tone.mjs';
 import {reconstructContour} from './contour.mjs';
@@ -114,9 +114,10 @@ export function composeCharacter(ctx,atlas,frame,rect,{parts=null,blood=true,mas
   if(mask){const pixels=g.getImageData(0,0,W,H);reconstructContour(pixels.data,W,H,{solid:!/^entity-(apparition|plague|shadow|shadow-bare|tongue)$/.test(atlas.role)});polishSpriteEdge(pixels.data,W,H,false);g.putImageData(pixels,0,0);}
   // Perform the actual alpha cut AFTER contour recovery; the environment
   // remains visible through the opening, including during later sprite grading.
+  const ribApplied=chestArtwork==='ribs'&&!!(mask&1048576)&&drawRibBreakout(g,atlas,frame,r,p,parts?.['chest-rib-breakout']);
   const useAuthored=chestArtwork==='authored'&&!!(mask&1048576)&&!!parts?.['chest-cavity-authored'];
   const authoredApplied=useAuthored&&drawAuthoredChest(g,atlas,frame,r,p,parts['chest-cavity-authored']);
-  behind.push(...drawCavityMaterial(g,atlas,frame,r,authoredApplied?mask&~1048576:mask,p,pose));if(authoredApplied)behind.push('chest-cavity','chest-cavity-authored');
+  behind.push(...drawCavityMaterial(g,atlas,frame,r,(ribApplied||authoredApplied)?mask&~1048576:mask,p,pose));if(ribApplied)behind.push('chest-cavity','chest-rib-breakout');else if(authoredApplied)behind.push('chest-cavity','chest-cavity-authored');
   if(d<1){
    g.save();g.globalCompositeOperation='source-atop';
    if(visibility?.enhanced){

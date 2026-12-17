@@ -52,3 +52,6 @@ assert.equal(panelPowerAt(1799,500,'encounter',null,null,1300),true);assert.equa
 
 import {pairedInspectionReview} from '../src/core/cd001-review.mjs';
 const paired=(mode)=>{const g=createSession({...supernaturalOptions(1),stages:1,startFloor:1,torsoInspection:true,tensionReview:true,encounterFactory:s=>pairedInspectionReview(s,mode)});g.advanceTo(5500);g.input({type:'close'});g.advanceTo(5850);g.input({type:'depart'});g.input({type:'turn'});return g;};const ordinary=paired('ordinary'),delayed=paired('delayed');for(const t of [6500,7100,8200]){const a=ordinary.advanceTo(t),b=delayed.advanceTo(t);assert.deepEqual(a.tension,b.tension);assert.deepEqual(a.cabin,b.cabin);assert(a.cabin.every(o=>!o.clue));}const lateA=ordinary.advanceTo(10000),lateB=delayed.advanceTo(10000);assert.deepEqual(lateA.tension,lateB.tension);assert(lateA.cabin.every(o=>!o.clue));assert(lateB.cabin.some(o=>o.clue==='eyes'));assert.equal(panelPresentation({phase:'descent',panelPower:true}).door,'LOCKED');
+
+import {PANEL_VP,PLATE_QUAD} from '../src/art/modular-control-panel.mjs';
+const slope=p=>(p[1]-PANEL_VP[1])/(p[0]-PANEL_VP[0]);assert(Math.abs(slope(PLATE_QUAD[0])-slope(PLATE_QUAD[1]))<1e-9);assert(Math.abs(slope(PLATE_QUAD[2])-slope(PLATE_QUAD[3]))<1e-9);assert(modularPanelHit(...panelPoint(135,510))==='door-toggle');assert(modularPanelHit(...panelPoint(135,663))==='depart');

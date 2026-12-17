@@ -5,6 +5,7 @@ on:
     paths:
       - 'src/art/cavity-material.mjs'
       - 'public/art/mutations/chest-cavity-authored.webp'
+      - 'public/art/mutations/chest-rib-breakout.webp'
       - 'public/art/mutations/manifest.json'
       - 'src/art/character-composite.mjs'
       - 'src/art/cabin-passengers.mjs'

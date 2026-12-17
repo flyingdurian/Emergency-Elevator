@@ -213,6 +213,16 @@
       "active": false,
       "nativeAlpha": true,
       "sourceTask": "CD001 independently illustrated recessed cavity pilot, 2026-12-16"
+    },
+    "chest-rib-breakout": {
+      "file": "chest-rib-breakout.webp",
+      "width": 120,
+      "height": 144,
+      "sha256": "14a5645c2909ae9f9f64ac75b8438d483cd2e6a55a8275720bf67d62c645df9b",
+      "bytes": 16838,
+      "active": false,
+      "nativeAlpha": true,
+      "sourceTask": "CD001 director-requested illustrated ribcage breakout pilot, 2026-12-16"
     }
   }
 }

@@ -73,3 +73,6 @@ const alternate=mutationTrial('chest',2,{dim:true,role:'businessman',postReject:
 
 import {authoredChestRect} from '../src/art/cavity-material.mjs';
 const chestAnchor={head:{x:72,w:26},top:20,h:240},chestRect={x:144,y:140,w:144,h:280};assert.equal(authoredChestRect(chestAnchor,chestRect,0),null);const halfChest=authoredChestRect(chestAnchor,chestRect,.5),fullChest=authoredChestRect(chestAnchor,chestRect,1);assert(halfChest.w<fullChest.w&&halfChest.h<fullChest.h);assert(Math.abs(halfChest.x+halfChest.w/2-fullChest.x-fullChest.w/2)<1e-8);assert.equal(fullChest.opacity,1);
+
+import {ribBreakoutRect} from '../src/art/cavity-material.mjs';
+assert.equal(ribBreakoutRect(chestAnchor,chestRect,0),null);const ribHalf=ribBreakoutRect(chestAnchor,chestRect,.5),ribFull=ribBreakoutRect(chestAnchor,chestRect,1);assert(ribHalf.w<ribFull.w&&ribHalf.h<ribFull.h);assert(ribFull.w>fullChest.w);assert.equal(ribFull.opacity,1);
