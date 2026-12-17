@@ -11,3 +11,10 @@ export function safeStageCapacity(hardMax,requested,occupied,boardable){
  // A randomized cap must not unexpectedly strand an already authored rescue.
  return Math.max(requested,occupied+boardable);
 }
+
+// Optional director-authored caps; unspecified landings retain deterministic
+// variation. This never changes the number of scripted arrivals.
+export function authoredStageCapacity(caps=[]){
+ if(!Array.isArray(caps)||caps.length>100||caps.some(c=>c!=null&&(!Number.isInteger(c)||c<10||c>26)))throw Error('Landing caps must be integers 10–26');
+ return (seed,stage)=>caps[stage-1]??seededStageCapacity(seed,stage);
+}
