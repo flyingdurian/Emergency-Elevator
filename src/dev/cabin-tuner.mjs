@@ -157,15 +157,15 @@ function syncControls(){
  ['Endpoint A Y',['guides',guide,0,1],0,1,.001],['Endpoint B X',['guides',guide,1,0],0,1,.001],
  ['Endpoint B Y',['guides',guide,1,1],0,1,.001]]);
 }
-for(let i=0;i<26;i++){$('slot').add(new Option('Slot '+String(i+1).padStart(2,'0'),String(i)));}
+for(let i=0;i<27;i++){$('slot').add(new Option('Slot '+String(i+1).padStart(2,'0'),String(i)));}
 for(let i=0;i<5;i++){$('row').add(new Option('Row '+(i+1),String(i)));}
 for(const key of Object.keys(guidesDefault))$('guide').add(new Option(key,key));
 $('slot').onchange=()=>{slot=Number($('slot').value);row=state.slots[slot].row;syncControls();redraw();};
 $('row').onchange=()=>{row=Number($('row').value);syncControls();};
 $('guide').onchange=()=>{guide=$('guide').value;mode='guide';syncControls();redraw();};
 $('guides').onchange=e=>{showGuides=e.target.checked;redraw();};
-for(const n of [1,5,10,15,20,26]){const b=document.createElement('button');b.textContent=n+' occupants';b.dataset.occupancy=n;b.onclick=()=>{count=n;setOccupancy();redraw();};$('occupancies').append(b);}
-function setOccupancy(){for(const b of $('occupancies').children)b.setAttribute('aria-pressed',String(Number(b.dataset.occupancy)===count));}
+for(const n of [1,5,10,15,20,26,27]){const b=document.createElement('button');b.textContent=n+' occupants';b.dataset.occupancy=n;b.onclick=()=>{count=Math.min(n,state.slots.length);setOccupancy();redraw();};$('occupancies').append(b);}
+function setOccupancy(){for(const b of $('occupancies').children){b.disabled=Number(b.dataset.occupancy)>state.slots.length;b.setAttribute('aria-pressed',String(Number(b.dataset.occupancy)===count));} $('slot').options[26].disabled=state.slots.length<27;}
 function moveSlot(p){const s=state.slots[slot],m=state.rows[s.row];s.x=round(clamp(.5+(p.x/W-.5)/m.spread,.015,.985));s.y=round(clamp(p.y/H-m.yOffset,.015,.985));syncControls();redraw();}
 function distanceToLine(point,line){const [a,b]=line,A={x:a[0]*W,y:a[1]*H},B={x:b[0]*W,y:b[1]*H};
  const dx=B.x-A.x,dy=B.y-A.y,t=clamp(((point.x-A.x)*dx+(point.y-A.y)*dy)/(dx*dx+dy*dy||1),0,1);
@@ -189,7 +189,7 @@ canvas.addEventListener('pointermove',e=>{if(!drag)return;const p=cssToCanvas(e)
 for(const name of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(name,()=>{drag=null;});
 document.addEventListener('keydown',e=>{
  if(e.target.closest('input,select,textarea')||!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return;
- e.preventDefault();const step=(e.shiftKey?10:1)/W,sy=(e.shiftKey?10:1)/H,s=state.slots[slot];
+ e.preventDefault();const step=(e.shiftKey?10:1)/W/state.rows[state.slots[slot].row].spread,sy=(e.shiftKey?10:1)/H,s=state.slots[slot];
  if(e.key==='ArrowLeft')s.x=round(clamp(s.x-step,.015,.985));
  if(e.key==='ArrowRight')s.x=round(clamp(s.x+step,.015,.985));
  if(e.key==='ArrowUp')s.y=round(clamp(s.y-sy,.015,.985));
@@ -198,9 +198,9 @@ document.addEventListener('keydown',e=>{
 });
 function validate(j){
  if(!j||j.schema!=='ee.dev.cabin-layout.v1'||j.width!==W||j.height!==H||
-  !Array.isArray(j.slots)||j.slots.length!==26||!Array.isArray(j.rows)||j.rows.length!==5)throw Error('Unsupported cabin tuner JSON schema');
- for(let i=0;i<26;i++){
-  const s=j.slots[i];if(!s||s.slot!==i||s.physical!==STAGGERED_FILL[i]||s.row!==STAGGERED_SLOTS[s.physical].row)throw Error('Slot identity/row mismatch '+i);
+  !Array.isArray(j.slots)||![26,27].includes(j.slots.length)||!Array.isArray(j.rows)||j.rows.length!==5)throw Error('Unsupported cabin tuner JSON schema');
+ for(let i=0;i<j.slots.length;i++){
+  const s=j.slots[i];if(!s||s.slot!==i||(i===26?(s.physical!==26||s.row!==4):(s.physical!==STAGGERED_FILL[i]||s.row!==STAGGERED_SLOTS[s.physical].row)))throw Error('Slot identity/row mismatch '+i);
   for(const [k,lo,hi] of [['x',0,1],['y',0,1],['scale',.3,2],['zIndex',0,30],['brightness',.2,2]])if(!Number.isFinite(s[k])||s[k]<lo||s[k]>hi)throw Error('Invalid slot '+i+': '+k);
  }
  for(let i=0;i<5;i++){const r=j.rows[i];if(r.row!==i||!Number.isFinite(r.yOffset)||Math.abs(r.yOffset)>.2||!Number.isFinite(r.scale)||r.scale<.5||r.scale>1.5||!Number.isFinite(r.spread)||r.spread<.4||r.spread>1.6)throw Error('Invalid row '+i);}
@@ -221,19 +221,19 @@ function validate(j){
 }
 const json=()=>JSON.stringify(state,null,2)+'\n';
 function download(name,contents,mime){const url=URL.createObjectURL(new Blob([contents],{type:mime}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);}
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(json());status('Copied 26-slot layout JSON.');}catch{status('Clipboard blocked; use Download JSON.',true);}};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(json());status('Copied '+state.slots.length+'-slot layout JSON.');}catch{status('Clipboard blocked; use Download JSON.',true);}};
 $('download').onclick=()=>{download('ee-cabin-layout-v1.json',json(),'application/json');status('Downloaded layout JSON.');};
 $('load').onclick=()=>$('json-file').click();
 $('json-file').onchange=async e=>{try{const f=e.target.files[0];if(!f||f.size>150000)throw Error('Select a layout JSON under 150 KB');
- const next=validate(JSON.parse(await f.text()));state=next;slot=0;row=0;guide='left-rail';syncControls();redraw();
- status('Imported validated 26-slot layout. Backplate photo requires separate upload.');}catch(err){status(err.message,true);}e.target.value='';};
+ const next=validate(JSON.parse(await f.text()));state=next;count=next.slots.length;slot=0;row=0;guide='left-rail';setOccupancy();syncControls();redraw();
+ status('Imported validated '+state.slots.length+'-slot layout. Backplate photo requires separate upload.');}catch(err){status(err.message,true);}e.target.value='';};
 $('replace-plate').onclick=()=>$('file').click();
 $('file').onchange=async e=>{let url;try{const f=e.target.files[0];if(!f||f.size>15000000||!/^image\/(png|jpeg|webp)$/.test(f.type))throw Error('Use PNG, JPEG or WEBP under 15 MB');
  url=URL.createObjectURL(f);const img=await loadImage(url);if(img.naturalWidth<640||img.naturalHeight<360)throw Error('Backplate must be at least 640×360');
  if(replacementURL)URL.revokeObjectURL(replacementURL);replacementURL=url;plate=img;state.plate.source=f.name;redraw();status('Local backplate loaded: '+f.name);}catch(err){if(url)URL.revokeObjectURL(url);status(err.message,true);}e.target.value='';};
 $('default-plate').onclick=async()=>{try{plate=await loadImage('/art/interior/rear.webp');if(replacementURL)URL.revokeObjectURL(replacementURL);replacementURL=null;state.plate.source='default';redraw();status('Original registered rear.webp restored.');}catch(err){status(err.message,true);}};
 $('reset').onclick=()=>{state=defaults();slot=0;row=0;guide='left-rail';count=26;syncControls();setOccupancy();redraw();status('Layout reset; loaded backplate retained.');};
-globalThis.__eeTuner=Object.freeze({snapshot:()=>structuredClone(state),preview:n=>{count=clamp(Math.round(n),1,26);setOccupancy();redraw();},import:j=>{state=validate(j);syncControls();redraw();},guideNames:Object.keys(guidesDefault)});
+globalThis.__eeTuner=Object.freeze({snapshot:()=>structuredClone(state),preview:n=>{count=clamp(Math.round(n),1,state.slots.length);setOccupancy();redraw();},import:j=>{state=validate(j);count=state.slots.length;slot=0;row=0;setOccupancy();syncControls();redraw();},guideNames:Object.keys(guidesDefault)});
 async function initialize(){
  // This page is served only in Vite dev. Production builds never include it.
  if(!import.meta.env.DEV){document.body.replaceChildren(document.createTextNode('Developer tuner disabled.'));return;}
