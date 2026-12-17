@@ -1,0 +1,37 @@
+[
+  {
+    "angle": 90,
+    "fallback": false,
+    "error": null
+  },
+  {
+    "angle": 120,
+    "fallback": false,
+    "error": null
+  },
+  {
+    "angle": 150,
+    "fallback": false,
+    "error": null
+  },
+  {
+    "angle": 159,
+    "fallback": false,
+    "error": null
+  },
+  {
+    "angle": 160,
+    "fallback": false,
+    "error": null
+  },
+  {
+    "angle": 180,
+    "fallback": false,
+    "error": null
+  },
+  {
+    "angle": 0,
+    "fallback": false,
+    "error": null
+  }
+]
