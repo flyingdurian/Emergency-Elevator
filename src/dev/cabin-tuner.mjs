@@ -31,23 +31,21 @@ function shape(slotIndex){
  return {...s,x:(.5+(s.x-.5)*m.spread)*W,y:(s.y+m.yOffset)*H,scale:s.scale*m.scale};
 }
 const cssToCanvas=e=>{const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};};
-function photoBounds(){
- const a=clamp(state.plate.rotation,state.camera.minRotation,state.camera.maxRotation)*Math.PI/180,c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a)),scale=state.plate.scale;
- const iw=plate.naturalWidth,ih=plate.naturalHeight;
- const cover=Math.max(W/iw,H/ih)*scale;
- // Axis-aligned conservative safe crop envelope for a rotated photograph.
- const availableX=Math.max(0,(iw*cover*c-ih*cover*s-W)/2);
- const availableY=Math.max(0,(ih*cover*c-iw*cover*s-H)/2);
- return {x:Math.min(availableX,W*state.camera.maxPanX),y:Math.min(availableY,H*state.camera.maxPanY)};
-}
 function framePlate(){
  if(!plate)return;
- const f=state.plate,lim=photoBounds();
- const dx=clamp(f.offsetX+state.camera.panX,-lim.x,lim.x),
-       dy=clamp(f.offsetY+state.camera.panY,-lim.y,lim.y);
- const imageScale=Math.max(W/plate.naturalWidth,H/plate.naturalHeight)*f.scale;
- ctx.save();ctx.translate(W/2+dx,H/2+dy);ctx.rotate(clamp(f.rotation,state.camera.minRotation,state.camera.maxRotation)*Math.PI/180);
- ctx.drawImage(plate,-plate.naturalWidth*imageScale/2,-plate.naturalHeight*imageScale/2,plate.naturalWidth*imageScale,plate.naturalHeight*imageScale);ctx.restore();
+ const f=state.plate,cam=state.camera;
+ const a=clamp(f.rotation,cam.minRotation,cam.maxRotation)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+ const iw=plate.naturalWidth,ih=plate.naturalHeight;
+ const requiredX=(W*Math.abs(c)+H*Math.abs(s))/2,requiredY=(W*Math.abs(s)+H*Math.abs(c))/2;
+ const imageScale=Math.max(W/iw,H/ih,2*requiredX/iw,2*requiredY/ih)*f.scale;
+ const dx=clamp(f.offsetX+cam.panX,-W*cam.maxPanX,W*cam.maxPanX);
+ const dy=clamp(f.offsetY+cam.panY,-H*cam.maxPanY,H*cam.maxPanY);
+ const u=dx*c+dy*s,v=-dx*s+dy*c;
+ const mx=Math.max(0,iw*imageScale/2-requiredX),my=Math.max(0,ih*imageScale/2-requiredY);
+ // Scale the requested translation along its original direction to satisfy both rotated image axes.
+ const factor=Math.min(1,Math.abs(u)>0?mx/Math.abs(u):1,Math.abs(v)>0?my/Math.abs(v):1);
+ ctx.save();ctx.translate(W/2+dx*factor,H/2+dy*factor);ctx.rotate(a);
+ ctx.drawImage(plate,-iw*imageScale/2,-ih*imageScale/2,iw*imageScale,ih*imageScale);ctx.restore();
 }
 function vignette(){
  const l=state.lighting;
