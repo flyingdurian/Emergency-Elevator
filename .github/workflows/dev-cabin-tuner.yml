@@ -1,0 +1,36 @@
+name: Live Cabin Layout Tuner — isolated smoke
+on:
+  push:
+    branches: [dev/live-cabin-layout-tuner]
+    paths:
+      - 'dev-cabin-tuner.html'
+      - 'src/dev/**'
+      - 'playwright.tuner.config.mjs'
+      - 'browser-tests/cabin-tuner.spec.mjs'
+      - '.github/workflows/dev-cabin-tuner.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tuner-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: npm install
+      - run: node --check src/dev/cabin-tuner.mjs
+      - run: npm run build
+      - name: Verify production build excludes developer tuner
+        run: test ! -e dist/dev-cabin-tuner.html && test ! -e dist/src/dev/cabin-tuner.mjs
+      - name: Locate Chrome
+        shell: bash
+        run: |
+          chrome="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || true)"
+          test -n "$chrome"
+          echo "EE_CHROME=$chrome" >> "$GITHUB_ENV"
+      - run: npx playwright test --config playwright.tuner.config.mjs --reporter=line
