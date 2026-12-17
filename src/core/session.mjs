@@ -1,3 +1,4 @@
+import {safeStageCapacity} from './variable-cabin-capacity.mjs';
 import {DOOR_FAULT,chooseDoorFault,inspectionTension,panelPowerAt} from './cabin-systems.mjs';
 import {BOARDING_MS,CABIN_BOARDING_MS,DISENGAGE_MS,contactApproach,disengagePose,boardingPose} from './continuous-presentation.mjs';
 import {INSPECTION,inspectionBeat,cabinPower,scheduledFlicker,scheduledBeat} from './urgent-inspection.mjs';
@@ -85,9 +86,9 @@ export function createSession(options={}) {
   const urgent=!!options.urgentInspection,scheduled=!!options.scheduledInspection,extendedWorld=!!options.extendedWorld;
   const closeMs=350, openingMs=500, transitMs=urgent?INSPECTION.transitMs:6000, turnMs=extendedWorld?1250:scheduled?950:550, returnMs=650;
   const factory=options.encounterFactory??generateEncounter,holdMode=!!options.holdMode,persistentBarrier=holdMode&&!!options.persistentBarrier,continuousPresentation=persistentBarrier&&!!options.continuousPresentation;
-  if(!Number.isInteger(stages)||stages<1||stages>100||!Number.isInteger(capacity)||capacity<1||capacity>(scheduled?20:15))throw Error("Invalid session options");
+  if(!Number.isInteger(stages)||stages<1||stages>100||!Number.isInteger(capacity)||capacity<1||capacity>(options.staggeredCabin?26:scheduled?20:15))throw Error("Invalid session options");
   let now=0, stage=1, phase="opening", openedAt=openingMs, closingAt=null, latchAt=null, arrival=null;
-  let encounter, cursor=0, cabin=[], selected=null, direction=0, turnFrom=0,turnTo=0,turnStart=0,turnEnd=0;
+  let encounter, cursor=0, cabin=[], stageCapacity=capacity, selected=null, direction=0, turnFrom=0,turnTo=0,turnStart=0,turnEnd=0;
   let opportunities=0,lateMissed=0,purgeConfirmed=false,firstTurnAt=null,ejection=null,flickerPlan=null;
   let threat=null,impactCursor=0,lastImpact=null,departureAt=null,departed=false;
   let waiting=[],reopenAt=null,closeFrom=1,doorFault=null,faultUsed=false,inspectionLayout=[],panelPress={door:-1e9,down:-1e9};
@@ -97,7 +98,7 @@ export function createSession(options={}) {
   function log(type,data={}){events.push({at:now,type,...data});}
   function setPhase(p){phase=p;log("phase",{phase:p,stage});}
   function prepare(){
-    encounter=validateEncounter(factory(seed,stage),closeMs,250,holdMode);flickerPlan=scheduled?scheduledFlicker(seed,stage,stages):null;waiting=[];contacts.clear();hiddenThreats.clear();reopenAt=null;closeFrom=1;doorFault=null;faultUsed=false;inspectionLayout=[];panelPress={door:-1e9,down:-1e9};opportunities+=encounter.runners.filter(r=>r.nature==="human").length;blocked=[];threat=null;impactCursor=0;lastImpact=null;departureAt=null;departed=false;cursor=0;closingAt=null;latchAt=null;arrival=null;selected=null;purgeConfirmed=false;
+    encounter=validateEncounter(factory(seed,stage),closeMs,250,holdMode);stageCapacity=options.stageCapacityPlan?safeStageCapacity(capacity,options.stageCapacityPlan(seed,stage),cabin.length,encounter.runners.filter(r=>r.nature==='human'||r.nature==='mimic').length):capacity;flickerPlan=scheduled?scheduledFlicker(seed,stage,stages):null;waiting=[];contacts.clear();hiddenThreats.clear();reopenAt=null;closeFrom=1;doorFault=null;faultUsed=false;inspectionLayout=[];panelPress={door:-1e9,down:-1e9};opportunities+=encounter.runners.filter(r=>r.nature==="human").length;blocked=[];threat=null;impactCursor=0;lastImpact=null;departureAt=null;departed=false;cursor=0;closingAt=null;latchAt=null;arrival=null;selected=null;purgeConfirmed=false;
     revealAt=null;revealed=false;firstTurnAt=null;ejection=null;direction=turnFrom=turnTo=0;turnStart=turnEnd=now;openedAt=now+openingMs;setPhase("opening");
   }
   function angle(t=now){if(t>=turnEnd)return turnTo;if(t<=turnStart)return turnFrom;const x=(t-turnStart)/(turnEnd-turnStart);return turnFrom+(turnTo-turnFrom)*x*x*(3-2*x);}
@@ -105,7 +106,7 @@ export function createSession(options={}) {
   function finish(p,why){reason=why;setPhase(p);}
   function board(r){
     if(r.nature==="hostile"){finish("failed","hostile-breach");return;}
-    if(cabin.length>=capacity){
+    if(cabin.length>=stageCapacity){
       if(r.nature==="mimic"){finish("failed","mimic-overflow");return;}
       stats.abandoned++;log("capacity-denied",{id:r.id});return;
     }
@@ -306,7 +307,7 @@ export function createSession(options={}) {
     }
     return {seed,stage,stages,floor,displayFloor:travel?.displayFloor??(phase==="extracted"?0:floor),exterior:{...floorAppearance(seed,floor,extendedWorld),encounterLighting:encounter.lighting??"steady",lightElapsedMs:Math.max(0,now-openedAt),entrance:entranceState(encounter.entrance,Math.max(0,now-openedAt))},travel,
       blockedRunners:originVisible?blocked.filter(r=>now-openedAt>=(r.visibleFromMs??0)).map(presentBlocked).filter(Boolean):[],
-      now,phase,reason,holdMode,heldActors,extendedWorld,continuousPresentation,enhancedBoarding:!!options.enhancedBoarding,characterDistress:!!options.characterDistress,contextualAudio:!!options.contextualAudio,roleIdle:!!options.roleIdle,groundedCabin:!!options.groundedCabin,torsoInspection:!!options.torsoInspection&&!options.groundedCabin,inspectionLayout:[...inspectionLayout],mutationReviewArtwork:options.mutationReviewArtwork??'original',modularPanel:!!options.modularPanel,panelPower:options.modularPanel?panelPowerAt(now,openedAt,phase,departureAt,encounter.cabinFaultMs,options.panelPowerFaultMs):true,panelPress:{...panelPress},doorFault:phase==='door-fault'?{...doorFault}:null,tensionReview:!!options.tensionReview,tension:options.tensionReview?inspectionTension({phase,angle:angle(),now,firstTurnAt,turnMs,remaining:phase==='descent'?Math.max(0,arrival-returnMs-now):0,beat,fault:phase==='door-fault'?doorFault:null}):null,
+      now,phase,reason,holdMode,heldActors,extendedWorld,continuousPresentation,enhancedBoarding:!!options.enhancedBoarding,characterDistress:!!options.characterDistress,contextualAudio:!!options.contextualAudio,roleIdle:!!options.roleIdle,groundedCabin:!!options.groundedCabin,torsoInspection:!!options.torsoInspection&&!options.groundedCabin,staggeredCabin:!!options.staggeredCabin,inspectionLayout:[...inspectionLayout],mutationReviewArtwork:options.mutationReviewArtwork??'original',modularPanel:!!options.modularPanel,panelPower:options.modularPanel?panelPowerAt(now,openedAt,phase,departureAt,encounter.cabinFaultMs,options.panelPowerFaultMs):true,panelPress:{...panelPress},doorFault:phase==='door-fault'?{...doorFault}:null,tensionReview:!!options.tensionReview,tension:options.tensionReview?inspectionTension({phase,angle:angle(),now,firstTurnAt,turnMs,remaining:phase==='descent'?Math.max(0,arrival-returnMs-now):0,beat,fault:phase==='door-fault'?doorFault:null}):null,
       boardingActors:continuousPresentation?cabin.filter(o=>o.boardedStage===stage&&now-o.boardedAt<(options.enhancedBoarding?CABIN_BOARDING_MS:BOARDING_MS)).map(o=>boardingPose(presentRunner(o,0,options.enhancedBoarding?o.boardedAt-openedAt:now-openedAt),now-o.boardedAt,!!options.enhancedBoarding)):[],
       inspectionBlink:extendedWorld&&phase==="descent"&&firstTurnAt!==null&&beat==="quiet"?Math.max(0,1-Math.abs(now-firstTurnAt-turnMs-90)/90)*.72:0,urgentInspection:urgent,crowdMode:scheduled,
       stress:scheduled?Math.min(1,Math.max(.15,(phase==="descent"?(angle()>0?.65:.35):phase==="sealed"?.5:.25)+(extendedWorld?(encounter.cabinFaultMs!=null&&now-openedAt>encounter.cabinFaultMs?.18:0)+(interaction?.hit?.strength??0)*.25:0))):0,
@@ -321,7 +322,7 @@ export function createSession(options={}) {
         const clue=urgent?(rear&&inspectionCueVisible(o,beat)?"eyes":null):rear&&o.seenReveal?(o.profile?inspectionPresentation(o.profile,true,now-(revealAt??now),encounter.brownout&&now>=revealAt+400&&now<revealAt+800?"red":null)?.cue??null:o.clue):null;
         return {id:o.id,slot:o.slot,appearance:o.appearance,variant:o.variant,benign:o.benign,...(continuousPresentation&&o.boardedStage===stage&&now-o.boardedAt<(options.enhancedBoarding?CABIN_BOARDING_MS:BOARDING_MS)&&(!options.enhancedBoarding||angle()<1)?{boarding:true}:{}),...(extendedWorld&&phase==='descent'&&beat==='reveal'&&inspectionCueVisible(o,beat)?{mirrorMutationMask:o.profile?.mutationMask??2}:{}),clue,mutationMask:clue==="eyes"?(urgent?(scheduled?o.profile?.mutationMask??2:2):o.profile?.mutationMask??0):0,...(debug?{nature:o.nature,boardedStage:o.boardedStage}:{})};
       }),
-      stats:{...stats},capacity,result:rescueResult({phase,opportunities,delivered:cabin.filter(o=>o.nature==="human").length,missed:stats.abandoned,lateMissed,purged:stats.purgedHumans})};
+      stats:{...stats},capacity,stageCapacity,result:rescueResult({phase,opportunities,delivered:cabin.filter(o=>o.nature==="human").length,missed:stats.abandoned,lateMissed,purged:stats.purgedHumans})};
   }
   function drainEvents(){const out=events;events=[];return out;}
   prepare();

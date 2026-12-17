@@ -1,3 +1,4 @@
+import {staggeredFace} from './staggered-cabin.mjs';
 import {publicReaction} from './businessman-reaction-art.mjs';
 import {disposalPose} from './inspection-tension.mjs';
 import {idlePose,roleIdlePose,drawBlink,drawRegisteredBlink} from './passenger-idle.mjs';
@@ -45,17 +46,17 @@ export function passengerFrames(state,atlases,width,height,parts=null){
   if(grounded){const a=atlas.anchors[frame];face={x:x0+a.head.x/atlas.cellWidth*ww,y:y0+(a.head.y+a.h*.065)/atlas.cellHeight*hh,r:Math.max(7,hh*a.head.w/atlas.cellWidth*.46)};}
   if(crowded){
    const layout=torso&&state.inspectionLayout?.length?state.inspectionLayout:[...state.cabin.map(c=>c.id),...(state.ejection?[state.ejection.id]:[])];const ordinal=Math.max(0,layout.indexOf(o.id)),n=layout.length;
-   const f=(state.extendedWorld||state.mirrorView)&&n<=6?{x:width*(.5+(ordinal-(n-1)/2)*Math.min(.17,.80/Math.max(1,n-1))),y:height*((torso&&!state.mirrorView?.355:.32)+(ordinal%2)*.035),depth:2-(ordinal%2)*.12,scale:.85}:crowdFace(o.slot,width,height,packed),a=atlas.anchors[frame];
+   const f=state.staggeredCabin?staggeredFace(o.slot,width,height):(state.extendedWorld||state.mirrorView)&&n<=6?{x:width*(.5+(ordinal-(n-1)/2)*Math.min(.17,.80/Math.max(1,n-1))),y:height*((torso&&!state.mirrorView?.355:.32)+(ordinal%2)*.035),depth:2-(ordinal%2)*.12,scale:.85}:crowdFace(o.slot,width,height,packed),a=atlas.anchors[frame];
    const faceFraction=(a.head.y+a.h*.065)/atlas.cellHeight;
    // Preserve the dense face arrangement; enlarge only the small cast or nearest row.
    // More distant knees should be occluded by the foreground rather than huge sprites.
-   const kneeCrop=torso&&!state.mirrorView&&(n<=6||f.depth<=1.01||packed&&o.slot===4||n>=7&&n<=10&&f.depth===3);
-   hh=torso?(kneeCrop?kneeFrameHeight(f.y,height*f.scale,height,faceFraction,kneeFraction(a,atlas.cellHeight)):torsoFrameHeight(f.y,height*f.scale,height,faceFraction,atlas.footAnchor)):height*f.scale;ww=hh*atlas.cellWidth/atlas.cellHeight;
+   const kneeCrop=!state.staggeredCabin&&torso&&!state.mirrorView&&(n<=6||f.depth<=1.01||packed&&o.slot===4||n>=7&&n<=10&&f.depth===3);
+   hh=state.staggeredCabin?height*f.scale:torso?(kneeCrop?kneeFrameHeight(f.y,height*f.scale,height,faceFraction,kneeFraction(a,atlas.cellHeight)):torsoFrameHeight(f.y,height*f.scale,height,faceFraction,atlas.footAnchor)):height*f.scale;ww=hh*atlas.cellWidth/atlas.cellHeight;
    x0=f.x-a.head.x/atlas.cellWidth*ww;y0=f.y-(a.head.y+a.h*.065)/atlas.cellHeight*hh;
-   depth=f.depth;face={x:f.x,y:f.y,r:height*.065};
+   depth=f.depth;face={x:f.x,y:f.y,r:height*.065};if(state.staggeredCabin){p.row=f.row;p.rowBrightness=f.brightness;p.rowSaturation=f.saturation;p.zIndex=f.zIndex;}
   }
   if(x0>=width||x0+ww<=0||y0>=height||y0+hh<=0)continue;
-  out.push({id:o.id,slot:o.slot,appearance:o.appearance,atlas,mask,frame,ghost:!!o.ghost,alpha:o.alpha??1,x:x0,y:y0,w:ww,h:hh,depth,face,torsoInspection:torso,footY:y0+hh*atlas.footAnchor,kneeY:atlas.anchors?.[frame]?y0+hh*kneeFraction(atlas.anchors[frame],atlas.cellHeight):null,...(grounded?{ground:{x:p.x,y:p.y,row:p.row}}:{})});
+  out.push({id:o.id,slot:o.slot,appearance:o.appearance,atlas,mask,frame,ghost:!!o.ghost,alpha:o.alpha??1,x:x0,y:y0,w:ww,h:hh,depth,face,torsoInspection:torso,...(state.staggeredCabin?{row:p.row,brightness:p.rowBrightness,saturation:p.rowSaturation,zIndex:p.zIndex}:{}),footY:y0+hh*atlas.footAnchor,kneeY:atlas.anchors?.[frame]?y0+hh*kneeFraction(atlas.anchors[frame],atlas.cellHeight):null,...(grounded?{ground:{x:p.x,y:p.y,row:p.row}}:{})});
  }
  return out.sort((a,b)=>state.tensionReview&&a.ghost!==b.ghost?(a.ghost?-1:1):b.depth-a.depth);
 }
@@ -64,7 +65,7 @@ export function drawPassengers(ctx,state,atlases,width,height,parts=null){
  for(const p of frames){
   const a=p.atlas, idle=state.extendedWorld||state.mirrorView?(state.roleIdle?roleIdlePose(p.id,p.appearance,state.now??0):idlePose(p.id,state.now??0)):{breath:0,sway:0,blink:0};
   const disposal=p.ghost&&state.tensionReview?disposalPose(p.alpha,!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches):null;
-  ctx.save();ctx.globalAlpha=disposal?.opacity??p.alpha;
+  ctx.save();ctx.globalAlpha=disposal?.opacity??p.alpha;if(state.staggeredCabin&&p.row!=null){ctx.shadowColor='rgba(9,7,6,'+(.24+.11*(4-p.row)/4)+')';ctx.shadowBlur=6+(4-p.row)*1.2;ctx.shadowOffsetY=3;}
   // Project a soft floor contact shadow from the actual sprite alpha.
   const sx=(p.frame%a.columns)*a.cellWidth,sy=Math.floor(p.frame/a.columns)*a.cellHeight;
   const foot=p.y+p.h*a.footAnchor;
@@ -77,8 +78,8 @@ export function drawPassengers(ctx,state,atlases,width,height,parts=null){
   const amount=state.blinkAmount??idle.blink,authored=(state.blinkReview==='authored'||state.roleIdle)&&state.authoredReview&&a.role==='businessman'&&p.frame===3&&p.mask===0;
   const authoredState=authored?authoredBlinkState(amount):null,reaction=authored&&state.authoredReview.reaction&&publicReaction(state);const renderAtlas=reaction?state.authoredReview.reaction[authoredState]:authoredState&&authoredState!=='open'?state.authoredReview[authoredState]:a;if(reaction)p.authoredReactionState='concern';
   const progress=state.mutationReviewProgress??1;
-  p.modules=composeCharacter(ctx,renderAtlas,p.frame,rect,{parts,mask:p.mask,progress,materialAge:state.mutationReviewAge??(state.roleIdle&&p.mask&1048576?Math.max(0,Math.min(3400,state.inspectionElapsedMs??2600)):2600),chestArtwork:state.mutationReviewArtwork??'original',dim:!!state.mutationReviewDim,rear:true,pose:Math.floor((state.now??0)/130)%8,onComposite:p.mask?image=>compositeHit.set(p,image):null});
-  if(authored)p.authoredBlinkState=authoredState;
+  p.modules=composeCharacter(ctx,renderAtlas,p.frame,rect,{parts,mask:p.mask,progress,materialAge:state.mutationReviewAge??(state.roleIdle&&p.mask&1048576?Math.max(0,Math.min(3400,state.inspectionElapsedMs??2600)):2600),chestArtwork:state.mutationReviewArtwork??'original',dim:!!state.mutationReviewDim,rear:true,...(state.staggeredCabin?{visibility:{light:p.brightness,saturation:p.saturation}}:{}),pose:Math.floor((state.now??0)/130)%8,onComposite:p.mask?image=>compositeHit.set(p,image):null});
+  ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;if(authored)p.authoredBlinkState=authoredState;
   p.hitRect={x:rect.x,y:rect.y,w:rect.w,h:rect.h};
   if(!authored&&state.blinkReview!=='neutral'&&!(p.mask&(2|16|128|512|4096|16384|65536|524288|4194304))){
    p.registeredBlink=state.blinkReview==='registered'&&drawRegisteredBlink(ctx,a,p.frame,rect,amount);

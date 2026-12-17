@@ -1,3 +1,4 @@
+import {seededStageCapacity,MAX_CABIN_CAPACITY} from './variable-cabin-capacity.mjs';
 import {scheduledFlicker,INSPECTION} from './urgent-inspection.mjs';
 import {activeModules} from './mutation-matrix.mjs';
 import {floorAppearance} from './transit.mjs';
@@ -5,7 +6,7 @@ import {supernaturalOptions} from './supernatural-route.mjs';
 import {groundedInspectionReview} from './cd001-review.mjs';
 // Explicit integration review only. The original campaign and pinned releases
 // remain unchanged. The smoke route exercises the same systems with a known cast.
-export function candidate02Options(seed,roster={},smoke=false){return {...supernaturalOptions(seed,roster),persistentBarrier:true,continuousPresentation:true,enhancedBoarding:true,torsoInspection:true,groundedCabin:false,modularPanel:true,tensionReview:true,characterDistress:true,contextualAudio:true,roleIdle:true,mutationReviewArtwork:'director',doorFault:smoke?'half':'random',...(smoke?{stages:2,startFloor:2,encounterFactory:groundedInspectionReview}:{})};}
+export function candidate02Options(seed,roster={},smoke=false){return {...supernaturalOptions(seed,roster),persistentBarrier:true,continuousPresentation:true,enhancedBoarding:true,torsoInspection:true,staggeredCabin:true,capacity:MAX_CABIN_CAPACITY,stageCapacityPlan:seededStageCapacity,groundedCabin:false,modularPanel:true,tensionReview:true,characterDistress:true,contextualAudio:true,roleIdle:true,mutationReviewArtwork:'director',doorFault:smoke?'half':'random',...(smoke?{stages:2,startFloor:2,encounterFactory:groundedInspectionReview}:{})};}
 
 // Developer audit only; never expose expected cues in the playable HUD.
 // Persistent cues remain actionable on quiet landings; scheduled cues can
