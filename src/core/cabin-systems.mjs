@@ -17,3 +17,8 @@ export function inspectionTension({phase,angle,now,firstTurnAt,turnMs,remaining,
  const level=clamp(fault?.active?.90:rear?.36+.30*angle/180+(beat==='reveal'?.20:0)+.13*(1-clamp(remaining/2200)):.14+stress*.32);
  return {level,bpm:Math.round(64+level*64),blink,edge:rear?clamp((level-.4)*.42):fault?.active?.14:0};
 }
+
+// Dedicated emergency circuit: temporary outage, not a permanent softlock.
+// Natural cabin failures affect panel power during descent; controlled fixture
+// can exercise a stationary outage without adding random pre-close unfairness.
+export function panelPowerAt(now,openedAt,phase,departureAt,cabinFaultMs,forcedMs){const start=forcedMs!=null?openedAt+forcedMs:phase==='descent'&&cabinFaultMs!=null?Math.max(departureAt??openedAt,openedAt+cabinFaultMs):Infinity;return now<start||now>=start+900;}

@@ -34,7 +34,7 @@ export function passengerFrames(state,atlases,width,height,parts=null){
   const atlas=!mask&&o.clue&&o.appearance==='nurse'&&atlases['nurse-hostile']?atlases['nurse-hostile']:atlases[o.appearance];
   if(!atlas)continue;
   // Provisional held standing frame; dedicated rear idle and close-up art still required.
-  const frame=atlas.idleFrame??(atlas.role.endsWith('-hostile')?5:3),sh=1.68*p.scale/atlas.bodyHeightFraction,sw=sh*atlas.cellWidth/atlas.cellHeight;
+  const frame=Number.isInteger(state.mutationReviewFrame)?Math.max(0,Math.min(atlas.frames-1,state.mutationReviewFrame)):(atlas.idleFrame??(atlas.role.endsWith('-hostile')?5:3)),sh=1.68*p.scale/atlas.bodyHeightFraction,sw=sh*atlas.cellWidth/atlas.cellHeight;
   let x0=p.x-sw/2,y0=p.y-sh*atlas.footAnchor,ww=sw,hh=sh,depth=p.depth,face=null;
   if(grounded){const a=atlas.anchors[frame];face={x:x0+a.head.x/atlas.cellWidth*ww,y:y0+(a.head.y+a.h*.065)/atlas.cellHeight*hh,r:Math.max(7,hh*a.head.w/atlas.cellWidth*.46)};}
   if(crowded){

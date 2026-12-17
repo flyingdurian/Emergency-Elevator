@@ -1,31 +1,24 @@
-// Photographic registration trial. Reuse the original grille and physical
-// button pixels; no changes to the registered master or door layers.
-export const PANEL=Object.freeze({door:[1493,313,65,64],depart:[1493,510,65,64],body:[1478,235,91,398]});
-export function modularPanelHit(x,y){for(const [name,[a,b,w,h]] of [['door-toggle',PANEL.door],['depart',PANEL.depart]])if(x>=a-8&&x<=a+w+8&&y>=b-8&&y<=b+h+8)return name;return null;}
-export function createModularPanel(source){
- const plate=document.createElement('canvas'),[x,y,w,h]=PANEL.body;plate.width=w;plate.height=h;const c=plate.getContext('2d');
- // Cover redundant number row with narrow authentic metal strips. Keep the
- // speaker, fasteners and outer original panel edges in the underlying photo.
- // Use the unnumbered metal BELOW the original two switches, rather than
- // stretching a vertical strip that crosses old engraved digits.
- for(let v=0;v<h;v+=28){const step=Math.min(28,h-v);c.save();c.translate(0,v+(Math.floor(v/28)%2?step:0));if(Math.floor(v/28)%2)c.scale(1,-1);c.drawImage(source,1490,639,65,22,0,0,w,step);c.restore();}
- const shade=c.createLinearGradient(0,0,w,h);shade.addColorStop(0,'rgba(0,0,0,.03)');shade.addColorStop(1,'rgba(0,0,0,.20)');c.fillStyle=shade;c.fillRect(0,0,w,h);
- // Distinct separate hardware, taken from the actual registered control buttons.
- for(const [name,r,from] of [['DOOR',PANEL.door,[1518,583,45,50]],['DEPART',PANEL.depart,[1475,582,39,44]]]){
-  const [bx,by,bw,bh]=r;c.drawImage(source,...from,bx-x,by-y,bw,bh);
-  if(name==='DEPART'){
-   // Reuse the photographed switch bezel, repaint only its central legend.
-   const cx=bx-x+bw/2,cy=by-y+bh/2;c.save();c.beginPath();c.ellipse(cx,cy,bw*.29,bh*.27,0,0,Math.PI*2);c.clip();const g=c.createLinearGradient(cx,cy-bh*.28,cx,cy+bh*.28);g.addColorStop(0,'#504a3b');g.addColorStop(1,'#29271e');c.fillStyle=g;c.fillRect(cx-bw/2,cy-bh/2,bw,bh);c.fillStyle='#e2d6b7';c.beginPath();c.moveTo(cx,cy+12);c.lineTo(cx-11,cy-1);c.lineTo(cx-5,cy-1);c.lineTo(cx-5,cy-12);c.lineTo(cx+5,cy-12);c.lineTo(cx+5,cy-1);c.lineTo(cx+11,cy-1);c.closePath();c.fill();c.restore();
-  }
-  c.save();c.fillStyle='#d9cead';c.shadowColor='#171611';c.shadowBlur=2;c.font='bold 15px sans-serif';c.textAlign='center';c.fillText(name,bx-x+bw/2,by-y+bh+17);c.restore();
- }
- return plate;
-}
-export function drawModularPanel(ctx,plate,s,reduced=false){
- const [x,y,w,h]=PANEL.body;ctx.drawImage(plate,x,y,w,h);
- const active=s.doorFault?.active,pressed=s.phase==='closing'||active,depart=s.phase==='sealed';
- for(const [r,on,color] of [[PANEL.door,pressed,active?'#e8ad55':'#b9bda8'],[PANEL.depart,depart,'#b9caa0']]){
-  if(!on)continue;ctx.save();ctx.strokeStyle=color;ctx.lineWidth=2;ctx.shadowColor=color;ctx.shadowBlur=6;ctx.beginPath();ctx.ellipse(r[0]+r[2]/2,r[1]+r[3]/2,r[2]*.34,r[3]*.35,0,0,Math.PI*2);ctx.stroke();ctx.restore();
- }
- if(active){const [bx,by,bw,bh]=PANEL.door;ctx.save();ctx.fillStyle='#e8ad55';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText('JAM '+s.doorFault.presses+'/'+s.doorFault.required,bx+bw/2,by-8);if(!reduced&&s.now-s.doorFault.lastPressAt<160){ctx.strokeStyle='#efd7a0';ctx.lineWidth=1.5;for(let i=0;i<5;i++){const a=(i*2.39+s.doorFault.presses)*1.2,len=8+i*3;ctx.beginPath();ctx.moveTo(bx+bw*.5,by+bh*.5);ctx.lineTo(bx+bw*.5+Math.cos(a)*len,by+bh*.5+Math.sin(a)*len);ctx.stroke();}}ctx.restore();}
-}
+// Full-height photographic replacement plate. Independently rendered displays,
+// indicators and hit regions use the same registered projective mapping.
+// Original numbered plate remains in the immutable forward master.
+const W=265,H=762;
+export const PLATE_QUAD=[[1430,147],[1585,97],[1589,680],[1430,648]];
+const DOOR=[24,439,222,143],DOWN=[24,592,222,143];
+export function panelPoint(x,y){const u=x/W,v=y/H,[a,b,c,d]=PLATE_QUAD;return [a[0]*(1-u)*(1-v)+b[0]*u*(1-v)+c[0]*u*v+d[0]*(1-u)*v,a[1]*(1-u)*(1-v)+b[1]*u*(1-v)+c[1]*u*v+d[1]*(1-u)*v];}
+function localPoint(x,y){let u=.5,v=.5;for(let i=0;i<7;i++){const p=panelPoint(u*W,v*H),a=panelPoint((u+.001)*W,v*H),b=panelPoint(u*W,(v+.001)*H),dx=x-p[0],dy=y-p[1],ax=(a[0]-p[0])*1000,ay=(a[1]-p[1])*1000,bx=(b[0]-p[0])*1000,by=(b[1]-p[1])*1000,det=ax*by-ay*bx;if(Math.abs(det)<1e-8)return null;u+=(dx*by-dy*bx)/det;v+=(ax*dy-ay*dx)/det;}return [u*W,v*H];}
+const bounds=([x,y,w,h])=>{const p=[panelPoint(x,y),panelPoint(x+w,y),panelPoint(x+w,y+h),panelPoint(x,y+h)];const xx=p.map(q=>q[0]),yy=p.map(q=>q[1]);return [Math.min(...xx),Math.min(...yy),Math.max(...xx)-Math.min(...xx),Math.max(...yy)-Math.min(...yy)];};
+export const PANEL=Object.freeze({body:bounds([0,0,W,H]),door:bounds(DOOR),depart:bounds(DOWN),source:'control-plate-cd001.webp'});
+export function modularPanelHit(x,y){const p=localPoint(x,y);if(!p)return null;for(const [id,[a,b,w,h]] of [['door-toggle',DOOR],['depart',DOWN]])if(p[0]>=a&&p[0]<=a+w&&p[1]>=b&&p[1]<=b+h)return id;return null;}
+export function panelPresentation(s){const powered=s.panelPower!==false,phase=s.phase,jam=s.doorFault;return {powered,active:powered&&['opening','reopening','closing','descent','door-fault'].includes(phase),door:!powered?'':jam?'TAP TO RESET':phase==='sealed'?'DOOR OPEN':phase==='opening'||phase==='reopening'?'OPENING':phase==='closing'?'CLOSING':'DOOR CLOSE',down:!powered?'':phase==='descent'?'DESCENDING':'DOWN',downEnabled:powered&&phase==='sealed',repair:jam?.presses??0,required:jam?.required??4};}
+export function createModularPanel(source){if(!source||source.naturalWidth!==W||source.naturalHeight!==H)throw Error('New full control plate registration mismatch');const c=document.createElement('canvas');c.width=W;c.height=H;return {source,canvas:c,ctx:c.getContext('2d')};}
+function lamp(g,x,y,color,on){if(!on)return;g.save();g.shadowColor=color;g.shadowBlur=10;g.fillStyle=color;g.beginPath();g.arc(x,y,4.7,0,Math.PI*2);g.fill();g.shadowBlur=0;g.fillStyle='#fff5ce';g.beginPath();g.arc(x-1,y-1,1.6,0,Math.PI*2);g.fill();g.restore();}
+function screen(g,box,text,kind,s,enabled,reduced){if(!text)return;const [x,y,w,h]=box,cx=x+w/2,cy=y+h/2,age=s.now-(s.panelPress?.[kind]??-1e9),pulse=Math.max(0,1-age/440);g.save();g.beginPath();g.rect(x+26,y+30,w-52,h-64);g.clip();g.globalAlpha=enabled?1:.37;g.fillStyle='#f0a84c';g.strokeStyle='#f0a84c';g.lineWidth=4;g.lineCap='round';g.lineJoin='round';g.shadowColor='#f4a037';g.shadowBlur=6;
+ if(kind==='door'){if(s.doorFault){g.font='bold 25px sans-serif';g.textAlign='center';g.fillText('!',cx,cy-8);for(let i=0;i<(s.doorFault.required??4);i++){g.globalAlpha=i<s.doorFault.presses?1:.25;g.fillRect(cx-40+i*22,cy+3,13,4);}g.globalAlpha=1;}else{const open=s.phase==='sealed'||s.phase==='opening'||s.phase==='reopening';const d=open?1:-1;for(const side of [-1,1]){const xx=cx+side*15;g.beginPath();g.moveTo(xx-side*d*8,cy-17);g.lineTo(xx+side*d*8,cy-5);g.lineTo(xx-side*d*8,cy+7);g.stroke();}g.fillRect(cx-2,cy-20,4,30);}}
+ else{g.beginPath();g.moveTo(cx-18,cy-19);g.lineTo(cx+18,cy-19);g.lineTo(cx,cy+3);g.closePath();g.fill();if(s.phase==='descent'){g.beginPath();g.moveTo(cx-11,cy+4);g.lineTo(cx,cy+12);g.lineTo(cx+11,cy+4);g.stroke();}}
+ g.font='bold '+(text.length>10?'15':'19')+'px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(text,cx,cy+25,w-56);
+ if(pulse>0){g.shadowBlur=0;g.globalAlpha=pulse*(reduced?.22:.60);g.lineWidth=2.4;if(kind==='door'){const r=10+(1-pulse)*92;g.beginPath();g.ellipse(cx,cy,r,r*.57,0,0,Math.PI*2);g.stroke();}else{const py=y+30+(1-pulse)*(h-64);g.fillRect(x+26,py,w-52,4);}}g.restore();}
+function triangle(ctx,image,p,q,r,X,Y,Z){ctx.save();const cx=(X[0]+Y[0]+Z[0])/3,cy=(X[1]+Y[1]+Z[1])/3;ctx.beginPath();for(const [i,v] of [X,Y,Z].entries()){const x=cx+(v[0]-cx)*1.006,y=cy+(v[1]-cy)*1.006;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.closePath();ctx.clip();const a=q[0]-p[0],b=q[1]-p[1],c=r[0]-p[0],d=r[1]-p[1],det=a*d-b*c,A=Y[0]-X[0],B=Z[0]-X[0],C=Y[1]-X[1],D=Z[1]-X[1],m=(A*d-B*b)/det,n=(C*d-D*b)/det,o=(B*a-A*c)/det,k=(D*a-C*c)/det;ctx.transform(m,n,o,k,X[0]-m*p[0]-o*p[1],X[1]-n*p[0]-k*p[1]);ctx.drawImage(image,0,0);ctx.restore();}
+function warp(ctx,image){for(let i=0;i<10;i++){const a=i*H/10,b=(i+1)*H/10,p=[0,a],q=[W,a],r=[0,b],s=[W,b],P=panelPoint(...p),Q=panelPoint(...q),R=panelPoint(...r),S=panelPoint(...s);triangle(ctx,image,p,q,r,P,Q,R);triangle(ctx,image,s,r,q,S,R,Q);}}
+export function drawModularPanel(ctx,plate,s,reduced=false){const g=plate.ctx,p=panelPresentation(s);g.clearRect(0,0,W,H);g.save();g.filter='brightness('+(.54+.46*(s.cabinPower??1))+')';g.drawImage(plate.source,0,0);g.restore();lamp(g,190,68,'#ff4832',p.powered);lamp(g,190,94,'#92ed50',p.active);screen(g,DOOR,p.door,'door',s,p.powered,reduced);screen(g,DOWN,p.down,'down',s,p.downEnabled||s.phase==='descent',reduced);warp(ctx,plate.canvas);return p;}
+// Spark emission at the leading door edges and header, not the control plate.
+export function drawDoorFaultSparks(ctx,s,reg,frame,reduced=false){const f=s.doorFault;if(!f||s.now<f.readyAt)return [];const [x,y,w,h]=reg.aperture,[lw]=reg.doorWidths,age=s.now-f.readyAt,repairAge=s.now-f.lastPressAt,cycle=age%430,elapsed=Math.min(cycle,repairAge>=0?repairAge:Infinity);if(elapsed>165)return [];const origin=[[Math.max(x+5,Math.min(x+w-5,frame.left+lw)),y+6],[Math.max(x+5,Math.min(x+w-5,frame.right)),y+6]],n=reduced?3:8;ctx.save();ctx.lineCap='round';for(let k=0;k<origin.length;k++){const [ox,oy]=origin[k];for(let j=0;j<n;j++){const t=elapsed/1000,dx=Math.sin(j*2.39+k)*95,dy=35+j*14,px=ox+dx*t,py=oy+dy*t+240*t*t;ctx.globalAlpha=(1-elapsed/170)*(.5+j/n*.5);ctx.strokeStyle=j%3?'#edab56':'#fff3d4';ctx.lineWidth=j%3?1:1.7;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px-dx*.035,py-(dy+480*t)*.035);ctx.stroke();}}ctx.restore();return origin.map(([x,y])=>({x,y,count:n}));}

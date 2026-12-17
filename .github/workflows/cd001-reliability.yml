@@ -6,6 +6,7 @@ on:
       - 'src/art/cabin-yaw.mjs'
       - 'src/core/cabin-systems.mjs'
       - 'src/art/modular-control-panel.mjs'
+      - 'public/art/control-plate-cd001.webp'
       - 'src/art/inspection-tension.mjs'
       - 'src/art/cabin-passengers.mjs'
       - 'src/art/grounded-cabin.mjs'
