@@ -43,7 +43,7 @@ jobs:
         if: always()
         with:
           name: part-four-mutation-review
-          path: review-captures/part4-*.jpg
+          path: review-captures/part4-*
           if-no-files-found: ignore
           retention-days: 14
 
@@ -72,7 +72,7 @@ jobs:
           git switch --orphan "$branch"
           dest="docs/review/part4-${short}"
           mkdir -p "$dest"
-          cp "$RUNNER_TEMP/part4"/part4-*.jpg "$dest/"
+          cp "$RUNNER_TEMP/part4"/part4-* "$dest/"
           printf '# Part 4 actual browser review\n\nSource commit: %s\nWorkflow: %s\n\nVisual approval pending; frame sheets are crops of actual output.\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" > "$dest/README.md"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
