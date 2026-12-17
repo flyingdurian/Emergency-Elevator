@@ -231,14 +231,14 @@ $('replace-plate').onclick=()=>$('file').click();
 $('file').onchange=async e=>{let url;try{const f=e.target.files[0];if(!f||f.size>15000000||!/^image\/(png|jpeg|webp)$/.test(f.type))throw Error('Use PNG, JPEG or WEBP under 15 MB');
  url=URL.createObjectURL(f);const img=await loadImage(url);if(img.naturalWidth<640||img.naturalHeight<360)throw Error('Backplate must be at least 640×360');
  if(replacementURL)URL.revokeObjectURL(replacementURL);replacementURL=url;plate=img;state.plate.source=f.name;redraw();status('Local backplate loaded: '+f.name);}catch(err){if(url)URL.revokeObjectURL(url);status(err.message,true);}e.target.value='';};
-$('default-plate').onclick=async()=>{try{plate=await loadImage('/art/interior/rear.webp');if(replacementURL)URL.revokeObjectURL(replacementURL);replacementURL=null;state.plate.source='default';redraw();status('Original registered rear.webp restored.');}catch(err){status(err.message,true);}};
+$('default-plate').onclick=async()=>{try{plate=await loadImage(import.meta.env.BASE_URL+'art/interior/rear.webp');if(replacementURL)URL.revokeObjectURL(replacementURL);replacementURL=null;state.plate.source='default';redraw();status('Original registered rear.webp restored.');}catch(err){status(err.message,true);}};
 $('reset').onclick=()=>{const source=state.plate.source;state=validate(directorPreset);state.plate.source=source;slot=0;row=0;guide='left-rail';count=27;syncControls();setOccupancy();redraw();status('Director layout reset; loaded backplate retained.');};
 globalThis.__eeTuner=Object.freeze({renderedSlots:()=>facePoints.map(p=>p.slot),plateCoverage:()=>{const f=state.plate,c=state.camera,a=clamp(f.rotation,c.minRotation,c.maxRotation)*Math.PI/180;const co=Math.cos(a),si=Math.sin(a),rx=(W*Math.abs(co)+H*Math.abs(si))/2,ry=(W*Math.abs(si)+H*Math.abs(co))/2;const scale=Math.max(W/plate.naturalWidth,H/plate.naturalHeight,2*rx/plate.naturalWidth,2*ry/plate.naturalHeight)*f.scale;return {marginX:plate.naturalWidth*scale/2-rx,marginY:plate.naturalHeight*scale/2-ry};},snapshot:()=>structuredClone(state),preview:n=>{count=clamp(Math.round(n),1,state.slots.length);setOccupancy();redraw();},import:j=>{state=validate(j);count=state.slots.length;slot=0;row=0;setOccupancy();syncControls();redraw();},guideNames:Object.keys(guidesDefault)});
 async function initialize(){
  // This page is served only in Vite dev. Production builds never include it.
  if(!import.meta.env.DEV && import.meta.env.VITE_EE_TUNER_PREVIEW !== '1'){document.body.replaceChildren(document.createTextNode('Developer tuner disabled.'));return;}
  syncControls();setOccupancy();
- [plate,atlases]=await Promise.all([loadImage(directorPlate),loadCharacterAtlases('/art/characters/')]);
+ [plate,atlases]=await Promise.all([loadImage(directorPlate),loadCharacterAtlases(import.meta.env.BASE_URL+'art/characters/')]);
  redraw();status('Ready · 27 registered slots · edits isolated to this page.');
 }
 initialize().catch(e=>status('Tuner initialization failed: '+e.message,true));
