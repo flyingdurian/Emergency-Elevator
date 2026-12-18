@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {visibleInspectionActing,publicWitnessReaction} from '../src/core/inspection-performance.mjs';
 import {createPassingFloorTracker,createCabinMurmurTracker} from '../src/core/passing-floor-horror.mjs';
 import {panelPresentation} from '../src/art/modular-control-panel.mjs';
+import {watcherPerformance} from '../src/art/passing-sighting.mjs';
 
 // The acting engine accepts only PUBLIC clue and role, never hidden nature.
 for(const role of ['nurse','doctor','patient','security','student','grandmother','schoolgirl']){
@@ -19,6 +20,9 @@ const alone=publicWitnessReaction({id:'friend',role:'nurse',slot:3,visibleClueSl
 const before=publicWitnessReaction({id:'friend',role:'nurse',slot:3,visibleClueSlots:[4],elapsedMs:500});assert.equal(before.active,false);
 const after=publicWitnessReaction({id:'friend',role:'nurse',slot:3,visibleClueSlots:[4],elapsedMs:1750});assert(after.active);assert(after.dx<0);
 assert.equal(publicWitnessReaction({id:'friend',role:'nurse',slot:3,visibleClueSlots:[4],elapsedMs:1750,reducedMotion:true}).active,false);
+assert.equal(watcherPerformance('motionless',0,800,450).driftX,0);
+assert.equal(watcherPerformance('head-tracking',0,800,450).driftX>0,true);
+assert(watcherPerformance('near-glass',0,800,450).scale>watcherPerformance('near-glass',2.2,800,450).scale);
 const floors=createPassingFloorTracker(),travel={portals:[
  {floor:7,offsetY:1.2,sighting:{id:'pass-7',kind:'motionless',lane:-.3}},
  {floor:8,offsetY:.18,sighting:{id:'pass-8',kind:'head-tracking',lane:.4}}

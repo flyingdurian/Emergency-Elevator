@@ -21,6 +21,7 @@ import {DIRECTOR27_PRESET} from './director27-layout.mjs';
 import {applyHallLight,hallLight,fixtureLayers,drawHallFixture,drawSparkRain} from './hall-light.mjs';
 import {loadCharacterAtlases,drawRunner,runnerProjection} from './character-atlas.mjs';
 import {drawFloorDisplay} from './floor-display.mjs';
+import {watcherPerformance} from './passing-sighting.mjs';
 import {ingressVisibility} from './ingress-motion.mjs';
 import {frontFraming,unframePoint} from './front-framing.mjs';
 // Visible scenery is registered photographic imagery; no drawn environment or character substitutes.
@@ -30,10 +31,11 @@ export function exteriorFrame(s,reg,shaftImageHeight){
  const resolve=f=>f.entrance?.asset&&Object.values(reg.exterior.halls).includes(f.entrance.asset)?f.entrance.asset:selectHall(reg,f.hallId,f.floor??s.floor,s.extendedWorld);
  const portals=(s.travel?s.travel.portals:[{...s.exterior,offsetY:0,sighting:null}]).map(f=>{
   const dy=(f.offsetY??0)*scale,kind=f.sighting?.kind;
-  // Static sprite for all current sighting types. Placement favors a clear window, not the central seam.
-  const side=(f.sighting?.lane??0)<0?-1:1,near=kind==='near-glass',sh=h*(near?.73:.47),sw=sh*220/700;
-  const center=x+w*(side<0?.25:.75)+(f.sighting?.lane??0)*w*.09;
-  return {...f,asset:resolve(f),y:y+dy,watcher:f.sighting?{x:center-sw/2,y:y+dy+h*.91-sh,w:sw,h:sh,opacity:f.lighting==='dim'?.72:.92}:null};
+  // An already registered photographic watcher subtly moves as its floor passes.
+  const side=(f.sighting?.lane??0)<0?-1:1,near=kind==='near-glass',motion=watcherPerformance(kind,f.offsetY??0,w,h);
+  const sh=h*(near?.73:.47)*motion.scale,sw=sh*220/700;
+  const center=x+w*(side<0?.25:.75)+(f.sighting?.lane??0)*w*.09+motion.driftX;
+  return {...f,asset:resolve(f),y:y+dy,watcher:f.sighting?{x:center-sw/2,y:y+dy+h*.91-sh,w:sw,h:sh,opacity:(f.lighting==='dim'?.72:.92)*motion.alpha}:null};
  });
  const repeat=shaftImageHeight*w/678,shaftOffset=s.travel?((s.travel.position*3.6*scale)%repeat+repeat)%repeat:0;
  return {portals,repeat,shaftOffset,left:x-lw*p,right:x+lw+rw*p};
