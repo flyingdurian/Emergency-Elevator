@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import {PANEL_HOUSING,PANEL,modularPanelHit} from '../src/art/modular-control-panel.mjs';
+import {jamAtmosphere,createJamRattleTracker} from '../src/core/door-fault-atmosphere.mjs';
+import {createCabinWitnessVoiceTracker} from '../src/core/cabin-witness-voice.mjs';
+import {visibleInspectionActing} from '../src/core/inspection-performance.mjs';
+import {createSession} from '../src/core/session.mjs';
+import {candidate02Options} from '../src/core/candidate02-review.mjs';
+assert(PANEL_HOUSING.top<150&&PANEL_HOUSING.bottom>695,'housing must hide both old painted plates');
+assert(PANEL_HOUSING.topRight<PANEL_HOUSING.top&&PANEL_HOUSING.bottomRight>PANEL_HOUSING.bottom);
+for(const [name,rect] of [['door-toggle',PANEL.door],['depart',PANEL.depart]]){const [x,y,w,h]=rect;assert.equal(modularPanelHit(x+w*.5,y+h*.5),name);}
+const fault={active:true,readyAt:400,startedAt:0,kind:'half',presses:1,required:4,lastPressAt:810};
+assert.equal(jamAtmosphere(null,850).intensity,0);
+assert.equal(jamAtmosphere(fault,399).pulse,0);
+for(let ms=400;ms<4000;ms+=63){const a=jamAtmosphere(fault,ms);assert(a.intensity>0&&a.intensity<=.65&&a.pulse>=0&&a.pulse<=1);assert.deepEqual(a,jamAtmosphere(fault,ms));}
+assert.equal(jamAtmosphere(fault,900,true).pulse,0);
+const rattles=createJamRattleTracker(),s={phase:'door-fault',stage:2,now:850,doorFault:fault};
+assert.equal(rattles.update(s).pan,-.7);assert.equal(rattles.update({...s,now:910}),null);
+assert(rattles.update({...s,now:2600}));assert.equal(rattles.update({...s,phase:'closing'}),null);
+const witness=createCabinWitnessVoiceTracker(),cabin=[{id:'ordinary',slot:0,appearance:'nurse',clue:null},{id:'exposed',slot:1,appearance:'patient',clue:'eyes'},{id:'far',slot:14,appearance:'doctor',clue:null}];
+const looking={phase:'descent',stage:2,cameraAngle:180,tension:{blink:0},now:1500,cabin};
+assert.equal(witness.update({...looking,cabin:cabin.map(x=>({...x,clue:null}))}),null);
+assert.equal(witness.update(looking),null);assert.equal(witness.update({...looking,now:1790}),null);
+assert.deepEqual(witness.update({...looking,now:1920}),{id:'ordinary',role:'nurse',position:-.675});
+assert.equal(witness.update({...looking,now:2400}),null);
+assert.equal(witness.update({...looking,stage:3}),null);
+witness.reset();assert.equal(witness.update({...looking,cameraAngle:90}),null);
+const base={id:'one',role:'patient',clue:'eyes',elapsedMs:1820};
+assert.notDeepEqual(visibleInspectionActing({...base,inspectionLooks:2}),visibleInspectionActing({...base,inspectionLooks:1}));
+assert.deepEqual(visibleInspectionActing({...base,clue:null,inspectionLooks:2}),visibleInspectionActing({...base,clue:null,inspectionLooks:1}));
+const game=createSession(candidate02Options(12));assert.equal(game.snapshot().inspectionLooks,0);
+console.log('Expanded plate covers old control art with unchanged hits; jam tension, public-only witness voice and repeat-look mimic behavior passed.');

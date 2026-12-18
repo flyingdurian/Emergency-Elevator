@@ -1,4 +1,5 @@
 import {doorJamMotion} from '../core/cabin-systems.mjs';
+import {jamAtmosphere} from '../core/door-fault-atmosphere.mjs';
 import {createModularPanel,drawModularPanel,modularPanelHit,drawDoorFaultSparks,panelPoint} from './modular-control-panel.mjs';
 import {drawInspectionTension} from './inspection-tension.mjs';
 import {createSpatialCabinReview} from './spatial-cabin-review.mjs';
@@ -173,7 +174,8 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
    ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.rect(x,y,w,h);ctx.rect(dx-3,dy-3,dw+6,dh+6);const buttonX=bx+bw*.5,buttonY=by+bh*.5,buttonRX=bw*.35,buttonRY=bh*.36;ctx.moveTo(buttonX+buttonRX,buttonY);ctx.ellipse(buttonX,buttonY,buttonRX,buttonRY,0,0,Math.PI*2);ctx.clip('evenodd');
    ctx.fillStyle='rgba(1,3,4,'+(.92*(1-s.cabinPower))+')';ctx.fillRect(0,0,W,H);ctx.restore();
   }
-  if(s.modularPanel){const reduced=!!(reducedFlash&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);const plate=s.panelMaterial==='v3'?(modularControlPlateV3??=createModularPanel(images['control-plate-cd001.webp'])):(modularControlPlate??=createModularPanel(images['control-plate-cd001.webp'],images['front-cabin.png']));panelInfo=drawModularPanel(ctx,plate,s,reduced);doorSparks=drawDoorFaultSparks(ctx,s,reg,f,reduced);}
+  if(s.modularPanel){const reduced=!!(reducedFlash&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);const plate=s.panelMaterial==='v3'?(modularControlPlateV3??=createModularPanel(images['control-plate-cd001.webp'])):(modularControlPlate??=createModularPanel(images['control-plate-cd001.webp'],images['front-cabin.png']));panelInfo=drawModularPanel(ctx,plate,s,reduced);doorSparks=drawDoorFaultSparks(ctx,s,reg,f,reduced);
+   if(s.doorFault?.active){const stress=jamAtmosphere(s.doorFault,s.now,reduced);if(stress.intensity>0){ctx.save();const [ax,ay,aw,ah]=reg.aperture;ctx.beginPath();ctx.rect(ax,ay,aw,ah);ctx.clip();ctx.globalCompositeOperation='screen';const edge=ctx.createLinearGradient(ax,ay,ax+aw,ay+ah);edge.addColorStop(0,'rgba(255,156,74,'+(stress.intensity*stress.pulse*.25)+')');edge.addColorStop(.5,'rgba(255,161,85,0)');edge.addColorStop(1,'rgba(253,177,97,'+(stress.intensity*stress.pulse*.16)+')');ctx.fillStyle=edge;ctx.fillRect(ax,ay,aw,ah);ctx.restore();}}}
   if(reg.intercom&&s.extendedWorld&&!s.modularPanel){
    const q=reg.intercom,[sx,sy,sw,sh]=q.source,[ix,iy,iw,ih]=q.rect;
    // Use the real grille pixels; mask off the copied rectangular plate edges.

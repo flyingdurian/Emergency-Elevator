@@ -103,7 +103,7 @@ export function drawPassengers(ctx,state,atlases,width,height,parts=null){
   if(state.staggeredCabin&&state.cameraAngle>=160)drawStaggeredContactOcclusion(target,p,state.director27?DIRECTOR27_PRESET.lighting:null);
   const a=p.atlas, idle=state.extendedWorld||state.mirrorView?(state.roleIdle?roleIdlePose(p.id,p.appearance,state.now??0):idlePose(p.id,state.now??0)):{breath:0,sway:0,blink:0};
   const reduced=!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  const acting=state.roleIdle&&state.phase==='descent'&&state.cameraAngle>=160&&Number.isFinite(state.inspectionStartedAt)?visibleInspectionActing({id:p.id,role:p.appearance,clue:p.clue,elapsedMs:(state.now??0)-state.inspectionStartedAt,reducedMotion:reduced}):null;
+  const acting=state.roleIdle&&state.phase==='descent'&&state.cameraAngle>=160&&Number.isFinite(state.inspectionStartedAt)?visibleInspectionActing({id:p.id,role:p.appearance,clue:p.clue,elapsedMs:(state.now??0)-state.inspectionStartedAt,inspectionLooks:state.inspectionLooks??1,reducedMotion:reduced}):null;
   if(acting)p.inspectionPosture=acting.posture;
   const witness=state.roleIdle&&Number.isFinite(state.inspectionStartedAt)?publicWitnessReaction({id:p.id,role:p.appearance,slot:p.slot,visibleClueSlots:exposed,elapsedMs:(state.now??0)-state.inspectionStartedAt,reducedMotion:reduced}):null;
   if(witness?.active)p.witnessedAnomaly=true;
