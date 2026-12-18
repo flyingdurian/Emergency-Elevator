@@ -1,28 +1,32 @@
 # Emergency Elevator — ACTIVE_CHECKPOINT (2026-12-17 PST)
-Integration branch `dev/milestone-01-foundation`. Follow `AGENTS.md` and `docs/handoff/CURSOR_GROK_HANDOFF.md`; read original CD001 review selectively, not repeatedly. Director's budget nearly exhausted; no repetitive CI, no speculative artwork edits, NO deployment without explicit approval.
+Branch `dev/cursor-grok-cd001` from integration `224e050` (`dev/milestone-01-foundation`). Do not push this work onto the integration branch. Follow `AGENTS.md` and `docs/handoff/CURSOR_GROK_HANDOFF.md`.
 
-## Director's immutable foundation
-- Active Candidate02 default **27-person** cabin from exact `src/dev/presets/ee-cabin-layout-director-27.json` and `cabin_backplate_gemini.webp`. Do not move/resize/relight its saved slots or replace backplate. `layout=legacy26` retained for comparison.
-- Director01 (1778187), Candidate01 (713abb7) and Instant branch frozen. Vercel auto builds suppressed and GitHub Pages publication manual-only.
-- Published Candidate02 URL remains immutable older SHA `42c3e2b`; do not claim latest changes are live without a distinct manually approved release.
+## Locked
+- Director 27-person cabin, `ee-cabin-layout-director-27.json`, and `cabin_backplate_gemini.webp` are unchanged.
+- Landscape mirror registration stays `[1215, 49, 213, 198]`. Panel source constants `PHOTO_TOP=-108`, `PHOTO_BOTTOM=927`, `BUTTON_DROP=140` are unchanged.
+- Deadlines, frozen Director01 / Candidate01 / Instant, and the published Candidate02 URL (`42c3e2b`) are unchanged.
+- No deployment. Vercel and GitHub Pages stay manual-only.
 
-## This activation: explicit director requests
-1. **Panel restore and button relocation**: Director reports new screenshot regression: full panel is satisfactory apart from the lower blank extension; wants both photographed Door and Down assemblies moved DOWN into it, with all other panel art left intact. `src/art/modular-control-panel.mjs`: restore previous extended photo bounds `PHOTO_TOP=-108`, `PHOTO_BOTTOM=927`, retain intercom and POWER/ACTIVE sockets at original source coordinates, keep compact width, and move the *photographic source region* y400..762 together with `DOOR` and `DOWN` hit/source rectangles by exactly `BUTTON_DROP=140`. Fill old source-button section with existing unmarked metal. No new standalone strips; no rescale of button faces. Actual click geometry uses same moved rectangles. Requires human visual approval, not repeated speculative screenshot rounds.
-2. **Live in-game UI**: `src/art/front-lab.mjs` reparents the SAME start/door/depart/turn/purge/passenger/diagnostic/restart/volume controls from footer into a new gameplay viewport HUD; no duplicated game actions. `index.html` supplies dark overlay CSS, portrait-stacked HUD, bottom-right heartbeat, turn affordance, fractional (milliseconds) inspection countdown, visible passenger-reticle, highlighted left-side clipboard/help dialog. Candidate02 uses first-tap highlight and second-tap same-passenger confirm within 4.5 seconds, committing the actual simulator input only on second tap; unchanged source-alpha hit detection and deadlines. Q and left/right mouse drag or swipe turn. Optional device-orientation movement is limited to 5x3 **presentation pixels** with permission on Start and reduced-motion exemption, using getBoundingClientRect-based hit conversion. Not a true 3D weave or approved portrait camera.
-3. **Second chance**: Existing `scheduledFlicker` already guarantees final-stage brownout. `src/core/session.mjs` now postpones *scheduled Candidate02* uncontained-mimic failure until final stage, allowing a player who missed an earlier light to keep inspecting. Original non-scheduled urgent route retains its immediate failure rule. The final stage still rejects remaining mimics. No deadline extension, hidden truth display, or automatic victory.
-4. **Inspection atmosphere**: Existing inspection-breath audio kept; HUD uses a restrained bright/dim pulse during inspection. No fake slowed game engine; simulation time unchanged. The user wants cinematic slowness but changing deadlines needs explicit approval.
-5. **Cursor/Grok handoff**: `docs/handoff/CURSOR_GROK_HANDOFF.md` is comprehensive; `AGENTS.md` adds branch/PR ownership rules. Cursor should branch `dev/cursor-grok-cd001` from current integration HEAD, submit narrow PRs, and not write directly into ChatGPT/integration/frozen/Instant branches. Only one integration owner merges. Shared file edits must coordinate. Docs explain system status, original CD001 source, release gates and unimplemented tasks.
+## This branch
+- `src/art/portrait-plate.mjs` and `src/dev/presets/ee-portrait-plate.json`: dev-only portrait map. The 1672×941 cabin is `contain-top` (uniform scale, no crop). Mirror and panel are separate aspect-locked widgets below the plate. Door and Down hits use the already-dropped photographic button rectangles. `productionDefault` must stay false.
+- `dev/portrait-expression-lab.html`: director preview and JSON download for that draft. It is not wired into Candidate 02.
+- `src/art/expression-coverage.mjs`: businessman blink (half/closed) and concern are the only native facial edits. Distress and every other civilian identity remain missing. Interpolation and alpha edits are rejected. Nothing here is campaign-assigned.
+- Shared files were not edited: `session.mjs`, `front-lab.mjs`, `front-compositor.mjs`, `modular-control-panel.mjs`, `index.html`.
 
-## Not yet complete / honest limits
-- **True native portrait camera** (portrait-only plate mapping, mirror/control placement and source-alpha validation) is NOT finished. Current mobile layout vertically stacks gameplay and touch HUD without stretching the approved 16:9 art; the director should tune portrait panel and mirror via separate dev-only mobile preset before production.
-- Phone tilt is subtle optional on-screen presentation translation, not correct 3D camera parallax. Existing canvas getBoundingClientRect hit mapping follows the translation.
-- Genuine native face expression coverage beyond existing businessman authored pilot is not complete. Most CD001 and Part4 backlog remains; handoff enumerates next work.
-- In-game clipboard is a positioned UI button, not yet a true painted-clipboard pixel hotspot; need director-approved positional mapping.
-- Real browser playthrough, mobile portrait acceptance, panel visual coverage, timing and new two-tap selection pending user playtest / release gate. Do not claim proven until observed. New targeted `tests/gameplay-hud-contract.test.mjs` plus updated panel tests added, but do one focused check only.
+## Verified on this branch
+- `node tests/portrait-plate.test.mjs`
+- `node tests/expression-coverage.test.mjs`
+- Reference 390×844 and 360×640 pass the finger, overlap, and 27-face checks. A 300×533 viewport correctly fails the finger minimum.
 
-## Next integration priorities
-1. Confirm targeted code/simulation tests and correct only demonstrated failures. Avoid repeated CI. Do NOT publish a new build without CD permission.
-2. Cursor/Grok can take independently authored face atlases / portrait UI design; ChatGPT may continue Part4 encounters and fair mimic/malfunction mechanics on isolated branches. Merge PRs in small compatible batches.
-3. Preserve all existing accepted actor, lighting, audio and floor systems; original CD001 report authoritative.
+## Not done
+- Native portrait is not the live camera. Gameplay still uses the stacked portrait HUD.
+- No authored faces beyond the existing businessman pilot. No new Part 4 encounter content on this branch.
+- Lab page was checked by the mapping tests. A director still needs to look at `dev/portrait-expression-lab.html` before any production wiring.
+- Real browser playthrough of Candidate 02 was not repeated.
+
+## Next
+1. Director reviews the portrait draft visually. Only then should a follow-up PR own `front-compositor.mjs` / `front-lab.mjs` and wire an opt-in portrait camera.
+2. Authored expression sheets for the next identity, starting from a real master frame, using the window/alpha test.
+3. Part 4 fair tells stay on an isolated branch and must not leak hidden mimic truth.
 
 Recommended next thinking effort: Medium.

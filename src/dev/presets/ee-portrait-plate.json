@@ -1,0 +1,17 @@
+{
+  "schema": "ee.dev.portrait-plate.v1",
+  "id": "director-portrait-draft-01",
+  "status": "dev-only-not-production",
+  "productionDefault": false,
+  "fit": "contain-top",
+  "stage": { "width": 9, "height": 16 },
+  "referenceCss": { "width": 390, "height": 844 },
+  "minFingerCss": 44,
+  "sourcePlate": { "width": 1672, "height": 941, "asset": "front-cabin.png" },
+  "landscapeMirror": { "x": 1215, "y": 49, "w": 213, "h": 198, "asset": "mirror-housing-v2.webp" },
+  "widgets": {
+    "mirror": { "anchorX": 0.04, "anchorY": 0.34, "scale": 0.18, "source": { "width": 213, "height": 198 } },
+    "panel": { "anchorX": 0.62, "anchorY": 0.34, "scale": 0.5, "source": { "width": 265, "height": 1035 } }
+  },
+  "notes": "Dev-only portrait placement. The 1672×941 cabin stays uniformly scaled and uncropped. Mirror and panel are separate widgets in the space below that plate. This preset does not replace front-registration.json, the director-27 slots, or Candidate 02."
+}
