@@ -12,12 +12,15 @@ const LEFT=1458,RIGHT=1583,TOP=213,BOTTOM=575;
 // One continuous extended source photograph. Only the anonymous steel regions
 // expand; the approved display/door/down pixels keep their exact registration.
 // Only the painted upper and lower hardware is covered, no ceiling/floor/rail.
-const PHOTO_TOP=-108,PHOTO_BOTTOM=805,PHOTO_HEIGHT=PHOTO_BOTTOM-PHOTO_TOP;
+const PHOTO_TOP=-108,PHOTO_BOTTOM=927,PHOTO_HEIGHT=PHOTO_BOTTOM-PHOTO_TOP;
 const DEPTH=(RIGHT-PANEL_VP[0])/(LEFT-PANEL_VP[0]);
 const edgeY=y=>PANEL_VP[1]+(y-PANEL_VP[1])*DEPTH;
 export const PLATE_QUAD=[[LEFT,TOP],[RIGHT,edgeY(TOP)],[RIGHT,edgeY(BOTTOM)],[LEFT,BOTTOM]];
 export const PANEL_HOUSING=Object.freeze({top:PHOTO_TOP,bottom:PHOTO_BOTTOM});
-const DOOR=[24,439,222,143],DOWN=[24,592,222,143];
+// Director: retain the complete prior outer plate; only move the two original
+// photographic control assemblies into its blank LOWER portion.
+const BUTTON_DROP=140;
+const DOOR=[24,439+BUTTON_DROP,222,143],DOWN=[24,592+BUTTON_DROP,222,143];
 export function panelPoint(x,y){const u=x/W,v=y/H,[a,b,c,d]=PLATE_QUAD,k=1-u+u/DEPTH;return [(a[0]*(1-u)+b[0]*u/DEPTH)/k,((a[1]*(1-v)+d[1]*v)*(1-u)+(b[1]*(1-v)+c[1]*v)*u/DEPTH)/k];}
 function localPoint(x,y){let u=.5,v=.5;for(let i=0;i<7;i++){const p=panelPoint(u*W,v*H),a=panelPoint((u+.001)*W,v*H),b=panelPoint(u*W,(v+.001)*H),dx=x-p[0],dy=y-p[1],ax=(a[0]-p[0])*1000,ay=(a[1]-p[1])*1000,bx=(b[0]-p[0])*1000,by=(b[1]-p[1])*1000,det=ax*by-ay*bx;if(Math.abs(det)<1e-8)return null;u+=(dx*by-dy*bx)/det;v+=(ax*dy-ay*dx)/det;}return [u*W,v*H];}
 const bounds=([x,y,w,h])=>{const p=[panelPoint(x,y),panelPoint(x+w,y),panelPoint(x+w,y+h),panelPoint(x,y+h)];const xx=p.map(q=>q[0]),yy=p.map(q=>q[1]);return [Math.min(...xx),Math.min(...yy),Math.max(...xx)-Math.min(...xx),Math.max(...yy)-Math.min(...yy)];};
@@ -38,9 +41,14 @@ export function createModularPanel(source,wall=null){if(!source||source.naturalW
  // The intercom and POWER/ACTIVE source coordinates must remain original.
  // Stretch only featureless metal above and minimally below the controls.
  band(223,83,PHOTO_TOP,-PHOTO_TOP);
- band(0,736,0,736);
- band(230,43,736,43);
- band(736,26,779,PHOTO_BOTTOM-779);
+ // Keep intercom, LEDs and upper steel exactly as they were.
+ band(0,400,0,400);
+ // Blank steel occupies the ORIGINAL button positions.
+ band(265,110,400,BUTTON_DROP);
+ // Move both button photographs, including their bezels, together.
+ band(400,362,400+BUTTON_DROP,362);
+ // Preserve the photographed lower finishing edge inside the prior plate.
+ band(736,26,762+BUTTON_DROP,PHOTO_BOTTOM-(762+BUTTON_DROP));
  c.height=PHOTO_HEIGHT;
  return {source,base,extended,canvas:c,ctx:c.getContext('2d'),wallPatina:!!wall};}
 function lamp(g,x,y,color,on){if(!on)return;g.save();g.shadowColor=color;g.shadowBlur=10;g.fillStyle=color;g.beginPath();g.arc(x,y,4.7,0,Math.PI*2);g.fill();g.shadowBlur=0;g.fillStyle='#fff5ce';g.beginPath();g.arc(x-1,y-1,1.6,0,Math.PI*2);g.fill();g.restore();}

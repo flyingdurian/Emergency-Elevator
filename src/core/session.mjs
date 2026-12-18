@@ -228,7 +228,10 @@ export function createSession(options={}) {
         for(const o of cabin)if(o.nature==="mimic")o.seenReveal=true;
         break;
       case "arrive":{
-        if(urgent&&cabin.some(o=>o.nature==="mimic"&&(!scheduled||flickerPlan||stage===stages||o.profile?.inspection?.mode==="persistent"))){finish("failed","uncontained-mimic");break;}
+        // Candidate02 scheduled inspection allows a missed earlier lighting event; the
+         // guaranteed final-floor reveal is the last chance. The legacy urgent
+         // route retains its original immediate failure rule.
+         if(urgent&&(!scheduled||stage===stages)&&cabin.some(o=>o.nature==="mimic")){finish("failed","uncontained-mimic");break;}
         log("arrival",{floor:routeFloor(startFloor,stages,stage+1)});
         if(selected!==null&&(!options.confirmPurge||purgeConfirmed)){
           const i=cabin.findIndex(o=>o.id===selected);
