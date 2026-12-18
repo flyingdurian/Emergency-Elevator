@@ -33,7 +33,7 @@ export function exteriorFrame(s,reg,shaftImageHeight){
  const portals=(s.travel?s.travel.portals:[{...s.exterior,offsetY:0,sighting:null}]).map(f=>{
   const dy=(f.offsetY??0)*scale,kind=f.sighting?.kind;
   // An already registered photographic watcher subtly moves as its floor passes.
-  const side=(f.sighting?.lane??0)<0?-1:1,near=kind==='near-glass',motion=watcherPerformance(kind,f.offsetY??0,w,h);
+  const side=(f.sighting?.lane??0)<0?-1:1,near=kind==='near-glass',motion=watcherPerformance(kind,f.offsetY??0,w,h,{lamp:!!s.operator?.lamp});
   const sh=h*(near?.73:.47)*motion.scale,sw=sh*220/700;
   const center=x+w*(side<0?.25:.75)+(f.sighting?.lane??0)*w*.09+motion.driftX;
   return {...f,asset:resolve(f),y:y+dy,watcher:f.sighting?{x:center-sw/2,y:y+dy+h*.91-sh,w:sw,h:sh,opacity:(f.lighting==='dim'?.72:.92)*motion.alpha}:null};

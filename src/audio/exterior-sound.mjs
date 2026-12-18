@@ -72,6 +72,7 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
    case 'cabin-structure-tick':playFoley('hinge',{gain:.019,pan:position,cutoff:820,variant:foleyIndex++%3,rate:.61,reflection:.09});break;
    case 'passing-floor-whisper':cue([630,1.9],.42,.038,position,0,'noise');cue([[108,69],[181,110]],.48,.030,position,.06);break;
    case 'passing-floor-glass-tap':cue([[340,190],[760,410]],.18,.038,position);cue([820,.9],.20,.026,position,.035,'noise');break;
+   case 'passing-floor-light-recoil':cue([[480,650],[820,1140]],.20,.035,position);cue([1450,1.2],.14,.024,position,.03,'noise');break;
    case 'cabin-civilian-gasp':cue([790,1.5],.26,.040,position,0,'noise');cue([[260,175]],.25,.016,position,.06);break;
    case 'arrival':cue([ [880,879],[1760,1758],[2641,2638] ],.72,.14,.15);cue([[1320,1319]],.40,.035,.15,.015);break;
    case 'motor-start':cue([[85,125],[168,201]],.55,.08,0);cue([180,1.3],.62,.045,0,0,'noise');break;
@@ -138,7 +139,7 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
   for(const name of lifecycle.update(s,events))event(name);
   for(const tick of structuralTracker.update(s))event('cabin-structure-tick',{position:tick.index===0?-.72:.67});
   const rattle=jamRattleTracker.update(s);if(rattle)event('jam-pressure-rattle',{position:rattle.pan});
-  for(const omen of passingFloorTracker.update(s)){event('passing-floor-whisper',{position:omen.pan});if(omen.kind==='near-glass'&&s.cameraAngle<85)event('passing-floor-glass-tap',{position:omen.pan});}
+  for(const omen of passingFloorTracker.update(s)){event('passing-floor-whisper',{position:omen.pan});if(omen.kind==='near-glass'&&s.cameraAngle<85)event(s.operator?.lamp?'passing-floor-light-recoil':'passing-floor-glass-tap',{position:omen.pan});}
   const murmur=murmurTracker.update(s);if(murmur)event('cabin-civilian-gasp',{position:murmur.pan});
   const witness=witnessVoiceTracker.update(s);if(witness)playWitnessVoice(witness);
   for(const c of physical.update(s)){playFoley(c.material,{gain:c.gain*(c.kind==='step'?(s.enhancedBoarding?(c.boarding?.32:.23):.15):.24),pan:c.pan,cutoff:c.cutoff,variant:c.variant,reflection:c.reflection,rate:c.rate});counts['physical-'+c.kind]=(counts['physical-'+c.kind]??0)+1;if(c.boarding)counts['boarding-step']=(counts['boarding-step']??0)+1;}
