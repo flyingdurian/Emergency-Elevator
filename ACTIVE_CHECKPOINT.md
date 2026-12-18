@@ -1,5 +1,5 @@
 # Emergency Elevator — active developer checkpoint (2026-12-17 PST)
-Branch: `dev/milestone-01-foundation`. Verify latest HEAD and follow `AGENTS.md`. Creative director ordered feature development over repeated screenshot/CI loops; preserved frozen Director01 `1778187`, Candidate01 `713abb7`, Instant branch isolation. No deployment without explicit creative-director approval.
+Branch: `dev/milestone-01-foundation`. Latest gameplay commit `aaf4a2a` (verify current HEAD) and follow `AGENTS.md`. Creative director ordered feature development over repeated screenshot/CI loops; preserved frozen Director01 `1778187`, Candidate01 `713abb7`, Instant branch isolation. No deployment without explicit creative-director approval.
 
 ## Locked director baseline
 - Candidate02 active UI uses original director-submitted **27-seat JSON** and **cabin_backplate_gemini.webp**; top-left 27th slot already included. Do not adjust XY, scale, z-order, lighting or backplate. Sparse-count view-only elevation, gradual yaw blend, compact control panel, click sounds, descent pulse, and optional debug equipment were implemented in previous `ac50edf` checkpoint. Await director's hands-on confirmation; no more speculative cabin reconstruction.
@@ -13,6 +13,6 @@ Branch: `dev/milestone-01-foundation`. Verify latest HEAD and follow `AGENTS.md`
 5. New `tests/inspection-performance.test.mjs` covers all seven tested role profiles, cue gating, neighbor witness motion, real passing-floor single-fire, stage isolation, neutral interior gasp and reduced-motion. Targeted test included in `package.json`.
 
 ## Evidence, blockers, next actions
-- Prior independent ten-landing `50079700222` passed; previous cabin/playtest artist observations drove committed `ac50edf`. **This activation's new feature batch is committed but not independently verified until targeted CI completes.** Do not claim full CI, 27/27 mobile or new playable build passed.
+- Prior independent ten-landing `50079700222` passed; previous cabin/playtest artist observations drove committed `ac50edf`. **This activation's new feature batch is committed but not independently verified until targeted CI completes.** Focused workflow `50222030805` was queued at last read; avoid repeated polling or broad CI. Registered passing-floor performance added in follow-up `aaf4a2a`. Do not claim full CI, 27/27 mobile or new playable build passed.
 - No new native identity-authored facial image frames were created; this batch uses existing clean sprite atlases plus authored role-specific motion timing. Further visual expression asset authoring, mimic interaction depth, consequential malfunctions and Part4 encounter logic remain.
 - Next activation should continue meaningful parallel CD001 and Part4 systems, review only a single targeted failure if present, preserve deployment and frozen builds. Recommended thinking effort Medium.
