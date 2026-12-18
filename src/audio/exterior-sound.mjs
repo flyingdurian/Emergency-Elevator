@@ -16,7 +16,7 @@ import {loadCharacterVoices} from './character-voices.mjs';
 import {loadFloorVoice,createFloorVoice,voiceDistorted} from "./floor-voice.mjs";
 export function createExteriorSound({volume=.48,contextFactory=()=>new (window.AudioContext||window.webkitAudioContext)()}={}){
  const structuralTracker=createStructuralCueTracker(),jamRattleTracker=createJamRattleTracker(),witnessVoiceTracker=createCabinWitnessVoiceTracker(),passingFloorTracker=createPassingFloorTracker(),murmurTracker=createCabinMurmurTracker(),part4Tracker=createVisiblePart4SoundTracker(),discoveryTracker=createDiscoveryTracker();let lastDiscovery=null;
- let ctx,master,limiter,ambient,ambientFilter,motor,motorGain,motorFilter,room,roomGain,noise,analyser,voiceBus,foleyBus,mechanicalBus,ambienceBus,ventGain,ballast,ballastGain,shaftGain,shaftFilter,traction,tractionGain,tractionFilter,hallGain,hallFilter,hallHumOsc,hallHumGain,lastMix,disposed=false,previous=null,lastPulse=-Infinity;
+ let ctx,master,limiter,ambient,ambientFilter,motor,motorGain,motorFilter,room,roomGain,noise,analyser,voiceBus,foleyBus,mechanicalBus,ambienceBus,ventGain,ballast,ballastGain,shaftGain,shaftFilter,traction,tractionGain,tractionFilter,hallGain,hallFilter,hallHumOsc,hallHumGain,lastMix,disposed=false,previous=null,lastPulse=-Infinity,lastBreathAt=-1e9;
  let voice=null,voiceError=null,lastAnnouncement=null,lastImpact=null,pleas=[],pleaError=null,lastPlea=null,characterVoices=null,characterVoiceError=null,playerSource=null;const activePleas=new Map();
  const active=new Set(),counts={},physical=createPhysicalCues(),lifecycle=createAudioLifecycle();let foley=null,lastFoley=null,foleyIndex=0,recordedFoley=null,recordedFoleyError=null;const seenPeeks=new Set();
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -148,7 +148,7 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
    if(s.cabinPower<.5&&(previous?.cabinPower??1)>=.5)event('cabin-power-loss');
    if(s.inspectionBeat==='reveal'&&previous?.inspectionBeat!=='reveal')event('inspection-reveal');
   }
-  const visibleAnomaly=s.cameraAngle>=160&&(!s.tensionReview||s.tension.blink<.15)&&s.cabin.some(p=>p.clue);
+  const visibleAnomaly=(s.cameraAngle>=160||s.cabin.some(p=>p.clue&&p.publicReveal==='glimpse'))&&(!s.tensionReview||s.tension.blink<.15)&&s.cabin.some(p=>p.clue);
   const newlyVisible=s.tensionReview?discoveryTracker.update(s):[];
   if(s.extendedWorld&&(s.tensionReview?newlyVisible.length>0:visibleAnomaly&&!previous?.visibleAnomaly)){const style=s.roleIdle?discoveryStyle(s.cabin,newlyVisible):'original';event('discovery',{style});lastDiscovery={at:s.now,stage:s.stage,count:s.tensionReview?newlyVisible.length:1,style};}
   if(!['sealed','reopening','encounter','closing'].includes(s.phase))cancelPleas();
@@ -163,7 +163,9 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
    smooth(motor.playbackRate,travelling?.58+.21*velocity:.58,.25);
   }
   const t=ctx.currentTime;
-  if(s.tensionReview&&s.tension&&(s.phase==='door-fault'||s.phase==='descent'&&s.cameraAngle>0)&&t-lastPulse>=60/s.tension.bpm){lastPulse=t;event('heartbeat');}
+  if(s.phase==='descent'&&s.cameraAngle>=160&&s.now-(lastBreathAt??-1e9)>3200){lastBreathAt=s.now;event('inspection-breath');}
+  const living=s.tensionReview&&s.tension&&['opening','encounter','sealed','closing','reopening','descent','door-fault'].includes(s.phase);
+  if(living&&t-lastPulse>=60/Math.max(64,s.tension.bpm)){lastPulse=t;event('heartbeat');}
   if(!s.tensionReview&&s.crowdMode&&s.phase==='descent'&&s.cameraAngle>0&&t-lastPulse>1.05-.38*s.stress){lastPulse=t;cue([[57,32]],.16,.045*s.stress);cue([[49,29]],.12,.03*s.stress,0,.18);}
   if(s.crowdMode)smooth(ambientFilter.frequency,s.cameraAngle>0?240:travelling?280:230+1800*s.doorProgress,.25);
 
@@ -174,7 +176,7 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
  function cancelPlayer(){if(playerSource){try{playerSource.stop();}catch{}playerSource=null;}}
  function playerDialogue(index){const b=characterVoices?.player.get(index);if(!b||!ctx||ctx.state!=='running'||disposed)return false;cancelPlayer();const source=ctx.createBufferSource(),g=gain(.62);source.buffer=b;source.connect(g).connect(voiceBus);playerSource=source;source.onended=()=>{source.disconnect();g.disconnect();if(playerSource===source)playerSource=null;};source.start();counts['player-dialogue']=(counts['player-dialogue']??0)+1;return true;}
  function setVolume(v){volume=clamp(Number(v)||0,0,1);if(ctx&&!disposed)smooth(master.gain,volume,.08);}
- function reset(){structuralTracker.reset();jamRattleTracker.reset();witnessVoiceTracker.reset();passingFloorTracker.reset();murmurTracker.reset();part4Tracker.reset();discoveryTracker.reset();lastDiscovery=null;cancelPlayer();physical.reset();lifecycle.reset();lastPulse=-Infinity;foleyIndex=0;for(const source of active)try{source.stop();}catch{}active.clear();lastFoley=null;lastMix=null;seenPeeks.clear();cancelPleas();lastPlea=null;voice?.cancel();lastAnnouncement=null;lastImpact=null;previous=null;if(ctx&&!disposed){for(const g of [motorGain,shaftGain,tractionGain,hallGain,hallHumGain])smooth(g.gain,0,.05);}}
+ function reset(){structuralTracker.reset();jamRattleTracker.reset();witnessVoiceTracker.reset();passingFloorTracker.reset();murmurTracker.reset();part4Tracker.reset();discoveryTracker.reset();lastDiscovery=null;cancelPlayer();physical.reset();lifecycle.reset();lastPulse=-Infinity;lastBreathAt=-1e9;foleyIndex=0;for(const source of active)try{source.stop();}catch{}active.clear();lastFoley=null;lastMix=null;seenPeeks.clear();cancelPleas();lastPlea=null;voice?.cancel();lastAnnouncement=null;lastImpact=null;previous=null;if(ctx&&!disposed){for(const g of [motorGain,shaftGain,tractionGain,hallGain,hallHumGain])smooth(g.gain,0,.05);}}
  function inspect(){if(!analyser)return {state:'locked',counts:{...counts},peak:0};const samples=new Float32Array(analyser.fftSize);analyser.getFloatTimeDomainData(samples);return {state:ctx.state,counts:{...counts},peak:Math.max(...samples.map(Math.abs)),voiceReady:!!voice,voiceError,lastAnnouncement,lastImpact,lastDiscovery,foleyReady:!!foley,foleyCached:foley?.size??0,lastFoley,recordedFoley:recordedFoley?.loaded??[],recordedFoleyErrors:recordedFoley?.errors??[],recordedFoleyError,mix:lastMix,activeOneShots:active.size,pleaReady:pleas.length===2,pleaError,lastPlea,characterVoiceRoles:characterVoices?[...characterVoices.roles.keys()]:[],playerVoiceLines:characterVoices?[...characterVoices.player.keys()]:[],characterVoiceErrors:characterVoices?.errors??[],characterVoiceError};}
  async function dispose(){disposed=true;cancelPlayer();cancelPleas();voice?.cancel();if(!ctx)return;for(const o of active)try{o.stop();}catch{}await ctx.close();}
  // Director-only isolated dispatch through the actual contact handlers. No live state changes.

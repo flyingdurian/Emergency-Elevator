@@ -2,7 +2,7 @@ import {rememberVisibleMirrorCue} from './public-mirror-evidence.mjs';
 import {safeStageCapacity} from './variable-cabin-capacity.mjs';
 import {DOOR_FAULT,chooseDoorFault,inspectionTension,panelPowerAt} from './cabin-systems.mjs';
 import {BOARDING_MS,CABIN_BOARDING_MS,DISENGAGE_MS,contactApproach,disengagePose,boardingPose} from './continuous-presentation.mjs';
-import {INSPECTION,inspectionBeat,cabinPower,scheduledFlicker,scheduledBeat} from './urgent-inspection.mjs';
+import {INSPECTION,inspectionBeat,cabinPower,scheduledFlicker,scheduledBeat,publicInspectionCue} from './urgent-inspection.mjs';
 import {distressEvent,distressPose,distressVibration,contactEvent,contactPose,contactVibration} from './door-distress.mjs';
 import {doorThreatPlan,landingCoupling,impactDisplacement,impactPose} from './door-threat.mjs';
 import {rescueResult} from './rescue-score.mjs';
@@ -303,7 +303,7 @@ export function createSession(options={}) {
   function couplingAt(t){const p=travelAt(t);return landingCoupling((p.position-p.fromFloor)*3.6);}
   // Opt-in immediate-reveal review: the anomaly first becomes visible when the
   // initial player eyelid sequence is complete, not while the screen closes.
-  function inspectionCueVisible(o,beat){return o.nature==='mimic'&&(!options.revealAfterTurn||firstTurnAt!==null&&angle()>=179.999&&now>=firstTurnAt+turnMs+180)&&(beat==='reveal'||scheduled&&o.profile?.inspection?.mode==='persistent');}
+  function inspectionCueVisible(o,beat){const age=firstTurnAt===null?0:now-firstTurnAt;return publicInspectionCue({nature:o.nature,mode:o.profile?.inspection?.mode,beat,settled:firstTurnAt!==null&&angle()>=179.999&&age>=turnMs+180,turning:firstTurnAt!==null&&angle()>30&&angle()<176,turnAge:age,turnMs,scheduled,revealAfterTurn:!!options.revealAfterTurn});}
   function snapshot(debug=false){
     const rear=angle()>=160;
     const beat=urgent&&phase==="descent"?(scheduled?scheduledBeat(now-departureAt,flickerPlan):inspectionBeat(firstTurnAt,now)):null;
@@ -340,7 +340,7 @@ export function createSession(options={}) {
       cabin:cabin.map(o=>{
         const clue=urgent?(rear&&inspectionCueVisible(o,beat)?"eyes":null):rear&&o.seenReveal?(o.profile?inspectionPresentation(o.profile,true,now-(revealAt??now),encounter.brownout&&now>=revealAt+400&&now<revealAt+800?"red":null)?.cue??null:o.clue):null;
         const publicMirrorMask=rememberVisibleMirrorCue(observedMirrorMasks,{id:o.id,clue,mask:clue?(o.profile?.mutationMask??2):0,rear,blink:snapshotBlinkAmount});
-         return {id:o.id,slot:o.slot,appearance:o.appearance,variant:o.variant,benign:o.benign,...(continuousPresentation&&o.boardedStage===stage&&now-o.boardedAt<(options.enhancedBoarding?CABIN_BOARDING_MS:BOARDING_MS)&&(!options.enhancedBoarding||angle()<1)?{boarding:true}:{}),...(publicMirrorMask?{mirrorMutationMask:publicMirrorMask}:{}),clue,mutationMask:clue==="eyes"?(urgent?(scheduled?o.profile?.mutationMask??2:2):o.profile?.mutationMask??0):0,...(debug?{nature:o.nature,boardedStage:o.boardedStage}:{})};
+         return {id:o.id,slot:o.slot,appearance:o.appearance,variant:o.variant,benign:o.benign,...(continuousPresentation&&o.boardedStage===stage&&now-o.boardedAt<(options.enhancedBoarding?CABIN_BOARDING_MS:BOARDING_MS)&&(!options.enhancedBoarding||angle()<1)?{boarding:true}:{}),...(publicMirrorMask?{mirrorMutationMask:publicMirrorMask}:{}),clue,...(clue?{publicReveal:o.profile?.inspection?.mode??'light'}:{}),mutationMask:clue==="eyes"?(urgent?(scheduled?o.profile?.mutationMask??2:2):o.profile?.mutationMask??0):0,...(debug?{nature:o.nature,boardedStage:o.boardedStage}:{})};
       }),
       stats:{...stats},capacity,stageCapacity,result:rescueResult({phase,opportunities,delivered:cabin.filter(o=>o.nature==="human").length,missed:stats.abandoned,lateMissed,purged:stats.purgedHumans})};
   }

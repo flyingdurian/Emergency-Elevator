@@ -16,7 +16,7 @@ export function characterProfile(seed,stage,index,nature,clue=null){
  const tellLeadMs=hostile?1250+Math.floor(roll(205)*651):0;
  const cadence=1.35+roll(206)*.30;
  const phase=roll(207);
- const inspection=nature==='mimic'?{clue,mode:pick(['persistent','brief','brownout','subtle'],roll(208)),offsetMs:Math.floor(roll(209)*500)}:null;
+ const inspection=nature==='mimic'?{clue,mode:pick(['persistent','brief','brownout','subtle','glimpse','pulse'],roll(208)),offsetMs:Math.floor(roll(209)*500)}:null;
  return {appearance,variant,speed,morph,tellLeadMs,cadence,phase,inspection,mutationMask:mutationMask(seed,stage,index,nature)};
 }
 export function approachPresentation(r,remainingMs,elapsedMs){
@@ -39,6 +39,8 @@ export function approachPresentation(r,remainingMs,elapsedMs){
 export function inspectionPresentation(profile,revealed,elapsedMs,brownout){
  const i=profile?.inspection;if(!revealed||!i)return null;
  const t=Math.max(0,elapsedMs-i.offsetMs);
+ if(i.mode==='glimpse')return t>280&&t<900?{cue:i.clue,mode:i.mode}:null;
+ if(i.mode==='pulse'){const slot=t%4600;return (slot>500&&slot<1100)||(slot>2400&&slot<3100)?{cue:i.clue,mode:i.mode}:null;}
  // Rare flashes repeat; a quiet landing cannot make a mimic permanently impossible to detect.
  const visible=i.mode==='persistent'||i.mode==='subtle'||(i.mode==='brownout'&&brownout==='red')||t%1500<380;
  return visible?{cue:i.clue,mode:i.mode}:null;

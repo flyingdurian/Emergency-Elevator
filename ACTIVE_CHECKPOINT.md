@@ -1,32 +1,27 @@
-# Emergency Elevator — ACTIVE_CHECKPOINT (2026-12-17 PST)
-Branch `dev/cursor-grok-cd001` from integration `224e050` (`dev/milestone-01-foundation`). Do not push this work onto the integration branch. Follow `AGENTS.md` and `docs/handoff/CURSOR_GROK_HANDOFF.md`.
+# Emergency Elevator — ACTIVE_CHECKPOINT (2026-12-18 PST)
+Branch `dev/cursor-grok-cd001`. Integration remains `224e050`. Simon is leading while ChatGPT is unavailable. No deployment.
 
 ## Locked
-- Director 27-person cabin, `ee-cabin-layout-director-27.json`, and `cabin_backplate_gemini.webp` are unchanged.
-- Landscape mirror registration stays `[1215, 49, 213, 198]`. Panel source constants `PHOTO_TOP=-108`, `PHOTO_BOTTOM=927`, `BUTTON_DROP=140` are unchanged.
-- Deadlines, frozen Director01 / Candidate01 / Instant, and the published Candidate02 URL (`42c3e2b`) are unchanged.
-- No deployment. Vercel and GitHub Pages stay manual-only.
+- Director 27 slots and backplate unchanged. Landscape mirror registration unchanged.
+- Door and Down are still the same photographs, copied 1:1. The plate is no longer scaled, which was the repeated grain.
+- Deadlines in `session.mjs` are unchanged. While you are turned toward the cabin, the play view advances real time at about half speed. That is wall-clock only.
 
-## This branch
-- `src/art/portrait-plate.mjs` and `src/dev/presets/ee-portrait-plate.json`: dev-only portrait map. The 1672×941 cabin is `contain-top` (uniform scale, no crop). Mirror and panel are separate aspect-locked widgets below the plate. Door and Down hits use the already-dropped photographic button rectangles. `productionDefault` must stay false.
-- `dev/portrait-expression-lab.html`: director preview and JSON download for that draft. It is not wired into Candidate 02.
-- `src/art/expression-coverage.mjs`: businessman blink (half/closed) and concern are the only native facial edits. Distress and every other civilian identity remain missing. Interpolation and alpha edits are rejected. Nothing here is campaign-assigned.
-- Shared files were not edited: `session.mjs`, `front-lab.mjs`, `front-compositor.mjs`, `modular-control-panel.mjs`, `index.html`.
-
-## Verified on this branch
-- `node tests/portrait-plate.test.mjs`
-- `node tests/expression-coverage.test.mjs`
-- Reference 390×844 and 360×640 pass the finger, overlap, and 27-face checks. A 300×533 viewport correctly fails the finger minimum.
+## Playable now
+- The control plate sits on the side wall under the corner mirror.
+- Door, Down, floor, and turn are not floating buttons. Door and Down are the plate. The mirror warms when a turn is possible; the first turn is brighter. Swipe and Q still turn.
+- The painted clipboard opens the guide. Volume, restart, and jam diagnostic sit in the debug strip under the picture.
+- The pulse keeps beating at rest and climbs while you look. Inspection shows a red countdown. Time and the turn slow while you are looking. One slower blink happens as the cabin comes into view, and it is open again before a reveal. Breathing reuses the existing breath cue.
+- Two extra public tells, unlabeled: `glimpse` flashes during the turn and then is gone; `pulse` flashes twice after you have settled. The light reveal is still there. A wrong ejection still has no success banner.
+- Existing discovery and reveal sounds were not replaced.
 
 ## Not done
-- Native portrait is not the live camera. Gameplay still uses the stacked portrait HUD.
-- No authored faces beyond the existing businessman pilot. No new Part 4 encounter content on this branch.
-- Lab page was checked by the mapping tests. A director still needs to look at `dev/portrait-expression-lab.html` before any production wiring.
-- Real browser playthrough of Candidate 02 was not repeated.
+- The phone is still a horizontal picture. Vertical play is the next camera, after you accept this wall plate.
+- The mirror still shows an afterimage only after you have already seen a tell twice. No new reflection rule yet.
+- High occupancy does not yet add inspection time. Say if the red countdown should grow with the number of people.
+- Most faces are still not authored. Only the businessman pilot is.
 
-## Next
-1. Director reviews the portrait draft visually. Only then should a follow-up PR own `front-compositor.mjs` / `front-lab.mjs` and wire an opt-in portrait camera.
-2. Authored expression sheets for the next identity, starting from a real master frame, using the window/alpha test.
-3. Part 4 fair tells stay on an isolated branch and must not leak hidden mimic truth.
+## Check
+- `node tests/inspection-dread.test.mjs`, `cd001-barrier`, `gameplay-hud-contract`, `audio-input-safety`, `portrait-plate`, `character-profile`.
+- Local page `http://localhost:5174/?cast=supernatural&candidate=02` loaded with no script error. Overlay buttons are off the picture.
 
 Recommended next thinking effort: Medium.
