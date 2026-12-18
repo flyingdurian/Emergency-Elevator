@@ -1,3 +1,4 @@
+import {noiseBand,finiteAudio} from './cue-parameters.mjs';
 import {createDiscoveryTracker,disposalPan,discoveryStyle} from './inspection-cues.mjs';
 import {createStructuralCueTracker} from './structural-cues.mjs';
 import {createJamRattleTracker} from '../core/door-fault-atmosphere.mjs';
@@ -19,17 +20,24 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
  let voice=null,voiceError=null,lastAnnouncement=null,lastImpact=null,pleas=[],pleaError=null,lastPlea=null,characterVoices=null,characterVoiceError=null,playerSource=null;const activePleas=new Map();
  const active=new Set(),counts={},physical=createPhysicalCues(),lifecycle=createAudioLifecycle();let foley=null,lastFoley=null,foleyIndex=0,recordedFoley=null,recordedFoleyError=null;const seenPeeks=new Set();
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
- const gain=v=>{const g=ctx.createGain();g.gain.value=v;return g;};
- const filter=(type,f,q=.7)=>{const x=ctx.createBiquadFilter();x.type=type;x.frequency.value=f;x.Q.value=q;return x;};
- const pan=v=>{const p=ctx.createStereoPanner();p.pan.value=clamp(v,-1,1);return p;};
- function smooth(p,v,t=.15){p.cancelScheduledValues(ctx.currentTime);p.setTargetAtTime(v,ctx.currentTime,t);}
+ // Guard the WebAudio boundary: one malformed optional transient must never
+ // crash a player input or interrupt the elevator session.
+ const safe=finiteAudio;
+ const gain=v=>{const g=ctx.createGain();g.gain.value=safe(v);return g;};
+ const filter=(type,f,q=.7)=>{const x=ctx.createBiquadFilter();x.type=type;x.frequency.value=Math.max(10,safe(f,440));x.Q.value=Math.max(.01,Math.min(18,safe(q,.7)));return x;};
+ const pan=v=>{const p=ctx.createStereoPanner();p.pan.value=clamp(safe(v),-1,1);return p;};
+ function smooth(p,v,t=.15){if(!Number.isFinite(v))return;p.cancelScheduledValues(ctx.currentTime);p.setTargetAtTime(v,ctx.currentTime,Math.max(.01,safe(t,.15)));}
  function cue(freqs,duration,level,position=0,delay=0,kind='metal'){
   if(!ctx||disposed||ctx.state!=='running')return;const t=ctx.currentTime+delay,g=gain(.0001),p=pan(position),nodes=[];
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,level),t+Math.min(.018,duration*.2));g.gain.exponentialRampToValueAtTime(.0001,t+duration);g.connect(p).connect(master);g.connect(roomGain);
   if(kind==='noise'){
-   const source=ctx.createBufferSource(),f=filter('bandpass',freqs[0],freqs[1]??1);source.buffer=noise;source.loop=true;source.connect(f).connect(g);nodes.push(source,f);source.start(t,(ctx.currentTime*0.47)%1.5);source.stop(t+duration+.015);active.add(source);source.onended=()=>{active.delete(source);nodes.forEach(n=>n.disconnect());g.disconnect();p.disconnect();};
+   const source=ctx.createBufferSource();
+   // Noise expects [center Hz, Q]. Some panel-click/witness callers supply
+   // [[start Hz,end Hz]] (an oscillator-style pair). Previously that nested
+   // array was written to AudioParam.frequency => NaN => throws on click.
+   const band=noiseBand(freqs),f=filter('bandpass',band.hz,band.q);source.buffer=noise;source.loop=true;source.connect(f).connect(g);nodes.push(source,f);source.start(t,(ctx.currentTime*0.47)%1.5);source.stop(t+duration+.015);active.add(source);source.onended=()=>{active.delete(source);nodes.forEach(n=>n.disconnect());g.disconnect();p.disconnect();};
   }else{
-   for(let i=0;i<freqs.length;i++){const [start,end]=Array.isArray(freqs[i])?freqs[i]:[freqs[i],freqs[i]*.92];const o=ctx.createOscillator(),part=gain(1/(i+1)/freqs.length);o.type='sine';o.frequency.setValueAtTime(start,t);o.frequency.exponentialRampToValueAtTime(Math.max(12,end),t+duration);o.connect(part).connect(g);o.start(t);o.stop(t+duration+.015);nodes.push(o,part);active.add(o);o.onended=()=>{active.delete(o);o.disconnect();part.disconnect();if(i===freqs.length-1){g.disconnect();p.disconnect();}};}
+   for(let i=0;i<freqs.length;i++){const [start,end]=Array.isArray(freqs[i])?freqs[i]:[freqs[i],freqs[i]*.92];const o=ctx.createOscillator(),part=gain(1/(i+1)/freqs.length);o.type='sine';o.frequency.setValueAtTime(Math.max(12,safe(start,440)),t);o.frequency.exponentialRampToValueAtTime(Math.max(12,safe(end,440)),t+duration);o.connect(part).connect(g);o.start(t);o.stop(t+duration+.015);nodes.push(o,part);active.add(o);o.onended=()=>{active.delete(o);o.disconnect();part.disconnect();if(i===freqs.length-1){g.disconnect();p.disconnect();}};}
   }
  }
  function playFoley(name,{gain:level=.1,pan:position=0,cutoff=6500,variant=0,reflection=.08,rate=1}={}){
@@ -81,7 +89,7 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
    case 'cabin-power-loss':cue([1450,1.8],.20,.08,0,0,'noise');cue([[108,32]],.35,.075);break;
    case 'ejection':if(enhanced){cue([780,1.6],.17,.047,position,0,'noise');cue([[185,67],[94,37]],.31,.085,position,.07);cue([480,1.8],.24,.037,position,.16,'noise');cue([[92,32]],.34,.06,position,.19);}else{cue([470,1.1],.42,.046,0,0,'noise');cue([[140,38]],.48,.06);}break;
    case 'panel-dead':cue([125,42],.10,.035);break;
-   case 'panel-door-press':case 'panel-down-press':cue([2600,1.8],.027,.038,.42);cue([[1050,650]],.043,.023,.42,.012,'noise');break;
+   case 'panel-door-press':case 'panel-down-press':cue([[2600,1800]],.027,.038,.42);cue([1050,.9],.043,.023,.42,.012,'noise');break;
    case 'door-malfunction':cue([1150,3.8],.22,.12,.35,0,'noise');cue([[160,65],[315,117]],.37,.09,.35);break;
    case 'door-repair-press':cue([2200,2.4],.07,.045,.35,0,'noise');break;
    case 'door-repaired':cue([[245,420],[510,690]],.14,.05,.35);break;
@@ -116,7 +124,7 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
   // Existing identity-specific recorded civilian voice clips, not new generic
   // dialogue purporting to identify a hidden threat.
   const clips=characterVoices?.roles?.get(witness.role);
-  if(!clips?.length||activePleas.size>=2){cue([[620,420]],.19,.027,witness.position,0,'noise');return;}
+  if(!clips?.length||activePleas.size>=2){cue([620,.8],.19,.027,witness.position,0,'noise');return;}
   const source=ctx.createBufferSource(),f=filter('lowpass',1700),g=gain(.21),p=pan(witness.position);
   source.buffer=clips[0];source.connect(f).connect(g).connect(p).connect(voiceBus);
   active.add(source);

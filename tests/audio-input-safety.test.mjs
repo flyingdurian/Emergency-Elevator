@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {noiseBand,finiteAudio} from '../src/audio/cue-parameters.mjs';
+import {PANEL,PANEL_HOUSING,modularPanelHit} from '../src/art/modular-control-panel.mjs';
+const a=noiseBand([[1050,650]]);assert.deepEqual(a,{hz:1050,q:.8});
+assert.deepEqual(noiseBand([620,.9]),{hz:620,q:.9});
+assert.deepEqual(noiseBand([NaN,Infinity]),{hz:950,q:1});
+assert.equal(finiteAudio(NaN,350),350);assert.equal(finiteAudio(90,350),90);
+assert.equal(PANEL_HOUSING.top,-108);assert.equal(PANEL_HOUSING.bottom,927);
+assert(PANEL.outer[0][1]>125&&PANEL.outer[0][1]<165,'upper panel must not reach ceiling');
+assert(PANEL.outer[3][1]>600&&PANEL.outer[3][1]<700,'lower panel must not reach floor');
+for(const [key,r] of [['door-toggle',PANEL.door],['depart',PANEL.depart]])assert.equal(modularPanelHit(r[0]+r[2]*.5,r[1]+r[3]*.5),key);
+console.log('Button audio frequencies finite, control art upper/lower extent constrained, and existing touch targets preserved.');
