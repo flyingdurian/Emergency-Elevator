@@ -12,7 +12,7 @@ const LEFT=1458,RIGHT=1583,TOP=213,BOTTOM=575;
 // One continuous extended source photograph. Only the anonymous steel regions
 // expand; the approved display/door/down pixels keep their exact registration.
 // Only the painted upper and lower hardware is covered, no ceiling/floor/rail.
-const PHOTO_TOP=-108,PHOTO_BOTTOM=927,PHOTO_HEIGHT=PHOTO_BOTTOM-PHOTO_TOP;
+const PHOTO_TOP=-108,PHOTO_BOTTOM=805,PHOTO_HEIGHT=PHOTO_BOTTOM-PHOTO_TOP;
 const DEPTH=(RIGHT-PANEL_VP[0])/(LEFT-PANEL_VP[0]);
 const edgeY=y=>PANEL_VP[1]+(y-PANEL_VP[1])*DEPTH;
 export const PLATE_QUAD=[[LEFT,TOP],[RIGHT,edgeY(TOP)],[RIGHT,edgeY(BOTTOM)],[LEFT,BOTTOM]];
@@ -30,13 +30,17 @@ export function createModularPanel(source,wall=null){if(!source||source.naturalW
  const clean=document.createElement('canvas');clean.width=W;clean.height=H;const cg=clean.getContext('2d');cg.filter='blur(12px)';cg.drawImage(base,0,0);cg.filter='none';cg.globalCompositeOperation='destination-in';const fade=cg.createLinearGradient(0,207,0,440);fade.addColorStop(0,'rgba(0,0,0,0)');fade.addColorStop(.17,'rgba(0,0,0,.84)');fade.addColorStop(.83,'rgba(0,0,0,.84)');fade.addColorStop(1,'rgba(0,0,0,0)');cg.fillStyle=fade;cg.fillRect(0,0,W,H);cg.globalCompositeOperation='destination-in';const side=cg.createLinearGradient(0,0,W,0);side.addColorStop(0,'rgba(0,0,0,0)');side.addColorStop(.15,'rgba(0,0,0,1)');side.addColorStop(.85,'rgba(0,0,0,1)');side.addColorStop(1,'rgba(0,0,0,0)');cg.fillStyle=side;cg.fillRect(0,0,W,H);g.drawImage(clean,0,0);
  // Local exposure lift on grille and engraved indicator labels, never on displays.
  g.save();g.beginPath();g.rect(35,28,218,126);g.clip();g.globalAlpha=.23;g.filter='saturate(.40) brightness(1.04) contrast(.94)';g.drawImage(source,0,0);g.restore();g.filter='none';g.globalCompositeOperation='source-atop';g.fillStyle='rgba(44,69,62,.16)';g.fillRect(0,0,W,H);const shade=g.createLinearGradient(0,0,0,H);shade.addColorStop(0,'rgba(229,221,188,.095)');shade.addColorStop(.32,'rgba(30,40,35,.025)');shade.addColorStop(1,'rgba(10,20,17,.31)');g.fillStyle=shade;g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over';if(wall)applyWallPatina(g,wall,W,H);g.globalCompositeOperation='destination-in';g.drawImage(source,0,0);// Build a SINGLE photographic panel, not separate overlays or texture bars.
- // Top intercom and bottom fasteners are relocated; broad steel sections are
- // stretched inside the same photo. Central controls remain untouched.
+ // Source intercom and original button assemblies are never relocated.
+ // Only blank photographed steel fills the two narrow extensions.
  const extended=document.createElement('canvas');extended.width=W;extended.height=PHOTO_HEIGHT;
  const eg=extended.getContext('2d');
  const band=(srcY,srcH,destY,destH)=>eg.drawImage(base,0,srcY,W,srcH,0,destY-PHOTO_TOP,W,destH);
- band(0,210,PHOTO_TOP,210);band(210,190,PHOTO_TOP+210,400-(PHOTO_TOP+210));
- band(400,336,400,336);band(210,190,736,165);band(736,26,901,PHOTO_BOTTOM-901);
+ // The intercom and POWER/ACTIVE source coordinates must remain original.
+ // Stretch only featureless metal above and minimally below the controls.
+ band(223,83,PHOTO_TOP,-PHOTO_TOP);
+ band(0,736,0,736);
+ band(230,43,736,43);
+ band(736,26,779,PHOTO_BOTTOM-779);
  c.height=PHOTO_HEIGHT;
  return {source,base,extended,canvas:c,ctx:c.getContext('2d'),wallPatina:!!wall};}
 function lamp(g,x,y,color,on){if(!on)return;g.save();g.shadowColor=color;g.shadowBlur=10;g.fillStyle=color;g.beginPath();g.arc(x,y,4.7,0,Math.PI*2);g.fill();g.shadowBlur=0;g.fillStyle='#fff5ce';g.beginPath();g.arc(x-1,y-1,1.6,0,Math.PI*2);g.fill();g.restore();}

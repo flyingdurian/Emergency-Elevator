@@ -5,9 +5,9 @@ import {createCabinWitnessVoiceTracker} from '../src/core/cabin-witness-voice.mj
 import {visibleInspectionActing} from '../src/core/inspection-performance.mjs';
 import {createSession} from '../src/core/session.mjs';
 import {candidate02Options} from '../src/core/candidate02-review.mjs';
-assert(PANEL_HOUSING.top===-108&&PANEL_HOUSING.bottom===927,'panel extends only to original painted housing limits');
+assert(PANEL_HOUSING.top===-108&&PANEL_HOUSING.bottom===805,'panel extends only to original painted housing limits');
 assert(PANEL.outer[0][1]>125&&PANEL.outer[1][1]>80,'top cannot invade ceiling');
-assert(PANEL.outer[2][1]<715&&PANEL.outer[3][1]<680,'bottom cannot invade floor or rail');
+assert(PANEL.outer[2][1]<640&&PANEL.outer[3][1]<630,'bottom must stop immediately after painted buttons');
 for(const [name,rect] of [['door-toggle',PANEL.door],['depart',PANEL.depart]]){const [x,y,w,h]=rect;assert.equal(modularPanelHit(x+w*.5,y+h*.5),name);}
 const fault={active:true,readyAt:400,startedAt:0,kind:'half',presses:1,required:4,lastPressAt:810};
 assert.equal(jamAtmosphere(null,850).intensity,0);
