@@ -5,8 +5,9 @@ import {createCabinWitnessVoiceTracker} from '../src/core/cabin-witness-voice.mj
 import {visibleInspectionActing} from '../src/core/inspection-performance.mjs';
 import {createSession} from '../src/core/session.mjs';
 import {candidate02Options} from '../src/core/candidate02-review.mjs';
-assert(PANEL_HOUSING.top<150&&PANEL_HOUSING.bottom>695,'housing must hide both old painted plates');
-assert(PANEL_HOUSING.topRight<PANEL_HOUSING.top&&PANEL_HOUSING.bottomRight>PANEL_HOUSING.bottom);
+assert(PANEL_HOUSING.top===-255&&PANEL_HOUSING.bottom===1110,'the actual panel photograph must extend');
+assert(PANEL.outer[0][1]<100&&PANEL.outer[1][1]<35,'old upper intercom must be covered');
+assert(PANEL.outer[2][1]>770&&PANEL.outer[3][1]>700,'old lower buttons must be covered');
 for(const [name,rect] of [['door-toggle',PANEL.door],['depart',PANEL.depart]]){const [x,y,w,h]=rect;assert.equal(modularPanelHit(x+w*.5,y+h*.5),name);}
 const fault={active:true,readyAt:400,startedAt:0,kind:'half',presses:1,required:4,lastPressAt:810};
 assert.equal(jamAtmosphere(null,850).intensity,0);

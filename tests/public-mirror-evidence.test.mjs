@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {rememberVisibleMirrorCue} from '../src/core/public-mirror-evidence.mjs';
+const seen=new Map();
+const actor={id:'p1',clue:'eyes',mask:1048576};
+assert.equal(rememberVisibleMirrorCue(seen,{...actor,rear:false}),0,'no visible clue while facing front');
+assert.equal(rememberVisibleMirrorCue(seen,{...actor,rear:true,blink:.7}),0,'blink blocks capture');
+assert.equal(rememberVisibleMirrorCue(seen,{...actor,rear:true,blink:0}),1048576);
+assert.equal(rememberVisibleMirrorCue(seen,{id:'p1',rear:false,clue:null,mask:0}),1048576,'observed proof carries to front mirror');
+assert.equal(rememberVisibleMirrorCue(seen,{id:'human',rear:true,clue:null,mask:0}),0,'civilian stays normal');
+assert.equal(rememberVisibleMirrorCue(seen,{id:'concealed',rear:true,clue:null,mask:4194304}),0,'concealed truth cannot leak');
+seen.delete('p1');assert.equal(rememberVisibleMirrorCue(seen,{id:'p1',rear:false}),0);
+console.log('Public mirror evidence persists only after visible, unobscured rear inspection.');
