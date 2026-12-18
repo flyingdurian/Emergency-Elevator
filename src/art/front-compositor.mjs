@@ -171,7 +171,6 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
    ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.rect(x,y,w,h);ctx.rect(dx-3,dy-3,dw+6,dh+6);const buttonX=bx+bw*.5,buttonY=by+bh*.5,buttonRX=bw*.35,buttonRY=bh*.36;ctx.moveTo(buttonX+buttonRX,buttonY);ctx.ellipse(buttonX,buttonY,buttonRX,buttonRY,0,0,Math.PI*2);ctx.clip('evenodd');
    ctx.fillStyle='rgba(1,3,4,'+(.92*(1-s.cabinPower))+')';ctx.fillRect(0,0,W,H);ctx.restore();
   }
-  if(s.operator?.lamp){ctx.save();ctx.globalCompositeOperation='screen';const glow=ctx.createRadialGradient(W*.87,H*.22,12,W*.87,H*.30,W*.53);glow.addColorStop(0,'rgba(248,190,121,.17)');glow.addColorStop(1,'rgba(210,138,77,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);ctx.restore();}
   if(s.modularPanel){const reduced=!!(reducedFlash&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);const plate=s.panelMaterial==='v3'?(modularControlPlateV3??=createModularPanel(images['control-plate-cd001.webp'])):(modularControlPlate??=createModularPanel(images['control-plate-cd001.webp'],images['front-cabin.png']));panelInfo=drawModularPanel(ctx,plate,s,reduced);doorSparks=drawDoorFaultSparks(ctx,s,reg,f,reduced);}
   if(reg.intercom&&s.extendedWorld&&!s.modularPanel){
    const q=reg.intercom,[sx,sy,sw,sh]=q.source,[ix,iy,iw,ih]=q.rect;
@@ -183,6 +182,9 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
    ctx.drawImage(images['front-cabin.png'],sx,sy,sw,sh,0,0,iw,ih);ctx.restore();
   }
   if(mirror&&s.extendedWorld&&s.cameraAngle<.001){mirror.draw(ctx,s);mirrorInfo=mirror.inspect();}
+  // Auxiliary light originates at the actual small panel indicator, and
+  // overlays both mirror and panel instead of disappearing behind them.
+  if(s.operator?.lamp){ctx.save();ctx.globalCompositeOperation='screen';const glow=ctx.createRadialGradient(W*.91,H*.23,4,W*.72,H*.44,W*.57);glow.addColorStop(0,'rgba(244,192,115,.18)');glow.addColorStop(.44,'rgba(234,168,95,.085)');glow.addColorStop(1,'rgba(210,138,77,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);ctx.restore();}
   }
   if(s.spatialReview){const room=s.spatialMaterialB?(spatialMaterialB??=createSpatialCabinReview(W,H,views.rear,{variant:'materials-b',right:views.right})):(spatialRoom??=createSpatialCabinReview(W,H,views.rear));room.render(s.cameraAngle);ctx.drawImage(room.canvas,0,0,W,H);
   }else if(s.planarReview){

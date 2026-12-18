@@ -76,7 +76,7 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
    case 'cabin-power-loss':cue([1450,1.8],.20,.08,0,0,'noise');cue([[108,32]],.35,.075);break;
    case 'ejection':if(enhanced){cue([780,1.6],.17,.047,position,0,'noise');cue([[185,67],[94,37]],.31,.085,position,.07);cue([480,1.8],.24,.037,position,.16,'noise');cue([[92,32]],.34,.06,position,.19);}else{cue([470,1.1],.42,.046,0,0,'noise');cue([[140,38]],.48,.06);}break;
    case 'panel-dead':cue([125,42],.10,.035);break;
-   case 'panel-door-press':case 'panel-down-press':cue([1800,2.2],.045,.025,.35,0,'noise');break;
+   case 'panel-door-press':case 'panel-down-press':cue([2600,1.8],.027,.038,.42);cue([[1050,650]],.043,.023,.42,.012,'noise');break;
    case 'door-malfunction':cue([1150,3.8],.22,.12,.35,0,'noise');cue([[160,65],[315,117]],.37,.09,.35);break;
    case 'door-repair-press':cue([2200,2.4],.07,.045,.35,0,'noise');break;
    case 'door-repaired':cue([[245,420],[510,690]],.14,.05,.35);break;

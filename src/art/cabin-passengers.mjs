@@ -1,5 +1,6 @@
 import {staggeredFace,staggeredOverheadStrength,drawStaggeredContactOcclusion,shadeStaggeredCrowd} from './staggered-cabin.mjs';
 import {director27Face,DIRECTOR27_PRESET} from './director27-layout.mjs';
+import {occupancyPresentationOffset,turnBlend,mix} from './crowd-framing.mjs';
 import {inspectionReaction} from '../core/crowd-reactivity.mjs';
 import {publicReaction} from './businessman-reaction-art.mjs';
 import {disposalPose} from './inspection-tension.mjs';
@@ -36,7 +37,8 @@ export function passengerFrames(state,atlases,width,height,parts=null){
   const {x,z}=passengerSlot(o.slot);
   const grounded=!!state.groundedCabin;
   const torso=!!state.torsoInspection&&!grounded&&state.cameraAngle>=160;
-  const crowded=!grounded&&(torso||state.crowdMode&&(state.cabin.length>6||state.extendedWorld||state.mirrorView))&&state.cameraAngle>=160;
+  const directorTurn=state.director27&&state.staggeredCabin&&state.cameraAngle>=93;
+   const crowded=!grounded&&(directorTurn||torso||state.crowdMode&&(state.cabin.length>6||state.extendedWorld||state.mirrorView))&&(directorTurn||state.cameraAngle>=160);
   const p=grounded?(state.planarReview?planarReviewProjection:groundedProjection)(o.slot,state.cameraAngle,width,height):crowded?{x:width/2,y:height/2,scale:1,depth:1}:projectCabinPoint(x,z,.98,state.cameraAngle,width,height);
   if(!p)continue;
   const mask=parts?((o.mutationMask??0)|(o.benign==="blood-stain"?131072:0)):0;
@@ -53,9 +55,17 @@ export function passengerFrames(state,atlases,width,height,parts=null){
    // Preserve the dense face arrangement; enlarge only the small cast or nearest row.
    // More distant knees should be occluded by the foreground rather than huge sprites.
    const kneeCrop=!state.staggeredCabin&&torso&&!state.mirrorView&&(n<=6||f.depth<=1.01||packed&&o.slot===4||n>=7&&n<=10&&f.depth===3);
-   hh=state.staggeredCabin?height*f.scale:torso?(kneeCrop?kneeFrameHeight(f.y,height*f.scale,height,faceFraction,kneeFraction(a,atlas.cellHeight)):torsoFrameHeight(f.y,height*f.scale,height,faceFraction,atlas.footAnchor)):height*f.scale;ww=hh*atlas.cellWidth/atlas.cellHeight;
-   x0=f.x-a.head.x/atlas.cellWidth*ww;y0=f.y-(a.head.y+a.h*.065)/atlas.cellHeight*hh;
-   depth=f.depth;face={x:f.x,y:f.y,r:height*.065};if(state.staggeredCabin){p.row=f.row;p.rowBrightness=f.brightness;p.rowSaturation=f.saturation;p.zIndex=f.zIndex;}
+   const blend=directorTurn?turnBlend(state.cameraAngle):1,dy=state.director27?occupancyPresentationOffset(state.cabin.length,height):0;
+   const before=directorTurn&&blend<1?projectCabinPoint(x,z,.98,state.cameraAngle,width,height):null;
+   const beforeH=before?1.68*before.scale/atlas.bodyHeightFraction:height*f.scale;
+   const beforeW=beforeH*atlas.cellWidth/atlas.cellHeight;
+   const beforeX=before?before.x+(a.head.x/atlas.cellWidth-.5)*beforeW:f.x;
+   const beforeY=before?before.y+(faceFraction-atlas.footAnchor)*beforeH:f.y+dy;
+   hh=state.staggeredCabin?mix(beforeH,height*f.scale,blend):torso?(kneeCrop?kneeFrameHeight(f.y,height*f.scale,height,faceFraction,kneeFraction(a,atlas.cellHeight)):torsoFrameHeight(f.y,height*f.scale,height,faceFraction,atlas.footAnchor)):height*f.scale;ww=hh*atlas.cellWidth/atlas.cellHeight;
+   const vx=state.director27?mix(beforeX,f.x,blend):f.x;
+   const vy=state.director27?mix(beforeY,f.y+dy,blend):f.y;
+   x0=vx-a.head.x/atlas.cellWidth*ww;y0=vy-(a.head.y+a.h*.065)/atlas.cellHeight*hh;
+   depth=f.depth;face={x:vx,y:vy,r:height*.065};if(state.staggeredCabin){p.row=f.row;p.rowBrightness=f.brightness;p.rowSaturation=f.saturation;p.zIndex=f.zIndex;}
   }
   if(x0>=width||x0+ww<=0||y0>=height||y0+hh<=0)continue;
   out.push({id:o.id,slot:o.slot,appearance:o.appearance,atlas,mask,frame,ghost:!!o.ghost,alpha:o.alpha??1,x:x0,y:y0,w:ww,h:hh,depth,face,torsoInspection:torso,...(state.staggeredCabin?{row:p.row,brightness:p.rowBrightness,saturation:p.rowSaturation,zIndex:p.zIndex}:{}),footY:y0+hh*atlas.footAnchor,kneeY:atlas.anchors?.[frame]?y0+hh*kneeFraction(atlas.anchors[frame],atlas.cellHeight):null,...(grounded?{ground:{x:p.x,y:p.y,row:p.row}}:{})});
