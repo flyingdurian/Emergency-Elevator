@@ -35,11 +35,12 @@ for(let stage=1;stage<=30;stage++){
  assert(seededStageCapacity(15,stage)>=10&&seededStageCapacity(15,stage)<=27);
 }
 const normal=candidate02Options(14),director=candidate02Options(14,{layout:'director27',stageCaps:[27]});
-assert.equal(normal.capacity,26);assert(!normal.director27);
+assert.equal(normal.capacity,27);assert(normal.director27);
 assert.equal(director.capacity,27);assert(director.director27);assert(director.stageCapacityPlan(14,1)===27);
 assert.equal(createSession(director).snapshot().capacity,27);
-assert.equal(createSession(normal).snapshot().capacity,26);
-assert.throws(()=>createSession({...normal,capacity:27}),/Invalid session options/);
+assert.equal(createSession(normal).snapshot().capacity,27);
+const legacy=candidate02Options(14,{layout:'legacy26'});assert.equal(legacy.capacity,26);assert(!legacy.director27);assert.equal(createSession(legacy).snapshot().capacity,26);
+assert.throws(()=>createSession({...legacy,capacity:27}),/Invalid session options/);
 const atlas={role:'doctor',cellWidth:144,cellHeight:280,frames:8,bodyHeightFraction:.89,footAnchor:.96,
  anchors:Array.from({length:8},()=>({h:240,head:{x:72,y:12,w:35,h:43}}))};
 const fake={doctor:atlas};
