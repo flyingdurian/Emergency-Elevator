@@ -8,7 +8,7 @@ const W=265,H=762;
 // image (502,290). In registered 1672x941 space the common VP is ~836,480.
 export const PANEL_VP=[836,480];
 // Narrower, shorter physical control plate registered inside the photographed seam.
-const LEFT=1458,RIGHT=1583,TOP=195,BOTTOM=597;
+const LEFT=1458,RIGHT=1583,TOP=213,BOTTOM=575;
 const DEPTH=(RIGHT-PANEL_VP[0])/(LEFT-PANEL_VP[0]);
 const edgeY=y=>PANEL_VP[1]+(y-PANEL_VP[1])*DEPTH;
 export const PLATE_QUAD=[[LEFT,TOP],[RIGHT,edgeY(TOP)],[RIGHT,edgeY(BOTTOM)],[LEFT,BOTTOM]];
