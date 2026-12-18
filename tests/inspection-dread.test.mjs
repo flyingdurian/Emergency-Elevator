@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {inspectionTension} from '../src/core/cabin-systems.mjs';
+import {publicInspectionCue} from '../src/core/urgent-inspection.mjs';
+const base={phase:'descent',angle:170,now:1100,firstTurnAt:0,turnMs:1250,remaining:3000,beat:'quiet'};
+assert(inspectionTension(base).blink>.15);
+assert.equal(inspectionTension({...base,beat:'reveal'}).blink,0);
+assert.equal(inspectionTension({...base,remaining:600}).blink,0);
+assert.equal(inspectionTension({...base,now:1500}).blink,0);
+const glance={nature:'mimic',mode:'glimpse',beat:'quiet',settled:false,turning:true,turnAge:500,turnMs:1250,scheduled:true,revealAfterTurn:true};
+assert.equal(publicInspectionCue(glance),true);
+assert.equal(publicInspectionCue({...glance,turnAge:1100}),false);
+assert.equal(publicInspectionCue({...glance,mode:'pulse',turning:false,settled:false}),false);
+assert.equal(publicInspectionCue({...glance,mode:'pulse',turning:false,settled:true,turnAge:1250+800}),true);
+assert.equal(publicInspectionCue({nature:'human',mode:'glimpse',beat:'reveal',settled:true,turning:false,turnAge:2000,turnMs:1250,scheduled:true,revealAfterTurn:false}),false);
+console.log('Inspection blink, turn glimpse and pulse tells stay public and unlabeled.');

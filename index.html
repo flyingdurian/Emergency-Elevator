@@ -35,7 +35,18 @@ main.inspection-layout{place-content:start center;grid-template-columns:minmax(0
 #game-stage #help-modal::backdrop{background:rgba(0,0,0,.78)}
 #game-stage #help-modal h2{color:#f4c28a;margin-top:0}
 #game-stage #help-modal p{margin:.7em 0}
+.candidate-play header,.candidate-play #game-controls,.candidate-play #close,.candidate-play #reopen,.candidate-play #depart,.candidate-play #turn,.candidate-play #purge,.candidate-play #selection,.candidate-play #passenger-controls,.candidate-play #mirror-shortcut{display:none}
+.candidate-play #demo-help,.candidate-play #demo-seed{display:none}
+.candidate-play footer{position:static;justify-content:flex-start;gap:8px;opacity:.72;font-size:11px}
 .candidate-play footer a,.candidate-play footer>span{display:none}
+.candidate-play #clipboard-help{position:absolute;left:11.2%;top:31%;width:6.4%;height:15%;padding:0;background:transparent;border:none;box-shadow:none;font-size:0}
+#mirror-cue{position:absolute;left:72.5%;top:4.8%;width:13%;height:21.5%;border-radius:46%;pointer-events:none;background:radial-gradient(ellipse at center,rgba(214,170,96,.0),rgba(214,170,96,.0))}
+#mirror-cue:not([hidden]){background:radial-gradient(ellipse at center,rgba(214,170,96,.34),rgba(214,170,96,0) 68%)}
+#mirror-cue.teach:not([hidden]){background:radial-gradient(ellipse at center,rgba(232,186,104,.5),rgba(214,170,96,0) 70%);animation:mirror-teach 1.6s ease-in-out infinite}
+@keyframes mirror-teach{50%{opacity:.45}}
+#inspection-timer{color:#ff2d1c;background:transparent;border:none;font:700 28px ui-monospace,monospace;letter-spacing:.08em;text-shadow:0 0 16px rgba(255,30,20,.75);animation:timer-heart 1s ease-in-out infinite}
+@keyframes timer-heart{50%{transform:scale(1.04);text-shadow:0 0 22px rgba(255,40,24,.95)}}
+#cabin-telemetry canvas{background:transparent!important;border:none!important;width:120px!important;height:28px!important;opacity:.8}
 @media (orientation:portrait),(max-width:600px){
  main{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;padding:6px;min-height:100dvh}
  #game-stage{width:100%;min-height:calc(100dvh - 100px);display:flex;flex-direction:column;background:#101614;border:1px solid #46473d}
@@ -49,7 +60,8 @@ main.inspection-layout{place-content:start center;grid-template-columns:minmax(0
  #cabin-telemetry{order:2;align-items:flex-end;margin-top:auto}
  #cabin-telemetry output{max-width:100%}
  #passenger-reticle{pointer-events:none}
- .candidate-play footer{display:none}
+ .candidate-play #game-controls{display:none}
+ .candidate-play footer{display:flex}
 }
 
 </style><main><header><span>EMERGENCY ELEVATOR / CANDIDATE 02</span><output id="floor-readout" aria-label="Current floor, direction and destination">—</output><output id="status">Loading imagery</output></header><canvas id="view" aria-label="Photographic elevator, click the right-side close button"></canvas><footer><span>Director-approved 27-seat cabin · manual elevator controls · identify mimics</span><a id="demo-link" href="/?cast=demo" style="color:#edb575">Play technical demo</a> <a id="trial-link" href="/?cast=trial" style="color:#edb575">Play horror mechanics trial</a> <a href="/?cast=crowd">Ten-landing crowd review</a> <a href="/?cast=supernatural&candidate=02">Candidate 02 gameplay</a><button id="start">Start / enable sound</button><label>Volume <input id="volume" type="range" min="0" max="1" step=".01" value=".48"></label><button id="close" disabled>Close doors / E</button><button id="reopen" hidden disabled>Reopen doors / R</button><button id="depart" hidden disabled>Depart floor / D</button><button id="turn" hidden disabled>Turn / Q</button><button id="purge" hidden disabled>Confirm purge</button><output id="selection" hidden aria-label="Passenger selection"></output><div id="passenger-controls" hidden aria-label="Select a passenger"></div><button id="reset">Restart lab</button></footer><p id="demo-help" hidden>Wait and observe the corridor. Close manually (E); turn during descent (Q). Select a suspicious passenger and confirm only if you intend to purge. Reach ground with civilians safely aboard.</p><output id="demo-seed" hidden></output><button id="new-run" hidden>New randomized run</button><output id="rescue-result" aria-label="Final passenger delivery result" hidden></output><div id="error" role="alert"></div></main><script type="module" src="/src/art/front-lab.mjs"></script></html>

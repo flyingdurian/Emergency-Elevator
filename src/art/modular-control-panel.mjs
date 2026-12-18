@@ -8,7 +8,9 @@ const W=265,H=762;
 // image (502,290). In registered 1672x941 space the common VP is ~836,480.
 export const PANEL_VP=[836,480];
 // Narrower, shorter physical control plate registered inside the photographed seam.
-const LEFT=1458,RIGHT=1583,TOP=213,BOTTOM=575;
+// Side wall, directly under the corner mirror (screen rect ends at y=247).
+// Both top corners stay below that housing. The photograph is not rescaled.
+const LEFT=1224,RIGHT=1424,TOP=360,BOTTOM=560;
 // One continuous extended source photograph. Only the anonymous steel regions
 // expand; the approved display/door/down pixels keep their exact registration.
 // Only the painted upper and lower hardware is covered, no ceiling/floor/rail.
@@ -37,18 +39,15 @@ export function createModularPanel(source,wall=null){if(!source||source.naturalW
  // Only blank photographed steel fills the two narrow extensions.
  const extended=document.createElement('canvas');extended.width=W;extended.height=PHOTO_HEIGHT;
  const eg=extended.getContext('2d');
- const band=(srcY,srcH,destY,destH)=>eg.drawImage(base,0,srcY,W,srcH,0,destY-PHOTO_TOP,W,destH);
- // The intercom and POWER/ACTIVE source coordinates must remain original.
- // Stretch only featureless metal above and minimally below the controls.
- band(223,83,PHOTO_TOP,-PHOTO_TOP);
- // Keep intercom, LEDs and upper steel exactly as they were.
- band(0,400,0,400);
- // Blank steel occupies the ORIGINAL button positions.
- band(265,110,400,BUTTON_DROP);
- // Move both button photographs, including their bezels, together.
- band(400,362,400+BUTTON_DROP,362);
- // Preserve the photographed lower finishing edge inside the prior plate.
- band(736,26,762+BUTTON_DROP,PHOTO_BOTTOM-(762+BUTTON_DROP));
+ // Copy photographed steel 1:1. Scaling those strips smeared the grain into a repeated band.
+ const blit=(srcY,srcH,destY)=>eg.drawImage(base,0,srcY,W,srcH,0,destY-PHOTO_TOP,W,srcH);
+ blit(230,83,PHOTO_TOP);
+ blit(248,25,PHOTO_TOP+83);
+ blit(0,400,0);
+ blit(265,110,400);
+ blit(280,30,510);
+ blit(400,362,400+BUTTON_DROP);
+ blit(736,25,762+BUTTON_DROP);
  c.height=PHOTO_HEIGHT;
  return {source,base,extended,canvas:c,ctx:c.getContext('2d'),wallPatina:!!wall};}
 function lamp(g,x,y,color,on){if(!on)return;g.save();g.shadowColor=color;g.shadowBlur=10;g.fillStyle=color;g.beginPath();g.arc(x,y,4.7,0,Math.PI*2);g.fill();g.shadowBlur=0;g.fillStyle='#fff5ce';g.beginPath();g.arc(x-1,y-1,1.6,0,Math.PI*2);g.fill();g.restore();}
