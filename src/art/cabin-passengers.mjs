@@ -2,6 +2,7 @@ import {staggeredFace,staggeredOverheadStrength,drawStaggeredContactOcclusion,sh
 import {director27Face,DIRECTOR27_PRESET} from './director27-layout.mjs';
 import {occupancyPresentationOffset,turnBlend,mix} from './crowd-framing.mjs';
 import {inspectionReaction} from '../core/crowd-reactivity.mjs';
+import {visibleInspectionActing,publicWitnessReaction} from '../core/inspection-performance.mjs';
 import {publicReaction} from './businessman-reaction-art.mjs';
 import {disposalPose} from './inspection-tension.mjs';
 import {idlePose,roleIdlePose,drawBlink,drawRegisteredBlink} from './passenger-idle.mjs';
@@ -68,7 +69,7 @@ export function passengerFrames(state,atlases,width,height,parts=null){
    depth=f.depth;face={x:vx,y:vy,r:height*.065};if(state.staggeredCabin){p.row=f.row;p.rowBrightness=f.brightness;p.rowSaturation=f.saturation;p.zIndex=f.zIndex;}
   }
   if(x0>=width||x0+ww<=0||y0>=height||y0+hh<=0)continue;
-  out.push({id:o.id,slot:o.slot,appearance:o.appearance,atlas,mask,frame,ghost:!!o.ghost,alpha:o.alpha??1,x:x0,y:y0,w:ww,h:hh,depth,face,torsoInspection:torso,...(state.staggeredCabin?{row:p.row,brightness:p.rowBrightness,saturation:p.rowSaturation,zIndex:p.zIndex}:{}),footY:y0+hh*atlas.footAnchor,kneeY:atlas.anchors?.[frame]?y0+hh*kneeFraction(atlas.anchors[frame],atlas.cellHeight):null,...(grounded?{ground:{x:p.x,y:p.y,row:p.row}}:{})});
+  out.push({id:o.id,slot:o.slot,appearance:o.appearance,clue:o.clue??null,atlas,mask,frame,ghost:!!o.ghost,alpha:o.alpha??1,x:x0,y:y0,w:ww,h:hh,depth,face,torsoInspection:torso,...(state.staggeredCabin?{row:p.row,brightness:p.rowBrightness,saturation:p.rowSaturation,zIndex:p.zIndex}:{}),footY:y0+hh*atlas.footAnchor,kneeY:atlas.anchors?.[frame]?y0+hh*kneeFraction(atlas.anchors[frame],atlas.cellHeight):null,...(grounded?{ground:{x:p.x,y:p.y,row:p.row}}:{})});
  }
  return out.sort((a,b)=>state.tensionReview&&a.ghost!==b.ghost?(a.ghost?-1:1):state.director27?(a.zIndex-b.zIndex||b.depth-a.depth):b.depth-a.depth);
 }
@@ -97,10 +98,16 @@ export function drawPassengers(ctx,state,atlases,width,height,parts=null){
  }
 
  const frames=passengerFrames(state,atlases,width,height,parts);
+ const exposed=state.cameraAngle>=160?(state.cabin??[]).filter(actor=>actor.clue).map(actor=>actor.slot):[];
  for(const p of frames){
   if(state.staggeredCabin&&state.cameraAngle>=160)drawStaggeredContactOcclusion(target,p,state.director27?DIRECTOR27_PRESET.lighting:null);
   const a=p.atlas, idle=state.extendedWorld||state.mirrorView?(state.roleIdle?roleIdlePose(p.id,p.appearance,state.now??0):idlePose(p.id,state.now??0)):{breath:0,sway:0,blink:0};
-  const disposal=p.ghost&&state.tensionReview?disposalPose(p.alpha,!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches):null;
+  const reduced=!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const acting=state.roleIdle&&state.phase==='descent'&&state.cameraAngle>=160&&Number.isFinite(state.inspectionStartedAt)?visibleInspectionActing({id:p.id,role:p.appearance,clue:p.clue,elapsedMs:(state.now??0)-state.inspectionStartedAt,reducedMotion:reduced}):null;
+  if(acting)p.inspectionPosture=acting.posture;
+  const witness=state.roleIdle&&Number.isFinite(state.inspectionStartedAt)?publicWitnessReaction({id:p.id,role:p.appearance,slot:p.slot,visibleClueSlots:exposed,elapsedMs:(state.now??0)-state.inspectionStartedAt,reducedMotion:reduced}):null;
+  if(witness?.active)p.witnessedAnomaly=true;
+  const disposal=p.ghost&&state.tensionReview?disposalPose(p.alpha,reduced):null;
   target.save();target.globalAlpha=disposal?.opacity??p.alpha;if(state.staggeredCabin&&p.row!=null){target.shadowColor='rgba(9,7,6,'+(.24+.11*(4-p.row)/4)+')';target.shadowBlur=6+(4-p.row)*1.2;target.shadowOffsetY=3;}
   // Project a soft floor contact shadow from the actual sprite alpha.
   const sx=(p.frame%a.columns)*a.cellWidth,sy=Math.floor(p.frame/a.columns)*a.cellHeight;
@@ -109,11 +116,11 @@ export function drawPassengers(ctx,state,atlases,width,height,parts=null){
   target.drawImage(a.image,sx,sy,a.cellWidth,a.cellHeight,p.x+p.w*.08,foot-p.h*.018,p.w*.84,p.h*.052);
   target.restore();}
   // Keep feet anchored while upper body rises subtly. Face selection remains stable.
-  const breath=p.h*.0035*idle.breath,fall=p.h*(disposal?.drop??0),squash=disposal?.squash??1;const reflected=state.mirrorView&&p.mask?Math.sin((state.now??0)/180+p.slot)*Math.min(3,p.w*.015):0;
+  const breath=p.h*.0035*idle.breath*(acting?.breath??1),fall=p.h*(disposal?.drop??0),squash=disposal?.squash??1;const reflected=state.mirrorView&&p.mask?Math.sin((state.now??0)/180+p.slot)*Math.min(3,p.w*.015):0;
   const response=state.roleIdle&&state.phase==='descent'&&state.cameraAngle>=160&&Number.isFinite(state.inspectionStartedAt)?inspectionReaction(p.id,p.appearance,(state.now??0)-state.inspectionStartedAt,{visibleAnomaly:!!p.mask,impact:state.doorThreat?.vibration??0,reducedMotion:!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches}):null;
-  const rect={...p,x:p.x+p.w*.006*idle.sway+p.w*(disposal?.recoil??0)+reflected+(response?.dx??0),y:p.y-breath+fall+(response?.dy??0),h:(p.h+breath/a.footAnchor)*squash};
+  const rect={...p,x:p.x+p.w*.006*idle.sway+p.w*(disposal?.recoil??0)+reflected+(response?.dx??0)+(acting?.dx??0)+(witness?.dx??0),y:p.y-breath+fall+(response?.dy??0)+(acting?.dy??0)+(witness?.dy??0),h:(p.h+breath/a.footAnchor)*squash};
   if(disposal?.tilt){const cx=rect.x+rect.w*.5,cy=rect.y+rect.h*.25;target.translate(cx,cy);target.rotate(disposal.tilt);target.translate(-cx,-cy);}
-  const amount=state.blinkAmount??idle.blink,authored=(state.blinkReview==='authored'||state.roleIdle)&&state.authoredReview&&a.role==='businessman'&&p.frame===3&&p.mask===0;
+  const amount=Math.max(state.blinkAmount??idle.blink,acting?.blink??0),authored=(state.blinkReview==='authored'||state.roleIdle)&&state.authoredReview&&a.role==='businessman'&&p.frame===3&&p.mask===0;
   const authoredState=authored?authoredBlinkState(amount):null,reaction=authored&&state.authoredReview.reaction&&publicReaction(state);const renderAtlas=reaction?state.authoredReview.reaction[authoredState]:authoredState&&authoredState!=='open'?state.authoredReview[authoredState]:a;if(reaction)p.authoredReactionState='concern';
   const overhead=state.staggeredCabin&&p.row!=null?staggeredOverheadStrength(p.row,p.face.x,width):0;
   if(state.staggeredCabin)p.overhead=overhead;

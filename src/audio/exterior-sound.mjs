@@ -1,5 +1,6 @@
 import {createDiscoveryTracker,disposalPan,discoveryStyle} from './inspection-cues.mjs';
 import {createStructuralCueTracker} from './structural-cues.mjs';
+import {createPassingFloorTracker,createCabinMurmurTracker} from '../core/passing-floor-horror.mjs';
 import {createVisiblePart4SoundTracker} from './visible-part4-sound.mjs';
 import {spatialCue} from './spatial-cue.mjs';
 import {createFoleyBank} from './foley-bank.mjs';
@@ -11,7 +12,7 @@ import {loadCharacterVoices} from './character-voices.mjs';
 // Original synthesized Foley and offline synthetic intercom. No music.
 import {loadFloorVoice,createFloorVoice,voiceDistorted} from "./floor-voice.mjs";
 export function createExteriorSound({volume=.48,contextFactory=()=>new (window.AudioContext||window.webkitAudioContext)()}={}){
- const structuralTracker=createStructuralCueTracker(),part4Tracker=createVisiblePart4SoundTracker(),discoveryTracker=createDiscoveryTracker();let lastDiscovery=null;
+ const structuralTracker=createStructuralCueTracker(),passingFloorTracker=createPassingFloorTracker(),murmurTracker=createCabinMurmurTracker(),part4Tracker=createVisiblePart4SoundTracker(),discoveryTracker=createDiscoveryTracker();let lastDiscovery=null;
  let ctx,master,limiter,ambient,ambientFilter,motor,motorGain,motorFilter,room,roomGain,noise,analyser,voiceBus,foleyBus,mechanicalBus,ambienceBus,ventGain,ballast,ballastGain,shaftGain,shaftFilter,traction,tractionGain,tractionFilter,hallGain,hallFilter,hallHumOsc,hallHumGain,lastMix,disposed=false,previous=null,lastPulse=-Infinity;
  let voice=null,voiceError=null,lastAnnouncement=null,lastImpact=null,pleas=[],pleaError=null,lastPlea=null,characterVoices=null,characterVoiceError=null,playerSource=null;const activePleas=new Map();
  const active=new Set(),counts={},physical=createPhysicalCues(),lifecycle=createAudioLifecycle();let foley=null,lastFoley=null,foleyIndex=0,recordedFoley=null,recordedFoleyError=null;const seenPeeks=new Set();
@@ -59,6 +60,8 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
    case 'drip':playFoley('drip',{gain:.038,pan:-.52,cutoff:2900,variant:foleyIndex++%3,reflection:.055});break;
    case 'creak':playFoley('hinge',{gain:.035,pan:.47,cutoff:1050,variant:foleyIndex++%3,rate:.76,reflection:.12});break;
    case 'cabin-structure-tick':playFoley('hinge',{gain:.019,pan:position,cutoff:820,variant:foleyIndex++%3,rate:.61,reflection:.09});break;
+   case 'passing-floor-whisper':cue([630,1.9],.42,.038,position,0,'noise');cue([[108,69],[181,110]],.48,.030,position,.06);break;
+   case 'cabin-civilian-gasp':cue([790,1.5],.26,.040,position,0,'noise');cue([[260,175]],.25,.016,position,.06);break;
    case 'arrival':cue([ [880,879],[1760,1758],[2641,2638] ],.72,.14,.15);cue([[1320,1319]],.40,.035,.15,.015);break;
    case 'motor-start':cue([[85,125],[168,201]],.55,.08,0);cue([180,1.3],.62,.045,0,0,'noise');break;
    case 'motor-stop':cue([[105,36],[210,73]],.48,.10,0);cue([730,2.8],.16,.09,0,.14,'noise');break;
@@ -111,6 +114,8 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
   for(const e of events){if(['door-malfunction','door-repair-press','door-repaired','panel-dead','panel-door-press','panel-down-press'].includes(e.type))event(e.type);if(e.type==='inspection-start'){event('inspection-start');if(s.extendedWorld)event('inspection-breath');}if(e.type==='ejected'&&s.urgentInspection)event('ejection',{enhanced:!!s.tensionReview,position:s.tensionReview?disposalPan(s.inspectionLayout,e.id):0});if((e.type==='door-knock'||e.type==='door-plea')&&s.phase==='sealed'&&s.now-e.at<500)distress(e,s);if(e.type==='door-impact'&&s.now-e.at<500)impact(e,s);if(e.type==='arrival'){event('arrival');if(voice){const distorted=voiceDistorted(s.seed,e.floor,s.stage,s.stages,s.stress);if(distorted)event('intercom-static');lastAnnouncement=voice.speak(e.floor,distorted);counts.announcement=(counts.announcement??0)+1;if(distorted)counts.distorted=(counts.distorted??0)+1;}}if(e.type==='phase'){if(e.phase==='opening'||e.phase==='reopening')event('opening');else if(e.phase==='closing')event('closing');else if(e.phase==='sealed')event('latch');else if(e.phase==='descent'){if(!s.holdMode)event('latch');}}}
   for(const name of lifecycle.update(s,events))event(name);
   for(const tick of structuralTracker.update(s))event('cabin-structure-tick',{position:tick.index===0?-.72:.67});
+  for(const omen of passingFloorTracker.update(s))event('passing-floor-whisper',{position:omen.pan});
+  const murmur=murmurTracker.update(s);if(murmur)event('cabin-civilian-gasp',{position:murmur.pan});
   for(const c of physical.update(s)){playFoley(c.material,{gain:c.gain*(c.kind==='step'?(s.enhancedBoarding?(c.boarding?.32:.23):.15):.24),pan:c.pan,cutoff:c.cutoff,variant:c.variant,reflection:c.reflection,rate:c.rate});counts['physical-'+c.kind]=(counts['physical-'+c.kind]??0)+1;if(c.boarding)counts['boarding-step']=(counts['boarding-step']??0)+1;}
   for(const r of s.runners??[]){if(!['peek-left','peek-right'].includes(r.motion?.entry))continue;const k=s.stage+':'+r.id;if(seenPeeks.has(k))continue;seenPeeks.add(k);counts['peripheral-emerge']=(counts['peripheral-emerge']??0)+1;const side=r.motion.entry==='peek-left'?-1:1;cue([520,1.6],.75,.045,side*.8,0,'noise');cue([[91,44]],.65,.032,side*.8);}
   if(s.urgentInspection){
@@ -143,7 +148,7 @@ export function createExteriorSound({volume=.48,contextFactory=()=>new (window.A
  function cancelPlayer(){if(playerSource){try{playerSource.stop();}catch{}playerSource=null;}}
  function playerDialogue(index){const b=characterVoices?.player.get(index);if(!b||!ctx||ctx.state!=='running'||disposed)return false;cancelPlayer();const source=ctx.createBufferSource(),g=gain(.62);source.buffer=b;source.connect(g).connect(voiceBus);playerSource=source;source.onended=()=>{source.disconnect();g.disconnect();if(playerSource===source)playerSource=null;};source.start();counts['player-dialogue']=(counts['player-dialogue']??0)+1;return true;}
  function setVolume(v){volume=clamp(Number(v)||0,0,1);if(ctx&&!disposed)smooth(master.gain,volume,.08);}
- function reset(){structuralTracker.reset();part4Tracker.reset();discoveryTracker.reset();lastDiscovery=null;cancelPlayer();physical.reset();lifecycle.reset();lastPulse=-Infinity;foleyIndex=0;for(const source of active)try{source.stop();}catch{}active.clear();lastFoley=null;lastMix=null;seenPeeks.clear();cancelPleas();lastPlea=null;voice?.cancel();lastAnnouncement=null;lastImpact=null;previous=null;if(ctx&&!disposed){for(const g of [motorGain,shaftGain,tractionGain,hallGain,hallHumGain])smooth(g.gain,0,.05);}}
+ function reset(){structuralTracker.reset();passingFloorTracker.reset();murmurTracker.reset();part4Tracker.reset();discoveryTracker.reset();lastDiscovery=null;cancelPlayer();physical.reset();lifecycle.reset();lastPulse=-Infinity;foleyIndex=0;for(const source of active)try{source.stop();}catch{}active.clear();lastFoley=null;lastMix=null;seenPeeks.clear();cancelPleas();lastPlea=null;voice?.cancel();lastAnnouncement=null;lastImpact=null;previous=null;if(ctx&&!disposed){for(const g of [motorGain,shaftGain,tractionGain,hallGain,hallHumGain])smooth(g.gain,0,.05);}}
  function inspect(){if(!analyser)return {state:'locked',counts:{...counts},peak:0};const samples=new Float32Array(analyser.fftSize);analyser.getFloatTimeDomainData(samples);return {state:ctx.state,counts:{...counts},peak:Math.max(...samples.map(Math.abs)),voiceReady:!!voice,voiceError,lastAnnouncement,lastImpact,lastDiscovery,foleyReady:!!foley,foleyCached:foley?.size??0,lastFoley,recordedFoley:recordedFoley?.loaded??[],recordedFoleyErrors:recordedFoley?.errors??[],recordedFoleyError,mix:lastMix,activeOneShots:active.size,pleaReady:pleas.length===2,pleaError,lastPlea,characterVoiceRoles:characterVoices?[...characterVoices.roles.keys()]:[],playerVoiceLines:characterVoices?[...characterVoices.player.keys()]:[],characterVoiceErrors:characterVoices?.errors??[],characterVoiceError};}
  async function dispose(){disposed=true;cancelPlayer();cancelPleas();voice?.cancel();if(!ctx)return;for(const o of active)try{o.stop();}catch{}await ctx.close();}
  // Director-only isolated dispatch through the actual contact handlers. No live state changes.
