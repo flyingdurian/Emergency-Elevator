@@ -16,7 +16,7 @@ After screenshot of previous `b259bd5` commit, director rejected the upper/lower
 
 ## Focused verification only
 - New unit `tests/public-mirror-evidence.test.mjs` checks visible/no-blink condition, persistent reflected evidence, suppressed unseen masks and reset. Existing `tests/cd001-director-panel-part4.test.mjs` updated to check outer photo bounds and center target conservation. Both are in existing `package.json` unit script.
-- One syntax/unit-focused check is appropriate; broad ten-landing or screenshot iterations are NOT approved. Any CI result must be reported accurately. Previously published Vercel Candidate02 remains immutable build at commit 42c3e2b and does not contain this batch.
+- Focused JavaScript source checks PASSED on 2026-12-17 PST: all four changed runtime modules compiled; seven targeted assertions passed, including one-piece photo (no strips), outer coverage, unchanged two button hits, no premature reflection evidence, persistent public memory and businessman pilot wired. This is NOT browser pixel inspection or a release gate. Broad ten-landing or screenshot iterations are NOT approved. Any CI result must be reported accurately. Previously published Vercel Candidate02 remains immutable build at commit 42c3e2b and does not contain this batch.
 
 ## Forward roadmap
 Expand genuinely authored face art across roles, make public mimic behavior causally believable, flesh out consequential mechanical faults and Part4 creature interactions. Work in substantial compatible batches; do not loop on approved cabin composition or deployment policy. Recommended Medium effort for normal development.
