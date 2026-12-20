@@ -10,6 +10,7 @@ export function hallLight(style,elapsedMs,reduced=false){
   const power=1-(reduced?.38:.98)*dip;
   return {ambient:reduced?.85:.985,center:.5,radius:.37,power,angle:0};
  }
+ if(style==='blackout')return {ambient:reduced?.72:.97,center:.5,radius:.34,power:0,angle:0};
  if(style==='burnout'){
   const spark=reduced||t<1950?0:smooth((t%3200-1950)/400)*(1-smooth((t%3200-2870)/330));
   const power=1-(reduced?.68:1)*smooth((t-650)/1300);

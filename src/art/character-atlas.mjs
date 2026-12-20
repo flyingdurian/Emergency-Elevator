@@ -15,9 +15,12 @@ import {buildNativeReactionAtlas} from './native-reaction-rig.mjs';
 import {mergeCivilianExpansion} from './civilian-expansion.mjs';
 import {environmentProjection,environmentClip} from '../core/environment-entrance.mjs';
 import {refineLegacyOutline,recoverSoftKeyGaps} from './contour.mjs';
+import {applyLocalCast} from '../dev/local-cast.mjs';
+import {castBob,castShadow} from '../dev/cast-timing.mjs';
 // Actual anime artwork, not procedural silhouette substitutes.
 export function runnerProjection(r,aperture,portalY=aperture[1]){
  const [x,,w,h]=aperture,d=Math.max(['peek-left','peek-right'].includes(r.motion?.entry)?.18:0,r.distance);
+ if(typeof r.motion?.entry==='string'&&r.motion.entry.startsWith('glass-peek-')){const body=h*.80*(ENTITIES[r.appearance]?.height??1);const ingress=ingressPose(r.motion,{x,w,h,portalY,distance:0,body,cx:x+w*.5,feet:portalY+h*.94});if(ingress)return {body,...ingress};}
  const perspective=1/(1+.50*d),body=h*.80*perspective*(ENTITIES[r.appearance]?.height??1);
  const feet=portalY+h*(.94-.43*d/(d+2.2)-.75*(r.motion?.heightOffset??0));
  const side=r.motion?.entry==='side-left'?-1:r.motion?.entry==='side-right'?1:0;
@@ -90,24 +93,33 @@ export async function loadCharacterAtlases(root='/art/characters/'){
   atlases[role]={...a,image,anchors:atlasAnchors(pixels.data,image.width,image.height,a),bodyHeightFraction:walk.bodyHeightFraction,reactionRig:true};
  }
  if(!atlases['entity-backturned']&&atlases['entity-tall'])atlases['entity-backturned']={...atlases['entity-tall'],role:'entity-backturned',intrinsicMask:16384|4};
+ await applyLocalCast(atlases);
  return atlases;
 }
-export function drawRunner(ctx,atlas,r,aperture,portalY,now,{parts=null,mask=0,dim=false,lighting="steady",enhanced=false,chestArtwork='original',onModules=null}={}){
+export function drawRunner(ctx,atlas,r,aperture,portalY,now,{parts=null,mask=0,dim=false,lighting="steady",enhanced=false,chestArtwork='original',onModules=null,shadow=1}={}){
  const projection=runnerProjection(r,aperture,portalY),{cx,feet,body}=projection;
  const contact=entityContactPose(r.appearance??atlas.role,r.contactMode,r.contactMotion,r.lane);
  const rotation=(projection.rotation??0)+(contact?.rotation??((!projection.phase||projection.phase==='ground')&&!r.retreating?(r.motion?.entityLean??0):0));
  let frame=Number.isInteger(r.impactPose)?r.impactPose:atlas.role.endsWith("-hostile")?Math.min(atlas.frames-1,Math.floor((r.motion?.cueProgress??1)*atlas.frames)):(r.motion?.frame??Math.floor(now/90)%atlas.frames);
  if(["entity-mannequin","entity-display-doll"].includes(atlas.role)&&!Number.isInteger(r.impactPose)&&!r.motion?.entityStyle)frame=[0,0,2,2,4,4,6,6][Math.floor(now/210)%8];
  if(r.retreating&&!r.disengaging&&r.motion?.entityStyle)frame=atlas.frames-1-Math.floor(now/160)%atlas.frames;
- frame=r.waiting&&!atlas.role.endsWith('-distress')?(atlas.idleFrame??0):nativePose(atlas,r,frame);
+ frame=r.waiting&&!atlas.role.endsWith('-distress')||r.idleHold?(atlas.idleFrame??0):nativePose(atlas,r,frame);
  const sh=body*(contact?.scale??1)/atlas.bodyHeightFraction,sw=sh*atlas.cellWidth/atlas.cellHeight;
- const rect={x:cx-sw/2,y:feet-sh*atlas.footAnchor,w:sw,h:sh},progress=r.benign==="blood-stain"?1:(r.motion?.cueProgress??1);
+ const walking=!r.waiting&&!r.contact&&!r.idleHold&&!Number.isInteger(r.impactPose),bob=walking?body*.012*castBob(r.appearance??atlas.role)*(frame%2):0;
+ const rect={x:cx-sw/2,y:feet-sh*atlas.footAnchor-bob,w:sw,h:sh},progress=r.benign==="blood-stain"?1:(r.motion?.cueProgress??1);
  const visibility=r.enhancedBoarding?{alpha:1,detail:1,enhanced:true,light:r.boardingLight}:ingressVisibility(r.motion,depthVisibility(r.distance,lighting,r.motion?.remainingMs,enhanced));
  ctx.save();
  try{
   const clip=r.retreating||r.enhancedBoarding?null:environmentClip(r.motion,aperture,portalY);if(clip){ctx.beginPath();ctx.rect(...clip);ctx.clip();}
   if(rotation){ctx.translate(cx,feet);ctx.rotate(rotation);ctx.translate(-cx,-feet);}
-  const modules=composeCharacter(ctx,atlas,frame,rect,{parts,blood:r.bloodEffects!==false,mask:mask|(atlas.intrinsicMask??0),progress:atlas.intrinsicMask?1:progress,dim,visibility,chorusTime:now,materialAge:r.motion?.cueAgeMs??2600,chestArtwork,pose:Math.floor(now/130)%8,contactPose:r.contactPose??null,contact:{mode:r.contactMode,beat:r.contactMotion}});
+  const ground=Math.max(0,shadow)*castShadow(r.appearance??atlas.role)*(lighting==='low-light'?.55:1)*(r.distance>6?.25:1);
+  if(ground>.04&&atlas.image&&!r.enhancedBoarding){
+   const sx=(frame%atlas.columns)*atlas.cellWidth,sy=Math.floor(frame/atlas.columns)*atlas.cellHeight;
+   ctx.save();ctx.globalAlpha*=.5*ground*(visibility.alpha??1);ctx.filter='brightness(0) blur(6px)';
+   ctx.drawImage(atlas.image,sx,sy,atlas.cellWidth,atlas.cellHeight,rect.x+rect.w*.06,feet-rect.h*.012,rect.w*.88,rect.h*.07);
+   ctx.restore();
+  }
+  const modules=composeCharacter(ctx,atlas,frame,rect,{parts,blood:r.bloodEffects!==false,mask:mask|(atlas.intrinsicMask??0),progress:atlas.intrinsicMask?1:progress,dim,visibility,chorusTime:now,materialAge:r.motion?.cueAgeMs??2600,chestArtwork,pose:Math.floor(now/130)%8,contactPose:r.contactPose??null,contact:{mode:r.contactMode,beat:r.contactMotion},peekScare:!!r.peekScare});
   onModules?.(modules);
  }finally{ctx.restore();}
  return frame;

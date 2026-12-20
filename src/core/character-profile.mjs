@@ -1,5 +1,6 @@
 import {mutationMask} from './mutation-matrix.mjs';
 import {entityApproach} from './entity-behavior.mjs';
+import {castCadence,castStride,castApproach} from '../dev/cast-timing.mjs';
 // Seeded character presentation. State contains no hidden truth until a visible cue fires.
 import {floorSeed} from './transit.mjs';
 export const ROLES=Object.freeze(['doctor','nurse','patient','orderly','security','janitor','visitor','administrator']);
@@ -14,7 +15,7 @@ export function characterProfile(seed,stage,index,nature,clue=null){
  const hostile=nature==='hostile';
  const morph=hostile?pick(APPROACH_MORPHS,roll(204)):null;
  const tellLeadMs=hostile?1250+Math.floor(roll(205)*651):0;
- const cadence=1.35+roll(206)*.30;
+ const cadence=0.92+roll(206)*.16;
  const phase=roll(207);
  const inspection=nature==='mimic'?{clue,mode:pick(['persistent','brief','brownout','subtle','glimpse','pulse'],roll(208)),offsetMs:Math.floor(roll(209)*500)}:null;
  return {appearance,variant,speed,morph,tellLeadMs,cadence,phase,inspection,mutationMask:mutationMask(seed,stage,index,nature)};
@@ -23,7 +24,8 @@ export function approachPresentation(r,remainingMs,elapsedMs){
  const p=r.profile,remaining=Math.max(0,remainingMs);
  const rush=p?.morph==="sudden-rush",t=remaining/1000,u=Math.min(t,.9);
  // Continuous position; velocity increases smoothly toward threshold for rush only.
- const distance=r.speed*(t+(rush?1.8*(u-u*u/1.8):0));
+ const speed=castApproach(r.appearance)??r.speed;
+ const distance=speed*(t+(rush?1.8*(u-u*u/1.8):0));
  const active=Boolean(p?.morph&&(p.alreadyHostile||remaining<=p.tellLeadMs));
  const cue=active?p.morph:null;
  // Frames are independent of actual rendering frame rate. No animation asset is implied.
@@ -32,9 +34,12 @@ export function approachPresentation(r,remainingMs,elapsedMs){
  const lane=r.lane??0,side=entry==="side-left"?-1:entry==="side-right"?1:0;
  const visibleLane=side?side*2.1*(1-smooth)+lane*smooth:lane;
  const heightOffset=entry==="ceiling"?1-entryProgress*entryProgress:0;
- const stride=Math.max(0,elapsedMs)/1000*(p?.cadence??1.5)+(p?.phase??0),cycle=((stride%1)+1)%1;
+ const strideLen=castStride(r.appearance)??(castCadence(r.appearance)?speed/castCadence(r.appearance):null)??(speed/(p?.cadence??1.15));
+ const travel=Number.isFinite(r.crossingMs)?Math.max(0,r.crossingMs-(r.visibleFromMs??0))/1000*speed:null;
+ const walked=travel==null?Math.max(0,elapsedMs)/1000*speed:Math.max(0,travel-distance);
+ const stride=walked/Math.max(.28,strideLen)+(p?.phase??0),cycle=((stride%1)+1)%1;
  const entity=entityApproach(r,remaining);
- return {distance:entity?.distance??distance,remainingMs:remaining,lane:visibleLane,targetLane:lane,entry,entryProgress,...(['ceiling-crawl','peek-left','peek-right','environment-side','environment-hatch','environment-grate'].includes(entry)?{ingressAgeMs:since}:{}),heightOffset,gait:active&&['backward-gait','crawl','sudden-rush'].includes(cue)?cue:'walk',frame:entity?.frame??Math.floor(cycle*8),contactIndex:entity?.contactIndex??Math.floor(stride*2),...(entity?{entityStyle:entity.style,entityLean:entity.lean}:{}),mutationMask:active?(p.mutationMask??0):0,...(active&&(p.mutationMask&(2097152|1048576|4194304))?{cueAgeMs:p.alreadyHostile?since:Math.max(0,p.tellLeadMs-remaining)}:{}),cue,cueProgress:active?(p.alreadyHostile?1:Math.max(0,1-remaining/p.tellLeadMs)):0};
+ return {distance:entity?.distance??distance,remainingMs:remaining,lane:visibleLane,targetLane:lane,entry,entryProgress,...(['ceiling-crawl','peek-left','peek-right','environment-side','environment-hatch','environment-grate'].includes(entry)?{ingressAgeMs:since}:{}),heightOffset,gait:r.appearance==='entity-crawler'&&active&&cue==='crawl'?'crawl':active&&cue==='sudden-rush'?'sudden-rush':'walk',frame:entity?.frame??Math.floor(cycle*8),contactIndex:entity?.contactIndex??Math.floor(stride*2),...(entity?{entityStyle:entity.style,entityLean:entity.lean}:{}),mutationMask:active?(p.mutationMask??0):0,...(active&&(p.mutationMask&(2097152|1048576|4194304))?{cueAgeMs:p.alreadyHostile?since:Math.max(0,p.tellLeadMs-remaining)}:{}),cue,cueProgress:active?(p.alreadyHostile?1:Math.max(0,1-remaining/p.tellLeadMs)):0};
 }
 export function inspectionPresentation(profile,revealed,elapsedMs,brownout){
  const i=profile?.inspection;if(!revealed||!i)return null;

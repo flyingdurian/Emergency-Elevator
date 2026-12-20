@@ -1,5 +1,6 @@
 import {staggeredFace,staggeredOverheadStrength,drawStaggeredContactOcclusion,shadeStaggeredCrowd} from './staggered-cabin.mjs';
 import {director27Face,DIRECTOR27_PRESET} from './director27-layout.mjs';
+import {portraitCabinFace} from './portrait-cabin.mjs';
 import {occupancyPresentationOffset,turnBlend,mix} from './crowd-framing.mjs';
 import {inspectionReaction} from '../core/crowd-reactivity.mjs';
 import {visibleInspectionActing,publicWitnessReaction} from '../core/inspection-performance.mjs';
@@ -37,9 +38,10 @@ export function passengerFrames(state,atlases,width,height,parts=null){
  for(const o of [...state.cabin.filter(o=>!o.boarding),...(state.ejection?[{...state.ejection,ghost:true}]:[])]){
   const {x,z}=passengerSlot(o.slot);
   const grounded=!!state.groundedCabin;
-  const torso=!!state.torsoInspection&&!grounded&&state.cameraAngle>=160;
+  const lineup=!!state.portraitLineup;
+  const torso=!!state.torsoInspection&&!grounded&&!lineup&&state.cameraAngle>=160;
   const directorTurn=state.director27&&state.staggeredCabin&&state.cameraAngle>=93;
-   const crowded=!grounded&&(directorTurn||torso||state.crowdMode&&(state.cabin.length>6||state.extendedWorld||state.mirrorView))&&(directorTurn||state.cameraAngle>=160);
+   const crowded=lineup||(!grounded&&(directorTurn||torso||state.crowdMode&&(state.cabin.length>6||state.extendedWorld||state.mirrorView))&&(directorTurn||state.cameraAngle>=160));
   const p=grounded?(state.planarReview?planarReviewProjection:groundedProjection)(o.slot,state.cameraAngle,width,height):crowded?{x:width/2,y:height/2,scale:1,depth:1}:projectCabinPoint(x,z,.98,state.cameraAngle,width,height);
   if(!p)continue;
   const mask=parts?((o.mutationMask??0)|(o.benign==="blood-stain"?131072:0)):0;
@@ -51,7 +53,7 @@ export function passengerFrames(state,atlases,width,height,parts=null){
   if(grounded){const a=atlas.anchors[frame];face={x:x0+a.head.x/atlas.cellWidth*ww,y:y0+(a.head.y+a.h*.065)/atlas.cellHeight*hh,r:Math.max(7,hh*a.head.w/atlas.cellWidth*.46)};}
   if(crowded){
    const layout=torso&&state.inspectionLayout?.length?state.inspectionLayout:[...state.cabin.map(c=>c.id),...(state.ejection?[state.ejection.id]:[])];const ordinal=Math.max(0,layout.indexOf(o.id)),n=layout.length;
-   const f=state.staggeredCabin?(state.director27?director27Face(o.slot,width,height):staggeredFace(o.slot,width,height)):(state.extendedWorld||state.mirrorView)&&n<=6?{x:width*(.5+(ordinal-(n-1)/2)*Math.min(.17,.80/Math.max(1,n-1))),y:height*((torso&&!state.mirrorView?.355:.32)+(ordinal%2)*.035),depth:2-(ordinal%2)*.12,scale:.85}:crowdFace(o.slot,width,height,packed),a=atlas.anchors[frame];
+   const f=lineup?portraitCabinFace(o.slot,width,height):state.staggeredCabin?(state.director27?director27Face(o.slot,width,height):staggeredFace(o.slot,width,height)):(state.extendedWorld||state.mirrorView)&&n<=6?{x:width*(.5+(ordinal-(n-1)/2)*Math.min(.17,.80/Math.max(1,n-1))),y:height*((torso&&!state.mirrorView?.355:.32)+(ordinal%2)*.035),depth:2-(ordinal%2)*.12,scale:.85}:crowdFace(o.slot,width,height,packed),a=atlas.anchors[frame];
    const faceFraction=(a.head.y+a.h*.065)/atlas.cellHeight;
    // Preserve the dense face arrangement; enlarge only the small cast or nearest row.
    // More distant knees should be occluded by the foreground rather than huge sprites.
@@ -62,9 +64,9 @@ export function passengerFrames(state,atlases,width,height,parts=null){
    const beforeW=beforeH*atlas.cellWidth/atlas.cellHeight;
    const beforeX=before?before.x+(a.head.x/atlas.cellWidth-.5)*beforeW:f.x;
    const beforeY=before?before.y+(faceFraction-atlas.footAnchor)*beforeH:f.y+dy;
-   hh=state.staggeredCabin?mix(beforeH,height*f.scale,blend):torso?(kneeCrop?kneeFrameHeight(f.y,height*f.scale,height,faceFraction,kneeFraction(a,atlas.cellHeight)):torsoFrameHeight(f.y,height*f.scale,height,faceFraction,atlas.footAnchor)):height*f.scale;ww=hh*atlas.cellWidth/atlas.cellHeight;
-   const vx=state.director27?mix(beforeX,f.x,blend):f.x;
-   const vy=state.director27?mix(beforeY,f.y+dy,blend):f.y;
+   hh=lineup?height*f.scale:state.staggeredCabin?mix(beforeH,height*f.scale,blend):torso?(kneeCrop?kneeFrameHeight(f.y,height*f.scale,height,faceFraction,kneeFraction(a,atlas.cellHeight)):torsoFrameHeight(f.y,height*f.scale,height,faceFraction,atlas.footAnchor)):height*f.scale;ww=hh*atlas.cellWidth/atlas.cellHeight;
+   const vx=lineup?f.x:state.director27?mix(beforeX,f.x,blend):f.x;
+   const vy=lineup?f.y:state.director27?mix(beforeY,f.y+dy,blend):f.y;
    x0=vx-a.head.x/atlas.cellWidth*ww;y0=vy-(a.head.y+a.h*.065)/atlas.cellHeight*hh;
    depth=f.depth;face={x:vx,y:vy,r:height*.065};if(state.staggeredCabin){p.row=f.row;p.rowBrightness=f.brightness;p.rowSaturation=f.saturation;p.zIndex=f.zIndex;}
   }

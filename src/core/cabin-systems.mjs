@@ -18,8 +18,8 @@ export function inspectionTension({phase,angle,now,firstTurnAt,turnMs,remaining,
  const blinkT=age-blinkStart;
  const blink=rear&&beat!=='reveal'&&remaining>=850&&blinkT>=0&&blinkT<blinkClose+blinkHold+blinkOpen
   ?(blinkT<blinkClose?smooth(blinkT/blinkClose):blinkT<blinkClose+blinkHold?1:1-smooth((blinkT-blinkClose-blinkHold)/blinkOpen)):0;
- const level=clamp(fault?.active?.90:rear?.36+.30*angle/180+(beat==='reveal'?.20:0)+.13*(1-clamp(remaining/2200)):.14+stress*.32);
- return {level,bpm:Math.round(64+level*64),blink,edge:rear?clamp((level-.4)*.42):fault?.active?.14:0};
+ const level=clamp(fault?.active?.90:rear?.36+.30*angle/180+(beat==='reveal'?.20:0)+.13*(1-clamp(remaining/2200))+stress*.22:.16+stress*.48);
+ return {level,bpm:Math.round(64+level*64),blink,edge:rear?clamp((level-.4)*.42):fault?.active?.14:stress>.45?.08:0};
 }
 
 // Dedicated emergency circuit: temporary outage, not a permanent softlock.

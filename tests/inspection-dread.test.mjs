@@ -6,6 +6,8 @@ assert(inspectionTension(base).blink>.15);
 assert.equal(inspectionTension({...base,beat:'reveal'}).blink,0);
 assert.equal(inspectionTension({...base,remaining:600}).blink,0);
 assert.equal(inspectionTension({...base,now:1500}).blink,0);
+assert(inspectionTension({...base,angle:0,stress:.8}).bpm>inspectionTension({...base,angle:0,stress:.1}).bpm);
+assert(inspectionTension({phase:'encounter',angle:0,now:800,firstTurnAt:null,turnMs:1250,remaining:0,beat:null,stress:.7}).level>.3);
 const glance={nature:'mimic',mode:'glimpse',beat:'quiet',settled:false,turning:true,turnAge:500,turnMs:1250,scheduled:true,revealAfterTurn:true};
 assert.equal(publicInspectionCue(glance),true);
 assert.equal(publicInspectionCue({...glance,turnAge:1100}),false);

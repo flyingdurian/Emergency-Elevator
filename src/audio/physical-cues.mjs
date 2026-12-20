@@ -1,5 +1,6 @@
 import {boardingTurn} from '../core/continuous-presentation.mjs';
 import {stepContact} from '../core/step-contact.mjs';
+import {depthVisibility} from '../art/hall-depth.mjs';
 import {spatialCue} from './spatial-cue.mjs';
 // Only public presentation data. No nature, clue, mutation truth or future actor.
 // A civilian-looking mimic sounds like the same civilian until visibly changed.
@@ -14,16 +15,18 @@ export function stepMaterial(r){
  return SOFT.has(r.appearance)?'soft':BOOTS.has(r.appearance)?'boot':'shoe';
 }
 export function hallSurface(hall){
- if(['library','school'].includes(hall))return {name:'quiet-floor',gain:.78,cutoff:.76,reflection:.045};
- if(['maintenance','utility','construction-interior','basement'].includes(hall))return {name:'rough-concrete',gain:1.07,cutoff:.85,reflection:.12};
- return {name:'hard-tile',gain:1,cutoff:1,reflection:.10};
+ if(['library','school'].includes(hall))return {name:'quiet-cement',gain:.7,cutoff:.7,reflection:.05};
+ if(['maintenance','utility','construction-interior','basement'].includes(hall))return {name:'rough-cement',gain:.92,cutoff:.62,reflection:.14};
+ return {name:'cement',gain:.84,cutoff:.66,reflection:.09};
 }
 export function corridorAcoustics(s,r){
  const distance=Math.max(0,r.distance??0),door=clamp(s.doorProgress??0),lane=clamp(r.motion?.projectionLane??r.lane??0,-2,2);
  const azimuth=Math.atan2(lane*1.8,1.8+distance)*180/Math.PI;
  const q=spatialCue(azimuth,s.cameraAngle??0);
  const openness=.16+.84*door;
- return {pan:q.pan,gain:q.gain*openness/(1+distance*.63),cutoff:(580+5300*door)/(1+.16*distance)*(q.rear?.64:1),rear:q.rear};
+ const clarity=depthVisibility(distance,s.exterior?.encounterLighting??'steady',r.motion?.remainingMs??Infinity,!!s.extendedWorld).detail;
+ const heard=clarity<.3?Math.pow(clarity/.3,3)*.045:.045+Math.pow((clarity-.3)/.7,1.6)*.42;
+ return {pan:q.pan,gain:q.gain*openness*heard,cutoff:(420+2600*door)*(.45+.55*Math.min(1,clarity))*(q.rear?.64:1),rear:q.rear};
 }
 export function createPhysicalCues(){
  let key=null,lastTime=-Infinity,actors=new Map(),entrance=null;
@@ -40,9 +43,9 @@ export function createPhysicalCues(){
    out.push({kind:'entrance',material,variant:0,...corridorAcoustics(s,{distance:1,lane:opening.kind==='side'?-1:.35})});
   }
   const live=new Set();
-  for(const r of [...(corridor?s.runners??[]:[]),...boarding]){
+  for(const r of [...(corridor?s.runners??[]:[]),...(corridor?(s.heldActors??[]).filter(a=>a.leaving||a.reentering&&!a.peeking):[]),...boarding]){
    if(r.waiting||r.contact||r.retreating||!r.motion)continue;
-   live.add(r.id);const frame=r.motion.frame??0,half=frame<4?0:1,old=actors.get(r.id),material=stepMaterial(r);
+   live.add(r.id);const frame=r.motion.frame??0,half=frame<4?0:1,old=actors.get(r.id);const insideSoon=!!r.enhancedBoarding;const baseMaterial=stepMaterial(r);const material=!insideSoon&&['shoe','boot','soft','heel'].includes(baseMaterial)?'cement':baseMaterial;
    const ingress=r.motion.entry,age=r.motion.ingressAgeMs??0;
    const air=ingress==='environment-hatch'&&age<900||ingress==='environment-grate'&&age<1500||ingress==='ceiling-crawl'&&age<900;
    const inside=!!r.enhancedBoarding,t=r.boardingProgress??0,d=inside?-t*2:Math.max(0,r.distance??0),lane=inside?(r.motion.projectionLane??r.lane??0)+(r.lane<0?-1:1)*boardingTurn(t)*2.75:(r.motion.projectionLane??r.lane??0);

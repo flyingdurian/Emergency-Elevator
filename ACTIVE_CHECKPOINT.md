@@ -1,27 +1,27 @@
-# Emergency Elevator — ACTIVE_CHECKPOINT (2026-12-18 PST)
-Branch `dev/cursor-grok-cd001`. Integration remains `224e050`. Simon is leading while ChatGPT is unavailable. No deployment.
+# Active checkpoint
 
-## Locked
-- Director 27 slots and backplate unchanged. Landscape mirror registration unchanged.
-- Door and Down are still the same photographs, copied 1:1. The plate is no longer scaled, which was the repeated grain.
-- Deadlines in `session.mjs` are unchanged. While you are turned toward the cabin, the play view advances real time at about half speed. That is wall-clock only.
+Branch `dev/cursor-grok-cd001`. Integration HEAD stays `224e050`. Frozen playtest branches untouched. Experimental Milestone 02, anti-turtle, character, and landing work is committed on this branch after the previous `8d80c4c` handoff.
 
-## Playable now
-- The control plate sits on the side wall under the corner mirror.
-- Door, Down, floor, and turn are not floating buttons. Door and Down are the plate. The mirror warms when a turn is possible; the first turn is brighter. Swipe and Q still turn.
-- The painted clipboard opens the guide. Volume, restart, and jam diagnostic sit in the debug strip under the picture.
-- The pulse keeps beating at rest and climbs while you look. Inspection shows a red countdown. Time and the turn slow while you are looking. One slower blink happens as the cabin comes into view, and it is open again before a reveal. Breathing reuses the existing breath cue.
-- Two extra public tells, unlabeled: `glimpse` flashes during the turn and then is gone; `pulse` flashes twice after you have settled. The light reveal is still there. A wrong ejection still has no success banner.
-- Existing discovery and reveal sounds were not replaced.
+## Landing and save
+`/` is the retail title. Looping elevator artwork, Nightmare, Classic, and Continue. Continue restores the last unfinished campaign from `ee.campaign.run.v1`. Retail play uses `play=1`, hides lab chrome and Restart, and returns to `/` after death. Portrait phones add `portrait=1`.
 
-## Not done
-- The phone is still a horizontal picture. Vertical play is the next camera, after you accept this wall plate.
-- The mirror still shows an afterimage only after you have already seen a tell twice. No new reflection rule yet.
-- High occupancy does not yet add inspection time. Say if the red countdown should grow with the number of people.
-- Most faces are still not authored. Only the businessman pilot is.
+## Milestone 02
+Proposal A remains the experimental campaign. Authored route is 8 halls × 4 stages, 32 landings, start floor 50. Nightmare keeps mimics. Classic converts mimics to civilians. Descent holds the departing hallway and lighting. Former full-blackout campaign floors use readable low-light until floodlight exists. EKG stress follows landing, lights, cabin power, hostiles, and door hits. Floodlight and boss floors stay later. Anti-turtle stays off the full route.
 
-## Check
-- `node tests/inspection-dread.test.mjs`, `cd001-barrier`, `gameplay-hud-contract`, `audio-input-safety`, `portrait-plate`, `character-profile`.
-- Local page `http://localhost:5174/?cast=supernatural&candidate=02` loaded with no script error. Overlay buttons are off the picture.
+## Portrait camera
+Tall 780×1688 phone view. Elevator fills the screen. Landscape mirror and photographic panel omitted. Close/Down use the main panel button artwork. Hold-drag and phone tilt look left, right, up, and down. Rear cabin uses the staggered director composition. Landscape Candidate 02 stays 16:9.
 
-Recommended next thinking effort: Medium.
+## Anti-turtle
+Opt-in `antiTurtle` only. Isolated URLs remain seed 1, seed 6, `peek=left`, and `fixture=hostile-first`. Not live on full Candidate 02.
+
+## Verified
+`node tests/run-save.test.mjs` passed: save roundtrip, restore, and no duplicate boarding of a rescued passenger.
+`node tests/campaign-route.test.mjs` passed.
+`node tests/session.test.mjs` passed, including late hostile lunge.
+`node tests/portrait-camera.test.mjs`, `portrait-cabin`, `anti-turtle`, `transit`, `inspection-dread`, `cd001-barrier`, and `door-threat` passed.
+Browser, `/` at 390×844: title, looping elevator art, Nightmare, Classic, Continue.
+Browser, Continue: floor 50, one restored janitor aboard, empty hallway, no restart chrome.
+Browser, Classic and Nightmare from the landing: floor 50 patient ward, portrait Close/Down, retail chrome hidden.
+
+## Still open
+Director playtest of landing, Continue, 32-stage route, Classic, portrait, and anti-turtle. Full 27-person portrait cabin was not boarded in this pass. Floodlight remains later. Catalog wavs for peek and reveal cues are still empty. Do not enable anti-turtle on full Candidate 02. Do not treat this experimental branch as the approved Candidate 02 baseline.

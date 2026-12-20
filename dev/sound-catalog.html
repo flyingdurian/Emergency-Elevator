@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>Sound audition</title>
+<style>
+ body{margin:0;background:#14120f;color:#f0e6d6;font:15px ui-sans-serif,sans-serif}
+ header{padding:16px 20px;border-bottom:1px solid #3c3428;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+ header p{margin:0;max-width:720px;color:#cbbba6}
+ a,button,select{background:#2a241c;color:#f0e6d6;border:1px solid #8a7b66;padding:6px 10px;text-decoration:none}
+ main{display:grid;grid-template-columns:200px 1fr}
+ nav{padding:12px;border-right:1px solid #3c3428}
+ nav button{display:block;width:100%;text-align:left;margin:0 0 6px}
+ section{padding:8px 16px 40px}
+ article{display:grid;grid-template-columns:1.2fr .8fr auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #2c261e}
+ .meta{color:#b3a390;font-size:13px}
+ .have{color:#b7d7a4}.miss{color:#e0b4a0}
+ .badge{display:inline-block;padding:2px 6px;font-size:12px;margin-right:6px}
+ .recorded{background:#24361f;color:#c6e6b4}
+ .engine{background:#3a3420;color:#ead7a4}
+ .empty{background:#3a2420;color:#f0c2b6}
+ button:disabled{opacity:.45}
+ input[type=file]{display:none}
+ label.file{border:1px solid #c4a574;padding:6px 10px;cursor:pointer;background:#3a2c1c}
+</style>
+</head>
+<body>
+<header>
+ <strong>Sound audition</strong>
+ <p>The game decides when a sound plays. You only supply the file. Start with Patient: the door bang is one shared knock for every person, and her two lines are already recorded. A red “No sound” row is silent in the game. Play current is full volume. The filter menu is only for hearing it through a door or an intercom.</p>
+ <a href="/?cast=supernatural&candidate=02">Open the game</a>
+ <a href="/dev/character-studio.html">Characters</a>
+ <button id="export" type="button">Export package</button>
+ <select id="space"></select>
+</header>
+<main>
+ <nav id="groups"></nav>
+ <section id="list"></section>
+</main>
+<script type="module">
+import {SOUND_CATALOG} from '../src/audio/sound-catalog.mjs';
+import {createExteriorSound} from '../src/audio/exterior-sound.mjs';
+import {listSounds,saveSound,deleteSound} from '../src/dev/audition-store.mjs';
+import {zipStore,downloadBlob} from '../src/dev/pack-zip.mjs';
+const sound=createExteriorSound({volume:.8,beds:false,audition:true});
+const LABELS={patient:'Patient',doors:'Doors',elevator:'Elevator',cabin:'Cabin',panel:'Panel',intercom:'Intercom',dread:'Dread',attacks:'Attacks on the door',footsteps:'Footsteps',people:'People',monsters:'Monsters',halls:'Hallways',voices:'Your radio'};
+const groups=[...new Set(SOUND_CATALOG.map(s=>s.group))];
+let current=groups[0],installed=new Map(),space='full';
+const nav=document.querySelector('#groups'),list=document.querySelector('#list'),spacePick=document.querySelector('#space');
+spacePick.innerHTML='<option value="full">Clear — the sound itself</option><option value="far">Far down the hall</option><option value="behind-door">Through the closed door</option><option value="intercom">Through the intercom</option>';
+spacePick.onchange=()=>{space=spacePick.value;sound.setPreviewSpace(space);};
+for(const group of groups){const b=document.createElement('button');b.textContent=LABELS[group]||group;b.onclick=()=>{current=group;render();};nav.append(b);}
+function fmt(seconds){if(!Number.isFinite(seconds)||seconds<=0)return '';const m=Math.floor(seconds/60),s=seconds-m*60;return (m?m+' min ':'')+s.toFixed(2)+' s';}
+async function refresh(){installed=new Map((await listSounds()).map(row=>[row.id,row]));render();}
+const BADGE={recorded:['Has a recording','recorded'],engine:['Generated sound','engine'],empty:['No sound','empty']};
+function render(){
+ list.replaceChildren();
+ for(const slot of SOUND_CATALOG.filter(s=>s.group===current)){
+  const row=document.createElement('article'),file=installed.get(slot.id);
+  const kind=file?'recorded':(slot.status||'engine');
+  const name=document.createElement('div');
+  const [labelText,cls]=file?['Your file','recorded']:(BADGE[kind]||BADGE.engine);
+  name.innerHTML='<span class="badge '+cls+'">'+labelText+'</span><strong>'+slot.note+'</strong><div class="meta">Use a file of '+slot.length+'</div>';
+  const meta=document.createElement('div');
+  meta.className=file?'have':'miss';
+  meta.textContent=file?(fmt(file.duration)+' · '+file.name+' · replaces the current sound'):(slot.source||'');
+  const play=document.createElement('button');
+  play.textContent=file?'Play your file':kind==='empty'?'Nothing to play':'Play current';
+  play.disabled=!file&&kind==='empty';
+  play.onclick=async()=>{await sound.unlock();const heard=sound.preview(slot.id,space);if(heard==='none')meta.textContent='Nothing played. This row has no sound until you add a file.';};
+  const label=document.createElement('label');label.className='file';label.textContent=file?'Replace':'Choose file';
+  const input=document.createElement('input');input.type='file';input.accept='audio/*';
+  input.onchange=async()=>{if(!input.files[0])return;const seconds=await saveSound(slot.id,input.files[0]);if(seconds>8&&!slot.id.startsWith('hall-'))alert('That file is '+seconds.toFixed(1)+' s. This slot wants '+slot.length+'.');await refresh();};
+  label.append(input);
+  row.append(name,meta,play,label);
+  if(file){const clear=document.createElement('button');clear.textContent='Remove';clear.onclick=async()=>{await deleteSound(slot.id);await refresh();};row.append(clear);}
+  list.append(row);
+ }
+}
+document.querySelector('#export').onclick=async()=>{
+ const rows=await listSounds();
+ const files=[{name:'catalog.json',data:new TextEncoder().encode(JSON.stringify({version:1,clips:Object.fromEntries(rows.map(r=>[r.id,{file:r.name,duration:r.duration}]))},null,2))}];
+ for(const row of rows)files.push({name:'audio/'+row.id+'-'+row.name.replace(/[^\w.-]+/g,'_'),data:new Uint8Array(await row.blob.arrayBuffer())});
+ downloadBlob(zipStore(files),'sound-audition.zip');
+};
+await refresh();
+</script>
+</body>
+</html>

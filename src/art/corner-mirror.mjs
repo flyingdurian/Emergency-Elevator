@@ -2,7 +2,8 @@ import {publicMirrorAfterimage} from './mirror-afterimage.mjs';
 import {drawPassengers} from './cabin-passengers.mjs';
 // Only a public scheduled mirror reveal carries anomaly artwork; never use hidden truth.
 export function mirrorState(state){
- return {...state,cameraAngle:180,mirrorView:true,crowdMode:true,ejection:null,cabin:state.cabin.map(p=>({...p,clue:p.mirrorMutationMask?'eyes':null,mutationMask:p.mirrorMutationMask??0}))};
+ const glimpse=state.mirrorGlimpse;
+ return {...state,cameraAngle:180,mirrorView:true,crowdMode:true,ejection:null,cabin:state.cabin.map(p=>({...p,clue:p.mirrorMutationMask||(glimpse&&p.id===glimpse.id)?'eyes':null,mutationMask:p.mirrorMutationMask??(glimpse&&p.id===glimpse.id?2:0)}))};
 }
 export function createCornerMirror(rear,rim,glass,rect,atlases,parts){
  const scene=document.createElement('canvas');scene.width=672;scene.height=378;
@@ -10,7 +11,7 @@ export function createCornerMirror(rear,rim,glass,rect,atlases,parts){
  const p=pane.getContext('2d');let key='',count=0,reveals=0,modules=[];
  const opening=new Path2D('M33 90 C37 62 75 42 118 35 C154 28 177 32 187 53 C196 73 190 116 175 143 C156 171 134 181 106 177 C70 172 43 142 33 90 Z');
  return {setRear(image){if(image&&image!==rear){rear=image;key='';}},draw(ctx,state){
-  const view=mirrorState(state),signature=JSON.stringify([view.cabin.map(o=>[o.id,o.slot,o.appearance,o.benign,o.mutationMask]),Math.round((state.cabinPower??1)*8),Math.floor((state.now??0)/100),state.mutationReviewProgress??1,state.mutationReviewAge??2600,state.mutationReviewFrame??null,state.mutationReviewArtwork??'original',!!state.mutationReviewDim,state.inspectionLooks??0]);
+  const view=mirrorState(state),signature=JSON.stringify([view.cabin.map(o=>[o.id,o.slot,o.appearance,o.benign,o.mutationMask]),Math.round((state.cabinPower??1)*8),Math.floor((state.now??0)/100),state.mirrorGlimpse?.id??'',Math.round((state.mirrorGlimpse?.alpha??0)*10),state.mutationReviewProgress??1,state.mutationReviewAge??2600,state.mutationReviewFrame??null,state.mutationReviewArtwork??'original',!!state.mutationReviewDim,state.inspectionLooks??0]);
   if(signature!==key){
    key=signature;g.clearRect(0,0,scene.width,scene.height);g.drawImage(rear,0,0,scene.width,scene.height);
    const frames=drawPassengers(g,view,atlases,scene.width,scene.height,parts);count=frames.length;modules=frames.map(f=>({id:f.id,frame:f.frame,modules:f.modules}));reveals=frames.filter(f=>f.mask&&view.cabin.find(o=>o.id===f.id)?.mirrorMutationMask).length;
@@ -26,6 +27,8 @@ export function createCornerMirror(rear,rim,glass,rect,atlases,parts){
   }
   ctx.save();const [x,y,w,h]=rect;ctx.filter='brightness('+(.28+.72*(state.cabinPower??1))+')';
   ctx.shadowColor='rgba(0,0,0,.65)';ctx.shadowBlur=9;ctx.shadowOffsetX=4;ctx.shadowOffsetY=7;ctx.drawImage(rim,x,y,w,h);
-  ctx.shadowColor='transparent';ctx.drawImage(pane,x,y,w,h);ctx.drawImage(rim,x,y,w,h);ctx.restore();
+  ctx.shadowColor='transparent';ctx.drawImage(pane,x,y,w,h);ctx.drawImage(rim,x,y,w,h);
+  if(state.mirrorGlimpse?.alpha){ctx.globalCompositeOperation='multiply';ctx.globalAlpha=state.mirrorGlimpse.alpha;ctx.fillStyle='#0a0908';ctx.fillRect(x,y,w,h);}
+  ctx.restore();
  },inspect:()=>({visible:true,count,reveals,modules,rect:[...rect],live:true})};
 }

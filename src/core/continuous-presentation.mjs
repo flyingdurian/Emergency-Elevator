@@ -4,6 +4,23 @@ const ease=v=>{v=clamp(v);return v*v*(3-2*v);};
 export const BOARDING_MS=760;
 export const CABIN_BOARDING_MS=1200;
 export const DISENGAGE_MS=2300;
+export function leaveDuration(mode){return mode==='peek'?4200:mode==='side'?3400:DISENGAGE_MS;}
+export function reentryDuration(mode){return mode==='peek'?2600:mode==='side'?2200:1900;}
+export function uncannyPeekPose(p,age,edge,span=3400){
+ const t=clamp(age/Math.max(1,span)),entry='glass-peek-'+(edge??'right'),head=t<.72,face=t>=.84;
+ return {...p,distance:0,lane:p.lane??0,reentering:true,peeking:true,emerging:!head,peekBeat:head?'head':'torso',peekFace:face,contact:false,retreating:false,disengaging:false,peekEdge:edge,motion:{...(p.motion??{}),entry,ingressAgeMs:Math.max(0,age),remainingMs:Math.max(0,span-age),targetLane:p.lane??0,projectionLane:p.lane??0,frame:0,entityLean:0,heightOffset:0}};
+}
+export function lingerStandPose(p,lane){
+ return {...p,distance:0,lane,reentering:true,peeking:false,staring:true,contact:false,retreating:false,disengaging:false,motion:{...(p.motion??{}),entry:'corridor',ingressAgeMs:0,remainingMs:0,targetLane:lane,projectionLane:lane,lane,frame:0,entityLean:0,heightOffset:0}};
+}
+export function reentryPose(p,age){
+ const mode=p.returnMode??p.leaveMode??'side',side=p.leaveSide??(p.lane<0?-1:1),span=reentryDuration(mode),t=clamp(age/span),doorLane=p.lane??side*.42;
+ let lane=doorLane,distance=0,frame=Math.floor(age/180)%8,entry='corridor',ingressAgeMs=0,remainingMs=Math.max(0,span-age);
+ if(mode==='side'){const start=side*(Math.abs(doorLane)+.95);lane=start+(doorLane-start)*ease(t);}
+ else if(mode==='peek'){const edge=side*.98,hold=t<.62;lane=hold?edge:edge+(doorLane-edge)*ease((t-.62)/.38);frame=hold?0:frame;}
+ else{distance=.62*(1-ease(t));lane=doorLane*(.35+.65*ease(t));}
+ return {...p,distance,lane,reentering:true,peeking:mode==='peek'&&t<.68,contact:false,retreating:false,disengaging:false,returnMode:mode,leaveMode:p.leaveMode??mode,leaveSide:side,motion:{...(p.motion??{}),entry,ingressAgeMs,remainingMs,targetLane:doorLane,projectionLane:lane,lane,frame,entityLean:0,heightOffset:0}};
+}
 export function contactApproach(motion,r,remaining){
  // Existing side, ceiling, environmental and concealed-follower paths are
  // registered separately. Don't overwrite their authored endpoints.
@@ -12,8 +29,18 @@ export function contactApproach(motion,r,remaining){
  return {...motion,lane:motion.lane+(target-motion.lane)*t,projectionLane:(motion.projectionLane??motion.lane)+(target-(motion.projectionLane??motion.lane))*t};
 }
 export function disengagePose(p,age){
- const t=clamp(age/DISENGAGE_MS),side=p.lane<0?-1:1,lane=p.lane+(side*2.75-p.lane)*ease(t);
- return {...p,distance:0,lane,retreating:true,disengaging:true,contact:false,motion:{...p.motion,entry:'corridor',targetLane:lane,projectionLane:lane,lane,remainingMs:Infinity,frame:Math.floor(age/145)%8,entityLean:0}};
+ const mode=p.leaveMode??'center',side=p.leaveSide??(p.lane<0?-1:1),span=leaveDuration(mode),t=clamp(age/span);
+ let lane=p.lane,distance=0,heightOffset=0,vanish=t>.72?(t-.72)/.28:0,frame=Math.floor(age/220)%8;
+ if(mode==='side'){lane=side*(Math.abs(p.lane)+t*.95);vanish=t>.86?(t-.86)/.14:0;frame=Math.floor(age/280)%8;}
+ else if(mode==='peek'){
+  const half=side*(Math.abs(p.lane)+.52);
+  if(t<.34)lane=p.lane+(half-p.lane)*ease(t/.34);
+  else if(t<.62){lane=half;frame=0;}
+  else lane=half+side*ease((t-.62)/.38)*.7;
+  vanish=t>.88?(t-.88)/.12:0;
+ }
+ else{lane=p.lane*(1-ease(t));vanish=t>.7?(t-.7)/.3:0;}
+ return {...p,distance,lane,retreating:true,disengaging:true,contact:false,vanish,leaveMode:mode,leaveSide:side,motion:{...p.motion,entry:'corridor',targetLane:lane,projectionLane:lane,lane,remainingMs:Infinity,frame,entityLean:0,heightOffset}};
 }
 export function boardingLight(t){return 1-.57*ease(t/.16)+.57*ease((t-.16)/.39);}
 export function boardingPose(p,age,enhanced=false){

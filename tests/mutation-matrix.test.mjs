@@ -57,7 +57,7 @@ for(const [kind,spec] of Object.entries(MUTATION_TRIALS)){
  const g=make(),early=g.advanceTo(500+hostile.crossingMs-hostile.profile.tellLeadMs-1).runners.find(r=>r.id===hostile.id);assert.equal(early.motion.mutationMask,0);assert.equal(early.motion.cueProgress,0);assert(!('nature' in early));
  const mid=g.advanceTo(500+hostile.crossingMs-1200).runners.find(r=>r.id===hostile.id);assert.equal(mid.motion.mutationMask,spec.mask);assert(mid.motion.cueProgress>0&&mid.motion.cueProgress<1);
  assert(g.input({type:'close'}));g.advanceTo(500+hostile.crossingMs+50);assert.equal(g.snapshot().phase,'sealed');assert(g.snapshot().heldActors.some(r=>r.id===hostile.id&&r.contact));assert.equal(g.snapshot().cabin.length,1);assert(g.input({type:'depart'}));g.advanceTo(500+hostile.crossingMs+10000);assert.equal(g.snapshot().result.delivered,1);
- const failed=make();failed.advanceTo(500+hostile.crossingMs);assert.equal(failed.snapshot().reason,'hostile-breach');
+ const failed=make();failed.advanceTo(500+hostile.crossingMs);assert.ok(failed.snapshot().lunge);failed.advanceTo(500+hostile.crossingMs+1320);assert.equal(failed.snapshot().reason,'hostile-breach');
 }
 assert.throws(()=>mutationTrial('invalid'));
 console.log('All isolated playable mutation scenarios preserve hidden tells, human rescue and hostile breach/latch rules.');

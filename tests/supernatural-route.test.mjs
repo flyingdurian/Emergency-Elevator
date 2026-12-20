@@ -120,7 +120,7 @@ let pair=openPair();pair.advanceTo(500+lead.crossingMs-1000);
 const l=pair.snapshot().runners.find(r=>r.id===lead.id),f=pair.snapshot().runners.find(r=>r.id===tail.id);
 assert(Math.abs(runnerProjection(l,rect).cx-runnerProjection(f,rect).cx)<1e-8);
 pair.advanceTo(500+lead.crossingMs);pair.input({type:'close'},500+lead.crossingMs+1500);pair.advanceTo(500+tail.crossingMs);assert.equal(pair.snapshot().phase,'sealed');assert(pair.snapshot().heldActors.some(r=>r.id===tail.id));
-pair=openPair();pair.advanceTo(500+tail.crossingMs);assert.equal(pair.snapshot().reason,'hostile-breach');
+pair=openPair();pair.advanceTo(500+tail.crossingMs);assert.ok(pair.snapshot().lunge);pair.advanceTo(500+tail.crossingMs+1320);assert.equal(pair.snapshot().reason,'hostile-breach');
 assert.throws(()=>validateEncounter({...tight,runners:tight.runners.map(r=>r.id===tail.id?{...r,crossingMs:lead.crossingMs+500}:r)},350,250,true),/Unfair concealed follower/);
 const benign=supernaturalEncounter(5,2),safe=createSession({seed:5,stages:1,startFloor:10,holdMode:true,extendedWorld:true,encounterFactory:()=>benign});safe.advanceTo(10000);assert.equal(safe.snapshot().cabin.length,2);assert.equal(safe.snapshot().phase,'encounter');
 for(const stage of [1,6]){const e=supernaturalEncounter(5,stage),r=e.runners.find(r=>r.nature==='hostile'),s=createSession({seed:5,stages:1,startFloor:10,holdMode:true,extendedWorld:true,encounterFactory:()=>e});assert.equal(r.profile.pace,'ground-charge');const start=500+r.visibleFromMs,end=500+r.crossingMs;s.advanceTo(start);assert(s.snapshot().runners.some(a=>a.id===r.id));s.input({type:'close'},end-500);s.advanceTo(end);assert.equal(s.snapshot().phase,'sealed');}

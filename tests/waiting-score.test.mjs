@@ -14,7 +14,7 @@ assert(runnerProjection(patient.snapshot().runners[0],[497,210,678,665]).cx<497)
 patient.advanceTo(5500);assert.equal(patient.snapshot().runners.length,2);assert.equal(patient.snapshot().runners[1].motion.cue,null);
 patient.advanceTo(6000);assert.equal(patient.snapshot().cabin.length,1);patient.input({type:'close'},6500);patient.advanceTo(12850);
 assert.deepEqual(patient.snapshot().result,{success:true,opportunities:1,delivered:1,missed:0,lateMissed:0,purged:0,stranded:0,points:100,stars:3});
-const tooLate=make();tooLate.advanceTo(9000);assert.equal(tooLate.snapshot().reason,'hostile-breach');assert.equal(tooLate.snapshot().result.points,0);assert.equal(tooLate.snapshot().result.stranded,1);
+const tooLate=make();tooLate.advanceTo(9000);assert.ok(tooLate.snapshot().lunge);tooLate.advanceTo(9000+1320);assert.equal(tooLate.snapshot().reason,'hostile-breach');assert.equal(tooLate.snapshot().result.points,0);assert.equal(tooLate.snapshot().result.stranded,1);
 const empty=createSession({stages:1,encounterFactory:()=>({runners:[]})});empty.input({type:'close'},1000);empty.advanceTo(7350);assert.equal(empty.snapshot().result.stars,null);
 const drop={...threat,entry:'ceiling'};assert.equal(approachPresentation(drop,3500,5000).heightOffset,1);assert.equal(approachPresentation(drop,2850,5650).heightOffset,0);
 assert.equal(rescueResult({phase:'extracted',opportunities:4,delivered:3,missed:1,lateMissed:0,purged:0}).stars,2);

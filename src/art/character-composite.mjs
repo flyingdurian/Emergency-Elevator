@@ -7,6 +7,7 @@ import {reconstructContour} from './contour.mjs';
 import {polishSpriteEdge} from './sprite-matte.mjs';
 import {drawContactDeform} from './contact-deform.mjs';
 import {animateChorusFaces} from './chorus-faces.mjs';
+import {drawPeekScare} from './peek-scare.mjs';
 import {drawMutationLayer,neckLift,moduleProgress} from './mutation-art.mjs';
 import {characterGrade} from './character-grade.mjs';
 import {localDetail} from './hall-depth.mjs';
@@ -15,13 +16,13 @@ import {localDetail} from './hall-depth.mjs';
 const cache=new Map(),limit=72;
 let scratch;
 const quantize=(v,n)=>Math.round(Math.max(0,Math.min(1,v))*n)/n;
-export function composeCharacter(ctx,atlas,frame,rect,{parts=null,blood=true,mask=0,progress=1,dim=false,rear=false,visibility=null,pose=0,contactPose=null,contact=null,chorusTime=0,materialAge=2600,chestArtwork='original',onComposite=null}={}){
+export function composeCharacter(ctx,atlas,frame,rect,{parts=null,blood=true,mask=0,progress=1,dim=false,rear=false,visibility=null,pose=0,contactPose=null,contact=null,chorusTime=0,materialAge=2600,chestArtwork='original',onComposite=null,peekScare=false}={}){
  const detail=visibility?.detail??1,alpha=visibility?.alpha??1;
  if(alpha<.001)return [];
  const cw=atlas.cellWidth,ch=atlas.cellHeight,W=cw*3,H=ch*2;
  const d=quantize(detail,visibility?.enhanced?64:24),p=mask?quantize(progress,24):1,overhead=quantize(visibility?.overhead??0,20);
  const flowAge=Math.min(3400,Math.max(0,Math.floor(materialAge/200)*200));
- const key=[atlas.role,atlas.reviewVariant??'',frame,mask,p,d,dim,rear,overhead,mask&1048576?chestArtwork:'',mask&(2097152|1048576)?flowAge:0,visibility?.enhanced??false,mask&(1|32|64|512|1024|2048|65536|1048576|2097152|4194304)?pose:0,mask&1?contactPose:null,atlas.role==='entity-chorus'?Math.floor(chorusTime/50):0,atlas.role==='entity-heavy'&&blood&&!!parts?.['blood-streaks']].join(':');
+ const key=[atlas.role,atlas.reviewVariant??'',frame,mask,p,d,dim,rear,overhead,mask&1048576?chestArtwork:'',mask&(2097152|1048576)?flowAge:0,visibility?.enhanced??false,mask&(1|32|64|512|1024|2048|65536|1048576|2097152|4194304)?pose:0,mask&1?contactPose:null,atlas.role==='entity-chorus'?Math.floor(chorusTime/50):0,atlas.role==='entity-heavy'&&blood&&!!parts?.['blood-streaks'],peekScare?1:0].join(':');
  let entry=cache.get(key);
  if(entry){cache.delete(key);cache.set(key,entry);}
  else{
@@ -91,7 +92,7 @@ export function composeCharacter(ctx,atlas,frame,rect,{parts=null,blood=true,mas
    g.save();g.globalAlpha=Math.min(1,p*2.6);
    g.drawImage(part.variants?.[atlas.role]??part.image,px-w/2,r.y+bottom-h*(.64+.36*p)+2,w,h*(.64+.36*p));g.restore();behind.push('opened-crown');
   }
-  const front=drawMutationLayer(g,atlas,frame,r,mask,p,parts,'front',0,pose);g.restore();
+  const front=drawMutationLayer(g,atlas,frame,r,mask,p,parts,'front',0,pose);if(peekScare){drawPeekScare(g,atlas,frame,r,parts);front.push('peek-scare');}g.restore();
   if((mask&4194304)&&p>0&&parts?.['chest-rib-breakout']){
    const part=parts['chest-rib-breakout'],growth=.42+.58*Math.sqrt(p),w=a.head.w*1.23*growth,h=Math.max(a.face.h*1.35,w*part.height/part.width),x=r.x+a.head.x-w/2,y=r.y+a.face.y+a.face.h*.46-h/2;
    g.save();g.globalAlpha=Math.min(1,p*2.5);g.drawImage(claspFrame(part,pose),x,y,w,h);g.restore();behind.push('face-clasp');

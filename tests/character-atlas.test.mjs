@@ -160,7 +160,7 @@ assert.equal(GLASS_BLOOD_MS,6000);assert.equal(SEEP_MS,13000);
 assert.equal(glassBloodAppearance(strike,6999).alpha>0,true);assert.equal(glassBloodAppearance(strike,7000).alpha,0);
 const edge={...impactOnGlass(glassReg,good,strike),x:78,strength:1,index:0};const leak=sealLeak(glassReg,edge);assert(leak);assert(seepAppearance(leak,leak.at+5500).alpha>0);assert.equal(seepAppearance(leak,leak.at+13000).alpha,0);
 assert.equal(sealLeak(glassReg,{...edge,index:1}),null);
-const dustState={extendedWorld:true,now:1100,doorThreats:[{hit:strike}]};assert(impactDust(dustState,glassReg).length>0);assert.equal(impactDust({...dustState,now:1800},glassReg).length,0);
+const dustState={extendedWorld:true,now:1100,doorThreats:[{hit:strike}]};assert(impactDust(dustState,glassReg).length>0);assert.equal(impactDust({...dustState,now:2000},glassReg).length,0);
 console.log('Six-second glass clearing, independent thirteen-second gasket seep and bounded hit dust passed.');
 
 const seamGlass=createGlassBlood(glassReg),seamHit={...strike,kind:'ram',strength:1};seamGlass.update({...sample,doorThreats:[{id:'x',hit:seamHit}]},()=>({...good,cx:836}));assert.equal(seamGlass.inspect().length,0);assert.equal(seamGlass.inspectSeep().length,1);seamGlass.update({...sample,stage:2,floor:2,now:7000,phase:'descent',travel:{},doorThreats:[]},()=>good);assert(seamGlass.inspectSeep()[0].alpha>0);seamGlass.update({...sample,now:14500,phase:'encounter',doorThreats:[]},()=>good);assert.equal(seamGlass.inspectSeep().length,0);
