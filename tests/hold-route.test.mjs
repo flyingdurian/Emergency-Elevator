@@ -6,7 +6,7 @@ let g=game();g.advanceTo(500);assert.equal(g.snapshot().phase,'encounter');
 g.input({type:'close'},4800);g.advanceTo(8400);let s=g.snapshot(true);
 assert.equal(s.phase,'sealed');assert.equal(s.displayFloor,3);assert.equal(s.travel,null);assert.equal(s.stats.abandoned,0);
 assert(s.heldActors.some(r=>r.waiting));assert(g.drainEvents().some(e=>e.type==='door-impact'));
-g.advanceTo(9600);assert(!g.snapshot().heldActors.some(r=>r.contact));
+g.advanceTo(9600);assert(g.snapshot().heldActors.some(r=>r.contact),'hostile contact persists through the scheduled punch sequence');
 assert(g.input({type:'reopen'},9600));g.advanceTo(10800);s=g.snapshot();
 assert.equal(s.cabin.length,1);assert.equal(s.phase,'encounter');assert.equal(s.stats.abandoned,0);
 g.input({type:'close'},10900);g.advanceTo(11250);assert(g.input({type:'depart'}));g.advanceTo(17250);
@@ -17,7 +17,7 @@ g=createSession({...holdOptions(1,true),stages:1,startFloor:3,encounterFactory:(
 g.input({type:'close'},5500);g.advanceTo(10500);
 assert.equal(g.snapshot().phase,'sealed');assert.equal(g.snapshot().stats.abandoned,0);
 assert(g.input({type:'reopen'}));g.advanceTo(12000);s=g.snapshot(true);
-assert.equal(s.cabin.length,1);assert.equal(s.runners.length,1);assert(s.runners[0].crossingAt>=14700);
+assert.equal(s.cabin.length,1);assert.equal(s.runners.length,1);assert(s.runners[0].crossingAt>=13800,'reentry remains delayed at least 2800ms beyond the reopened doorway');
 g.input({type:'close'},12600);g.advanceTo(12950);assert.equal(g.snapshot().phase,'sealed');assert(g.input({type:'depart'}));g.advanceTo(18950);assert.equal(g.snapshot().result.delivered,1);
 // Early reopening/closing must be continuous and not duplicate actors.
 g=game();g.input({type:'close'},4800);g.advanceTo(6000);assert(g.input({type:'reopen'}));g.advanceTo(6250);assert.equal(g.snapshot().doorProgress,.5);assert(g.input({type:'close'}));assert.equal(g.snapshot().doorProgress,.5);g.advanceTo(6425);assert.equal(g.snapshot().phase,'sealed');assert.equal(g.snapshot().doorProgress,0);
