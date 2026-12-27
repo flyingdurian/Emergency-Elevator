@@ -17,3 +17,6 @@ The earlier ChatGPT Casual Continue full-file package remains uncommitted and se
 
 ## Next
 Pull `feature/openai-lead-development`, run `npm run test:mutations` and focused `node tests/campaign-two.test.mjs` and `node tests/casual-route.test.mjs`; run `npm run dev -- --host 127.0.0.1` and review `/dev/mutation-studio.html?mutation=cyclops-eye` on doctor, nurse, patient and grandmother, across all 8 frames and several lighting modes. Resolve real visual defects and seek director review. Do not deploy or touch frozen builds.
+
+## Review-gallery addition
+Added `/dev/mutation-review.html`: side-by-side ORIGINAL plus eight new mutation outputs from actual `composeCharacter`, selectable role, eight walk frames, steady/low/blackout, reveal, and animated play. This page is the preferred director acceptance gate; source-unit test still does not constitute visual approval.

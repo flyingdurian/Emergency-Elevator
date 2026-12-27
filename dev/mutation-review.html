@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emergency Elevator — Native Mutation Acceptance Review</title>
+<style>
+:root{color-scheme:dark;font:15px system-ui,sans-serif;background:#0f1211;color:#e9e1d2}
+*{box-sizing:border-box}body{margin:0;padding:22px;max-width:1400px;margin-inline:auto}
+h1{font:600 28px Georgia,serif;margin:0 0 8px}
+p{color:#c5c1b7;line-height:1.45}header{display:flex;flex-direction:column;gap:8px}
+#controls{display:flex;gap:18px;flex-wrap:wrap;align-items:end;padding:12px 0 20px;border-bottom:1px solid #3b3831}
+label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:#cbc7b8}
+select,input{background:#242824;color:#f4eee5;border:1px solid #807767;padding:7px 9px}
+input[type=range]{width:170px}label.check{flex-direction:row;align-items:center;gap:8px}
+#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:20px}
+article{border:1px solid #3e423a;border-radius:8px;padding:10px 8px;background:#191d1a;display:flex;flex-direction:column;align-items:center;gap:8px}
+article h2{font-size:14px;font-weight:650;margin:0;letter-spacing:.02em}
+canvas{display:block;width:210px;height:330px;background:repeating-conic-gradient(#212722 0 25%,#1a1e1b 0 50%) 50%/16px 16px}
+#status{font-size:13px}small{color:#a9b6aa}
+</style>
+</head>
+<body>
+<header>
+<h1>Emergency Elevator · mutation acceptance review</h1>
+<p>This page runs the same character compositor used in the game. Each card shows the unmodified character or one of the eight new native-pixel mutations. Switch roles, lighting, animation and walk frames to check face registration and seams before approving them.</p>
+<div id="controls">
+<label>Character <select id="role"></select></label>
+<label>Light <select id="light"><option value="steady">Steady</option><option value="low-light">Low light</option><option value="blackout">Blackout</option></select></label>
+<label>Walking frame <input id="frame" type="range" min="0" max="7" step="1" value="0"><output id="frame-num">0 / 7</output></label>
+<label>Reveal <input id="progress" type="range" min="0" max="1" step=".05" value="1"></label>
+<label class="check"><input id="animate" type="checkbox">Animate walk</label>
+</div>
+<output id="status" role="status">Loading the actual character atlases and mutation compositor...</output>
+</header>
+<main id="grid"></main>
+<script type="module">
+import {loadCharacterAtlases} from '../src/art/character-atlas.mjs';
+import {loadMutationArt} from '../src/art/mutation-art.mjs';
+import {composeCharacter} from '../src/art/character-composite.mjs';
+import {PROCEDURAL_CATALOG_IDS} from '../src/art/catalog-procedural.mjs';
+
+const ids=['original',...PROCEDURAL_CATALOG_IDS];
+const els={role:document.querySelector('#role'),light:document.querySelector('#light'),frame:document.querySelector('#frame'),progress:document.querySelector('#progress'),animate:document.querySelector('#animate'),status:document.querySelector('#status'),grid:document.querySelector('#grid')};
+const canvases=new Map();
+for(const id of ids){
+ const article=document.createElement('article'),title=document.createElement('h2'),canvas=document.createElement('canvas'),note=document.createElement('small');
+ canvas.width=210;canvas.height=330;title.textContent=id;note.textContent=id==='original'?'Unmodified walking character':'Native-pixel effect';
+ article.append(title,canvas,note);els.grid.append(article);canvases.set(id,canvas);
+}
+const roles=['doctor','nurse','patient','grandmother','visitor','orderly','janitor','courier','businessman'];
+let atlases={},parts={},timer=null;
+const render=()=>{
+ const role=els.role.value,atlas=atlases[role];if(!atlas)return;
+ const frame=Number(els.frame.value),progress=Number(els.progress.value),light=els.light.value;
+ document.querySelector('#frame-num').textContent=frame+' / 7';
+ for(const id of ids){
+  const canvas=canvases.get(id),ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  composeCharacter(ctx,atlas,frame,{x:4,y:5,w:202,h:320},{
+   parts,mask:0,tags:id==='original'?[]:[id],progress,pose:frame,
+   dim:light!=='steady',visibility:{alpha:1,detail:light==='blackout'?.22:light==='low-light'?.50:1,enhanced:true}
+  });
+ }
+ els.status.textContent='Source: live ' + role + ' walking atlas · frame ' + frame + '/7 · ' + light + ' · nine actual compositor outputs';
+};
+const syncAnimation=()=>{
+ if(timer!==null){clearInterval(timer);timer=null;}
+ if(els.animate.checked){timer=setInterval(()=>{els.frame.value=(Number(els.frame.value)+1)%8;render();},160);}
+};
+for(const id of ['role','light','frame','progress'])els[id].addEventListener('input',render);
+els.animate.addEventListener('change',syncAnimation);
+try{
+ [atlases,parts]=await Promise.all([loadCharacterAtlases('/art/characters/'),loadMutationArt('/art/mutations/')]);
+ for(const role of roles)if(atlases[role]){const opt=document.createElement('option');opt.value=role;opt.textContent=role;els.role.append(opt);}
+ if(!els.role.options.length)throw Error('No required walking character atlas loaded');
+ const requested=new URLSearchParams(location.search).get('role');
+ if(requested&&atlases[requested])els.role.value=requested;
+ render();
+}catch(error){els.status.textContent='Review unavailable: '+String(error);console.error(error);}
+</script>
+</body></html>

@@ -18,3 +18,5 @@ Changed paths:
 
 Test status: local synthetic 8-frame pixel/alpha test passed; full Node suite, Vite visual test, and director approval pending. No paid generation (Higgsfield balance 0); no deploy or branch merge.
 Earlier Casual Continue patch remains a separate uncommitted change set, not applied here.
+
+Review convenience tool: `dev/mutation-review.html` (new), original plus 8 effects using the actual character composer, multiple roles, lighting, pose and reveal controls. Visual approval remains pending.

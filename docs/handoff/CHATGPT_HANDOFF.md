@@ -14,3 +14,5 @@ Eight experimental new character-native mutations: cyclops-eye, harlequin-smile,
 Local synthetic pixel integrity test passed; photographic real-cast render QA and whole repository tests not yet run. In your full checkout run `npm run test:mutations`, `node tests/campaign-two.test.mjs`, `node tests/casual-route.test.mjs`, then review each mutation with doctor, nurse, patient, grandmother and all eight frames in `/dev/mutation-studio.html`. Reject or refine unnatural seams before director signs off.
 Higgsfield connected but showed zero credits; paid generations skipped. No deployment.
 Earlier separate Casual Continue fixes are not included. Campaign 2 Continue routing remains a separate known issue; opened-crown, fog, side-door shadow and breakouts still require director review.
+
+Director visual acceptance shortcut: after running Vite locally, open `http://localhost:5173/dev/mutation-review.html` to compare the unmodified character with all eight new mutations simultaneously. Select doctor, nurse, patient and grandmother, cycle frames and lighting. This is actual renderer output, not a static mock.
