@@ -115,14 +115,19 @@ const BELOW_WAIST=new Set(['leg','foot']);
 export function belowWaist(id){
  return BELOW_WAIST.has(MUTATION_BY_ID[id]?.socket);
 }
-export const CATALOG_READY=Object.freeze(new Set(MUTATION_CATALOG.filter(m=>m.kind!=='pixel'||true).map(m=>m.id)));
+// Creative-director review: only cyclops-eye of the eight experimental
+// procedural additions is approved for random gameplay. Other seven remain
+// available to the mutation studio for further development and are never
+// selected on live encounters.
+export const CATALOG_DIRECTOR_REJECTED=Object.freeze(new Set(['harlequin-smile','greasepaint-tears','slasher-mask','chest-eye','porcelain-doll-face','mannequin-joints','button-eyes']));
+export const CATALOG_READY=Object.freeze(new Set(MUTATION_CATALOG.filter(m=>!CATALOG_DIRECTOR_REJECTED.has(m.id)).map(m=>m.id)));
 export function pickCatalogLoadout(seed,stage,index,roll,budget=4){
  const ready=id=>CATALOG_READY.has(id);
  const count=Math.max(0,Math.min(4,budget,budget<=0?0:mutationCount(roll)));
  const pool=MUTATION_CATALOG.filter(m=>ready(m.id));
  const tags=[];
  const tryAdd=id=>{
-  if(!id||tags.includes(id)||tags.length>=count)return;
+  if(!id||!ready(id)||tags.includes(id)||tags.length>=count)return;
   if(catalogConflicts([...tags,id]))return;
   tags.push(id);
  };

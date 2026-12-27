@@ -64,6 +64,10 @@ export function mountTitleScreen(main=document.querySelector('main')){
  campaign2.type='button';
  campaign2.id='title-campaign-2';
  campaign2.textContent='Campaign 2';
+ const campaign3=document.createElement('button');
+ campaign3.type='button';
+ campaign3.id='title-campaign-3';
+ campaign3.textContent='Campaign 3 · Keyholder';
  const nightmare=document.createElement('button');
  nightmare.type='button';
  nightmare.id='title-nightmare';
@@ -92,7 +96,7 @@ export function mountTitleScreen(main=document.querySelector('main')){
  note.textContent=save?runSaveSummary(save):'No saved run yet.';
  const hint=document.createElement('p');
  hint.className='title-hint';
- hint.textContent='Campaign 1 has '+CAMPAIGN_LEVEL_COUNT+' levels. Campaign 2 has '+CAMPAIGN_TWO_LEVEL_COUNT+' mutation-heavy levels. Casual has '+CASUAL_LEVEL_COUNT+' levels. Version 0.0.6';
+ hint.textContent='Campaign 1 has '+CAMPAIGN_LEVEL_COUNT+' levels. Campaign 2 has '+CAMPAIGN_TWO_LEVEL_COUNT+' mutation-heavy levels. Keyholder is Campaign 3 (8 levels × 12 landings). Casual has '+CASUAL_LEVEL_COUNT+' levels. Version 0.0.6';
  const levels=document.createElement('div');
  levels.id='title-levels';
  levels.hidden=true;
@@ -122,11 +126,12 @@ export function mountTitleScreen(main=document.querySelector('main')){
   back.type='button';
   back.id='title-levels-back';
   back.textContent='Back';
-  back.onclick=()=>{levels.hidden=true;actions.hidden=false;nightmare.hidden=true;classic.hidden=true;campaign.hidden=false;campaign2.hidden=false;casual.hidden=false;};
+  back.onclick=()=>{levels.hidden=true;actions.hidden=false;nightmare.hidden=true;classic.hidden=true;campaign.hidden=false;campaign2.hidden=false;campaign3.hidden=false;casual.hidden=false;};
   levels.append(back);
  };
- campaign.onclick=()=>{chosenBook='02';campaign.hidden=true;campaign2.hidden=true;casual.hidden=true;nightmare.hidden=false;classic.hidden=false;};
- campaign2.onclick=()=>{chosenBook='2';campaign.hidden=true;campaign2.hidden=true;casual.hidden=true;nightmare.hidden=false;classic.hidden=false;};
+ campaign.onclick=()=>{chosenBook='02';campaign.hidden=true;campaign2.hidden=true;campaign3.hidden=true;casual.hidden=true;nightmare.hidden=false;classic.hidden=false;};
+ campaign2.onclick=()=>{chosenBook='2';campaign.hidden=true;campaign2.hidden=true;campaign3.hidden=true;casual.hidden=true;nightmare.hidden=false;classic.hidden=false;};
+ campaign3.onclick=()=>go('/keyholder.html?continue=1');
  nightmare.onclick=()=>showLevels('nightmare');
  classic.onclick=()=>showLevels('classic');
  casual.onclick=()=>{chosenBook='casual';chosenMode='casual';showLevels('casual');};
@@ -163,7 +168,7 @@ export function mountTitleScreen(main=document.querySelector('main')){
  options.onclick=()=>{sheet.hidden=false;actions.hidden=true;note.hidden=true;hint.hidden=true;};
  back.onclick=()=>{persist();sheet.hidden=true;actions.hidden=false;note.hidden=false;hint.hidden=false;};
  sheet.append(sheetTitle,volumeLabel,tiltLabel,back);
- actions.append(campaign,campaign2,casual,nightmare,classic,cont,options);
+ actions.append(campaign,campaign2,campaign3,casual,nightmare,classic,cont,options);
  panel.append(kicker,title,copy,actions,levels,sheet,note,hint);
  screen.append(media,veil,panel);
  main.append(screen);

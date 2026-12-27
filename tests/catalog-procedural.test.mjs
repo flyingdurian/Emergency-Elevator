@@ -6,7 +6,7 @@ assert.equal(PROCEDURAL_CATALOG_IDS.length,8);
 assert.equal(new Set(MUTATION_CATALOG.map(m=>m.id)).size,MUTATION_CATALOG.length);
 for(const id of PROCEDURAL_CATALOG_IDS){
  assert.equal(MUTATION_BY_ID[id]?.kind,'procedural',id+' must be rendered natively');
- assert(CATALOG_READY.has(id),id+' must be eligible for game generation');
+ assert.equal(CATALOG_READY.has(id),id==='cyclops-eye',id+' approval gate');
 }
 assert(catalogConflicts(['cyclops-eye','button-eyes']));
 assert(catalogConflicts(['slasher-mask','forehead-eye']));
@@ -20,7 +20,7 @@ for(let seed=1;seed<300;seed++)for(let stage=1;stage<9;stage++){
  assert(!catalogConflicts(tags),'generated loadout conflict at '+seed+' stage '+stage);
  for(const tag of tags)if(PROCEDURAL_CATALOG_IDS.includes(tag))observed.add(tag);
 }
-assert(observed.size>=6,'at least six new variants must occur in randomized route loadouts');
+assert.deepEqual([...observed],['cyclops-eye'],'only director-approved experimental variant may spawn');
 
 const W=350,H=450,rect={x:30,y:20,w:200,h:360};
 const base={top:12,h:310,neckCut:58,face:{x:80,y:27,w:40,h:52},head:{x:80,y:20,w:65},torso:{x:80,y:105,w:95},sternum:{x:80,y:105}};

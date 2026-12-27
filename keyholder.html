@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Emergency Elevator — Campaign 3: Keyholder</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,sans-serif;background:#070b0b;color:#ede5d2}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;touch-action:manipulation}body{background:radial-gradient(ellipse at 50% 25%,#202c2a 0%,#070c0c 68%);overflow-x:hidden}
+button{font:600 13px system-ui,sans-serif;border:1px solid #777d70;background:linear-gradient(#313937,#1a2222);color:#f3e8cf;border-radius:5px;min-height:42px;padding:8px 13px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.38;cursor:not-allowed}button:focus-visible{outline:2px solid #e9c78b;outline-offset:2px}button:active:not(:disabled){background:#55645e}
+#app{width:min(1280px,100%);margin:auto;padding:12px;display:grid;gap:10px}
+header{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;font:600 12px ui-monospace,monospace;letter-spacing:.08em;color:#c5be9f}
+header strong{font:700 18px Georgia,serif;color:#f0ddad;letter-spacing:.12em}
+header a{color:#d4c8ac;text-decoration:none}
+#dashboard{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.meter{border:1px solid #485651;background:rgba(12,20,19,.9);padding:8px 10px;display:grid;gap:5px;min-width:0}
+.meter label{font:600 10px ui-monospace,monospace;color:#9ead9d;letter-spacing:.12em}
+.meter output{font:700 15px ui-monospace,monospace;color:#e1d7b6;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#viewport{height:min(61vw,620px);min-height:390px;max-height:620px;position:relative;overflow:hidden;border:9px ridge #343e39;outline:1px solid #66766f;background:linear-gradient(100deg,#101816,#27352f,#0b100f);box-shadow:inset 0 0 65px black,0 13px 30px #0008;isolation:isolate}
+#hallside,#keyside{position:absolute;inset:0;transition:transform .45s cubic-bezier(.2,.72,.2,1),opacity .35s ease;backface-visibility:hidden}
+#hallside{transform:translateX(0) scale(1);opacity:1}#keyside{transform:translateX(103%) perspective(900px) rotateY(-13deg);opacity:0;pointer-events:none}
+#viewport.looking-keys #hallside{transform:translateX(-102%) perspective(900px) rotateY(16deg);opacity:0;pointer-events:none}
+#viewport.looking-keys #keyside{transform:translateX(0) rotateY(0);opacity:1;pointer-events:auto}
+#hall{display:block;width:100%;height:100%;object-fit:cover}
+#hallside:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 52%,transparent 20%,rgba(3,8,8,.36) 73%,rgba(0,0,0,.85) 100%),linear-gradient(90deg,rgba(0,0,0,.36),transparent 28%,transparent 72%,rgba(0,0,0,.4));}
+.cabin-column{position:absolute;top:0;bottom:0;width:5%;background:repeating-linear-gradient(90deg,#182323,#54625b 12%,#263633 30%,#111b1c 42%);border-inline:2px solid #68746c;z-index:3}
+.cabin-column.left{left:0}.cabin-column.right{right:0}
+.cabin-roof{position:absolute;left:0;right:0;top:0;height:7%;z-index:4;background:linear-gradient(#171e1e,#53615b 52%,#101716);border-bottom:3px solid #69736d}
+.cabin-sill{position:absolute;left:0;right:0;bottom:0;height:6%;z-index:4;background:linear-gradient(#171d1d,#71827c 34%,#141d1c);border-top:3px solid #63756b}
+.door{position:absolute;top:4%;bottom:4%;width:48.3%;z-index:5;pointer-events:none;background:repeating-linear-gradient(90deg,#222b2b 0,#606e68 1.3%,#34403e 4%,#1b2526 10%);border:5px ridge #73827a;box-shadow:inset 0 0 28px #0008,0 0 32px #0006}
+.door:after{content:"";position:absolute;top:9%;bottom:9%;width:3px;background:#83948b;opacity:.65}
+#left-door{left:2%;transform:translateX(-105%)}#left-door:after{right:14%}
+#right-door{right:2%;transform:translateX(105%)}#right-door:after{left:14%}
+#hall-fx{position:absolute;inset:0;z-index:6;pointer-events:none;background:transparent}
+#hall-fx.alert{animation:alarm 1s infinite}@keyframes alarm{50%{background:rgba(137,16,11,.10)}}
+#looking-indicator{position:absolute;bottom:9%;left:10%;background:#101b1bc9;border:1px solid #9b7955;padding:8px 11px;color:#e3c8a1;z-index:7;font:600 11px ui-monospace,monospace;letter-spacing:.07em}
+#keyside{padding:clamp(10px,2vw,24px);background:linear-gradient(105deg,#0d1816de,#1a2925db 38%,#081010ed),url('/art/interior/right.webp') center/cover no-repeat;box-shadow:inset 0 0 90px #000d}
+#keyside:before{content:"";position:absolute;inset:12px;pointer-events:none;border:7px ridge #59645c;box-shadow:inset 0 0 36px #0008}
+#station{position:relative;z-index:2;width:min(820px,95%);height:100%;margin:auto;display:grid;grid-template-columns:42% 1fr;grid-template-rows:auto 1fr;gap:12px 20px}
+#station-label{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:2px solid #637168;padding-bottom:8px;font:600 12px ui-monospace,monospace;letter-spacing:.15em;color:#c3d0c1}
+#station-label b{color:#e6c89b}
+#shift-card{background:#d6c6a4;color:#29322d;box-shadow:3px 6px 14px #0008;transform:rotate(-1deg);border:1px solid #a79e82;padding:12px;overflow:auto;align-self:start;max-height:100%}
+#shift-card strong{font:700 16px Georgia,serif;display:block;border-bottom:2px solid #4c5951;padding-bottom:4px}
+#shift-card p{font:600 10px ui-monospace,monospace;letter-spacing:.08em}
+#sequence{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.seq{padding:4px;background:#e4d8b8;border:1px solid #888570;min-width:53px;text-align:center;opacity:.8}
+.seq.done{background:#a0b89d;color:#173b29;border-color:#506e56}
+.seq.current{outline:3px solid #9b5036;opacity:1}
+.seq svg{width:43px;height:76px;display:block;margin:auto}
+#machine{display:flex;flex-direction:column;align-items:center;gap:12px;justify-content:space-around;border:4px ridge #68736b;background:linear-gradient(130deg,#3c4d48,#202e2d,#10191a);padding:15px;box-shadow:inset 0 0 30px #0009;min-width:0}
+#rack{display:flex;align-items:end;justify-content:space-around;gap:4px;width:100%}
+.key{min-width:0;padding:3px;flex:1;min-height:98px;border:1px solid #6b7b76;background:#283330;border-radius:2px;display:grid;place-items:center;gap:0}
+.key.selected{outline:3px solid #e1b66f;background:#4c4938}
+.key svg{width:100%;max-width:46px;height:70px}.key span{font:600 10px ui-monospace,monospace}
+#lock-row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+#lock{width:110px;height:110px;border-radius:50%;border:10px ridge #8f9f91;box-shadow:inset 0 0 22px black,0 6px 16px #0009;background:radial-gradient(circle at 40% 25%,#80918b,#293c36 70%,#0d1514);display:grid;place-items:center;touch-action:none;user-select:none;cursor:ew-resize}
+#lock:after{content:"";width:12px;height:49px;background:#0e1615;border:4px solid #728079;border-radius:5px;transform:rotate(var(--key-angle,0deg));transition:transform .12s}
+#lock.inserted:after{background:#e2c38a;border-color:#b4a486;box-shadow:0 0 12px #eac78a}
+#insert{min-height:56px;max-width:125px;touch-action:none}
+#insert.pressing{background:#b4a071;color:#171c17}
+#key-progress{font:700 12px ui-monospace,monospace;color:#c7caad}
+#operations{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#operations button{flex:1 1 auto}
+#turn-help{color:#b9c6bb;font:11px ui-monospace,monospace;text-align:center}
+#toolbar{display:flex;gap:8px;flex-wrap:wrap}#toolbar button{flex:1 1 auto}
+#close-door{border-color:#b7785f;color:#ffcfb9;background:linear-gradient(#6e3e33,#30211e)}
+#event-log{border:1px solid #465951;background:#081211;min-height:34px;padding:8px 12px;font:12px ui-monospace,monospace;color:#b9cdb8;white-space:normal}
+#splash{position:fixed;inset:0;z-index:30;background:rgba(2,7,7,.94);display:grid;place-items:center;padding:14px}
+#splash[hidden]{display:none}
+#splash-card{width:min(540px,100%);padding:35px;border:1px solid #90785c;background:linear-gradient(130deg,#1d2926,#0b1111);box-shadow:0 0 70px #000}
+#splash h1{font:700 32px Georgia,serif;color:#eed9ad;margin:0 0 10px}#splash p{line-height:1.6;color:#d2cbb8}
+#splash button{width:100%;margin-top:12px;background:linear-gradient(#74674b,#393324)}
+#splash summary{font-size:13px;color:#c5bba8}
+#splash details{margin-top:15px}
+.unsafe{color:#fc9a74!important}
+@media(max-width:710px){
+ #app{padding:4px;gap:6px}header{padding:6px;gap:6px}header strong{font-size:15px}
+ #dashboard{grid-template-columns:repeat(2,1fr);gap:3px}.meter{padding:5px}.meter output{font-size:12px}
+ #viewport{height:70dvh;max-height:none;min-height:500px;border-width:5px}
+ #station{width:100%;grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr);gap:8px}
+ #station-label{font-size:10px}
+ #shift-card{padding:8px;max-height:135px}
+ #shift-card strong{font-size:13px}#shift-card p{margin:3px 0}.seq svg{height:42px;width:30px}.seq{min-width:36px;padding:1px}
+ #machine{padding:7px;gap:5px;min-height:0}#rack{gap:2px}.key{min-height:66px}.key svg{height:46px}#lock{width:70px;height:70px;border-width:6px}#lock:after{height:30px}#insert{min-height:45px}#turn-help{font-size:10px}
+ #toolbar button{font-size:12px;padding:7px}
+}
+@media(prefers-reduced-motion:reduce){#hallside,#keyside{transition:none}#hall-fx.alert{animation:none}}
+</style>
+</head>
+<body>
+<main id="app">
+<header><strong>EMERGENCY ELEVATOR · KEYHOLDER</strong><span>CAMPAIGN 03 / MECHANICAL INTERLOCK</span><a href="/">← TITLE</a></header>
+<section id="dashboard" aria-label="Game status">
+<div class="meter"><label>LANDING</label><output id="floor">L01 · STOP 01</output></div>
+<div class="meter"><label>RESCUES</label><output id="rescues">0 / 0</output></div>
+<div class="meter"><label>HYDRAULIC LOCK</label><output id="lock-status">DISARMED</output></div>
+<div class="meter"><label>THREAT / HEART RATE</label><output id="threat">DISTANT · 82 BPM</output></div>
+</section>
+<section id="viewport" aria-label="First person elevator view">
+<div id="hallside"><canvas id="hall" width="960" height="540" aria-label="Elevator hallway with approaching passengers"></canvas>
+<div class="cabin-column left"></div><div class="cabin-column right"></div><div class="cabin-roof"></div><div class="cabin-sill"></div>
+<div class="door" id="left-door"></div><div class="door" id="right-door"></div><div id="hall-fx"></div>
+<div id="looking-indicator">LOOK RIGHT (Q) · KEY CABINET</div></div>
+<div id="keyside"><div id="station"><div id="station-label"><span>MAINTENANCE INTERLOCK · <b id="shift-id">SHIFT 000</b></span><span id="station-warning">CABIN SEAL / MANUAL</span></div>
+<div id="shift-card"><strong>AUTHORIZED KEY CUTS</strong><p>Follow these blade profiles IN ORDER · each landing is different.</p><div id="sequence"></div></div>
+<div id="machine"><div id="rack" aria-label="Key rack"></div><div id="lock-row"><div id="lock" role="slider" aria-label="Rotate inserted key to the right" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"></div><button id="insert" disabled>HOLD TO INSERT</button></div>
+<div id="key-progress">SELECT A KEY</div><div id="turn-help">Drag the lock RIGHT to turn · Arrow Right also works</div></div></div></div>
+</section>
+<section id="toolbar"><button id="look-hall">LOOK AT HALL (Q)</button><button id="look-keys">LOOK AT KEYS (Q)</button><button id="close-door">SEAL & DESCEND</button><button id="sound-toggle">SOUND ON</button><button id="pause">PAUSE</button></section>
+<output id="event-log" role="status" aria-live="polite">At each floor: rescue passengers, complete the shift card, then seal before the threat arrives.</output>
+</main>
+<section id="splash"><div id="splash-card"><h1 id="splash-title">CAMPAIGN 03 · KEYHOLDER</h1>
+<p id="splash-body">A fresh mechanical sequence at every landing. Turn away to operate the key cabinet while civilians board and hostiles approach. Listen, check the hallway, finish the keys, and seal the doors.</p>
+<button id="start">START SHIFT</button>
+<details><summary>Controls & fairness</summary><p><b>Q:</b> look between hallway and keys. Click a key. Hold INSERT for 0.22s. Drag the inserted key to the right, or press Arrow Right twice. Return to the hallway to seal. Wrong keys briefly jam, but already-turned keys stay complete. Pausing or switching browser tabs stops the simulation clock.</p></details>
+</div></section>
+<script type="module" src="/src/art/keyholder-play.mjs"></script>
+</body></html>
