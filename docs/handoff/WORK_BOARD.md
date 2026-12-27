@@ -41,3 +41,10 @@ Verified all six distinct selected registered hall files and four required origi
 Preserve Candidate 02 director geometry and original compositor, all older campaigns, approval gates, frozen/Instant branches and public playtest. No deployment.
 
 Next local verification: git pull --ff-only; npm run test:keyholder; npm run test:mutations; npm run test:campaigns; npm run build; npm run dev; open http://localhost:5173/keyholder.html?level=1&stage=1&seed=314159.
+
+
+## 2026-12-27 — Keyhole game screen unblock and registered new art
+Director rejected generic art direction, required distinct Keyhole-only plate with live floor display and no clipboard or intercom. A matching burgundy/brass layered photo pack (transparent front shell, two independently moving leaves, right key wall, manifest) is available as an **uncommitted binary ZIP**. No original game or Candidate 02 art was overwritten.
+Runtime source committed on ChatGPT branch conditionally selects pack if installed, otherwise preserves original fallback. Root-cause of no gameplay: `dom.shiftId` undefined in `drawShift`; fixed to `dom['shift-id']`. New DOM regression executed the actual drawShift function and verified SHIFT 01 / 01, 2 key-order images and 5 enabled physical keys. New static DOM registry assertion prevents similar errors. Separate photo contract test covers 96→1 overlay, valid layers and missing-art fallback.
+Changed: `src/art/keyhole-plate.mjs`, `src/art/keyholder-play.mjs`, `keyholder.html`, `tests/keyholder-dom-render.test.mjs`, `tests/keyhole-plate.test.mjs`, `tests/keyholder-contract.test.mjs`, `package.json`, and docs/checkpoints.
+**Pending:** actual ZIP installation into GitHub branch / checkout; browser screenshot of installed photo, full Node suite/build. No deployment; director visual signoff open.

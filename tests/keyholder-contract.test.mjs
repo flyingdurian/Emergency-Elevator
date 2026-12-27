@@ -26,4 +26,17 @@ for(const rejected of ['harlequin-smile','greasepaint-tears','slasher-mask','che
  assert(catalogue.includes('CATALOG_DIRECTOR_REJECTED'),'director rejection gate must exist');
  assert(catalogue.includes(rejected),'rejected variant preserved for studio review');
 }
+// The original blank-key-rack screenshot came from dom.shiftId, which was
+// never defined: our DOM map registers the HTML id 'shift-id'. Prevent all
+// similar camelCase-versus-kebab-case errors before browser playtests.
+const registeredIds=player.match(/Object\.fromEntries\(\[([^\]]+)\]\.map\(id=>\[id,\$\(id\)\]\)\)/)?.[1];
+assert(registeredIds,'expected DOM binding registry');
+const known=new Set([...registeredIds.matchAll(/'([^']+)'/g)].map(m=>m[1]));
+for(const [,name] of player.matchAll(/\bdom\.([A-Za-z_$][\w$]*)/g)){
+ assert(known.has(name),'undefined browser control dom.'+name);
+}
+assert(player.includes("dom['shift-id'].textContent="),'shift panel must render before rack');
+assert(player.includes('dom.rack.append(b)'),'physical key options must be inserted into DOM');
+assert(player.includes('dom.sequence.append(item)'),'ordered key reference must be visible');
+
 console.log('Keyholder browser contract: routing, controls, actual sprite compositor, audio, pause, save and director mutation gate present.');

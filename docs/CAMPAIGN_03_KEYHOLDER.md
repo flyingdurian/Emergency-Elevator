@@ -73,3 +73,10 @@ Verified all six distinct selected registered hall files and four required origi
 Preserve Candidate 02 director geometry and original compositor, all older campaigns, approval gates, frozen/Instant branches and public playtest. No deployment.
 
 Next local verification: git pull --ff-only; npm run test:keyholder; npm run test:mutations; npm run test:campaigns; npm run build; npm run dev; open http://localhost:5173/keyholder.html?level=1&stage=1&seed=314159.
+
+
+## Keyhole-specific art pass and blank-puzzle fix, 2026-12-27
+Director rejected generic front/side Keyholder shots. New original 1672×941 photo environment uses burgundy enamel, warm brass keyhole motifs, separate sliding leaf photography, real alpha-punched hall opening and a **blank** header where `#cab-floor-display` dynamically writes the current floor from 96 down to 1. No number is baked into the photo; no clipboard or intercom. The right-hand photo is only a control-wall backing; the game still owns the random key geometries, insertion/rotation and numbered order.
+Binary photos are packaged separately as `Emergency-Elevator-Keyhole-Environment-Pack.zip`, not uploaded to GitHub. Extract at repo root to populate `public/art/keyholder/`, then run Vite. Until installed, the branch *intentionally* uses the earlier approved photographic fallback. The new JSON registration records opening [470,239,708,613] and floor indicator [619,133,414,73], normalized at runtime. The four primary image resources are validated before they become active, so a partial installation does not stop play.
+Critically, first actual Keyholder screenshots showed no keys because `drawShift()` tried to update unregistered `dom.shiftId`; corrected to `dom['shift-id']`. Direct execution of the real function now produces five key buttons and the ordered shift silhouettes. New regression tests have been added to `npm run test:keyholder` to guard this exact gameplay-blocking failure.
+Director art approval, actual browser/camera/phone verification and audio mix remain open. No deployment.

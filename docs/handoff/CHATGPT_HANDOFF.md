@@ -32,3 +32,9 @@ Verified all six distinct selected registered hall files and four required origi
 Preserve Candidate 02 director geometry and original compositor, all older campaigns, approval gates, frozen/Instant branches and public playtest. No deployment.
 
 Next local verification: git pull --ff-only; npm run test:keyholder; npm run test:mutations; npm run test:campaigns; npm run build; npm run dev; open http://localhost:5173/keyholder.html?level=1&stage=1&seed=314159.
+
+
+## Keyhole environment and blank keys fix, 2026-12-27
+The director rejected generic Keyholder environment concepts and demanded a distinctive new photo plate, no clipboard/intercom, and the old live floor-number system retained. New custom environment pack has genuine alpha through the doorway, independent door leaves, matching right-side wall and blank top digital recess. **The PNG/WEBP files are distributed in a separate local ZIP, NOT present in the GitHub source commit.** The code selects them via `/art/keyholder/manifest.json` only when installed, otherwise correctly uses the original art fallback without a startup crash. It does not change Candidate 02 or other campaigns.
+The director's screenshot with empty key rack was a genuine programming failure: the code used `dom.shiftId` rather than the registered `dom['shift-id']`, causing `drawShift` to throw before displaying keys. Corrected and tested the actual drawShift with fake DOM; five keys, two shift cuts and correct header now appear. Tests forbid any future undefined dom.property lookups.
+`npm run test:keyholder` now includes DOM rendering and optional photo-manifest tests. Source-level tests passed; full browser on actual art and user machine remains pending. Do not claim complete integration until the art ZIP is copied and a rendered screenshot inspected. No deploy.

@@ -40,8 +40,8 @@ header a{color:#d4c8ac;text-decoration:none}
 #station{position:relative;z-index:2;width:min(820px,95%);height:100%;margin:auto;display:grid;grid-template-columns:42% 1fr;grid-template-rows:auto 1fr;gap:12px 20px}
 #station-label{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:2px solid #637168;padding-bottom:8px;font:600 12px ui-monospace,monospace;letter-spacing:.15em;color:#c3d0c1}
 #station-label b{color:#e6c89b}
-#shift-card{background:#d6c6a4;color:#29322d;box-shadow:3px 6px 14px #0008;transform:rotate(-1deg);border:1px solid #a79e82;padding:12px;overflow:auto;align-self:start;max-height:100%}
-#shift-card strong{font:700 16px Georgia,serif;display:block;border-bottom:2px solid #4c5951;padding-bottom:4px}
+#shift-card{background:linear-gradient(155deg,#222f2c,#151f20);color:#e2ce9f;box-shadow:inset 0 0 20px #000a,2px 4px 8px #0008;border:2px ridge #8c7651;padding:12px;overflow:auto;align-self:start;max-height:100%}
+#shift-card strong{font:700 14px ui-monospace,monospace;letter-spacing:.06em;display:block;border-bottom:1px solid #746d50;padding-bottom:4px}
 #shift-card p{font:600 10px ui-monospace,monospace;letter-spacing:.08em}
 #sequence{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
 .seq{padding:4px;background:#e4d8b8;border:1px solid #888570;min-width:53px;text-align:center;opacity:.8}
@@ -49,7 +49,7 @@ header a{color:#d4c8ac;text-decoration:none}
 .seq.current{outline:3px solid #9b5036;opacity:1}
 .seq svg{width:43px;height:76px;display:block;margin:auto}
 #machine{display:flex;flex-direction:column;align-items:center;gap:12px;justify-content:space-around;border:4px ridge #68736b;background:linear-gradient(130deg,#3c4d48,#202e2d,#10191a);padding:15px;box-shadow:inset 0 0 30px #0009;min-width:0}
-#rack{display:flex;align-items:end;justify-content:space-around;gap:4px;width:100%}
+#rack{display:flex;align-items:end;justify-content:space-around;gap:4px;width:100%;min-height:96px;position:relative;z-index:2}
 .key{min-width:0;padding:3px;flex:1;min-height:98px;border:1px solid #6b7b76;background:#283330;border-radius:2px;display:grid;place-items:center;gap:0}
 .key.selected{outline:3px solid #e1b66f;background:#4c4938}
 .key svg{width:100%;max-width:46px;height:70px}.key span{font:600 10px ui-monospace,monospace}
@@ -100,6 +100,24 @@ header a{color:#d4c8ac;text-decoration:none}
 #hallside.registered .door::after{display:none}
 #hallside.registered #looking-indicator{left:3%;bottom:3%;background:#0b1615e8}
 #hallside.registered #hall-fx{z-index:6}
+
+/* Dedicated Keyhole Campaign 3 photo layers. Static art contains NO floor
+   numbers; the live elevator floor display stays on the game HUD layer. */
+#cab-floor-display{display:none;position:absolute;left:var(--indicator-x,37%);top:var(--indicator-y,14%);width:var(--indicator-w,26%);height:var(--indicator-h,7%);z-index:7;pointer-events:none;place-items:center;background:transparent;color:#e4c38d;text-shadow:0 0 12px #d99a4744,0 2px 3px black;font:700 clamp(20px,3vw,43px) ui-monospace,monospace;letter-spacing:.22em}
+#hallside.registered.keyhole-master::before{
+ background-image:var(--keyhole-front);
+}
+#hallside.registered.keyhole-master #left-door,
+#hallside.registered.keyhole-master #right-door{
+ background-image:var(--keyhole-door);
+}
+#hallside.keyhole-master #cab-floor-display{display:grid}
+#keyside.keyhole-master{background:linear-gradient(#10181622,#050c0c44),var(--keyhole-side) center/100% 100% no-repeat}
+#keyside.keyhole-master:before{display:none}
+#keyside.keyhole-master #machine{border:0;background:#0e19198a;box-shadow:inset 0 0 20px #0008}
+#keyside.keyhole-master #station{width:min(1120px,95%)}
+#keyside.keyhole-master #shift-card{background:linear-gradient(160deg,#192723ee,#1a2222dd)}
+#keyside.keyhole-master .key{background:#141f1dc9;border-color:#b29766}
 @media(max-width:710px){
  #app{padding:4px;gap:6px}header{padding:6px;gap:6px}header strong{font-size:15px}
  #dashboard{grid-template-columns:repeat(2,1fr);gap:3px}.meter{padding:5px}.meter output{font-size:12px}
@@ -127,7 +145,7 @@ header a{color:#d4c8ac;text-decoration:none}
 <section id="viewport" aria-label="First person elevator view">
 <div id="hallside"><canvas id="hall" width="960" height="540" aria-label="Elevator hallway with approaching passengers"></canvas>
 <div class="cabin-column left"></div><div class="cabin-column right"></div><div class="cabin-roof"></div><div class="cabin-sill"></div>
-<div class="door" id="left-door"></div><div class="door" id="right-door"></div><div id="hall-fx"></div>
+<div class="door" id="left-door"></div><div class="door" id="right-door"></div><div id="cab-floor-display" role="status" aria-label="Current elevator floor"></div><div id="hall-fx"></div>
 <div id="looking-indicator">LOOK RIGHT (Q) · KEY CABINET</div></div>
 <div id="keyside"><div id="station"><div id="station-label"><span>MAINTENANCE INTERLOCK · <b id="shift-id">SHIFT 000</b></span><span id="station-warning">CABIN SEAL / MANUAL</span></div>
 <div id="shift-card"><strong>AUTHORIZED KEY CUTS</strong><p>Follow these blade profiles IN ORDER · each landing is different.</p><div id="sequence"></div></div>

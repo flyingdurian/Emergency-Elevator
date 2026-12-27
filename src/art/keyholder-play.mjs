@@ -5,13 +5,14 @@ import {loadCharacterAtlases} from './character-atlas.mjs';
 import {loadMutationArt} from './mutation-art.mjs';
 import {composeCharacter} from './character-composite.mjs';
 import {keyholderAssetPlan,keyholderAssetURL} from './keyholder-assets.mjs';
+import {loadKeyholePlate,keyholeFloorNumber,normalizedKeyholeRect} from './keyhole-plate.mjs';
 
 const params=new URLSearchParams(location.search);
 const bound=(v,min,max)=>Math.min(max,Math.max(min,v));
 const readInt=(key,fallback,min,max)=>{const n=Number(params.get(key));return Number.isInteger(n)?bound(n,min,max):fallback;};
 const saveKey='ee.keyholder.progress.v1';
 const $=id=>document.getElementById(id);
-const dom=Object.fromEntries(['viewport','hall','floor','rescues','lock-status','threat','pressure','rack','sequence','shift-id','station-warning','key-progress','lock','insert','look-hall','look-keys','close-door','sound-toggle','pause','event-log','splash','splash-title','splash-body','start','hall-fx','left-door','right-door'].map(id=>[id,$(id)]));
+const dom=Object.fromEntries(['viewport','hall','floor','rescues','lock-status','threat','pressure','rack','sequence','cab-floor-display','shift-id','station-warning','key-progress','lock','insert','look-hall','look-keys','close-door','sound-toggle','pause','event-log','splash','splash-title','splash-body','start','hall-fx','left-door','right-door'].map(id=>[id,$(id)]));
 let saved=null;try{saved=JSON.parse(localStorage.getItem(saveKey)??'null');}catch{}
 const hasLevel=params.has('level')||params.has('stage');
 const nextSaved=!hasLevel&&params.get('continue')==='1'&&saved&&saved.schema===1?saved:null;
@@ -19,7 +20,7 @@ const initialSeed=readInt('seed',nextSaved?.seed??(Math.floor(Date.now()%0x7ffff
 const initialLevel=readInt('level',nextSaved?.level??1,1,KEYHOLDER_LEVEL_COUNT);
 const initialStage=readInt('stage',nextSaved?.stop??1,1,KEYHOLDER_STOPS_PER_LEVEL);
 let engine=createKeyholderSession({seed:initialSeed,level:initialLevel,stop:initialStage,carry:nextSaved?.carry??null});
-let snapshot=engine.snapshot(),atlases={},parts={},hallways={},artPlan=null;
+let snapshot=engine.snapshot(),atlases={},parts={},hallways={},artPlan=null,customPlate=null;
 let running=false,paused=false,ready=false,initialStarted=false,lastFrame=0,raf=0,lastUi=0,lastStep=0,lastHeartbeat=0;
 let selected=null,holdTimer=null,holdStarted=0,turnStart=0,lastTurnX=0,turnDown=false,soundEnabled=true,panicPlayed=false,closingAnnounced=false;
 // Corridor filenames come from active front-registration + expansion manifests.
@@ -85,7 +86,7 @@ function keyShape(profile,label=null){
 }
 function drawShift(){
  const e=snapshot.encounter;
- dom.shiftId.textContent='SHIFT '+String(snapshot.level).padStart(2,'0')+' / '+String(snapshot.stop).padStart(2,'0');
+ dom['shift-id'].textContent='SHIFT '+String(snapshot.level).padStart(2,'0')+' / '+String(snapshot.stop).padStart(2,'0');
  dom.sequence.replaceChildren();
  e.sequence.forEach((id,i)=>{
   const item=document.createElement('div');
@@ -111,6 +112,9 @@ function logMessage(message,urgent=false){
 function updateUi(force=false){
  const s=snapshot,readyToDepart=s.armed&&s.phase==='boarding';
  dom.floor.textContent='L'+String(s.level).padStart(2,'0')+' · STOP '+String(s.stop).padStart(2,'0');
+ // The photographic display recess contains no baked numbers. This is live
+ // campaign state, refreshed on every landing and during Resume.
+ dom['cab-floor-display'].textContent=String(keyholeFloorNumber(s.level,s.stop,KEYHOLDER_LEVEL_COUNT,KEYHOLDER_STOPS_PER_LEVEL)).padStart(2,'0');
  dom.rescues.textContent=s.boardedCount+'/'+s.civilianCount+' HERE · '+s.rescuedTotal+' SAVED';
  dom.pressure.textContent=s.rescueDebt?'DEBT '+s.rescueDebt:s.quotaMet?'QUOTA MET':'NEED '+Math.max(0,s.requiredRescues-s.boardedCount);
  dom['lock-status'].textContent=s.armed?'ARMED':s.progress+' / '+s.encounter.sequence.length+' TURNS';
@@ -332,6 +336,28 @@ async function start(){
   for(const [key,value] of Object.entries({'--ap-x':ap.x*100+'%','--ap-y':ap.y*100+'%','--ap-w':ap.w*100+'%','--ap-half':ap.w*50+'%','--ap-h':ap.h*100+'%'}))
    dom.viewport.style.setProperty(key,value);
   $('hallside').classList.add('registered');
+  // Optional, separately delivered Keyhole-specific photo layers. Fail safely:
+  // the approved Candidate 02 art stays playable if no Keyhole pack is present.
+  customPlate=await loadKeyholePlate(fetch,loadImage);
+  if(customPlate){
+   const frameRect=normalizedKeyholeRect(customPlate.aperture,customPlate.w,customPlate.h);
+   const indicator=normalizedKeyholeRect(customPlate.display,customPlate.w,customPlate.h);
+   for(const [key,value] of Object.entries({
+    '--ap-x':frameRect.x*100+'%','--ap-y':frameRect.y*100+'%',
+    '--ap-w':frameRect.w*100+'%','--ap-half':frameRect.w*50+'%',
+    '--ap-h':frameRect.h*100+'%',
+    '--indicator-x':indicator.x*100+'%','--indicator-y':indicator.y*100+'%',
+    '--indicator-w':indicator.w*100+'%','--indicator-h':indicator.h*100+'%'
+   }))dom.viewport.style.setProperty(key,value);
+   $('hallside').classList.add('keyhole-master');
+   $('keyside').classList.add('keyhole-master');
+   // Only previously verified local asset URLs are promoted to visual layers.
+   $('hallside').style.setProperty('--keyhole-front','url("'+customPlate.front+'")');
+   $('keyside').style.setProperty('--keyhole-side','url("'+customPlate.side+'")');
+   dom['left-door'].style.setProperty('--keyhole-door','url("'+customPlate.left+'")');
+   dom['right-door'].style.setProperty('--keyhole-door','url("'+customPlate.right+'")');
+   updateUi(true);
+  }
   const [a,p,images]=await Promise.all([
    loadCharacterAtlases('/art/characters/'),
    loadMutationArt('/art/mutations/').catch(()=>({})),
