@@ -1,6 +1,6 @@
 # Active checkpoint
 
-Branch `dev/cursor-grok-cd001`. After this handoff is pushed, GitHub HEAD is the commit that contains these files. Integration HEAD stays `224e050`. This experimental branch is not the approved Candidate 02 baseline.
+Branch `dev/cursor-grok-cd001`. Use the latest commit on `origin/dev/cursor-grok-cd001`. Integration HEAD stays `224e050`. This experimental branch is not the approved Candidate 02 baseline.
 
 ## This pass
 Director required the original normal ChatGPT chat, not ChatGPT Work. The earlier clone blocker came from asking normal chat to run `git clone` in a sandbox that cannot resolve `github.com`. ChatGPT already read the repo through the GitHub connector.
