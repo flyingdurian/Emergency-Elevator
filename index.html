@@ -1,5 +1,5 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="data:,"><title>Emergency Elevator — internal exterior art and audio review</title><style>
-*{box-sizing:border-box}html,body{margin:0;background:#0d100e;color:#d5d0c5;font:14px system-ui,sans-serif}main{min-height:100dvh;display:grid;place-content:center;gap:12px;padding:12px}canvas{display:block;width:min(calc(100vw - 24px),calc((100dvh - 155px)*1.777));max-width:1600px;height:auto;cursor:default}header,footer{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}header{font:11px monospace;letter-spacing:.08em;color:#b0a99b}footer{font-size:12px;color:#a7a69e}button{min-height:44px;padding:9px 15px;background:#292b24;color:#eee6d4;border:1px solid #777466;border-radius:3px;cursor:pointer}button:disabled{opacity:.45}#error{color:#f2af98}#status{color:#edb575}#rescue-result{font:12px monospace;color:#edb575;padding:9px 12px;border:1px solid #777466;line-height:1.5}#floor-readout{font:600 13px monospace;color:#edb575;border:1px solid #555247;padding:5px 9px;min-width:105px;text-align:center;white-space:nowrap}#passenger-controls{display:flex;gap:6px;flex-wrap:wrap}#passenger-controls[hidden]{display:none}#passenger-controls button[aria-pressed="true"]{border-color:#e0a566;color:#f5be81}#demo-help{margin:0;max-width:900px;color:#b0a99b;font-size:12px}button:focus-visible{outline:2px solid #e0a566}@media(max-width:600px){canvas{width:calc(100vw - 24px)}main{align-content:center}footer{justify-content:center}}
+<!doctype html><html lang="en"><script>(function(){var q=new URLSearchParams(location.search);if(q.get('play')==='1'){document.documentElement.classList.add('retail-boot');var phone=matchMedia('(pointer:coarse)').matches||matchMedia('(max-width:700px)').matches;if(q.get('landscape')!=='1'&&(q.get('portrait')==='1'||matchMedia('(orientation:portrait)').matches||innerHeight>innerWidth))document.documentElement.classList.add('portrait-boot');}})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="data:,"><title>Emergency Elevator — internal exterior art and audio review</title><style>
+*{box-sizing:border-box}html,body{margin:0;background:#0d100e;color:#d5d0c5;font:14px system-ui,sans-serif;touch-action:manipulation}html,body,button,canvas,a{touch-action:manipulation}main{min-height:100dvh;display:grid;place-content:center;gap:12px;padding:12px}canvas{display:block;width:min(calc(100vw - 24px),calc((100dvh - 155px)*1.777));max-width:1600px;height:auto;cursor:default}header,footer{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}header{font:11px monospace;letter-spacing:.08em;color:#b0a99b}footer{font-size:12px;color:#a7a69e}button{min-height:44px;padding:9px 15px;background:#292b24;color:#eee6d4;border:1px solid #777466;border-radius:3px;cursor:pointer}button:disabled{opacity:.45}#error{color:#f2af98}#status{color:#edb575}#rescue-result{font:12px monospace;color:#edb575;padding:9px 12px;border:1px solid #777466;line-height:1.5}#floor-readout{font:600 13px monospace;color:#edb575;border:1px solid #555247;padding:5px 9px;min-width:105px;text-align:center;white-space:nowrap}#passenger-controls{display:flex;gap:6px;flex-wrap:wrap}#passenger-controls[hidden]{display:none}#passenger-controls button[aria-pressed="true"]{border-color:#e0a566;color:#f5be81}#demo-help{margin:0;max-width:900px;color:#b0a99b;font-size:12px}button:focus-visible{outline:2px solid #e0a566}@media(max-width:600px){canvas{width:calc(100vw - 24px)}main{align-content:center}footer{justify-content:center}}
 /* Legacy confirm-purge inspection controls must not move as the roster or selected label changes. */
 main.inspection-layout{place-content:start center;grid-template-columns:minmax(0,min(1600px,calc(100vw - 24px),calc((100dvh - 155px)*1.777)))}.inspection-layout canvas{width:100%}.inspection-layout footer{justify-content:flex-start}.inspection-actions{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 12px;min-width:0}.inspection-actions #purge{justify-self:start;white-space:nowrap}.inspection-actions #selection{min-width:0}.inspection-actions #passenger-controls{grid-column:1/-1}.inspection-actions #passenger-controls button{flex:0 0 auto}@media(max-width:600px){main.inspection-layout{grid-template-columns:minmax(0,calc(100vw - 24px));align-content:start}}
 
@@ -26,7 +26,7 @@ main.inspection-layout{place-content:start center;grid-template-columns:minmax(0
 #game-controls #passenger-controls{max-height:90px;overflow:auto}
 #game-controls #operator-console{margin:0!important}
 #game-controls #operator-console button{font-size:11px}
-#cabin-telemetry{position:absolute;bottom:9px;right:9px;text-align:right;max-width:31%;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+#cabin-telemetry{position:absolute;bottom:14px;right:18px;text-align:right;max-width:22%;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
 #cabin-telemetry canvas{width:150px!important;height:34px!important;max-width:100%}
 #cabin-telemetry output{padding:4px 7px;border:1px solid rgba(132,149,138,.4);background:rgba(11,17,18,.78);font:10px ui-monospace,monospace;color:#b9d2ba}
 #passenger-reticle::after{content:'';display:block;position:absolute;top:95%;left:50%;transform:translateX(-50%);width:56px;height:56px;border:2px solid #f4b76c;border-radius:50%;box-shadow:0 0 12px #e4a05a;pointer-events:none}
@@ -35,7 +35,27 @@ main.inspection-layout{place-content:start center;grid-template-columns:minmax(0
 #game-stage #help-modal::backdrop{background:rgba(0,0,0,.78)}
 #game-stage #help-modal h2{color:#f4c28a;margin-top:0}
 #game-stage #help-modal p{margin:.7em 0}
+.candidate-play header,.candidate-play #game-controls,.candidate-play #close,.candidate-play #reopen,.candidate-play #depart,.candidate-play #turn,.candidate-play #purge,.candidate-play #selection,.candidate-play #passenger-controls,.candidate-play #mirror-shortcut{display:none}
+.candidate-play #demo-help,.candidate-play #demo-seed{display:none}
+.candidate-play footer{position:static;justify-content:flex-start;gap:8px;opacity:.72;font-size:11px}
 .candidate-play footer a,.candidate-play footer>span{display:none}
+.candidate-play #clipboard-help{position:absolute;left:10px;top:10px;width:28px;height:28px;padding:0;border-radius:50%;background:rgba(12,10,8,.42);border:1px solid rgba(232,214,170,.4);box-shadow:none;backdrop-filter:none;color:#eadfce;font:600 14px sans-serif;opacity:.72}
+.candidate-play #clipboard-help:hover,.candidate-play #clipboard-help:focus-visible{opacity:1;background:rgba(12,10,8,.78)}
+#inspection-timer{color:#ff2d1c;background:transparent;border:none;font:700 28px ui-monospace,monospace;letter-spacing:.08em;text-shadow:0 0 16px rgba(255,30,20,.75);animation:timer-heart 1s ease-in-out infinite}
+@keyframes timer-heart{50%{transform:scale(1.04);text-shadow:0 0 22px rgba(255,40,24,.95)}}
+#cabin-telemetry canvas{background:transparent!important;border:none!important;width:120px!important;height:28px!important;opacity:.8}
+#cabin-telemetry canvas[hidden]{display:none!important}
+#ekg-400{width:210px;padding:6px 8px 7px;border:1px solid rgba(150,168,150,.45);background:rgba(8,12,10,.88);color:#d5e6d4;font:600 10px ui-monospace,monospace;letter-spacing:.04em;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+#ekg-400 .ekg-head,#ekg-400 .ekg-readout{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+#ekg-400 canvas{display:block;width:100%!important;height:42px!important;margin:4px 0;opacity:1;background:#07110c!important}
+#ekg-400 .ekg-bpm{font-size:18px;line-height:1}
+#ekg-400[data-status=danger]{border-color:#c4483c;box-shadow:0 0 16px rgba(180,40,32,.45)}
+#ekg-400[data-status=danger] .ekg-status{color:#ff6a58}
+#ekg-400[data-status=safe] .ekg-status{color:#8fd4a4}
+body.portrait-play #ekg-400{width:100%;padding:3px 8px}
+body.portrait-play #ekg-400 canvas{height:22px!important;margin:2px 0}
+body.portrait-play #ekg-400 .ekg-bpm{font-size:15px}
+body.retail-play:not(.portrait-play) #ekg-400{width:196px}
 @media (orientation:portrait),(max-width:600px){
  main{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;padding:6px;min-height:100dvh}
  #game-stage{width:100%;min-height:calc(100dvh - 100px);display:flex;flex-direction:column;background:#101614;border:1px solid #46473d}
@@ -49,7 +69,103 @@ main.inspection-layout{place-content:start center;grid-template-columns:minmax(0
  #cabin-telemetry{order:2;align-items:flex-end;margin-top:auto}
  #cabin-telemetry output{max-width:100%}
  #passenger-reticle{pointer-events:none}
- .candidate-play footer{display:none}
+ .candidate-play #game-controls{display:none}
+ .candidate-play footer{display:flex}
 }
+html.retail-boot,html.retail-boot body,html.portrait-boot,html.portrait-boot body{background:#070806;width:100%;height:100%;overflow:hidden}
+html.retail-boot header,html.retail-boot footer,html.retail-boot #start{display:none!important}
+html.portrait-boot #view{display:none!important}
+html.retail-boot main{padding:0;min-height:100dvh;background:#070806}
+html.retail-boot:not(:has(body.candidate-play)) main::after{content:'Loading';position:fixed;inset:0;display:grid;place-items:center;color:#e6d3b4;font:700 18px Georgia,serif;letter-spacing:.16em;pointer-events:none;z-index:20}
+body.portrait-play canvas#view,html.portrait-boot canvas#view{position:absolute;left:-9999px;width:836px;height:471px}
+body.portrait-play,html.portrait-boot body{overflow:hidden}
+body.portrait-play canvas#portrait-view,body.portrait-play.portrait-running canvas#portrait-view{display:block;width:100%;height:100%;max-width:none;touch-action:none}
+body.portrait-play #game-stage,html.portrait-boot #game-stage{width:100%;max-width:none;min-height:100%;height:100%;max-height:none;position:relative}
+body.portrait-play main,html.portrait-boot main{padding:0;gap:0;width:100%;align-items:stretch}
+body.portrait-play header,body.portrait-play footer,html.portrait-boot header,html.portrait-boot footer{display:none}
+body.portrait-play #game-hud{position:absolute;inset:0;display:block;padding:0;pointer-events:none}
+body.portrait-play #hud-top{position:absolute;top:max(8px,env(safe-area-inset-top));left:8px;right:8px}
+body.portrait-play #cabin-telemetry,body.retail-play.portrait-play #cabin-telemetry{position:absolute;left:6%;right:6%;bottom:calc(max(var(--portrait-btn-bottom,1.6%),env(safe-area-inset-bottom)) + var(--portrait-ekg-bottom,10.8%));transform:translateY(var(--portrait-ekg-shift,0px));max-width:none;width:auto;align-items:stretch;z-index:7}
+#portrait-controls{display:none}
+body.portrait-play #portrait-controls{position:absolute;left:var(--portrait-btn-inset,3%);right:var(--portrait-btn-inset,3%);bottom:max(var(--portrait-btn-bottom,1.6%),env(safe-area-inset-bottom));height:var(--portrait-btn-height,9.2%);display:flex;flex-direction:row;gap:8px;z-index:6;pointer-events:none}
+body.portrait-play #portrait-controls button{pointer-events:auto;position:relative;overflow:hidden;flex:1;min-height:44px;padding:0;border:0;border-radius:10px;background:#1a1612 center/contain no-repeat;background-color:#1a1612;color:transparent;font-size:0;box-shadow:inset 0 0 0 1px rgba(196,176,138,.35),0 6px 16px rgba(0,0,0,.45);-webkit-tap-highlight-color:transparent;tap-highlight-color:transparent;-webkit-appearance:none;appearance:none;outline:none}
+body.portrait-play #portrait-controls button:active,body.portrait-play #portrait-controls button:focus,body.portrait-play #portrait-controls button:focus-visible{background-color:#1a1612;outline:none;box-shadow:inset 0 0 0 1px rgba(196,176,138,.35)}
+body.portrait-play #portrait-controls button:not(:disabled){animation:portrait-idle 1.8s ease-in-out infinite}
+body.portrait-play #portrait-controls button:disabled{opacity:.38}
+body.portrait-play #portrait-controls button.pressed{animation:portrait-press .42s ease}
+@keyframes portrait-idle{50%{filter:brightness(1.16);box-shadow:inset 0 0 0 1px rgba(246,220,160,.72),0 0 16px rgba(232,180,90,.32)}}
+@keyframes portrait-press{50%{transform:scale(.94);filter:brightness(1.18)}}
+#look-left,#look-right{display:none}
+body.portrait-play #look-left,body.portrait-play #look-right{display:none;pointer-events:none}
+body.portrait-play #look-left{left:0}
+body.portrait-play #look-right{right:0}
+#uvscan{position:absolute;left:auto;right:10px;top:46%;z-index:8;min-width:88px;min-height:44px;border:1px solid rgba(196,176,138,.45);background:rgba(12,10,8,.82);color:#f6ead4;font:700 13px Georgia,serif;letter-spacing:.06em;pointer-events:auto}
+#floodlight{position:absolute;left:18px;top:46%;z-index:8;width:54px;min-width:54px;min-height:78px;padding:8px 7px 7px;border:1px solid rgba(196,176,138,.45);background:rgba(12,10,8,.82);color:#f6ead4;pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:7px}
+#floodlight .lamp{width:28px;height:28px;border-radius:50%;border:2px solid #6a5a48;background:radial-gradient(circle at 35% 30%,#3a332c,#161310 70%);box-shadow:inset 0 0 6px #000}
+#floodlight[data-on=true] .lamp{border-color:#f0b0a4;background:radial-gradient(circle at 35% 30%,#ffd2c8,#d13228 62%,#6a100c);box-shadow:0 0 14px rgba(220,48,32,.7),inset 0 0 6px #4a0808}
+#floodlight .battery{display:block;width:28px;height:10px;border:1px solid #c4b08a;border-radius:2px;position:relative;background:#1a1410}
+#floodlight .battery:after{content:'';position:absolute;right:-4px;top:2px;width:3px;height:4px;background:#c4b08a}
+#floodlight .battery i{display:block;height:100%;width:calc(var(--charge,1)*100%);background:#d8c48a}
+#floodlight[data-battery=dying]{border-color:#d24a32;animation:battery-dying .7s steps(2) infinite}
+#floodlight[data-battery=dying] .battery i{background:#d24a32}
+#floodlight[data-battery=dead]{border-color:#6a3030;background:rgba(28,8,8,.9)}
+#floodlight[data-battery=dead] .lamp{opacity:.35}
+#floodlight[data-battery=charging]{border-color:#c4a15a}
+#floodlight[data-battery=charging] .battery i{background:linear-gradient(90deg,#c4a15a,#f0d59a);animation:battery-charge 1.1s ease-in-out infinite}
+#floodlight[data-battery=on]{border-color:#e24a3a;box-shadow:0 0 12px rgba(210,40,28,.45)}
+@keyframes battery-charge{50%{filter:brightness(1.25)}}
+@keyframes battery-dying{50%{opacity:.45}}
+#floodlight[hidden],#uvscan[hidden]{display:none}
+body.portrait-play #uvscan{right:12px;bottom:auto;top:max(14%,calc(env(safe-area-inset-top) + 52px))}
+body.portrait-play #floodlight{left:12px;bottom:auto;top:max(14%,calc(env(safe-area-inset-top) + 52px))}
+body.portrait-play #game-hud{pointer-events:none}
+body.portrait-play #floodlight,body.portrait-play #uvscan,body.portrait-play #clipboard-help{pointer-events:auto}
+#retail-start{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;padding:0 22px max(36px,env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(7,8,6,.18),rgba(7,8,6,.72));}
+#retail-start button{min-width:180px;min-height:52px;border:1px solid #c4b08a;background:rgba(18,14,12,.88);color:#f6ead4;font:700 18px Georgia,serif;letter-spacing:.12em}
+#title-options-sheet{display:flex;flex-direction:column;gap:14px;max-width:22rem}
+#title-options-sheet[hidden]{display:none}
+#title-options-sheet h2{margin:0;font:700 28px Georgia,serif}
+#title-options-sheet label{display:flex;flex-direction:column;gap:6px;color:#e6d3b4}
+#title-options-sheet input[type=range]{width:100%}
+#title-options-sheet button{min-width:132px;min-height:48px;border:1px solid #c4b08a;background:rgba(18,14,12,.78);color:#f6ead4;font:700 16px Georgia,serif}
+#title-levels{display:flex;flex-direction:column;gap:8px;max-width:28rem;max-height:52dvh;overflow:auto}
+#title-levels[hidden],.title-actions button[hidden]{display:none}
+#title-levels h2{margin:0;font:700 22px Georgia,serif}
+#title-levels button{min-height:44px;border:1px solid #c4b08a;background:rgba(18,14,12,.78);color:#f6ead4;font:700 15px Georgia,serif;text-align:left}
+#campaign-report{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(6,7,6,.78)}
+#campaign-report[hidden]{display:none}
+#campaign-report .card{width:min(28rem,100%);padding:18px;border:1px solid #c4b08a;background:#14110e;color:#f6ead4}
+#campaign-report h2{margin:0 0 8px;font:700 26px Georgia,serif}
+#campaign-report p{margin:0 0 12px;line-height:1.45}
+#campaign-report .row{display:flex;flex-wrap:wrap;gap:8px}
+#campaign-report button{min-height:44px;border:1px solid #c4b08a;background:#2a241c;color:#f6ead4;font:700 15px Georgia,serif}
+body.title-screen,body.title-screen main{background:#070806;min-height:100dvh;padding:0;display:block}
+#title-screen{position:relative;min-height:100dvh;overflow:hidden;color:#f3e6cf}
+.title-media,.title-media img,.title-media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.title-media video{opacity:0;animation:title-fade 1.2s ease forwards}
+@keyframes title-fade{to{opacity:1}}
+.title-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,7,6,.28),rgba(6,7,6,.18) 38%,rgba(6,7,6,.82))}
+.title-panel{position:relative;z-index:2;min-height:100dvh;display:flex;flex-direction:column;justify-content:flex-end;padding:max(24px,env(safe-area-inset-top)) 22px max(28px,env(safe-area-inset-bottom));gap:10px}
+.title-kicker{margin:0;letter-spacing:.28em;font:600 11px Georgia,serif;color:#d7b07a}
+.title-panel h1{margin:0;font:700 clamp(36px,8vw,72px) Georgia,serif;letter-spacing:.04em;text-shadow:0 2px 18px #000}
+.title-copy,.title-save,.title-hint{margin:0;max-width:36rem;color:#e6d3b4;text-shadow:0 1px 8px #000}
+.title-hint{font-size:13px;opacity:.82}
+.title-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.title-actions[hidden],.title-save[hidden],.title-hint[hidden]{display:none}
+.title-actions button{min-width:132px;min-height:48px;border:1px solid #c4b08a;background:rgba(18,14,12,.78);color:#f6ead4;font:700 16px Georgia,serif;letter-spacing:.08em}
+.title-actions button:disabled{opacity:.38}
+body.retail-play footer,body.retail-play header,html.retail-boot footer,html.retail-boot header{display:none}
+body.retail-play main,html.retail-boot main{padding:0;gap:0;width:100vw;height:100dvh;min-height:100dvh;display:flex;align-items:center;justify-content:center;background:#070806}
+body.retail-play:not(.portrait-play) #game-stage,html.retail-boot:not(.portrait-boot) #game-stage{width:min(100vw,calc(100dvh * 1672 / 941));height:min(100dvh,calc(100vw * 941 / 1672));max-width:none;max-height:none}
+body.retail-play:not(.portrait-play) #game-stage>#view,html.retail-boot:not(.portrait-boot) #game-stage>#view{width:100%;height:100%;max-width:none;object-fit:fill}
+body.retail-play canvas,html.retail-boot canvas{max-width:none}
+body.retail-play #cabin-telemetry{right:3.2%;bottom:3.4%;max-width:18%}
+body.retail-play #game-hud,body.candidate-play #game-hud{position:absolute;inset:0;display:block;padding:0}
+@media (orientation:portrait),(max-width:600px){
+ body.retail-play #game-stage,body.portrait-play #game-stage,body.candidate-play #game-stage,html.retail-boot #game-stage,html.portrait-boot #game-stage{display:block;min-height:0;border:0;background:transparent}
+ body.retail-play #game-hud,body.portrait-play #game-hud,body.candidate-play #game-hud{position:absolute;inset:0;display:block;padding:0}
+ body.retail-play #cabin-telemetry,body.portrait-play #cabin-telemetry,body.candidate-play #cabin-telemetry{position:absolute;order:0;margin:0}
+}
+@media (prefers-reduced-motion:reduce){.title-media video{display:none}}
 
 </style><main><header><span>EMERGENCY ELEVATOR / CANDIDATE 02</span><output id="floor-readout" aria-label="Current floor, direction and destination">—</output><output id="status">Loading imagery</output></header><canvas id="view" aria-label="Photographic elevator, click the right-side close button"></canvas><footer><span>Director-approved 27-seat cabin · manual elevator controls · identify mimics</span><a id="demo-link" href="/?cast=demo" style="color:#edb575">Play technical demo</a> <a id="trial-link" href="/?cast=trial" style="color:#edb575">Play horror mechanics trial</a> <a href="/?cast=crowd">Ten-landing crowd review</a> <a href="/?cast=supernatural&candidate=02">Candidate 02 gameplay</a><button id="start">Start / enable sound</button><label>Volume <input id="volume" type="range" min="0" max="1" step=".01" value=".48"></label><button id="close" disabled>Close doors / E</button><button id="reopen" hidden disabled>Reopen doors / R</button><button id="depart" hidden disabled>Depart floor / D</button><button id="turn" hidden disabled>Turn / Q</button><button id="purge" hidden disabled>Confirm purge</button><output id="selection" hidden aria-label="Passenger selection"></output><div id="passenger-controls" hidden aria-label="Select a passenger"></div><button id="reset">Restart lab</button></footer><p id="demo-help" hidden>Wait and observe the corridor. Close manually (E); turn during descent (Q). Select a suspicious passenger and confirm only if you intend to purge. Reach ground with civilians safely aboard.</p><output id="demo-seed" hidden></output><button id="new-run" hidden>New randomized run</button><output id="rescue-result" aria-label="Final passenger delivery result" hidden></output><div id="error" role="alert"></div></main><script type="module" src="/src/art/front-lab.mjs"></script></html>

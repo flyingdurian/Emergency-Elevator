@@ -1,4 +1,4 @@
-import { createSession, generateEncounter, validateEncounter } from "../src/core/session.mjs";
+import { createSession, generateEncounter, validateEncounter, HOSTILE_LUNGE_MS } from "../src/core/session.mjs";
 import assert from "node:assert/strict";
 function runTests(assert){
   const runner=(id,nature,crossingMs)=>({id,nature,crossingMs,appearance:"doctor",variant:0,clue:nature==="mimic"?"eyes":null,speed:4,lane:0});
@@ -10,7 +10,7 @@ function runTests(assert){
     }
   });
   test("latch wins exact tie",()=>{const g=scenario([runner("h","human",1000),runner("x","hostile",2000)]);g.input({type:"close"},2150);g.advanceTo(2500);assert(g.snapshot().phase==="descent"&&g.snapshot().cabin.length===1,"tie");});
-  test("one millisecond late breaches",()=>{const g=scenario([runner("h","human",1000),runner("x","hostile",2000)]);g.input({type:"close"},2151);g.advanceTo(2500);assert(g.snapshot().reason==="hostile-breach","late");});
+  test("one millisecond late breaches",()=>{const g=scenario([runner("h","human",1000),runner("x","hostile",2000)]);g.input({type:"close"},2151);g.advanceTo(2500);assert(g.snapshot().lunge,"lunge");g.advanceTo(2500+HOSTILE_LUNGE_MS);assert(g.snapshot().reason==="hostile-breach","late");});
   test("early close abandons human",()=>{const g=scenario([runner("h","human",1000)]);g.input({type:"close"},600);g.advanceTo(950);assert(g.snapshot().stats.abandoned===1&&g.snapshot().cabin.length===0,"early");});
   test("duplicate close rejected",()=>{const g=scenario([runner("h","human",1000)]);assert(g.input({type:"close"},600),"initial");assert(!g.input({type:"close"},601),"duplicate");g.advanceTo(950);assert(g.snapshot().phase==="descent","latch");});
   test("mimic survives threshold, identity hidden, rear clue and purge work without flicker",()=>{

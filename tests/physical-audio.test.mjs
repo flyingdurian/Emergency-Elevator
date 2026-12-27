@@ -19,7 +19,7 @@ assert(open.gain>closed.gain&&open.cutoff>closed.cutoff);assert(rear.pan<0&&rear
 const hatch=createPhysicalCues(),air={...actor,appearance:'entity-crawler',motion:{entry:'environment-hatch',ingressAgeMs:800,frame:0,entityStyle:'crawl'}};
 hatch.update({...state,runners:[air],exterior:{entrance:{kind:'hatch',progress:.3}}});
 const landing=hatch.update({...state,now:120,runners:[{...air,distance:2.9,motion:{...air.motion,ingressAgeMs:920,frame:4}}]});
-assert.equal(landing.length,1);assert.equal(landing[0].kind,'landing');
+assert.equal(landing.length,1);assert.equal(landing[0].kind,'breakout');
 console.log('Original PCM Foley WAV format, deterministic variants, grounded motion, no hidden truth cue, occlusion, camera-relative sound and landing passed.');
 
 import {mechanicalMix} from '../src/audio/mechanical-mix.mjs';

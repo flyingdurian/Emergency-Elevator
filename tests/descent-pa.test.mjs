@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import {descentPauseMs,descentTravelMs} from '../src/core/descent-timing.mjs';
+import {arrivalLine,goingDownLine,goingDownVariant,spokenHallName,hallVoiceKey} from '../src/audio/pa-announcements.mjs';
+import {voiceWords} from '../src/audio/floor-voice.mjs';
+import {createSession} from '../src/core/session.mjs';
+import {campaign02Options} from '../src/core/campaign-route.mjs';
+
+assert.equal(descentPauseMs(),1100);
+assert(descentTravelMs(50,48)<descentTravelMs(50,45));
+assert(descentTravelMs(50,45)<descentTravelMs(50,40));
+assert(descentTravelMs(50,40)<descentTravelMs(50,37));
+assert.equal(descentTravelMs(50,46),6400);
+assert.equal(spokenHallName('isolation-ward'),'Mental Ward');
+assert.equal(spokenHallName('nurses-station'),'Nurse Ward');
+assert.equal(spokenHallName('observation-ward'),'Sick Bay');
+assert.equal(spokenHallName('school-night'),'School Hallway');
+assert.equal(spokenHallName('fire-hall'),'Unknown');
+assert.equal(arrivalLine(22,'isolation-ward'),'Floor 22. Mental Ward.');
+assert.equal(goingDownLine('normal'),'Going down');
+assert.equal(hallVoiceKey('isolation-ward'),'mental-ward');
+assert.equal(hallVoiceKey('fire-hall'),'unknown');
+assert.deepEqual(voiceWords(22),['basement','2','2']);
+assert.equal(goingDownVariant(.8,'steady'),'creepy');
+
+const game=createSession({...campaign02Options(1),doorFault:null});
+game.advanceTo(800);
+game.input({type:'close'},9000);
+game.advanceTo(9400);
+game.input({type:'depart'},9400);
+const paused=game.advanceTo(9800);
+assert.equal(paused.phase,'descent');
+assert.equal(paused.departurePending,true);
+assert.equal(paused.travel?.progress??0,0);
+const moving=game.advanceTo(12800);
+assert.equal(moving.departurePending,false);
+assert(moving.travel.progress>=0);
+console.log('Descent pause, scaled travel, and PA hall names passed.');

@@ -3,9 +3,9 @@ import {bloodDecalImage} from './blood-decal-tone.mjs';
 export const GLASS_BLOOD_MS=6000,SEEP_MS=13000;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function impactOnGlass(reg,projection,hit){
- if(!projection||!hit||!['scratch','punch','ram','headbang'].includes(hit.kind))return null;
+ if(!projection||!hit||!['punch','ram','headbang','blood','blood-smear','blood-heavy','blood-slather','blood-slather-2'].includes(hit.kind))return null;
  const [x,y]=reg.aperture,[lw]=reg.doorWidths,i=hit.side<0?0:1,[l,t,r,b]=reg.windowBoxes[i];
- const px=projection.cx-x-(i?lw:0),py=projection.feet-y-projection.body*({headbang:.90,punch:.72,ram:.70,scratch:.68}[hit.kind]);
+ const px=projection.cx-x-(i?lw:0),py=projection.feet-y-projection.body*({headbang:.90,punch:.72,ram:.70,blood:.7,'blood-smear':.68,'blood-heavy':.72,'blood-slather':.7,'blood-slather-2':.7}[hit.kind]??.7);
  if(px<l+5||px>r-5||py<t+5||py>b-5)return null;
  return {side:hit.side,x:px,y:py,kind:hit.kind,at:hit.at,strength:hit.strength,index:hit.index};
 }
@@ -15,7 +15,8 @@ export function glassBloodAppearance(mark,now){
 }
 export function sealLeak(reg,m){
  const [l,t,r,b]=reg.windowBoxes[m.side<0?0:1],near=Math.min(m.x-l,r-m.x,b-m.y);
- if(m.strength<.6||near>85||m.index%2!==0)return null;
+ if(m.strength<.5||near>95)return null;
+ if(!['blood-smear','blood-heavy','blood-slather','blood-slather-2'].includes(m.kind)&&m.index%2!==0)return null;
  const edge=m.x-l<r-m.x?l:r;
  return {...m,x:edge,y:clamp(m.y,t,b),kind:'seep',at:m.at+350};
 }
@@ -35,8 +36,9 @@ export function createGlassBlood(reg){
    const actor=(s.heldActors??[]).find(a=>a.id===threat.id&&a.contact&&!a.retreating);
    if(!actor||actor.bloodEffects===false)continue;
    const id=[s.stage,s.floor,threat.id,hit.at,hit.index].join(':');if(seen.has(id))continue;seen.add(id);
-   const p=project(actor),m=impactOnGlass(reg,p,hit);
-   if(m){for(const v of [...marks,...seep])if(v.side===m.side)v.lastAt=Math.max(v.lastAt??v.at,hit.at);accumulate(marks,{...m,id},65);const leak=sealLeak(reg,m);if(leak)accumulate(seep,{...leak,id},50);}
+   const p=project(actor);let m=impactOnGlass(reg,p,hit);
+   if(!m&&p&&String(hit.kind).startsWith('blood')){const i=hit.side<0?0:1,[l,t,r,b]=reg.windowBoxes[i];m={side:hit.side,x:(l+r)/2,y:(t+b)/2,kind:hit.kind,at:hit.at,strength:hit.strength,index:hit.index};}
+   if(m){for(const v of [...marks,...seep])if(v.side===m.side)v.lastAt=Math.max(v.lastAt??v.at,hit.at);accumulate(marks,{...m,id},65);const leak=sealLeak(reg,m);if(leak)accumulate(seep,{...leak,id,sourceKind:m.kind},50);}
    else if(p&&hit.strength>=.8&&hit.index%2===0){
     const [x,y]=reg.aperture,[lw]=reg.doorWidths,seam=x+lw;
     if(Math.abs(p.cx-seam)<30){const py=clamp(p.feet-y-p.body*(hit.kind==='headbang'?.90:.70),35,reg.aperture[3]-30);
@@ -53,14 +55,14 @@ export function createGlassBlood(reg){
   ctx.save();ctx.beginPath();ctx.roundRect(l+3,t+3,r-l-6,b-t-6,9);ctx.clip();
   for(const m of marks.filter(m=>m.side===side)){
    const a=glassBloodAppearance(m,now);if(a.alpha<=0)continue;
-   const size=(m.kind==='scratch'?85:135+100*m.strength)*a.spread;
+   const slather=m.kind==='blood-slather'||m.kind==='blood-slather-2';
+   const size=(slather?Math.max(r-l,b-t)*.92:m.kind==='blood-heavy'?210:m.kind==='blood-smear'?150:120+90*m.strength+((m.index??0)%3)*28)*a.spread;
    // Use multiple irregular source splashes at the point of collision, not
    // a full-window colored wash or a relocated off-window strike.
    ctx.globalAlpha=a.alpha;
-   const hand=parts?.['blood-handprint'];
-   if(m.kind==='scratch'&&hand)ctx.drawImage(bloodDecalImage(hand),m.x-45*a.spread,m.y-55*a.spread,90*a.spread,110*a.spread);
-   else{
-    for(let j=0;j<6;j++){
+   {
+    if(slather){ctx.globalAlpha=a.alpha*.55;ctx.fillStyle='rgba(78,8,8,.55)';ctx.fillRect(l+4,t+4,r-l-8,b-t-8);}
+    for(let j=0;j<(slather?14:m.kind==='blood-heavy'?10:6)+(m.index??0)%3;j++){
      const ang=noise(m.index*29+j)*Math.PI*2,rad=j?size*(.12+.22*noise(j+73)):0,sz=size*(j?.45:.86);
      ctx.save();ctx.translate(m.x+Math.cos(ang)*rad,m.y+Math.sin(ang)*rad);ctx.rotate(ang);ctx.drawImage(im,-sz/2,-sz/2,sz,sz);ctx.restore();
     }

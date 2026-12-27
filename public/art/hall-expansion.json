@@ -7,7 +7,11 @@
     "isolation-ward": "isolation-ward.webp",
     "nurses-station": "nurses-station.webp",
     "observation-ward": "observation-ward.webp",
-    "school-night": "school-night.webp"
+    "school-night": "school-night.webp",
+    "smoke-hall": "smoke-hall.webp",
+    "fire-hall": "fire-hall.webp",
+    "rain-hall": "rain-hall.webp",
+    "building-exit": "building-exit.webp"
   },
   "variants": {
     "maintenance": "service-hall",
@@ -59,6 +63,34 @@
       "width": 678,
       "height": 665,
       "source": "gem_school_after_hours.jpeg"
+    },
+    "smoke-hall.webp": {
+      "sha256": "de2be51716f27e810a8cb87953bbdc7babafd9815b8c71aff0f3a7040c4571eb",
+      "bytes": 21222,
+      "width": 678,
+      "height": 665,
+      "source": "generated-smoke-hall"
+    },
+    "fire-hall.webp": {
+      "sha256": "9de8262db2d6fe1054ee1b2e5d31185664bcd8eb3c80c79ad0b1c6481477505e",
+      "bytes": 113136,
+      "width": 678,
+      "height": 665,
+      "source": "generated-fire-hall"
+    },
+    "rain-hall.webp": {
+      "sha256": "241adb496df07381d71ef3a0c34818aac4bab8569586caca7cb24b5007f49c8b",
+      "bytes": 68250,
+      "width": 678,
+      "height": 665,
+      "source": "generated-rain-hall"
+    },
+    "building-exit.webp": {
+      "sha256": "faabdf269cf7dfe08830660b9c5b5bdebf14bf20ee11bbf09d859379cdf87248",
+      "bytes": 66064,
+      "width": 678,
+      "height": 665,
+      "source": "generated-building-exit"
     }
   }
 }

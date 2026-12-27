@@ -7,7 +7,8 @@
       "height": 260,
       "sha256": "61914a9747a045c7b4314c4086f8d52038b003e58d6c162f408f45047986d6b8",
       "bytes": 9008,
-      "active": true
+      "active": true,
+      "nativeAlpha": true
     },
     "reptilian-foot": {
       "file": "reptilian-foot.webp",
@@ -15,7 +16,8 @@
       "height": 260,
       "sha256": "fb2a0533fb8e9188881d9201f400e531210f0958e9c1bd1713a393088ac2e0c0",
       "bytes": 5876,
-      "active": false
+      "active": false,
+      "nativeAlpha": true
     },
     "veiled-eyes": {
       "file": "veiled-eyes.webp",
@@ -23,7 +25,8 @@
       "height": 260,
       "sha256": "2ec5b370d962023140bfacd4a2412e308b8a92e1ae50ce72e40810613dbe0eac",
       "bytes": 13762,
-      "active": false
+      "active": false,
+      "nativeAlpha": true
     },
     "withered-hand": {
       "file": "withered-hand.webp",
@@ -31,7 +34,8 @@
       "height": 260,
       "sha256": "1f5abae05e629134ab19cb87b55c85a3feb6d4ad62b687d7a844a9e6ebdf44b4",
       "bytes": 8674,
-      "active": false
+      "active": false,
+      "nativeAlpha": true
     },
     "long-neck": {
       "file": "long-neck.webp",
@@ -40,7 +44,8 @@
       "sha256": "2017347c9e7a52b8b73d316e12f065ef9800c424c75a3fb29b43ce44c3317c04",
       "bytes": 9034,
       "active": true,
-      "sourceTask": "d0edf529-37eb-4605-946e-5d48a59ad5f7"
+      "sourceTask": "d0edf529-37eb-4605-946e-5d48a59ad5f7",
+      "nativeAlpha": true
     },
     "sunken-face": {
       "file": "sunken-face.webp",
@@ -49,7 +54,8 @@
       "sha256": "bfc27e9b3d928d70ee9b10bc76550ecc919510501c961b4d629af0f3850dbdb0",
       "bytes": 14222,
       "active": false,
-      "sourceTask": "d0edf529-37eb-4605-946e-5d48a59ad5f7"
+      "sourceTask": "d0edf529-37eb-4605-946e-5d48a59ad5f7",
+      "nativeAlpha": true
     },
     "undead-hand": {
       "file": "undead-hand.webp",
@@ -58,7 +64,8 @@
       "sha256": "9841b5642b44792b148f85551a19950ab736179abc6650293d6c99796c8bcbb5",
       "bytes": 9756,
       "active": false,
-      "sourceTask": "d0edf529-37eb-4605-946e-5d48a59ad5f7"
+      "sourceTask": "d0edf529-37eb-4605-946e-5d48a59ad5f7",
+      "nativeAlpha": true
     },
     "hanging-hair": {
       "file": "hanging-hair.webp",
@@ -67,7 +74,8 @@
       "sha256": "b086b19b941969e5da405f07d403fc25602ab6d6759c98141b24a2a317126f63",
       "bytes": 17274,
       "active": false,
-      "sourceTask": "d0edf529-37eb-4605-946e-5d48a59ad5f7"
+      "sourceTask": "d0edf529-37eb-4605-946e-5d48a59ad5f7",
+      "nativeAlpha": true
     },
     "face-hair": {
       "file": "face-hair.webp",
@@ -76,7 +84,8 @@
       "sha256": "ae5b7da0b74839926a610248f68192da7b552414b2a9a66e931a0bf122f285b8",
       "bytes": 14788,
       "active": true,
-      "sourceTask": "9bf01c80-c54b-40b7-bdb3-fc6f7bcfbfd7"
+      "sourceTask": "9bf01c80-c54b-40b7-bdb3-fc6f7bcfbfd7",
+      "nativeAlpha": true
     },
     "wide-eyes": {
       "file": "wide-eyes.webp",
@@ -85,7 +94,8 @@
       "sha256": "9ab0ef280ec62ab1e7e936cf226d9dee16e093bf058c65640221eac8c0f4479c",
       "bytes": 9350,
       "active": true,
-      "sourceTask": "9bf01c80-c54b-40b7-bdb3-fc6f7bcfbfd7"
+      "sourceTask": "9bf01c80-c54b-40b7-bdb3-fc6f7bcfbfd7",
+      "nativeAlpha": true
     },
     "uncanny-grin": {
       "file": "uncanny-grin.webp",
@@ -94,7 +104,8 @@
       "sha256": "20967f19467d7104c2f8d1437d74883a3dd4d8955ae0ceffc243bbef538807d4",
       "bytes": 9544,
       "active": true,
-      "sourceTask": "9bf01c80-c54b-40b7-bdb3-fc6f7bcfbfd7"
+      "sourceTask": "9bf01c80-c54b-40b7-bdb3-fc6f7bcfbfd7",
+      "nativeAlpha": true
     },
     "hollow-eyes": {
       "file": "hollow-eyes.webp",
@@ -103,7 +114,8 @@
       "sha256": "578c406371aa7c70e6f29b5e4d9642ad70ed57de1e3baff0c72d6766917e089b",
       "bytes": 7966,
       "active": true,
-      "sourceTask": "9bf01c80-c54b-40b7-bdb3-fc6f7bcfbfd7"
+      "sourceTask": "9bf01c80-c54b-40b7-bdb3-fc6f7bcfbfd7",
+      "nativeAlpha": true
     },
     "face-tendrils": {
       "file": "face-tendrils.webp",
@@ -112,7 +124,8 @@
       "sha256": "515aa40dec29b62ea5307df783633a4ba9d3a808a5064b05fe36d32cd5ee1bf3",
       "bytes": 13326,
       "active": true,
-      "sourceTask": "e85cb499-3a28-43ec-8864-e387763b08bb"
+      "sourceTask": "e85cb499-3a28-43ec-8864-e387763b08bb",
+      "nativeAlpha": true
     },
     "open-mouth": {
       "file": "open-mouth.webp",
@@ -121,7 +134,8 @@
       "sha256": "ca0027953c5e56c11331b79c31d9458e7f1c7db2269172f83b68e610186ef4c2",
       "bytes": 8316,
       "active": false,
-      "sourceTask": "e85cb499-3a28-43ec-8864-e387763b08bb"
+      "sourceTask": "e85cb499-3a28-43ec-8864-e387763b08bb",
+      "nativeAlpha": true
     },
     "waist-hair": {
       "file": "waist-hair.webp",
@@ -130,7 +144,8 @@
       "sha256": "7b527f7d782a10dcabb52ec3d30733ab7b2957eac9cd2525095c88d11811326e",
       "bytes": 8678,
       "active": false,
-      "sourceTask": "e85cb499-3a28-43ec-8864-e387763b08bb"
+      "sourceTask": "e85cb499-3a28-43ec-8864-e387763b08bb",
+      "nativeAlpha": true
     },
     "slit-head": {
       "file": "slit-head.webp",
@@ -139,7 +154,8 @@
       "sha256": "5883e5af05049bdebfbf8ecd991164639f5500b5a634a3c487bccda2a2d82941",
       "bytes": 6154,
       "active": false,
-      "sourceTask": "e85cb499-3a28-43ec-8864-e387763b08bb"
+      "sourceTask": "e85cb499-3a28-43ec-8864-e387763b08bb",
+      "nativeAlpha": true
     },
     "waist-hair-front": {
       "file": "waist-hair-front.webp",
@@ -148,7 +164,8 @@
       "sha256": "424f73d16e8a9074c8c7b97ee6336a2c1312697a9df64e75d4a28b72a8d1f58f",
       "bytes": 13620,
       "active": true,
-      "sourceTask": "af30819e-1b30-4ddc-b1d3-ba4e863f3584"
+      "sourceTask": "af30819e-1b30-4ddc-b1d3-ba4e863f3584",
+      "nativeAlpha": true
     },
     "open-mouth-depth": {
       "file": "open-mouth-depth.webp",
@@ -157,7 +174,8 @@
       "sha256": "e8e0f1bc1437f06d42e4a281345df242db53d9a0cb7cf3d72e30e541326df5f7",
       "bytes": 18396,
       "active": true,
-      "sourceTask": "3197d2b5-56b9-47cd-8254-9986b50ced35"
+      "sourceTask": "3197d2b5-56b9-47cd-8254-9986b50ced35",
+      "nativeAlpha": true
     },
     "back-head": {
       "file": "back-head.webp",
@@ -166,7 +184,8 @@
       "sha256": "d93fdcf9f2f048ac4247bf6e1dab60f41e2cbb6f4cf2972abfbc7f97711bcaa3",
       "bytes": 10748,
       "active": true,
-      "sourceTask": "08042a2a-d595-418c-8bcf-41685644fc6a"
+      "sourceTask": "08042a2a-d595-418c-8bcf-41685644fc6a",
+      "nativeAlpha": true
     },
     "opened-crown": {
       "file": "opened-crown.webp",
@@ -175,7 +194,8 @@
       "sha256": "5dfc707e2d867ab82e5a61580f05f3cffe8396000380ee070db439a8452f255c",
       "bytes": 10258,
       "active": true,
-      "sourceTask": "914934c1-af00-47a6-8101-be62df8d0b66"
+      "sourceTask": "914934c1-af00-47a6-8101-be62df8d0b66",
+      "nativeAlpha": true
     },
     "blood-streaks": {
       "file": "blood-streaks.webp",
@@ -184,7 +204,8 @@
       "sha256": "feb880b32f50c7b52fec988aab5399e934f7d78a11f7295f3b032af70dab13c3",
       "bytes": 13854,
       "active": true,
-      "sourceTask": "914934c1-af00-47a6-8101-be62df8d0b66"
+      "sourceTask": "914934c1-af00-47a6-8101-be62df8d0b66",
+      "nativeAlpha": true
     },
     "blood-eyes": {
       "file": "blood-eyes.webp",
@@ -193,7 +214,8 @@
       "sha256": "d220c014e419f55433ce5c8a5a492b20dc841bf928e8eff82a47bc0a1c7c304c",
       "bytes": 10320,
       "active": true,
-      "sourceTask": "914934c1-af00-47a6-8101-be62df8d0b66"
+      "sourceTask": "914934c1-af00-47a6-8101-be62df8d0b66",
+      "nativeAlpha": true
     },
     "blood-handprint": {
       "file": "blood-handprint.webp",
@@ -202,7 +224,8 @@
       "sha256": "c31013443be2eae72aa1b66b6f95f2ee38946e20ee1f2bfab8f445c31124ee49",
       "bytes": 18836,
       "active": true,
-      "sourceTask": "914934c1-af00-47a6-8101-be62df8d0b66"
+      "sourceTask": "914934c1-af00-47a6-8101-be62df8d0b66",
+      "nativeAlpha": true
     },
     "chest-cavity-authored": {
       "file": "chest-cavity-authored.webp",
@@ -233,6 +256,226 @@
       "active": false,
       "nativeAlpha": true,
       "sourceTask": "Director-supplied chest-rib-breakout_revised.webp; aspect-preserving downsample, WebP quality 93, alpha 100. Original source SHA256 ec703c597c88916a0821a671adbb8e459254fb58040b970d8f43d4a4b6208b49."
+    },
+    "split-jaw": {
+      "file": "split-jaw.webp",
+      "width": 341,
+      "height": 420,
+      "sha256": "cab4fc0d988a2d847e2e9dd65bacc120e0507de554ac56cbdd6278b9dc3105ab",
+      "bytes": 39286,
+      "active": true,
+      "nativeAlpha": true,
+      "sourceTask": "director mutation catalog 2026-12-22"
+    },
+    "stitch-mask": {
+      "file": "stitch-mask.webp",
+      "width": 352,
+      "height": 420,
+      "sha256": "74f432d53eae17affdcb2eab19570316408a34abce1cf0a4df497dee3ffa2d51",
+      "bytes": 35718,
+      "active": true,
+      "nativeAlpha": true,
+      "sourceTask": "director mutation catalog 2026-12-22"
+    },
+    "collar-spines": {
+      "file": "collar-spines.webp",
+      "width": 420,
+      "height": 321,
+      "sha256": "450a2e0f50df27bea6f4f201610eac03ced77ea03d38482519ef0624da54bb96",
+      "bytes": 36864,
+      "active": true,
+      "nativeAlpha": true,
+      "sourceTask": "director mutation catalog 2026-12-22"
+    },
+    "slit-mouth-ear": {
+      "file": "slit-mouth-ear.webp",
+      "width": 420,
+      "height": 301,
+      "sha256": "e799735841403ff79424819108bf861b917e237db3bf53c52b03443c35a64c53",
+      "bytes": 37124,
+      "active": true,
+      "nativeAlpha": true,
+      "sourceTask": "director mutation catalog 2026-12-22"
+    },
+    "jiangshi-fangs": {
+      "file": "jiangshi-fangs.webp",
+      "width": 420,
+      "height": 366,
+      "sha256": "7e39492685706e29606c13a1d973bb7adeffeee576a2a173ab4e04799212847b",
+      "bytes": 31028,
+      "active": true,
+      "nativeAlpha": true,
+      "sourceTask": "director mutation catalog 2026-12-22"
+    },
+    "porcelain-crack-mask": {
+      "file": "porcelain-crack-mask.webp",
+      "width": 353,
+      "height": 420,
+      "sha256": "5f238e5790c1378b85eddbf440e3fbf1fa8f053bfab6cc66abb1b1b553d47107",
+      "bytes": 38268,
+      "active": true,
+      "nativeAlpha": true,
+      "sourceTask": "director mutation catalog 2026-12-22"
+    },
+    "inverted-clavicle": {
+      "file": "inverted-clavicle.webp",
+      "width": 420,
+      "height": 368,
+      "sha256": "3f0d27c5ae3f879d4800811b07efa0e0d0be7d09b10e2153ff280f258fa2de0b",
+      "bytes": 44668,
+      "active": true,
+      "nativeAlpha": true,
+      "sourceTask": "director mutation catalog 2026-12-22"
+    },
+    "noppera-faceless": {
+      "file": "noppera-faceless.webp",
+      "width": 291,
+      "height": 420,
+      "sha256": "7e37b7b842910fdca3fa3cb909c3339654b0273374b8bfe38163bacfc54cdd78",
+      "bytes": 15498,
+      "active": true,
+      "nativeAlpha": true,
+      "sourceTask": "director mutation catalog 2026-12-22"
+    },
+    "extended-preta-tongue": {
+      "file": "extended-preta-tongue.webp",
+      "width": 290,
+      "height": 420,
+      "sha256": "2a3d950611e14e82f73a124410bd75507cf3a0f0c627f90dc3154653ea36c353",
+      "bytes": 33410,
+      "active": true,
+      "nativeAlpha": true,
+      "sourceTask": "director mutation catalog 2026-12-22"
+    },
+    "weeping-ink-tears": {
+      "file": "weeping-ink-tears.webp",
+      "width": 420,
+      "height": 297,
+      "sha256": "f2f80e9776f2b25640ee81a174cc413fcfcb4aad3804cc17962e29d75acef326",
+      "bytes": 26886,
+      "active": true,
+      "nativeAlpha": true,
+      "sourceTask": "director mutation catalog 2026-12-22"
+    },
+    "extra-eyes-brow": {
+      "file": "extra-eyes-brow.webp",
+      "width": 420,
+      "height": 266,
+      "sha256": "e218b98ae81b4038a39a93e1d78caf5290664c9f9f0aeccb311962009f215dee",
+      "bytes": 32218,
+      "active": true,
+      "nativeAlpha": true,
+      "sourceTask": "director mutation catalog 2026-12-22"
+    },
+    "cheek-parasite-mouth": {
+      "file": "cheek-parasite-mouth.webp",
+      "width": 305,
+      "height": 420,
+      "sha256": "e4fcb594aec5b7a4f3eca72a5014a85e8066cab2a25b543be820495a194872fe",
+      "bytes": 40958,
+      "active": true,
+      "nativeAlpha": true,
+      "sourceTask": "director mutation catalog 2026-12-22"
+    },
+    "crooked-spine-nape": {
+      "file": "crooked-spine-nape.webp",
+      "width": 420,
+      "height": 408,
+      "sha256": "79b1a5a73c8e4a1c41306ceb9793160f8c1248eb11399b673e9c572962ab24bf",
+      "bytes": 40332,
+      "active": true,
+      "nativeAlpha": true,
+      "sourceTask": "director mutation catalog 2026-12-22"
+    },
+    "dislocated-long-neck": {
+      "file": "dislocated-long-neck.webp",
+      "width": 318,
+      "height": 420,
+      "sha256": "0bbccab2f810812a6baa70d3aa2ffe55725597e9136289948110b4e0ccba12a3",
+      "bytes": 26906,
+      "active": true,
+      "nativeAlpha": true,
+      "sourceTask": "director mutation catalog 2026-12-22"
+    },
+    "ofuda-flesh-seal": {
+      "file": "ofuda-flesh-seal.webp",
+      "width": 282,
+      "height": 420,
+      "sha256": "7e78334ded40246f674eef6ead3f747b96b9ab1ca1f12d6d31609a3828688f68",
+      "bytes": 44562,
+      "active": true,
+      "nativeAlpha": true,
+      "sourceTask": "director mutation catalog 2026-12-22"
+    },
+    "pin-cluster-eyes": {
+      "file": "pin-cluster-eyes.webp",
+      "width": 420,
+      "height": 154,
+      "sha256": "c527fafaa22b820d2076339745385eff8e268073a33996707c491972c5944f3d",
+      "bytes": 30036,
+      "active": true,
+      "nativeAlpha": true,
+      "sourceTask": "director mutation catalog 2026-12-22"
+    },
+    "shaman-blindfold": {
+      "file": "shaman-blindfold.webp",
+      "width": 394,
+      "height": 420,
+      "sha256": "96cab119c3e008a26e68a5adff89c33f27660a142240c61edb01a6b95b5bbcff",
+      "bytes": 59338,
+      "active": true,
+      "nativeAlpha": true,
+      "sourceTask": "director mutation catalog 2026-12-22"
+    },
+    "wet-hair-mask": {
+      "file": "wet-hair-mask.webp",
+      "width": 261,
+      "height": 420,
+      "sha256": "abf3fbd4fb68c49912cc1809bd61a14afcb11a3a03d6fa30eb29c7da0234afb1",
+      "bytes": 35822,
+      "active": true,
+      "nativeAlpha": true,
+      "sourceTask": "director mutation catalog 2026-12-22"
+    },
+    "black-sclera": {
+      "file": "black-sclera.webp",
+      "width": 420,
+      "height": 142,
+      "sha256": "74bd41612cd394be4f57eb37ec71fe94dcc195db509c36aef3af4dcc33a467bd",
+      "bytes": 25824,
+      "active": true,
+      "nativeAlpha": true,
+      "sourceTask": "director mutation catalog 2026-12-22"
+    },
+    "cracked-lips": {
+      "file": "cracked-lips.webp",
+      "width": 420,
+      "height": 183,
+      "sha256": "fb4f187f6b4cb8d112876f88748ec79ee2f6678321780fc0f261b70097dfaa67",
+      "bytes": 46134,
+      "active": true,
+      "nativeAlpha": true,
+      "sourceTask": "director mutation catalog 2026-12-22"
+    },
+    "forehead-eye": {
+      "file": "forehead-eye.webp",
+      "width": 420,
+      "height": 320,
+      "sha256": "b2f828241c9848e3e5c64919285bdd1d823574e070ce32168a7b8dac8177494a",
+      "bytes": 65256,
+      "active": true,
+      "nativeAlpha": true,
+      "sourceTask": "director mutation catalog 2026-12-22"
+    },
+    "one-white-eye": {
+      "file": "one-white-eye.webp",
+      "width": 420,
+      "height": 418,
+      "sha256": "90f09024776560f33a85f1d022e7876638e7e363f54e24c30b0854b83a8d1834",
+      "bytes": 25030,
+      "active": true,
+      "nativeAlpha": true,
+      "sourceTask": "director mutation catalog 2026-12-22"
     }
   }
 }

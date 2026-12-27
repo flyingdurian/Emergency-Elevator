@@ -1,0 +1,8 @@
+{
+  "groups": {
+    "head": {"x": 0, "y": 0, "scale": 1, "rot": 0, "opacity": 1},
+    "neck": {"x": 0, "y": 0, "scale": 1, "rot": 0, "opacity": 1},
+    "torso": {"x": 0, "y": 0, "scale": 1, "rot": 0, "opacity": 1}
+  },
+  "mutations": {}
+}

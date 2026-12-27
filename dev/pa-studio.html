@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>PA announcement studio</title>
+<style>
+ body{margin:0;background:#14120f;color:#f0e6d6;font:15px ui-sans-serif,sans-serif}
+ header,main{padding:16px 20px}
+ header{border-bottom:1px solid #3c3428}
+ label{display:block;margin:10px 0 4px;color:#cbbba6}
+ input,textarea,button{background:#2a241c;color:#f0e6d6;border:1px solid #8a7b66;padding:6px 8px}
+ textarea{width:min(720px,100%);min-height:280px;font:13px ui-monospace,monospace}
+ button{cursor:pointer;margin-right:8px}
+ p{max-width:720px;color:#cbbba6}
+</style>
+</head>
+<body>
+<header>
+ <strong>PA announcement studio</strong>
+ <p>Edit the spoken lines and optional audio file paths. Save the downloaded JSON over <code>public/studio/pa-announcements.json</code>. The game reads that file. Hazard halls with a blank name announce Unknown.</p>
+</header>
+<main>
+ <button id="load" type="button">Load current config</button>
+ <button id="save" type="button">Download edited config</button>
+ <label for="config">Studio config</label>
+ <textarea id="config"></textarea>
+</main>
+<script type="module">
+const box=document.querySelector('#config');
+async function load(){
+ const raw=await fetch('/studio/pa-announcements.json').then(r=>r.json());
+ box.value=JSON.stringify(raw,null,2);
+}
+document.querySelector('#load').onclick=()=>load();
+document.querySelector('#save').onclick=()=>{
+ const parsed=JSON.parse(box.value);
+ const blob=new Blob([JSON.stringify(parsed,null,2)],{type:'application/json'});
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);
+ a.download='pa-announcements.json';
+ a.click();
+};
+load();
+</script>
+</body>
+</html>

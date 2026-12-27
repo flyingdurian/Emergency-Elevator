@@ -14,14 +14,17 @@ export function floorAppearance(seed,floor,extended=false){
  return {floor,hallId:floor===0?"extraction":extended?bank[(floor+Math.floor(floorSeed(seed,0,17)*bank.length))%bank.length]:halls[Math.floor(floorSeed(seed,floor,17)*halls.length)],lighting:floorSeed(seed,floor,29)<.18?"dim":"normal"};
 }
 
+export const PASSING_WATCHERS=Object.freeze(['entity-tall','entity-apparition','entity-crawler','entity-chorus','entity-heavy','entity-mannequin','entity-plague','entity-shadow','entity-needle','entity-ward','entity-jaw','entity-asymmetric','entity-shadow-bare','entity-display-doll','entity-nurse','entity-tongue','entity-red-knife','entity-dragger','entity-painted-doll','entity-backturned']);
+
 export function passingSight(seed,floor){
  const roll=floorSeed(seed,floor,173);
- if(roll>=.14)return null;
+ if(roll>=.11)return null;
  const kinds=["motionless","near-glass","head-tracking"];
- return {id:`pass-${floor}`,kind:kinds[Math.floor(floorSeed(seed,floor,181)*kinds.length)],lane:floorSeed(seed,floor,192)*.9-.45};
+ const appearance=PASSING_WATCHERS[Math.floor(floorSeed(seed,floor,201)*PASSING_WATCHERS.length)];
+ return {id:`pass-${floor}`,kind:kinds[Math.floor(floorSeed(seed,floor,181)*kinds.length)],lane:floorSeed(seed,floor,192)*.9-.45,appearance};
 }
 
-export function transitView({seed,fromFloor,toFloor,elapsedMs,durationMs,floorHeight=3.6,extended=false}){
+export function transitView({seed,fromFloor,toFloor,elapsedMs,durationMs,floorHeight=3.6,extended=false,holdHall=null,hallAt=null}){
  if(!Number.isInteger(fromFloor)||!Number.isInteger(toFloor)||fromFloor===toFloor||fromFloor<0||toFloor<0||!Number.isFinite(elapsedMs)||!Number.isFinite(durationMs)||durationMs<=0||!Number.isFinite(floorHeight)||floorHeight<=0)throw Error("Invalid transit");
  const p=Math.max(0,Math.min(1,elapsedMs/durationMs)), eased=p*p*(3-2*p), position=fromFloor+(toFloor-fromFloor)*eased;
  const direction=toFloor<fromFloor?"down":"up",displayFloor=direction==="down"?Math.ceil(position-1e-9):Math.floor(position+1e-9);
@@ -33,7 +36,10 @@ export function transitView({seed,fromFloor,toFloor,elapsedMs,durationMs,floorHe
   const offsetY=(position-floor)*floorHeight;
   if(Math.abs(offsetY)>floorHeight)continue;
   const passing=floor!==fromFloor&&floor!==toFloor;
-  portals.push({...floorAppearance(seed,floor,extended),offsetY,passing,sighting:passing?passingSight(seed,floor):null});
+  const appearance=floorAppearance(seed,floor,extended);
+  const authored=hallAt?.(floor)??(holdHall?.hallId?holdHall:null);
+  if(authored?.hallId){appearance.hallId=authored.hallId;appearance.authoredHall=true;if(authored.lighting)appearance.lighting=authored.lighting;if('format' in authored)appearance.format=authored.format??null;if('weather' in authored)appearance.weather=authored.weather??null;if(authored.cascade)appearance.cascade=authored.cascade;}
+  portals.push({...appearance,offsetY,passing,sighting:passing?passingSight(seed,floor):null});
  }
  return {direction,fromFloor,toFloor,progress:p,position,displayFloor,portals};
 }

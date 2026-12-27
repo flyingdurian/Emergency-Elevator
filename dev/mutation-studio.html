@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>Mutation studio</title>
+<style>
+ body{margin:0;background:#14120f;color:#f0e6d6;font:15px ui-sans-serif,sans-serif}
+ header{padding:14px 20px;border-bottom:1px solid #3c3428;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+ header p{margin:0;max-width:860px;color:#cbbba6}
+ a,button,select,input[type=file]{background:#2a241c;color:#f0e6d6;border:1px solid #8a7b66;padding:6px 10px;text-decoration:none}
+ main{display:grid;grid-template-columns:240px 1fr 280px;min-height:calc(100vh - 78px)}
+ nav{border-right:1px solid #3c3428;overflow:auto;padding:10px}
+ nav button{display:block;width:100%;text-align:left;margin:0 0 4px}
+ nav button.active{outline:1px solid #f0e6d6}
+ #stage{padding:12px;overflow:auto}
+ canvas{background:#0c0b09;width:1280px;max-width:none;display:block}
+ aside{border-left:1px solid #3c3428;padding:12px;overflow:auto}
+ label{display:block;margin:8px 0 2px;font-size:13px;color:#cbbba6}
+ input[type=range]{width:100%}
+ .meta{color:#b3a390;font-size:13px}
+ .row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+</style>
+</head>
+<body>
+<header>
+ <strong>Mutation studio v2</strong>
+ <p>Refinement studio for alignment, scale, crop, and opacity. Mapping is implemented from detected face, eye, mouth, neck, and sternum anchors. One mutation setting applies to every role. Pixel and neck-rig mutations use the walking character itself.</p>
+ <a href="/dev/character-studio.html">Character studio</a>
+ <a href="/?cast=supernatural&candidate=02&campaign=2&play=1">Campaign 2 play</a>
+</header>
+<main>
+ <nav>
+  <div class="meta">Mutations</div>
+  <input id="find" type="search" placeholder="Find mutation" style="width:100%;margin:8px 0;background:#221c16;color:#f0e6d6;border:1px solid #8a7b66;padding:4px 6px"/>
+  <div id="list"></div>
+ </nav>
+ <section id="stage">
+  <div class="row">
+   <label>Role <select id="role"></select></label>
+   <label>Frame <input id="frame" type="range" min="0" max="7" value="0"/></label>
+   <label>Lighting <select id="light"><option value="steady">Steady</option><option value="low-light">Low light</option><option value="blackout">Blackout</option></select></label>
+   <label><input id="anchors" type="checkbox" checked/> Show anchors</label>
+   <label>Pose <input id="pose" type="range" min="0" max="7" value="0"/></label>
+  </div>
+  <canvas id="view" width="1280" height="760"></canvas>
+  <p class="meta" id="status">Loading atlases and catalog art…</p>
+ </section>
+ <aside>
+  <strong id="title">Select a mutation</strong>
+  <p class="meta" id="socket"></p>
+  <div class="meta">Anatomy group</div>
+  <label>Group X <input id="gx" type="range" min="-0.25" max="0.25" step="0.005" value="0"/></label>
+  <label>Group Y <input id="gy" type="range" min="-0.25" max="0.25" step="0.005" value="0"/></label>
+  <label>Group scale <input id="gs" type="range" min="0.4" max="2.2" step="0.01" value="1"/></label>
+  <label>Group rotation <input id="gr" type="range" min="-0.8" max="0.8" step="0.01" value="0"/></label>
+  <div class="meta">This mutation</div>
+  <label>Offset X <input id="mx" type="range" min="-0.25" max="0.25" step="0.005" value="0"/></label>
+  <label>Offset Y <input id="my" type="range" min="-0.25" max="0.25" step="0.005" value="0"/></label>
+  <label>Scale <input id="ms" type="range" min="0.4" max="2.2" step="0.01" value="1"/></label>
+  <label>Rotation <input id="mr" type="range" min="-0.8" max="0.8" step="0.01" value="0"/></label>
+  <label>Opacity <input id="mo" type="range" min="0.2" max="1" step="0.01" value="1"/></label>
+  <label>Crop X <input id="cx" type="range" min="0" max="0.6" step="0.01" value="0"/></label>
+  <label>Crop Y <input id="cy" type="range" min="0" max="0.6" step="0.01" value="0"/></label>
+  <label>Crop W <input id="cw" type="range" min="0.3" max="1" step="0.01" value="1"/></label>
+  <label>Crop H <input id="ch" type="range" min="0.3" max="1" step="0.01" value="1"/></label>
+  <label><input id="clip" type="checkbox"/> Clip to silhouette</label>
+  <label><input id="split" type="checkbox"/> Split paired pieces</label>
+  <div class="row">
+   <button id="reset-group" type="button">Reset group</button>
+   <button id="reset-mut" type="button">Reset mutation</button>
+  </div>
+  <div class="row">
+   <button id="download" type="button">Download placement.json</button>
+   <label>Load JSON <input id="load" type="file" accept="application/json"/></label>
+  </div>
+  <textarea id="json" style="width:100%;min-height:180px;background:#221c16;color:#f0e6d6"></textarea>
+ </aside>
+</main>
+<script type="module">
+import {loadCharacterAtlases} from '../src/art/character-atlas.mjs';
+import {loadMutationArt,setCatalogPlacement,catalogPlacementMap,catalogAnatomyGroup,catalogDefaultCrop} from '../src/art/mutation-art.mjs';
+import {composeCharacter} from '../src/art/character-composite.mjs';
+import {MUTATION_CATALOG,MUTATION_BY_ID} from '../src/core/mutation-catalog.mjs';
+
+const ROLES=['doctor','nurse','janitor','courier','orderly','grandmother','patient','visitor'];
+const GROUPS=['head','neck','torso'];
+const blank=()=>({x:0,y:0,scale:1,rot:0,opacity:1});
+const state={id:MUTATION_CATALOG[0].id,role:'doctor',frame:0,pose:0,light:'steady',anchors:true,map:{groups:Object.fromEntries(GROUPS.map(g=>[g,blank()])),mutations:{}}};
+const view=document.querySelector('#view'),ctx=view.getContext('2d'),status=document.querySelector('#status');
+let atlases={},parts={};
+
+function groupOf(id){return catalogAnatomyGroup(MUTATION_BY_ID[id]?.socket);}
+function groupMap(){return state.map.groups[groupOf(state.id)]??=blank();}
+function mutMap(){return state.map.mutations[state.id]??={};}
+function apply(){setCatalogPlacement(state.map);document.querySelector('#json').value=JSON.stringify(state.map,null,2);}
+function num(id){return Number(document.querySelector(id).value);}
+function setVal(id,v){document.querySelector(id).value=v;}
+function syncControls(){
+ const g=groupMap(),m=mutMap(),meta=MUTATION_BY_ID[state.id];
+ document.querySelector('#title').textContent=state.id;
+ document.querySelector('#socket').textContent=(meta?.socket??'')+' · '+groupOf(state.id)+' · '+(meta?.layer??'');
+ setVal('#gx',g.x??0);setVal('#gy',g.y??0);setVal('#gs',g.scale??1);setVal('#gr',g.rot??0);
+ setVal('#mx',m.x??0);setVal('#my',m.y??0);setVal('#ms',m.scale??1);setVal('#mr',m.rot??0);setVal('#mo',m.opacity??1);
+ const crop=m.crop??catalogDefaultCrop(state.id)??{x:0,y:0,w:1,h:1};
+ setVal('#cx',crop.x??0);setVal('#cy',crop.y??0);setVal('#cw',crop.w??1);setVal('#ch',crop.h??1);
+ document.querySelector('#clip').checked=m.clip??['chest','torso','face','neck','shoulder'].includes(MUTATION_BY_ID[state.id]?.socket);
+ document.querySelector('#split').checked=!!(m.split??meta?.split);
+}
+function drawAnchors(atlas,frame,rect){
+ const a=atlas.anchors[frame];if(!a)return;
+ const sx=rect.w/atlas.cellWidth,sy=rect.h/atlas.cellHeight;
+ const marks=[['face',a.face.x,a.face.y],['eyeL',a.eyeL?.x??a.face.x,a.eyeL?.y??a.face.y],['eyeR',a.eyeR?.x??a.face.x,a.eyeR?.y??a.face.y],['mouth',a.mouth?.x??a.face.x,a.mouth?.y??a.face.y],['neck',a.head.x,a.neckCut],['sternum',a.sternum?.x??a.torso.x,a.sternum?.y??a.torso.y]];
+ ctx.save();ctx.fillStyle='#e8c36a';ctx.font='11px sans-serif';
+ for(const [name,x,y] of marks){const px=rect.x+x*sx,py=rect.y+y*sy;ctx.beginPath();ctx.arc(px,py,3,0,Math.PI*2);ctx.fill();ctx.fillText(name,px+5,py-4);}
+ ctx.restore();
+}
+function render(){
+ ctx.fillStyle='#0c0b09';ctx.fillRect(0,0,view.width,view.height);
+ const roles=ROLES.filter(role=>atlases[role]);
+ const focus=atlases[state.role]?state.role:roles[0];
+ if(focus){
+  const atlas=atlases[focus],rect={x:210,y:48,w:280,h:620};
+  composeCharacter(ctx,atlas,state.frame,rect,{parts,mask:0,tags:[state.id],progress:1,pose:state.pose,dim:state.light!=='steady',visibility:{alpha:1,detail:state.light==='blackout'?.18:state.light==='low-light'?.42:1,enhanced:true}});
+  if(state.anchors)drawAnchors(atlas,state.frame,rect);
+  ctx.fillStyle='#cbbba6';ctx.font='16px sans-serif';ctx.fillText(focus+'  frame '+state.frame,24,28);
+ }
+ const others=roles.filter(role=>role!==focus);
+ others.forEach((role,i)=>{
+  const atlas=atlases[role],rect={x:560+(i%4)*170,y:70+Math.floor(i/4)*340,w:120,h:280};
+  composeCharacter(ctx,atlas,state.frame,rect,{parts,mask:0,tags:[state.id],progress:1,pose:state.pose,dim:state.light!=='steady',visibility:{alpha:1,detail:state.light==='blackout'?.18:state.light==='low-light'?.42:1,enhanced:true}});
+  if(state.anchors)drawAnchors(atlas,state.frame,rect);
+  ctx.fillStyle='#cbbba6';ctx.font='12px sans-serif';ctx.fillText(role,560+(i%4)*170,58+Math.floor(i/4)*340);
+ });
+}
+function bind(){
+ for(const [id,key,scope] of [['#gx','x','g'],['#gy','y','g'],['#gs','scale','g'],['#gr','rot','g'],['#mx','x','m'],['#my','y','m'],['#ms','scale','m'],['#mr','rot','m'],['#mo','opacity','m']]){
+  document.querySelector(id).oninput=()=>{const target=scope==='g'?groupMap():mutMap();target[key]=num(id);apply();render();};
+ }
+ document.querySelector('#clip').onchange=()=>{mutMap().clip=document.querySelector('#clip').checked;apply();render();};
+ document.querySelector('#split').onchange=()=>{mutMap().split=document.querySelector('#split').checked;apply();render();};
+ for(const [id,key] of [['#cx','x'],['#cy','y'],['#cw','w'],['#ch','h']])document.querySelector(id).oninput=()=>{const m=mutMap();m.crop={x:num('#cx'),y:num('#cy'),w:num('#cw'),h:num('#ch')};apply();render();};
+ document.querySelector('#pose').oninput=e=>{state.pose=Number(e.target.value);render();};
+ document.querySelector('#role').onchange=e=>{state.role=e.target.value;render();};
+ document.querySelector('#frame').oninput=e=>{state.frame=Number(e.target.value);render();};
+ document.querySelector('#light').onchange=e=>{state.light=e.target.value;render();};
+ document.querySelector('#anchors').onchange=e=>{state.anchors=e.target.checked;render();};
+ document.querySelector('#reset-group').onclick=()=>{state.map.groups[groupOf(state.id)]=blank();syncControls();apply();render();};
+ document.querySelector('#reset-mut').onclick=()=>{delete state.map.mutations[state.id];syncControls();apply();render();};
+ document.querySelector('#download').onclick=()=>{const blob=new Blob([JSON.stringify(state.map,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='placement.json';a.click();};
+ document.querySelector('#load').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;state.map=JSON.parse(await file.text());state.map.groups??={};state.map.mutations??={};for(const g of GROUPS)state.map.groups[g]??={...blank(),...state.map.groups[g]};syncControls();apply();render();};
+ document.querySelector('#find').oninput=fillList;
+}
+function fillList(){
+ const q=document.querySelector('#find').value.trim().toLowerCase(),list=document.querySelector('#list');list.replaceChildren();
+ for(const m of MUTATION_CATALOG){
+  if(q&&!m.id.includes(q)&&!m.socket.includes(q))continue;
+  const b=document.createElement('button');b.type='button';b.textContent=m.id;b.className=m.id===state.id?'active':'';
+  b.onclick=()=>{state.id=m.id;fillList();syncControls();render();};list.append(b);
+ }
+}
+async function boot(){
+ atlases=await loadCharacterAtlases('/art/characters/');
+ parts=await loadMutationArt('/art/mutations/');
+ const saved=catalogPlacementMap();
+ if(saved?.groups||saved?.mutations)state.map={groups:{...Object.fromEntries(GROUPS.map(g=>[g,blank()])),...(saved.groups??{})},mutations:{...(saved.mutations??{})}};
+ const role=document.querySelector('#role');
+ for(const r of ROLES){if(!atlases[r])continue;const o=document.createElement('option');o.value=r;o.textContent=r;role.append(o);}
+ bind();fillList();syncControls();apply();render();
+ status.textContent='Studio v2. Anchors come from each walk frame. Save placement.json over public/art/mutations/placement.json after review.';
+}
+boot().catch(err=>{status.textContent=String(err);});
+</script>
+</body>
+</html>

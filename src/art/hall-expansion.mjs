@@ -2,7 +2,7 @@
 // the existing six environments and requires no missing binary fetches.
 export function mergeHallExpansion(reg,ext){
  if(!ext?.enabled)return reg;
- if(ext.version!==1||Object.keys(ext.halls??{}).length!==6)throw Error('Invalid hallway expansion');
+ if(ext.version!==1||Object.keys(ext.halls??{}).length<6)throw Error('Invalid hallway expansion');
  const halls={...reg.exterior.halls},variants={};
  for(const [id,file] of Object.entries(ext.halls)){
   if(halls[id]||!/^[-a-z]+\.webp$/.test(file)||!ext.assets?.[file]||ext.assets[file].width!==678||ext.assets[file].height!==665)throw Error('Invalid hallway registration '+id);

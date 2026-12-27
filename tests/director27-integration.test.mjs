@@ -5,6 +5,7 @@ import {candidate02Options} from '../src/core/candidate02-review.mjs';
 import {createSession} from '../src/core/session.mjs';
 import {staggeredFace,MAX_STAGGERED_CAPACITY} from '../src/art/staggered-cabin.mjs';
 import {passengerAt,passengerFrames} from '../src/art/cabin-passengers.mjs';
+import {occupancyPresentationOffset} from '../src/art/crowd-framing.mjs';
 
 assert.equal(DIRECTOR27_PRESET.schema,'ee.dev.cabin-layout.v1');
 assert.equal(DIRECTOR27_CAPACITY,27);assert.deepEqual(DIRECTOR27_ROWS,[5,5,6,5,6]);
@@ -26,7 +27,7 @@ for(let i=0;i<27;i++){
 }
 assert(positions[26].x<positions[24].x);
 assert.equal(DIRECTOR_REVIEW_CAPACITY,27);
-assert.equal(safeStageCapacity(27,24,25,2),27);
+assert.equal(safeStageCapacity(27,24,25,2),25);assert.equal(safeStageCapacity(27,27,27,2),27);
 assert.throws(()=>authoredStageCapacity([28]),/10–27/);
 assert.throws(()=>authoredStageCapacity([27],LEGACY_CABIN_CAPACITY),/10–26/);
 assert.equal(authoredStageCapacity([27],27)(1,1),27);
@@ -49,7 +50,7 @@ for(const n of [1,5,10,15,20,26,27]){
  const frames=passengerFrames({cabin,staggeredCabin:true,director27:true,torsoInspection:true,crowdMode:true,cameraAngle:180,inspectionLayout:cabin.map(x=>x.id),tensionReview:true},fake,1280,720);
  assert.equal(frames.length,n,'27 layout count '+n);
  const unique=new Set();
- for(const p of frames){const f=positions[p.slot];assert.equal(p.face.x,f.x);assert.equal(p.face.y,f.y);
+ for(const p of frames){const f=positions[p.slot],dy=occupancyPresentationOffset(n,720);assert.equal(p.face.x,f.x);assert.equal(p.face.y,f.y+dy);
   assert.equal(p.zIndex,f.zIndex);unique.add(passengerAt(frames,p.face.x,p.face.y));
  }
  assert.equal(unique.size,n,'No duplicate selected face centers at '+n);

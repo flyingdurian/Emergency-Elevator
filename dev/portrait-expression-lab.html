@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portrait plate and expression lab</title>
+<style>
+  body{margin:0;background:#101411;color:#e6e0d4;font:14px system-ui,sans-serif}
+  main{max-width:1100px;margin:0 auto;padding:16px 16px 48px}
+  h1{font-size:20px;margin:0 0 8px}
+  .banner{background:#3a2a16;border:1px solid #c4924f;padding:10px 12px;border-radius:6px}
+  .layout{display:grid;grid-template-columns:minmax(280px,390px) 1fr;gap:18px;align-items:start;margin-top:16px}
+  svg{width:100%;height:auto;background:#070908;border:1px solid #3d463c}
+  label{display:grid;grid-template-columns:9em 1fr 3.2em;gap:8px;align-items:center;margin:6px 0}
+  output,pre{font:12px ui-monospace,monospace;white-space:pre-wrap}
+  button{min-height:40px;background:#292b24;color:#eee6d4;border:1px solid #777466;border-radius:3px}
+  table{border-collapse:collapse;width:100%;margin-top:8px}
+  th,td{border-bottom:1px solid #33392f;text-align:left;padding:4px 6px;font-size:12px}
+  .missing{color:#e0a07a}
+  @media(max-width:800px){.layout{grid-template-columns:1fr}}
+</style>
+<main>
+  <h1>Director portrait plate lab</h1>
+  <p class="banner">Dev-only draft. Candidate 02 still uses the approved 16:9 cabin. This page does not change slots, photographs, deadlines, or the live camera. Adjust the draft, then replace <code>src/dev/presets/ee-portrait-plate.json</code> only after visual acceptance.</p>
+  <div class="layout">
+    <svg id="stage" viewBox="0 0 390 844" role="img" aria-label="Portrait plate, mirror, panel and 27 face anchors"></svg>
+    <form id="controls">
+      <p>Reference phone is 390×844 CSS pixels. Widgets keep their photographic aspect.</p>
+      <div id="sliders"></div>
+      <output id="report"></output>
+      <p><button type="button" id="download">Download adjusted preset JSON</button></p>
+    </form>
+  </div>
+  <h2>Native expression coverage</h2>
+  <p>Only a native pixel edit counts. The businessman blink and concern pilot is review art, and it is not assigned in the campaign. Distress and every other identity are still open.</p>
+  <table id="coverage"></table>
+</main>
+<script type="module">
+import preset from '/src/dev/presets/ee-portrait-plate.json' with { type: 'json' };
+import {auditPortrait, resolvePortrait} from '/src/art/portrait-plate.mjs';
+import {expressionCoverage} from '/src/art/expression-coverage.mjs';
+
+const draft = structuredClone(preset);
+const stage = document.querySelector('#stage');
+const report = document.querySelector('#report');
+const sliders = document.querySelector('#sliders');
+const fields = [
+  ['mirror', 'anchorX', 0, 0.8, 0.01],
+  ['mirror', 'anchorY', 0.2, 0.8, 0.01],
+  ['mirror', 'scale', 0.08, 0.4, 0.01],
+  ['panel', 'anchorX', 0.2, 0.85, 0.01],
+  ['panel', 'anchorY', 0.2, 0.7, 0.01],
+  ['panel', 'scale', 0.2, 0.62, 0.01]
+];
+for(const [widget, key, min, max, step] of fields){
+  const label = document.createElement('label');
+  label.textContent = widget + ' ' + key + ' ';
+  const input = document.createElement('input');
+  input.type = 'range'; input.min = min; input.max = max; input.step = step; input.value = draft.widgets[widget][key];
+  const value = document.createElement('span');
+  value.textContent = input.value;
+  input.oninput = () => {draft.widgets[widget][key] = Number(input.value); value.textContent = input.value; draw();};
+  label.append(input, value);
+  sliders.append(label);
+}
+function box(node, rect, fill, label){
+  const el = document.createElementNS('http://www.w3.org/2000/svg', node);
+  el.setAttribute('x', rect.x); el.setAttribute('y', rect.y); el.setAttribute('width', rect.w); el.setAttribute('height', rect.h);
+  el.setAttribute('fill', fill); el.setAttribute('stroke', '#d7c7a4');
+  stage.append(el);
+  if(!label) return;
+  const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  text.setAttribute('x', rect.x + 6); text.setAttribute('y', rect.y + 16); text.setAttribute('fill', '#f3ead8'); text.setAttribute('font-size', '13');
+  text.textContent = label; stage.append(text);
+}
+function draw(){
+  let layout, audit, error = '';
+  try{layout = resolvePortrait(draft); audit = auditPortrait(layout);}catch(e){error = e.message;}
+  stage.replaceChildren();
+  if(!layout){report.textContent = error; return;}
+  box('rect', {x:0, y:0, w:layout.view.width, h:layout.view.height}, '#0c0f0d');
+  box('rect', layout.plate, '#243028', 'Unstretched cabin');
+  box('rect', layout.widgets.mirror, '#1a3048', 'Mirror');
+  box('rect', layout.widgets.panel, '#3a3224', 'Panel');
+  for(const [name, rect] of Object.entries(audit.buttons)) box('rect', rect, name === 'depart' ? '#6a4424' : '#4e5a3d', name);
+  for(const face of audit.faces){
+    const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    dot.setAttribute('cx', face.x); dot.setAttribute('cy', face.y); dot.setAttribute('r', 3);
+    dot.setAttribute('fill', face.insidePlate && !face.onMirror && !face.onPanel ? '#f2c14e' : '#ff6d5a');
+    stage.append(dot);
+  }
+  report.textContent = (audit.ok ? 'Draft passes the plate, finger and 27-face checks.' : 'Draft blocked:\n' + audit.issues.join('\n')) + (error ? '\n' + error : '') + '\nDoor ' + Math.round(audit.buttons['door-toggle'].w) + '×' + Math.round(audit.buttons['door-toggle'].h) + ' px, Down ' + Math.round(audit.buttons.depart.w) + '×' + Math.round(audit.buttons.depart.h) + ' px.';
+}
+document.querySelector('#download').onclick = () => {
+  const blob = new Blob([JSON.stringify(draft, null, 2) + '\n'], {type:'application/json'});
+  const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = 'ee-portrait-plate.json'; link.click();
+};
+const coverage = expressionCoverage();
+const table = document.querySelector('#coverage');
+table.innerHTML = '<tr><th>Identity</th><th>Still required</th></tr>' + coverage.identities.map(row => '<tr><td>' + row.role + '</td><td class="missing">' + row.missing.join(', ') + '</td></tr>').join('');
+draw();
+</script>
+</html>

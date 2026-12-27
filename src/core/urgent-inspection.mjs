@@ -21,6 +21,18 @@ export function scheduledFlicker(seed,stage,stages){
  const chosen=new Set([...ranked.slice(0,Math.max(0,Math.ceil(stages/2)-1)),stages]);
  return chosen.has(stage)?{start:3150+mix(stage+113)%450,dim:350,reveal:1650}:null;
 }
+// Public tell only. Glimpse is a turn-flash the player has to remember.
+// Pulse is two short looks after the turn settles. Neither names the passenger.
+export function publicInspectionCue({nature,mode,beat,settled,turning,turnAge,turnMs,scheduled,revealAfterTurn}){
+ if(nature!=='mimic')return false;
+ const age=turnAge??0;
+ if(mode==='glimpse')return !!turning&&age>turnMs*.28&&age<turnMs*.62;
+ if(revealAfterTurn&&!settled)return false;
+ if(beat==='reveal')return true;
+ if(scheduled&&mode==='persistent')return true;
+ if(mode==='pulse'&&settled){const slot=(age-turnMs)%4600;return (slot>500&&slot<1100)||(slot>2400&&slot<3100);}
+ return false;
+}
 export function scheduledBeat(elapsed,plan){
  if(!plan||elapsed<plan.start)return 'quiet';
  if(elapsed<plan.start+plan.dim)return 'dim';

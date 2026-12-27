@@ -1,0 +1,27 @@
+{
+  "goingDown": {
+    "normal": { "text": "Going down", "audio": null },
+    "broken": { "text": "Going... down", "audio": null },
+    "creepy": { "text": "Going down.", "audio": null }
+  },
+  "arrivalPrefix": "Floor",
+  "unknownHall": "Unknown",
+  "halls": {
+    "isolation-ward": "Mental Ward",
+    "nurse-station": "Nurse Ward",
+    "nurses-station": "Nurse Ward",
+    "observation-ward": "Sick Bay",
+    "library": "Library",
+    "school": "School Hallway",
+    "school-night": "School Hallway",
+    "patient-ward": "Patient Ward",
+    "nurses-station-legacy": "Nurse Ward",
+    "service-hall": "Service Hall",
+    "construction-interior": "Construction",
+    "fire-hall": null,
+    "rain-hall": null,
+    "smoke-hall": null
+  },
+  "hazardHalls": ["fire-hall", "rain-hall", "smoke-hall"],
+  "floorOverrides": {}
+}

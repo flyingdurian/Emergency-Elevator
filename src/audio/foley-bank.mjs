@@ -3,9 +3,10 @@
 export const SAMPLE_RATE=24000;
 const TAU=2*Math.PI;
 export const FOLEY=Object.freeze({
- shoe:{duration:.28,body:[105,173],noise: .44,decay:18,level:.76},
- boot:{duration:.40,body:[55,94,156],noise:.28,decay:13,level:.83},
- heel:{duration:.26,body:[215,340],noise:.46,decay:23,level:.72},
+ shoe:{duration:.32,body:[68,104],noise:.30,decay:11,level:.7},
+ cement:{duration:.14,body:[240,460,820],noise:.48,decay:26,level:.58},
+ boot:{duration:.42,body:[42,74,110],noise:.22,decay:9,level:.78},
+ heel:{duration:.30,body:[78,124],noise:.26,decay:12,level:.66},
  soft:{duration:.23,body:[88,140],noise:.21,decay:22,level:.55},
  crawl:{duration:.38,body:[75,142],noise:.65,decay:12,level:.68},
  drag:{duration:.53,body:[67,122],noise:.70,decay:7,level:.68},

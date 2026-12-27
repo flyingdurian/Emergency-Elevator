@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>Studio</title>
+<style>
+ body{margin:0;background:#14120f;color:#f0e6d6;font:15px ui-sans-serif,sans-serif}
+ header,form.new{padding:16px 20px;border-bottom:1px solid #3c3428}
+ #studio-nav{position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;padding:10px 20px;background:#1c1814;border-bottom:1px solid #8a7b66}
+ #studio-nav input{min-width:220px}
+ article[data-kind=creature]{background:#241816}
+ article[data-kind=civilian]{background:#1a1814}
+ header{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+ a,button{background:#2a241c;color:#f0e6d6;border:1px solid #8a7b66;padding:6px 10px;text-decoration:none}
+ article{padding:14px 20px;border-bottom:1px solid #2c261e}
+ .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}
+ canvas{background:#0c0b09;max-width:100%}
+ dialog{background:#1c1814;color:#f0e6d6;border:1px solid #8a7b66;padding:16px}
+ dialog canvas{display:block;margin:10px 0}
+ select,input[type=text],input[type=number]{background:#221c16;color:#f0e6d6;border:1px solid #8a7b66;padding:4px 6px}
+ .poses{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+ .poses label{font-size:12px;color:#cbbba6}
+</style>
+</head>
+<body>
+<header>
+ <strong>Studio</strong>
+ <p>Add up to three separate door lines and three separate lines for the ride. You do not combine them into one recording. Each door line should be 0.6–2.5 seconds. Each ride line should be 0.4–2 seconds. The game takes turns. While a door line plays, the Plea picture is on screen, so draw the mouth open on that cell. The bang on the glass is still the shared knock on the sound page.</p>
+ <a href="#sounds">Sounds</a>
+ <button id="export" type="button">Export package</button>
+</header>
+<nav id="studio-nav">
+ <a href="#civilians">Civilians</a>
+ <a href="#creatures">Creatures</a>
+ <a href="#sounds">Sounds</a>
+ <input id="find-role" type="search" placeholder="Find a name"/>
+</nav>
+<form class="new" id="new-character">
+ <strong>Add a character</strong>
+ <div class="row">
+  <input id="new-role" type="text" placeholder="role-id" required pattern="[a-z0-9_-]{2,40}"/>
+  <label>Walk <input id="new-walk" type="file" accept="image/*"/></label>
+  <label>Distress <input id="new-distress" type="file" accept="image/*"/></label>
+  <label>Voice <input id="new-voice" type="file" accept="audio/*"/></label>
+  <button type="submit">Add</button>
+ </div>
+ <div class="meta">Walk sheet, distress sheet, voice. A hostile sheet is added on the character after they exist. Eight frames, four columns by two rows.</div>
+</form>
+<form class="new" id="new-creature">
+ <strong>Add a creature</strong>
+ <div class="row">
+  <input id="creature-role" type="text" placeholder="creature-name" required pattern="[a-z0-9][a-z0-9_-]{1,40}"/>
+  <label>Walk <input id="creature-walk" type="file" accept="image/*"/></label>
+  <label>Impact <input id="creature-impact" type="file" accept="image/*"/></label>
+  <button type="submit">Add creature</button>
+ </div>
+ <div class="meta">A name added here stays a creature, even if it does not start with entity-. Creatures are always hostile. Impact is the sheet at the door. The death lunge is one picture, added after this.</div>
+</form>
+<main id="list"></main>
+<section id="sounds">
+ <h2>Sounds</h2>
+ <p>Every game sound is listed here, including hallway ambience and each PA line. Usual lengths are a guide. Upload a file, crop the part to keep, and save it locally. Export the package when you are ready to hand it off. Play a sound in the game with <a href="/?cast=supernatural&candidate=02&campaign=02&play=1&debug=1">debug on</a>.</p>
+ <p><a href="/dev/sound-catalog.html">Open the full sound audition page</a></p>
+ <div id="sound-groups"></div>
+ <h2>PA announcements</h2>
+ <p>Going down and hall names play through the original floor PA. Edit the spoken names here. Save the downloaded JSON over <code>public/studio/pa-announcements.json</code>. The recorded lines are <code>public/audio/floor-voice.mp3</code> for basement and digits, and <code>public/audio/floor-lines.mp3</code> for going down and hall names. A renamed hall still needs a matching recorded line.</p>
+ <button id="pa-load" type="button">Load PA config</button>
+ <button id="pa-save" type="button">Download PA config</button>
+ <button id="pa-play" type="button">Play going down</button>
+ <textarea id="pa-config" style="width:min(720px,100%);min-height:220px;display:block;margin-top:8px;background:#221c16;color:#f0e6d6"></textarea>
+</section>
+<script type="module">
+import {CIVILIAN_ROLES} from '../src/core/civilian-roster.mjs';
+import {DISTRESS_POSES,frameGrid,keyMagenta} from '../src/dev/local-cast.mjs';
+import {listSheets,saveSheet,deleteSheet,listSounds,saveSound,deleteSound} from '../src/dev/audition-store.mjs';
+import {zipStore,downloadBlob} from '../src/dev/pack-zip.mjs';
+import {mountSoundStudio} from '../src/dev/sound-studio.mjs';
+const CREATURES=['entity-crawler','entity-tall','entity-apparition','entity-chorus','entity-heavy','entity-mannequin','entity-plague','entity-shadow','entity-needle','entity-ward','entity-jaw','entity-asymmetric','entity-shadow-bare','entity-display-doll','entity-nurse','entity-tongue','entity-red-knife','entity-dragger','entity-painted-doll','entity-backturned'];
+const DOOR_HITS=[['stare','Stare, then leave'],['scratch','Scratch the glass'],['sparks','Electrical sparks'],['jar','Door jars, then shuts'],['blood','Blood on the glass'],['blood-smear','Blood smear'],['blood-heavy','Heavy blood'],['blood-slather','Blood slathers the window'],['blood-slather-2','Blood slather, later face spray'],['dust','Dust from the ceiling'],['light','Light blow'],['heavy','Heavy blow, cabin shakes'],['heavier','Heavier blow, violent cabin shake'],['glass','Glass crack'],['menace','Menace, walk lane to lane'],['blackout','Lamp blackout']];
+const POSE_NAMES=['Anxious wait','Raise palm','Palm pressed','Knock windup','Fist on glass','Recoil','Plea','Exhausted'];
+const HOSTILE_POSES=['Approach','Reach','Strike windup','Hit','Recoil','Press','Threaten','Lunge'];
+const list=document.querySelector('#list');
+let sheets=[],sounds=[];
+function sheet(role,kind){return sheets.find(s=>s.role===role&&s.kind===kind);}
+function roles(){return [...new Set([...CIVILIAN_ROLES,...CREATURES,...sheets.map(s=>s.role)])];}
+function isCreature(role){return role.startsWith('entity-')||CREATURES.includes(role)||sheets.some(s=>s.role===role&&s.category==='creature');}
+function settingsOf(role){return sheets.find(s=>s.id===role+':settings');}
+async function saveSettings(role,patch){const prev=settingsOf(role)||{id:role+':settings',role,kind:'settings'};await saveSheet({...prev,...patch,id:role+':settings',role,kind:'settings',blob:undefined});}
+async function refresh(){sheets=await listSheets();sounds=await listSounds();render();}
+function fileButton(text,accept,onfile){
+ const label=document.createElement('label');label.textContent=text;label.style.border='1px solid #c4a574';label.style.padding='6px 10px';
+ const input=document.createElement('input');input.type='file';input.accept=accept;input.hidden=true;
+ input.onchange=()=>{if(input.files[0])onfile(input.files[0]);};label.append(input);return label;
+}
+function render(){
+ list.replaceChildren();
+ const all=roles().sort((a,b)=>Number(isCreature(a))-Number(isCreature(b))||a.localeCompare(b));
+ let group='';
+ for(const role of all){
+  const creature=isCreature(role);
+  const next=creature?'Creatures':'Civilians';
+  if(next!==group){group=next;const h=document.createElement('h2');h.id=next.toLowerCase();h.textContent=next;h.style.cssText='padding:16px 20px 0;font-size:18px;color:'+(creature?'#e0b4b4':'#d7c4a3');list.append(h);}
+  const card=document.createElement('article');card.dataset.kind=creature?'creature':'civilian';card.id='role-'+role;
+  const title=document.createElement('strong');title.textContent=role;
+  const walk=sheet(role,'walk'),distress=sheet(role,'distress'),hostile=sheet(role,'hostile'),impact=sheet(role,'impact'),death=sheet(role,'death');
+  const row=document.createElement('div');row.className='row';
+  row.append(fileButton(walk?'Replace walk':'Upload walk','image/*',file=>editSheet(role,'walk',file,creature?HOSTILE_POSES:POSE_NAMES)));
+  if(walk){row.append(actionButton('Preview walk',()=>openPreview(walk,'Walk')));row.append(actionButton('Remove walk',async()=>{await deleteSheet(role+':walk');await refresh();}));}
+  if(!creature){
+   row.append(fileButton(distress?'Replace distress':'Upload distress','image/*',file=>editSheet(role,'distress',file,POSE_NAMES)));
+   row.append(fileButton(hostile?'Replace hostile':'Upload hostile','image/*',file=>editSheet(role,'hostile',file,HOSTILE_POSES)));
+   if(distress)row.append(actionButton('Preview distress',()=>openPreview(distress,'Distress')));
+   if(hostile)row.append(actionButton('Preview hostile',()=>openPreview(hostile,'Hostile')));
+   if(distress)row.append(actionButton('Remove distress',async()=>{await deleteSheet(role+':distress');await refresh();}));
+   if(hostile)row.append(actionButton('Remove hostile',async()=>{await deleteSheet(role+':hostile');await refresh();}));
+  }else{
+   row.append(fileButton(impact?'Replace impact':'Upload impact','image/*',file=>editSheet(role,'impact',file,HOSTILE_POSES)));
+   row.append(fileButton(death?'Replace death lunge':'Death lunge','image/*',file=>saveDeath(role,file)));
+   if(impact)row.append(actionButton('Preview impact',()=>openPreview(impact,'Impact')));
+   if(death)row.append(actionButton('Preview lunge',()=>openPreview(death,'Death')));
+   if(impact)row.append(actionButton('Remove impact',async()=>{await deleteSheet(role+':impact');await refresh();}));
+   if(death)row.append(actionButton('Remove lunge',async()=>{await deleteSheet(role+':death');await refresh();}));
+  }
+  const test=document.createElement('a');test.textContent='Test at the door';test.href='/?cast=supernatural&candidate=02&scenario=door-test&role='+encodeURIComponent(role)+(creature?'&hostile=1':'');
+  const lunge=document.createElement('a');lunge.textContent='Test the lunge';lunge.href='/?cast=supernatural&candidate=02&scenario=lunge-test&role='+encodeURIComponent(role);
+  row.append(test);
+  if(!creature){const ride=document.createElement('a');ride.textContent='Ride from floor 10';ride.href='/?cast=supernatural&candidate=02&scenario=cabin-test&role='+encodeURIComponent(role);row.append(ride);}
+  if(creature||hostile)row.append(lunge);
+  const status=document.createElement('div');
+  status.textContent=creature
+   ?((walk?'Walk installed. ':'No walk sheet. ')+(impact?'Impact sheet installed. ':'No impact sheet. The built-in one is used until you replace it. ')+(death?'Death lunge installed. ':'No death lunge yet. One picture, shown when they get in.'))
+   :((walk?'Walk installed. ':'')+(distress?'Distress installed. ':'No distress sheet. ')+(hostile?'Hostile sheet installed. ':'No hostile sheet. The built-in one is used until you replace it. ')+(role==='patient'?'Built-in door lines play until you add your own. ':'')+'Plea cell is the open mouth. Hostile cell 8 can be the lunge.');
+  const pace=document.createElement('label');pace.textContent=' Walk cycles per second ';
+  const paceInput=document.createElement('input');paceInput.type='number';paceInput.min='0.3';paceInput.max='2.5';paceInput.step='0.05';paceInput.placeholder='Default';paceInput.style.width='5.5rem';paceInput.value=Number.isFinite(settingsOf(role)?.cadence)?String(settingsOf(role).cadence):'';
+  paceInput.onchange=async()=>{const n=paceInput.value===''?null:Number(paceInput.value);await saveSettings(role,{cadence:Number.isFinite(n)&&n>0?n:null,category:creature?'creature':settingsOf(role)?.category});await refresh();};
+  pace.append(paceInput);
+  function motionField(label,key,min,max,step,placeholder){const wrap=document.createElement('label');wrap.textContent=' '+label+' ';const input=document.createElement('input');input.type='number';input.min=String(min);input.max=String(max);input.step=String(step);input.placeholder=placeholder;input.style.width='5.5rem';input.value=Number.isFinite(settingsOf(role)?.[key])?String(settingsOf(role)[key]):'';input.onchange=async()=>{const n=input.value===''?null:Number(input.value);await saveSettings(role,{[key]:Number.isFinite(n)&&n>0?n:null,category:creature?'creature':settingsOf(role)?.category});await refresh();};wrap.append(input);return wrap;}
+  const stride=motionField('Stride length','stride',0.3,1.8,0.05,'Default');
+  const approach=motionField('Approach speed','approach',0.6,2.8,0.05,'Default');
+  const bob=motionField('Walk bob','bob',0.2,2,0.05,'Default');
+  const shadow=motionField('Floor shadow','shadow',0.2,1.8,0.05,'Default');
+  const intensity=motionField('Hit strength','intensity',0.4,1.8,0.05,'Default');
+  const hitLabel=document.createElement('label');hitLabel.textContent=' Door hit ';
+  const hitSelect=document.createElement('select');
+  const blank=document.createElement('option');blank.value='';blank.textContent=creature?'Heavy blow':'Whatever the floor rolls';hitSelect.append(blank);
+  for(const [id,label] of DOOR_HITS){const o=document.createElement('option');o.value=id;o.textContent=label;if(settingsOf(role)?.impact===id)o.selected=true;hitSelect.append(o);}
+  hitSelect.onchange=async()=>{await saveSettings(role,{impact:hitSelect.value||null,category:creature?'creature':settingsOf(role)?.category});await refresh();};
+  hitLabel.append(hitSelect);
+  card.append(title,status,pace,stride,approach,bob,shadow,intensity,hitLabel,row);
+  if(!creature){
+   card.append(lineRow('At the door',['distress-'+role,'distress-'+role+'-2','distress-'+role+'-3'],'0.6–2.5 s'));
+   card.append(lineRow('On the ride',['board-'+role,'board-'+role+'-2','board-'+role+'-3'],'0.4–2 s'));
+   if(!CIVILIAN_ROLES.includes(role)){row.append(actionButton('This is a creature',async()=>{await saveSettings(role,{category:'creature'});await refresh();}));row.append(actionButton('Remove character',async()=>{await deleteSheet(role+':walk');await deleteSheet(role+':distress');await deleteSheet(role+':hostile');await deleteSheet(role+':death');await deleteSheet(role+':settings');for(const id of ['distress-'+role,'distress-'+role+'-2','distress-'+role+'-3','board-'+role,'board-'+role+'-2','board-'+role+'-3'])await deleteSound(id);await refresh();}));}
+  }else{
+   card.append(lineRow('Attack at the door',['attack-'+role,'attack-'+role+'-2','attack-'+role+'-3'],'0.2–1.5 s',true));
+   card.append(lineRow('Death sting',['death-'+role],'0.4–2 s',true));
+   if(!CREATURES.includes(role)&&!role.startsWith('entity-'))row.append(actionButton('Remove creature',async()=>{for(const kind of ['walk','impact','death','settings'])await deleteSheet(role+':'+kind);for(const id of ['attack-'+role,'attack-'+role+'-2','attack-'+role+'-3','death-'+role])await deleteSound(id);await refresh();}));
+  }
+  if(!creature)row.append(fileButton(death?'Replace death lunge':'Death lunge','image/*',file=>saveDeath(role,file)));
+  list.append(card);
+ }
+ applyFind();
+}
+function applyFind(){
+ const q=(document.querySelector('#find-role')?.value||'').trim().toLowerCase();
+ for(const card of list.querySelectorAll('article'))card.hidden=!!q&&!card.id.slice(5).includes(q);
+ for(const h of list.querySelectorAll('h2')){const kind=h.id==='creatures'?'creature':'civilian';h.hidden=![...list.querySelectorAll('article')].some(c=>c.dataset.kind===kind&&!c.hidden);}
+}
+function actionButton(text,onclick){const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=onclick;return b;}
+function lineRow(title,ids,length,horror=false){
+ const box=document.createElement('div');box.className='row';
+ const name=document.createElement('strong');name.textContent=title+' · '+length;box.append(name);
+ const filter=document.createElement('select');
+ if(horror){for(const [id,label] of [['clear','Clear'],['door','Through the door'],['down','Pitched down'],['whisper','Whisper'],['radio','Broken radio'],['slow','Slowed and dark']]){const o=document.createElement('option');o.value=id;o.textContent=label;filter.append(o);}box.append(filter);}
+ const limit=title.startsWith('At')?2.5:title.startsWith('On')?2:title.startsWith('Attack')?1.5:2;
+ ids.forEach((id,i)=>{
+  const sound=sounds.find(s=>s.id===id);
+  const label=document.createElement('span');
+  const long=sound&&sound.duration>limit;
+  label.textContent=(ids.length>1?'Line '+(i+1):'Sting')+(sound?': '+sound.duration.toFixed(1)+'s'+(long?' — too long':''):': none');
+  box.append(label);
+  box.append(fileButton(sound?'Replace':'Add','audio/*',async file=>{await saveSound(id,file);await refresh();}));
+  if(sound){
+   box.append(actionButton('Play',()=>playBlob(sound.blob,filter.value)));
+   if(horror)box.append(actionButton('Save filtered',async()=>{const blob=await filteredBlob(sound.blob,filter.value);await saveSound(id,new File([blob],sound.name||'filtered.wav',{type:'audio/wav'}));await refresh();}));
+   box.append(actionButton('Remove',async()=>{await deleteSound(id);await refresh();}));
+  }
+ });
+ return box;
+}
+function shape(ctx,mode){const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),shaper=ctx.createWaveShaper(),amp=ctx.createGain();
+ if(mode==='door'){filter.type='lowpass';filter.frequency.value=380;amp.gain.value=.9;}
+ else if(mode==='down'){src.playbackRate.value=.72;filter.type='lowpass';filter.frequency.value=900;}
+ else if(mode==='whisper'){filter.type='bandpass';filter.frequency.value=2200;filter.Q.value=1.4;amp.gain.value=.7;}
+ else if(mode==='radio'){filter.type='bandpass';filter.frequency.value=1400;filter.Q.value=.8;const curve=new Float32Array(256);for(let i=0;i<256;i++){const x=i/128-1;curve[i]=Math.tanh(x*4);}shaper.curve=curve;}
+ else if(mode==='slow'){src.playbackRate.value=.55;filter.type='lowpass';filter.frequency.value=520;}
+ else filter.type='lowpass',filter.frequency.value=18000;
+ return {src,filter,shaper,amp};}
+async function playBlob(blob,mode='clear'){const ctx=new AudioContext(),buf=await ctx.decodeAudioData(await blob.arrayBuffer()),chain=shape(ctx,mode);chain.src.buffer=buf;chain.src.connect(chain.filter).connect(chain.shaper).connect(chain.amp).connect(ctx.destination);chain.src.onended=()=>ctx.close();chain.src.start();}
+async function filteredBlob(blob,mode){const ctx=new AudioContext(),buf=await ctx.decodeAudioData(await blob.arrayBuffer());const rate=mode==='down'?.72:mode==='slow'?.55:1;const off=new OfflineAudioContext(1,Math.ceil(buf.duration/rate*ctx.sampleRate)+800,ctx.sampleRate);const chain=shape(off,mode);chain.src.buffer=buf;chain.src.connect(chain.filter).connect(chain.shaper).connect(chain.amp).connect(off.destination);chain.src.start();const audio=await off.startRendering();await ctx.close();return wavBlob(audio);}
+function wavBlob(audio){const samples=audio.getChannelData(0),view=new DataView(new ArrayBuffer(44+samples.length*2));const str=(o,s)=>{for(let i=0;i<s.length;i++)view.setUint8(o+i,s.charCodeAt(i));};str(0,'RIFF');view.setUint32(4,36+samples.length*2,true);str(8,'WAVE');str(12,'fmt ');view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);view.setUint32(24,audio.sampleRate,true);view.setUint32(28,audio.sampleRate*2,true);view.setUint16(32,2,true);view.setUint16(34,16,true);str(36,'data');view.setUint32(40,samples.length*2,true);for(let i=0;i<samples.length;i++){const s=Math.max(-1,Math.min(1,samples[i]));view.setInt16(44+i*2,s<0?s*0x8000:s*0x7fff,true);}return new Blob([view.buffer],{type:'audio/wav'});}
+let previewTimer=0;
+function openPreview(record,label){
+ clearInterval(previewTimer);
+ const dialog=document.querySelector('#preview')||document.createElement('dialog');
+ dialog.id='preview';
+ dialog.innerHTML='';
+ const title=document.createElement('strong');title.textContent=label+' · '+record.role;
+ const canvas=document.createElement('canvas');canvas.width=280;canvas.height=460;
+ const note=document.createElement('p');
+ const close=document.createElement('button');close.type='button';close.textContent='Close';close.onclick=()=>{clearInterval(previewTimer);dialog.close();};
+ dialog.append(title,canvas,note,close);
+ if(!dialog.isConnected)document.body.append(dialog);
+ const img=new Image();
+ img.onload=()=>{
+  if(record.kind==='death'){const g=canvas.getContext('2d');g.clearRect(0,0,280,460);g.drawImage(img,30,10,220,430);if(record.magentaKey!==false){const d=g.getImageData(0,0,280,460);keyMagenta(d.data);g.putImageData(d,0,0);}note.textContent='One picture. The game zooms it when you die.';return;}
+  const {columns,rows}=frameGrid(img.naturalWidth,img.naturalHeight,record);
+  const cw=img.naturalWidth/columns,ch=img.naturalHeight/rows;
+  const order=record.poses||DISTRESS_POSES.map((_,i)=>i);
+  note.textContent=img.naturalWidth+'×'+img.naturalHeight+' · read as '+columns+' by '+rows;
+  let i=0;const g=canvas.getContext('2d');
+  previewTimer=setInterval(()=>{const n=order[i%8]??i%8;g.clearRect(0,0,280,460);g.drawImage(img,(n%columns)*cw,Math.floor(n/columns)*ch,cw,ch,30,10,220,430);if(record.magentaKey!==false){const d=g.getImageData(0,0,280,460);keyMagenta(d.data);g.putImageData(d,0,0);}i++;},280);
+ };
+ img.onerror=()=>{note.textContent='This file could not be read. Remove it and upload it again.';};
+ img.src=URL.createObjectURL(record.blob);
+ dialog.showModal();
+}
+async function saveDeath(role,file){await saveSheet({id:role+':death',role,kind:'death',columns:1,rows:1,magentaKey:true,name:file.name,blob:file});await refresh();}
+async function editSheet(role,kind,file,names=POSE_NAMES){
+ const img=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=URL.createObjectURL(file);});
+ const columns=4,rows=2,poses=DISTRESS_POSES.map((_,i)=>i);
+ const editor=document.createElement('div');editor.className='poses';
+ const white=document.createElement('label');const check=document.createElement('input');check.type='checkbox';white.append(check,' White background');
+ const magenta=document.createElement('label');const magentaCheck=document.createElement('input');magentaCheck.type='checkbox';magentaCheck.checked=true;magenta.append(magentaCheck,' Remove magenta background');
+ names.forEach((name,i)=>{
+  const label=document.createElement('label');label.textContent=name+' ';
+  const sel=document.createElement('select');
+  for(let n=0;n<columns*rows;n++){const o=document.createElement('option');o.value=String(n);o.textContent='Cell '+(n+1);if(n===i)o.selected=true;sel.append(o);}
+  sel.onchange=()=>{poses[i]=Number(sel.value);};label.append(sel);editor.append(label);
+ });
+ const strip=document.createElement('div');strip.className='row';
+ const cw=img.naturalWidth/columns,ch=img.naturalHeight/rows;
+ for(let n=0;n<8;n++){const c=document.createElement('canvas');c.width=70;c.height=120;const cg=c.getContext('2d');cg.drawImage(img,(n%columns)*cw,Math.floor(n/columns)*ch,cw,ch,0,0,70,120);const d=cg.getImageData(0,0,70,120);keyMagenta(d.data);cg.putImageData(d,0,0);const cap=document.createElement('div');cap.textContent='Cell '+(n+1);const wrap=document.createElement('div');wrap.append(c,cap);strip.append(wrap);}
+ editor.append(strip);
+ const save=document.createElement('button');save.textContent='Save '+kind+' sheet';
+ save.onclick=async()=>{await saveSheet({id:role+':'+kind,role,kind,columns,rows,poses:[...poses],whiteKey:check.checked,magentaKey:magentaCheck.checked,name:file.name,blob:file});editor.remove();await refresh();};
+ const card=list.querySelector('article');
+ editor.prepend(magenta,white);editor.append(save);
+ const host=[...list.children].find(n=>n.querySelector('strong')?.textContent===role);
+ (host||list).append(editor);
+}
+document.querySelector('#new-creature').onsubmit=async e=>{
+ e.preventDefault();
+ const role=document.querySelector('#creature-role').value.trim();
+ const walk=document.querySelector('#creature-walk').files[0],impact=document.querySelector('#creature-impact').files[0];
+ await saveSheet({id:role+':settings',role,kind:'settings',category:'creature'});
+ if(walk)await saveSheet({id:role+':walk',role,kind:'walk',category:'creature',columns:4,rows:2,poses:HOSTILE_POSES.map((_,i)=>i),whiteKey:false,magentaKey:true,name:walk.name,blob:walk});
+ if(impact)await saveSheet({id:role+':impact',role,kind:'impact',category:'creature',columns:4,rows:2,poses:HOSTILE_POSES.map((_,i)=>i),whiteKey:false,magentaKey:true,name:impact.name,blob:impact});
+ e.target.reset();await refresh();
+};
+document.querySelector('#new-character').onsubmit=async e=>{
+ e.preventDefault();
+ const role=document.querySelector('#new-role').value.trim();
+ const walk=document.querySelector('#new-walk').files[0],distress=document.querySelector('#new-distress').files[0],voice=document.querySelector('#new-voice').files[0];
+ if(walk)await saveSheet({id:role+':walk',role,kind:'walk',columns:4,rows:2,poses:DISTRESS_POSES.map((_,i)=>i),whiteKey:false,magentaKey:true,name:walk.name,blob:walk});
+ if(distress)await saveSheet({id:role+':distress',role,kind:'distress',columns:4,rows:2,poses:DISTRESS_POSES.map((_,i)=>i),whiteKey:false,magentaKey:true,name:distress.name,blob:distress});
+ if(voice)await saveSound('distress-'+role,voice);
+ e.target.reset();await refresh();
+};
+document.querySelector('#export').onclick=async()=>{
+ const files=[{name:'characters.json',data:new TextEncoder().encode(JSON.stringify(sheets.map(s=>({role:s.role,kind:s.kind,columns:s.columns,rows:s.rows,poses:s.poses,whiteKey:!!s.whiteKey,file:s.name})),null,2))}];
+ for(const s of sheets)files.push({name:'art/'+s.role+'-'+s.kind+'-'+s.name.replace(/[^\w.-]+/g,'_'),data:new Uint8Array(await s.blob.arrayBuffer())});
+ for(const s of sounds)if(s.id.startsWith('distress-')||s.id.startsWith('board-'))files.push({name:'audio/'+s.id+'-'+s.name.replace(/[^\w.-]+/g,'_'),data:new Uint8Array(await s.blob.arrayBuffer())});
+ downloadBlob(zipStore(files),'character-sheets.zip');
+};
+document.querySelector('#find-role').oninput=applyFind;
+await refresh();
+mountSoundStudio(document.querySelector('#sound-groups'));
+const paBox=document.querySelector('#pa-config');
+async function loadPa(){paBox.value=JSON.stringify(await fetch('/studio/pa-announcements.json').then(r=>r.json()),null,2);}
+document.querySelector('#pa-load').onclick=()=>loadPa();
+document.querySelector('#pa-save').onclick=()=>{const parsed=JSON.parse(paBox.value);const blob=new Blob([JSON.stringify(parsed,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pa-announcements.json';a.click();};
+document.querySelector('#pa-play').onclick=async()=>{const ctx=new AudioContext();const buf=await ctx.decodeAudioData(await fetch('/audio/floor-lines.mp3').then(r=>r.arrayBuffer()));const meta=await fetch('/audio/floor-lines.json').then(r=>r.json());const seg=meta.segments['going-down'];const src=ctx.createBufferSource();src.buffer=buf;src.connect(ctx.destination);src.start(0,seg.start,seg.duration);};
+loadPa();
+</script>
+</body>
+</html>

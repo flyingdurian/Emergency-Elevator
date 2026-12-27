@@ -53,6 +53,7 @@ console.log('Enhanced silhouette contrast window, evolving smoke and dissipating
 
 const {localDetail}=await import('../src/art/hall-depth.mjs');
 assert(localDetail(.5,0)>localDetail(.5,.5)&&localDetail(.5,.5)>localDetail(.5,1));
+assert(localDetail(.5,1,true)>localDetail(.5,.5,true)&&localDetail(.5,.5,true)>localDetail(.5,0,true));
 for(const y of [0,.25,.5,.75,1]){
  assert.equal(localDetail(0,y),0);assert.equal(localDetail(1,y),1);
  let prior=0;for(let d=0;d<=1;d+=.005){const n=localDetail(d,y);assert(n>=prior-1e-9);prior=n;}
