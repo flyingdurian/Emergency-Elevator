@@ -74,6 +74,32 @@ header a{color:#d4c8ac;text-decoration:none}
 #splash summary{font-size:13px;color:#c5bba8}
 #splash details{margin-top:15px}
 .unsafe{color:#fc9a74!important}
+/* Keyholder photographic continuity: use the original game's registered
+   1672×941 cabin, alpha doorway and separate door leaf assets. The old
+   CSS-built 'generic elevator' stays only as a non-art fallback. */
+#hallside.registered::before{
+ content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+ background:url('/art/front-cabin.png') center/100% 100% no-repeat;
+}
+#hallside.registered .cabin-column,
+#hallside.registered .cabin-roof,
+#hallside.registered .cabin-sill{display:none}
+#hallside.registered .door{
+ top:var(--ap-y,22.32%);bottom:auto;
+ height:var(--ap-h,70.67%);width:var(--ap-half,20.275%);
+ border:0;box-shadow:none;background-size:100% 100%;background-repeat:no-repeat;
+}
+#hallside.registered #left-door{
+ left:var(--ap-x,29.72%);right:auto;
+ background-image:url('/art/door-left.png');
+}
+#hallside.registered #right-door{
+ left:calc(var(--ap-x,29.72%) + var(--ap-half,20.275%));right:auto;
+ background-image:url('/art/door-right.png');
+}
+#hallside.registered .door::after{display:none}
+#hallside.registered #looking-indicator{left:3%;bottom:3%;background:#0b1615e8}
+#hallside.registered #hall-fx{z-index:6}
 @media(max-width:710px){
  #app{padding:4px;gap:6px}header{padding:6px;gap:6px}header strong{font-size:15px}
  #dashboard{grid-template-columns:repeat(2,1fr);gap:3px}.meter{padding:5px}.meter output{font-size:12px}

@@ -4,7 +4,13 @@ import {catalogConflicts,THEME_COMBOS,MUTATION_CATALOG,pickCatalogLoadout,CATALO
 import {activeModules} from '../src/core/mutation-matrix.mjs';
 import {createSession} from '../src/core/session.mjs';
 
-assert.equal(MUTATION_CATALOG.length,62);
+const experimental=['cyclops-eye','harlequin-smile','greasepaint-tears','slasher-mask',
+ 'chest-eye','porcelain-doll-face','mannequin-joints','button-eyes'];
+assert.equal(MUTATION_CATALOG.length,70,'62 original mutations plus 8 experimental additions');
+assert.equal(MUTATION_CATALOG.filter(m=>!experimental.includes(m.id)).length,62,'original catalog preserved');
+assert.equal(MUTATION_CATALOG.filter(m=>experimental.includes(m.id)).length,8);
+assert(CATALOG_READY.has('cyclops-eye'),'approved Cyclops remains live');
+for(const id of experimental.filter(id=>id!=='cyclops-eye'))assert(!CATALOG_READY.has(id),'rejected variant spawned: '+id);
 assert.equal(catalogConflicts(['mouth-tendrils','face-tendrils']),true);
 assert.equal(catalogConflicts(['wide-stare','hollow-stare']),true);
 assert.equal(catalogConflicts(['gaping-mouth','unhinged-grin']),true);

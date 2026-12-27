@@ -4,6 +4,7 @@ import {createKeyholderSession,keyholderBoardAtMs,keyholderCivilianProgress,KEYH
 import {loadCharacterAtlases} from './character-atlas.mjs';
 import {loadMutationArt} from './mutation-art.mjs';
 import {composeCharacter} from './character-composite.mjs';
+import {keyholderAssetPlan,keyholderAssetURL} from './keyholder-assets.mjs';
 
 const params=new URLSearchParams(location.search);
 const bound=(v,min,max)=>Math.min(max,Math.max(min,v));
@@ -18,10 +19,11 @@ const initialSeed=readInt('seed',nextSaved?.seed??(Math.floor(Date.now()%0x7ffff
 const initialLevel=readInt('level',nextSaved?.level??1,1,KEYHOLDER_LEVEL_COUNT);
 const initialStage=readInt('stage',nextSaved?.stop??1,1,KEYHOLDER_STOPS_PER_LEVEL);
 let engine=createKeyholderSession({seed:initialSeed,level:initialLevel,stop:initialStage,carry:nextSaved?.carry??null});
-let snapshot=engine.snapshot(),atlases={},parts={},hallways={};
+let snapshot=engine.snapshot(),atlases={},parts={},hallways={},artPlan=null;
 let running=false,paused=false,ready=false,initialStarted=false,lastFrame=0,raf=0,lastUi=0,lastStep=0,lastHeartbeat=0;
 let selected=null,holdTimer=null,holdStarted=0,turnStart=0,lastTurnX=0,turnDown=false,soundEnabled=true,panicPlayed=false,closingAnnounced=false;
-const hallSrc=['maintenance','patient-ward','isolation-wing','utility','surgical-ward'];
+// Corridor filenames come from active front-registration + expansion manifests.
+// Never use obsolete /art/halls/ placeholder paths from public/art/manifest.json.
 class Sound {
  constructor(){this.ctx=null;this.bed=null;this.volume=.42;this.plea=null;}
  start(){
@@ -158,7 +160,8 @@ function drawActor(p,now){
  });
 }
 function drawHall(){
- const s=snapshot,e=s.encounter,im=hallways[e.landing];
+ const s=snapshot,e=s.encounter,file=artPlan?.floors[s.stop+':'+e.landing];
+ const im=hallways[file]??Object.values(hallways).find(Boolean);
  ctx.clearRect(0,0,960,540);
  if(im){
   const iw=im.width,ih=im.height,scale=Math.max(960/iw,540/ih),sw=960/scale,sh=540/scale;
@@ -317,12 +320,28 @@ async function start(){
  if(initialStarted)return;initialStarted=true;dom.start.disabled=true;dom.start.textContent='LOADING CHARACTER ATLASES…';
  sound.start();
  try{
+  const [front,expansion]=await Promise.all([
+   fetch('/art/front-registration.json').then(r=>{if(!r.ok)throw Error('Front cabin registration unavailable');return r.json();}),
+   fetch('/art/hall-expansion.json').then(r=>r.ok?r.json():null).catch(()=>null)
+  ]);
+  artPlan=keyholderAssetPlan(front,expansion);
+  const cabin=await Promise.all(artPlan.cabin.map(file=>loadImage(keyholderAssetURL(file)).then(im=>[file,im])));
+  if(cabin.length!==4)throw Error('Required photographic cabin art unavailable');
+  // Align the same photographic cabin/aperture/doors as the existing main game.
+  const ap=artPlan.aperture;
+  for(const [key,value] of Object.entries({'--ap-x':ap.x*100+'%','--ap-y':ap.y*100+'%','--ap-w':ap.w*100+'%','--ap-half':ap.w*50+'%','--ap-h':ap.h*100+'%'}))
+   dom.viewport.style.setProperty(key,value);
+  $('hallside').classList.add('registered');
   const [a,p,images]=await Promise.all([
    loadCharacterAtlases('/art/characters/'),
    loadMutationArt('/art/mutations/').catch(()=>({})),
-   Promise.all(hallSrc.map(x=>loadImage('/art/halls/'+x+'.webp').then(im=>[x,im])))
+   Promise.all(artPlan.files.map(async file=>{
+    try{return [file,await loadImage(keyholderAssetURL(file))];}
+    catch(error){console.warn('Registered hall missing; will use another loaded hall:',file,error);return [file,null];}
+   }))
   ]);
   atlases=a;parts=p;hallways=Object.fromEntries(images);
+  if(!Object.values(hallways).some(Boolean))throw Error('No registered photographic hallway could be loaded');
   if(!atlases.doctor||!atlases['entity-nurse'])throw Error('Required walking atlases unavailable');
   ready=true;dom.splash.hidden=true;running=true;lastFrame=performance.now();selected=null;
   for(const e of engine.drainEvents())handleEvent(e);
