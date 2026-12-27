@@ -2,7 +2,7 @@
 // Only the lamp dots and the two button faces change.
 const HOUSING={sx:250,sy:52,sw:364,sh:1048};
 const SHEET={sx:24,sy:284,sw:1232,sh:128,count:7};
-const SOCKETS={door:{u:.14,v:.60,w:.72,h:.15},down:{u:.14,v:.77,w:.72,h:.15},intercom:{u:.12,v:.02,w:.76,h:.26}};
+const SOCKETS={door:{u:.148,v:.589,w:.706,h:.155},down:{u:.146,v:.774,w:.709,h:.168},intercom:{u:.12,v:.02,w:.76,h:.26}};
 function loadImage(src){return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error(src));im.src=src;});}
 function keyBlack(image,sx,sy,sw,sh){
  const c=document.createElement('canvas');c.width=sw;c.height=sh;const g=c.getContext('2d');
@@ -18,17 +18,21 @@ export function doorFace(s){const age=s.now-(s.panelPress?.door??-1e9);if(age>=0
 export function downFace(s){const age=s.now-(s.panelPress?.down??-1e9);if(s.phase==='descent')return 6;if(age>=0&&age<420)return 5;return 4;}
 export const BUTTON_SHEET=SHEET;
 function compose(sprites,s){
- const key=[s.phase,s.panelPower!==false,!!s.operator?.lamp,doorFace(s),downFace(s),Math.floor((s.now??0)/120)].join(':');
+ const key=[s.phase,s.panelPower!==false,!!s.operator?.lamp,doorFace(s),downFace(s),!!s.casualMode,Math.floor((s.now??0)/120),Math.round((s.tension?.level??0)*4),s.doorThreatCue??''].join(':');
  if(sprites.key===key&&sprites.frame)return sprites.frame;
  const w=HOUSING.sw,h=HOUSING.sh,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
  g.drawImage(sprites.housing,0,0);
  const cell=SHEET.sw/SHEET.count;
  const blit=(index,socket)=>{const x=socket.u*w,y=socket.v*h,dw=socket.w*w,dh=socket.h*h;g.drawImage(sprites.buttons,index*cell,0,cell,SHEET.sh,x,y,dw,dh);};
- blit(doorFace(s),SOCKETS.door);blit(downFace(s),SOCKETS.down);
+ blit(doorFace(s),SOCKETS.door);
+ if(s.casualMode){g.fillStyle='#2a261f';g.fillRect(SOCKETS.down.u*w,SOCKETS.down.v*h,SOCKETS.down.w*w,SOCKETS.down.h*h);}
+ else blit(downFace(s),SOCKETS.down);
  const powered=s.panelPower!==false,active=powered&&['opening','reopening','closing','descent','door-fault'].includes(s.phase);
- const dot=(u,v,color,on)=>{g.save();g.globalAlpha=on?1:.35;g.fillStyle=on?color:'#2a120f';g.beginPath();g.arc(u*w,v*h,11,0,Math.PI*2);g.fill();if(on){g.globalAlpha=.45;g.fillStyle='#fff6d8';g.beginPath();g.arc(u*w-3,v*h-3,4,0,Math.PI*2);g.fill();}g.restore();};
- dot(.70,.105,s.operator?.lamp?'#ffd38d':'#ff3b2e',powered||!!s.operator?.lamp);
- dot(.70,.155,'#7dff62',active);
+ const tension=s.tension?.level??0,threatened=s.doorThreatCue==='present';
+ const dot=(u,v,color,on)=>{g.save();g.globalAlpha=on?1:.28;g.fillStyle=on?color:'#1a100e';g.beginPath();g.arc(u*w,v*h,7,0,Math.PI*2);g.fill();if(on){g.globalAlpha=.5;g.fillStyle='#fff6d8';g.beginPath();g.arc(u*w-1.5,v*h-1.5,2.2,0,Math.PI*2);g.fill();}g.restore();};
+ dot(.66,.081,s.operator?.lamp?'#ffd38d':'#ff3b2e',powered||!!s.operator?.lamp);
+ dot(.66,.118,threatened?'#ff5a32':'#e0a050',threatened||tension>.4);
+ dot(.66,.160,'#7dff62',active);
  sprites.key=key;sprites.frame=c;return c;
 }
 // Director-placed corners. Do not move these unless a new set is supplied.
@@ -68,12 +72,12 @@ function uvOf(x,y){
  }
  return u>=-0.02&&u<=1.02&&v>=-0.02&&v<=1.02?[Math.min(1,Math.max(0,u)),Math.min(1,Math.max(0,v))]:null;
 }
-export function spritePlateHit(x,y){
+export function spritePlateHit(x,y,s=null){
  const uv=uvOf(x,y);if(!uv)return null;const [u,v]=uv;
  const inside=(r)=>u>=r.u&&u<=r.u+r.w&&v>=r.v&&v<=r.v+r.h;
  if(inside(SOCKETS.intercom))return 'intercom';
  if(inside(SOCKETS.door))return 'door-toggle';
- if(inside(SOCKETS.down))return 'depart';
+ if(!s?.casualMode&&inside(SOCKETS.down))return 'depart';
  return null;
 }
 export const PLATE_SOCKETS=SOCKETS;

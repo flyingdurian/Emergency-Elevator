@@ -6,9 +6,9 @@ export const CABIN_BOARDING_MS=1200;
 export const DISENGAGE_MS=2300;
 export function leaveDuration(mode){return mode==='peek'?4200:mode==='side'?3400:DISENGAGE_MS;}
 export function reentryDuration(mode){return mode==='peek'?2600:mode==='side'?2200:1900;}
-export function uncannyPeekPose(p,age,edge,span=3400){
- const t=clamp(age/Math.max(1,span)),entry='glass-peek-'+(edge??'right'),head=t<.72,face=t>=.84;
- return {...p,distance:0,lane:p.lane??0,reentering:true,peeking:true,emerging:!head,peekBeat:head?'head':'torso',peekFace:face,contact:false,retreating:false,disengaging:false,peekEdge:edge,motion:{...(p.motion??{}),entry,ingressAgeMs:Math.max(0,age),remainingMs:Math.max(0,span-age),targetLane:p.lane??0,projectionLane:p.lane??0,frame:0,entityLean:0,heightOffset:0}};
+export function uncannyPeekPose(p,age,edge,span=3400,allowFace=true){
+ const t=clamp(age/Math.max(1,span)),entry='glass-peek-'+(edge??'right'),head=t<.72,face=!!allowFace&&t>=.84;
+ return {...p,distance:0,lane:p.lane??0,reentering:true,peeking:true,emerging:!head,peekBeat:head?'head':'torso',peekFace:face,contact:false,retreating:false,disengaging:false,peekEdge:edge,motion:{...(p.motion??{}),entry,ingressAgeMs:Math.max(0,age),remainingMs:Math.max(0,span-age),targetLane:p.lane??0,projectionLane:p.lane??0,frame:0,entityLean:0,heightOffset:0,peekFace:face}};
 }
 export function lingerStandPose(p,lane){
  return {...p,distance:0,lane,reentering:true,peeking:false,staring:true,contact:false,retreating:false,disengaging:false,motion:{...(p.motion??{}),entry:'corridor',ingressAgeMs:0,remainingMs:0,targetLane:lane,projectionLane:lane,lane,frame:0,entityLean:0,heightOffset:0}};
@@ -42,7 +42,7 @@ export function disengagePose(p,age){
  else{lane=p.lane*(1-ease(t));vanish=t>.7?(t-.7)/.3:0;}
  return {...p,distance,lane,retreating:true,disengaging:true,contact:false,vanish,leaveMode:mode,leaveSide:side,motion:{...p.motion,entry:'corridor',targetLane:lane,projectionLane:lane,lane,remainingMs:Infinity,frame,entityLean:0,heightOffset}};
 }
-export function boardingLight(t){return 1-.57*ease(t/.16)+.57*ease((t-.16)/.39);}
+export function boardingLight(t){return .46+.54*ease(t/.72);}
 export function boardingPose(p,age,enhanced=false){
  const t=clamp(age/(enhanced?CABIN_BOARDING_MS:BOARDING_MS));
  const frame=enhanced?((p.motion?.frame??0)+Math.floor(age/105))%8:Math.floor(age/95)%8;

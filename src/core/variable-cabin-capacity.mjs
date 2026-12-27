@@ -11,9 +11,9 @@ export function seededStageCapacity(seed,stage,hardMax=MAX_CABIN_CAPACITY){
 }
 export function safeStageCapacity(hardMax,requested,occupied,boardable){
  if(!Number.isInteger(hardMax)||hardMax<1||!Number.isInteger(requested)||requested<1||requested>hardMax||occupied<0||boardable<0)throw Error('Invalid stage capacity plan');
- if(occupied+boardable>hardMax)throw Error('Authored route exceeds maximum cabin capacity');
- // A randomized cap must not unexpectedly strand an already authored rescue.
- return Math.max(requested,occupied+boardable);
+ // Caps are upper bounds, not quotas. A full cabin never crashes the landing.
+ // Already boarded passengers stay. Overflow arrivals are denied at the door.
+ return Math.min(hardMax,Math.max(requested,occupied));
 }
 
 // Optional director-authored caps; unspecified landings retain deterministic

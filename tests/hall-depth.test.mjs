@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {depthVisibility,HALL_DEPTH} from '../src/art/hall-depth.mjs';
+import {depthVisibility,HALL_DEPTH,smokeScreenReveal,localDetail} from '../src/art/hall-depth.mjs';
 import {moduleProgress,recolorAttachment,ROLE_PALETTES} from '../src/art/mutation-art.mjs';
 for(const style of ['steady','low-light','swinging-light']){
  let last=0,lastDetail=0;
@@ -12,6 +12,10 @@ for(const style of ['steady','low-light','swinging-light']){
 assert.equal(depthVisibility(5,'steady').stage,'silhouette');
 assert.equal(depthVisibility(3.1,'steady').stage,'emerging');
 assert.equal(Object.keys(HALL_DEPTH).length,3);
+assert.equal(smokeScreenReveal(4000),0);
+assert(smokeScreenReveal(1900)>.4&&smokeScreenReveal(1900)<.7);
+assert.equal(smokeScreenReveal(0),1);
+assert(localDetail(.5,1,true)>localDetail(.5,0,true));
 assert.equal(moduleProgress(2,3,.39),0);
 assert(moduleProgress(1,3,.39)>0);
 assert.equal(moduleProgress(2,3,1),1);

@@ -14,10 +14,32 @@ export const PORTRAIT_BUTTONS=Object.freeze({
 // Aperture is x=497..1175. Source includes the side jambs and stops before the mirror.
 export const FRONT_SOURCE=Object.freeze({x:280,y:0,w:930,h:941});
 export const DOOR_CENTER_X=836;
-export const LOOK_ZOOM=1.08;
 const MIRROR_LEFT=1215;
 
+// Default crop shows a thin strip of both door ends, then the draw keeps the
+// source aspect so the tall phone view does not stretch the cabin.
+export const PORTRAIT_FRAME_DEFAULT=Object.freeze({left:488,right:1196,pan:8,lift:90});
+export let PORTRAIT_FRAME={...PORTRAIT_FRAME_DEFAULT};
+export let LOOK_ZOOM=1;
+
 function clamp(n,min,max){return Math.max(min,Math.min(max,n));}
+
+export function setPortraitFrame(next={}){
+ const left=clamp(Number(next.left??PORTRAIT_FRAME.left),FRONT_SOURCE.x,FRONT_SOURCE.x+FRONT_SOURCE.w-40);
+ const right=clamp(Number(next.right??PORTRAIT_FRAME.right),left+40,Math.min(MIRROR_LEFT-1,FRONT_SOURCE.x+FRONT_SOURCE.w));
+ PORTRAIT_FRAME={
+  left,
+  right,
+  pan:clamp(Number(next.pan??PORTRAIT_FRAME.pan),-80,80),
+  lift:clamp(Number(next.lift??PORTRAIT_FRAME.lift),-120,120)
+ };
+ LOOK_ZOOM=PORTRAIT_VIEW.w/Math.max(1,right-left);
+ return PORTRAIT_FRAME;
+}
+
+export function resetPortraitFrame(){
+ return setPortraitFrame({...PORTRAIT_FRAME_DEFAULT});
+}
 
 function fitCover(src,dest){
  const scale=Math.max(dest.w/src.w,dest.h/src.h);
@@ -25,11 +47,17 @@ function fitCover(src,dest){
  return {x:dest.x+(dest.w-w)/2,y:dest.y+(dest.h-h)/2,w,h,scale};
 }
 
+function fitContain(src,dest){
+ const scale=Math.min(dest.w/src.w,dest.h/src.h);
+ const w=src.w*scale,h=src.h*scale;
+ return {x:dest.x+(dest.w-w)/2,y:dest.y+(dest.h-h)/2,w,h,scale};
+}
+
 function inside(rect,x,y){return rect&&x>=rect.x&&x<rect.x+rect.w&&y>=rect.y&&y<rect.y+rect.h;}
 
 export function frontVisibleSize(view=PORTRAIT_VIEW,source=FRONT_SOURCE){
- const scale=(view.h/source.h)*LOOK_ZOOM;
- return {w:Math.min(source.w,view.w/scale),h:Math.min(source.h,view.h/scale),scale};
+ const width=clamp(PORTRAIT_FRAME.right-PORTRAIT_FRAME.left,40,source.w);
+ return {w:width,h:source.h,scale:view.w/width};
 }
 
 export function clampLook(look,visible=frontVisibleSize(),source=FRONT_SOURCE){
@@ -38,7 +66,7 @@ export function clampLook(look,visible=frontVisibleSize(),source=FRONT_SOURCE){
 }
 
 function lookCrop(visible,source,look){
- const homeX=clamp(DOOR_CENTER_X-visible.w/2,source.x,source.x+source.w-visible.w);
+ const homeX=clamp(PORTRAIT_FRAME.left+PORTRAIT_FRAME.pan,source.x,source.x+source.w-visible.w);
  const homeY=source.y+(source.h-visible.h)/2;
  const x=clamp(homeX+(look?.x??0),source.x,source.x+source.w-visible.w);
  const y=clamp(homeY+(look?.y??0),source.y,source.y+source.h-visible.h);
@@ -63,12 +91,19 @@ export function portraitLayout(mode=false,look=null){
  const visible=frontVisibleSize(view,FRONT_SOURCE);
  const clamped=clampLook(look,visible,FRONT_SOURCE);
  const crop=lookCrop(visible,FRONT_SOURCE,clamped);
- const fitted={x:view.x,y:view.y,w:view.w,h:view.h,scale:visible.scale};
+ const fitted=fitContain(crop,view);
+ // Keep the real ceiling, drop the duplicated band fill, and stretch the cabin
+ // so the doorway meets the top of the tall view. The sill stays at the bottom.
+ fitted.x=view.x;
+ fitted.y=view.y;
+ fitted.w=view.w;
+ fitted.h=view.h;
  return {rear:false,turn:false,stage,view,crop,fitted,look:clamped,buttons,front:view,panel:null,mirror:null,frontCrop:crop,cabin:null};
 }
 
 export function portraitToLandscape(layout,x,y){
  if(!layout?.fitted||!inside(layout.view,x,y)||!layout.crop)return null;
+ if(!inside(layout.fitted,x,y))return null;
  return mapViewPoint(layout.crop,layout.fitted,x,y);
 }
 
@@ -105,7 +140,7 @@ export function landscapeClientPoint(source,landscape){
 }
 
 export function frontCropShowsDoorFrame(crop){
- return crop&&crop.x<=420&&crop.x+crop.w>=1188&&crop.x+crop.w<=MIRROR_LEFT;
+ return crop&&crop.x<=500&&crop.x>=470&&crop.x+crop.w>=1184&&crop.x+crop.w<=MIRROR_LEFT;
 }
 
 export function frontCropExcludesMirror(crop){
@@ -115,3 +150,5 @@ export function frontCropExcludesMirror(crop){
 export function frontSourceShowsDoorFrame(){
  return FRONT_SOURCE.x<=420&&FRONT_SOURCE.x+FRONT_SOURCE.w>=1188&&FRONT_SOURCE.x+FRONT_SOURCE.w<=MIRROR_LEFT;
 }
+
+setPortraitFrame(PORTRAIT_FRAME_DEFAULT);

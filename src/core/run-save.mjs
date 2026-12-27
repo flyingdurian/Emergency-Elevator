@@ -7,7 +7,8 @@ export function readRunSave(storage=globalThis.localStorage){
   if(!raw)return null;
   const save=JSON.parse(raw);
   if(!save||save.schema!=='ee.campaign.run.v1')return null;
-  if(!Number.isInteger(save.seed)||!Number.isInteger(save.stage)||save.stage<1||save.stage>32)return null;
+  if(!Number.isInteger(save.seed)||!Number.isInteger(save.stage)||save.stage<1||save.stage>12)return null;
+  if(save.level!=null&&(!Number.isInteger(save.level)||save.level<1||save.level>15))return null;
   if(save.mode!=='classic'&&save.mode!=='nightmare')return null;
   if(!Array.isArray(save.cabin))return null;
   return save;
@@ -29,5 +30,6 @@ export function runSaveSummary(save){
  const mode=save.mode==='classic'?'Classic':'Nightmare';
  const floor=Number.isInteger(save.floor)?save.floor:'?';
  const aboard=Array.isArray(save.cabin)?save.cabin.length:0;
- return mode+' · floor '+floor+' · '+aboard+' aboard';
+ const level=Number.isInteger(save.level)?save.level:1;
+ return mode+' · level '+level+' · floor '+floor+' · '+aboard+' aboard';
 }

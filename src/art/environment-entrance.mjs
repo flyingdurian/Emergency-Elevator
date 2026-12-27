@@ -29,16 +29,32 @@ function quad(ctx,image,source,dest,subdivisions=1){
   for(const ids of [[0,1,2],[0,2,3]])triangle(ctx,image,ids.map(i=>a[i]),ids.map(i=>b[i]));
  }
 }
+function flyLeaf(kind,closed,flyMs){
+ const t=Math.max(0,Math.min(1,flyMs/980)),spin=kind==='side'?(-.35-1.55*t):kind==='hatch'?(.55+1.85*t):(.28+1.15*t);
+ const dx=kind==='side'?70+250*t:kind==='hatch'?18+110*t:12+90*t;
+ const dy=kind==='side'?-36+190*t*t:kind==='hatch'?28+240*t: -48-110*t+180*t*t;
+ const scale=kind==='side'?1.18+.22*t:1.08+.16*t;
+ const cx=closed.reduce((n,p)=>n+p[0],0)/4,cy=closed.reduce((n,p)=>n+p[1],0)/4;
+ return closed.map(([x,y])=>{
+  const lx=(x-cx)*scale,ly=(y-cy)*scale,c=Math.cos(spin),s=Math.sin(spin);
+  return [cx+lx*c-ly*s+dx,cy+lx*s+ly*c+dy];
+ });
+}
 export function drawEnvironmentEntrance(ctx,image,asset,aperture,portalY,state,grade='none'){
- const e=ENVIRONMENT_ENTRANCES[state?.kind];if(!e||e.asset!==asset||state.progress<=0)return null;
- const [x,,w,h]=aperture,[iw,ih]=e.size,[rx,ry,rw,rh]=e.recess,leaf=entranceQuad(state.kind,state.progress);
+ const e=ENVIRONMENT_ENTRANCES[state?.kind];if(!e||!image||state.progress<=0)return null;
+ const [x,,w,h]=aperture,[iw,ih]=e.size,[rx,ry,rw,rh]=e.recess;
+ const flying=!!state.breakout&&state.progress>=.92;
+ const leaf=flying?flyLeaf(state.kind,e.closed,state.flyMs??0):entranceQuad(state.kind,state.progress);
  ctx.save();ctx.translate(x,portalY);ctx.scale(w/iw,h/ih);
  // Registered recess underneath the moving surface, using an actual dark
  // doorway/ceiling texture from this exact plate.
  ctx.filter=(grade==='none'?'':grade+' ')+'brightness(.48) saturate(.72)';
  quad(ctx,image,[[rx,ry],[rx+rw,ry],[rx+rw,ry+rh],[rx,ry+rh]],e.closed);
- ctx.filter=grade;
- quad(ctx,image,e.closed,leaf,state.kind==='grate'?4:2);
+ ctx.filter=flying?(grade==='none'?'brightness(1.12) saturate(1.05)':grade+' brightness(1.12) saturate(1.05)'):grade;
+ if(flying){
+  ctx.globalAlpha=Math.max(.42,1-(state.flyMs??0)/1800);
+  quad(ctx,image,e.closed,leaf,state.kind==='grate'?4:2);
+ }else quad(ctx,image,e.closed,leaf,state.kind==='grate'?4:2);
  ctx.restore();
- return {kind:state.kind,asset,progress:state.progress,leaf,photographic:true,temporaryRecess:true};
+ return {kind:state.kind,asset,progress:state.progress,leaf,photographic:true,temporaryRecess:true,breakout:!!state.breakout,flying};
 }

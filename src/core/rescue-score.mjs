@@ -3,11 +3,12 @@ export function rescueResult({phase,opportunities,delivered,missed,lateMissed,pu
  if(!['extracted','failed'].includes(phase))return null;
  const success=phase==='extracted',safe=success?delivered:0;
  const ratio=opportunities?safe/opportunities:null;
- const stars=!success?0:ratio===null?null:ratio>=.9?3:ratio>=.7?2:ratio>0?1:0;
+ const stars=!success?0:ratio===null?null:ratio<0.7?0:ratio>=1?3:ratio>=.9?2:1;
  return {success,opportunities,delivered:safe,missed,lateMissed,purged,stranded:Math.max(0,opportunities-safe-missed-purged),points:safe*100,stars};
 }
 export function resultText(r){
  if(!r)return '';
  const rating=r.stars===null?'No civilian opportunities':r.stars+'/3 stars';
- return (r.success?'GROUND REACHED':'RUN FAILED')+' · '+r.delivered+'/'+r.opportunities+' delivered · '+r.missed+' left behind · '+r.lateMissed+' not yet visible · '+r.purged+' wrongly ejected · '+r.stranded+' not delivered · '+r.points+' pts · '+rating;
+ const why=r.reason==='contaminated-extraction'||r.reason==='uncontained-mimic'?' · a mimic was still aboard':r.reason?' · '+r.reason:'';
+ return (r.success?'GROUND REACHED':'RUN FAILED')+why+' · '+r.delivered+'/'+r.opportunities+' delivered · '+r.missed+' left behind · '+r.lateMissed+' not yet visible · '+r.purged+' wrongly ejected · '+r.stranded+' not delivered · '+r.points+' pts · '+rating;
 }

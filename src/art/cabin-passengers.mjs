@@ -1,7 +1,7 @@
 import {staggeredFace,staggeredOverheadStrength,drawStaggeredContactOcclusion,shadeStaggeredCrowd} from './staggered-cabin.mjs';
 import {director27Face,DIRECTOR27_PRESET} from './director27-layout.mjs';
 import {portraitCabinFace} from './portrait-cabin.mjs';
-import {occupancyPresentationOffset,turnBlend,mix} from './crowd-framing.mjs';
+import {occupancyPresentationOffset,mix} from './crowd-framing.mjs';
 import {inspectionReaction} from '../core/crowd-reactivity.mjs';
 import {visibleInspectionActing,publicWitnessReaction} from '../core/inspection-performance.mjs';
 import {publicReaction} from './businessman-reaction-art.mjs';
@@ -40,7 +40,7 @@ export function passengerFrames(state,atlases,width,height,parts=null){
   const grounded=!!state.groundedCabin;
   const lineup=!!state.portraitLineup;
   const torso=!!state.torsoInspection&&!grounded&&!lineup&&state.cameraAngle>=160;
-  const directorTurn=state.director27&&state.staggeredCabin&&state.cameraAngle>=93;
+  const directorTurn=state.director27&&state.staggeredCabin&&state.phase==='descent'&&state.cameraAngle>=12&&state.cameraAngle<180;
    const crowded=lineup||(!grounded&&(directorTurn||torso||state.crowdMode&&(state.cabin.length>6||state.extendedWorld||state.mirrorView))&&(directorTurn||state.cameraAngle>=160));
   const p=grounded?(state.planarReview?planarReviewProjection:groundedProjection)(o.slot,state.cameraAngle,width,height):crowded?{x:width/2,y:height/2,scale:1,depth:1}:projectCabinPoint(x,z,.98,state.cameraAngle,width,height);
   if(!p)continue;
@@ -49,7 +49,7 @@ export function passengerFrames(state,atlases,width,height,parts=null){
   if(!atlas)continue;
   // Provisional held standing frame; dedicated rear idle and close-up art still required.
   const frame=Number.isInteger(state.mutationReviewFrame)?Math.max(0,Math.min(atlas.frames-1,state.mutationReviewFrame)):(atlas.idleFrame??(atlas.role.endsWith('-hostile')?5:3)),sh=1.68*p.scale/atlas.bodyHeightFraction,sw=sh*atlas.cellWidth/atlas.cellHeight;
-  let x0=p.x-sw/2,y0=p.y-sh*atlas.footAnchor,ww=sw,hh=sh,depth=p.depth,face=null;
+  let x0=p.x-sw/2,y0=p.y-sh*atlas.footAnchor,ww=sw,hh=sh,depth=p.depth,face=null,seatFade=1;
   if(grounded){const a=atlas.anchors[frame];face={x:x0+a.head.x/atlas.cellWidth*ww,y:y0+(a.head.y+a.h*.065)/atlas.cellHeight*hh,r:Math.max(7,hh*a.head.w/atlas.cellWidth*.46)};}
   if(crowded){
    const layout=torso&&state.inspectionLayout?.length?state.inspectionLayout:[...state.cabin.map(c=>c.id),...(state.ejection?[state.ejection.id]:[])];const ordinal=Math.max(0,layout.indexOf(o.id)),n=layout.length;
@@ -58,8 +58,8 @@ export function passengerFrames(state,atlases,width,height,parts=null){
    // Preserve the dense face arrangement; enlarge only the small cast or nearest row.
    // More distant knees should be occluded by the foreground rather than huge sprites.
    const kneeCrop=!state.staggeredCabin&&torso&&!state.mirrorView&&(n<=6||f.depth<=1.01||packed&&o.slot===4||n>=7&&n<=10&&f.depth===3);
-   const blend=directorTurn?turnBlend(state.cameraAngle):1,dy=state.director27?occupancyPresentationOffset(state.cabin.length,height):0;
-   const before=directorTurn&&blend<1?projectCabinPoint(x,z,.98,state.cameraAngle,width,height):null;
+   const blend=1,dy=state.director27?occupancyPresentationOffset(state.cabin.length,height):0;
+   const before=null,seatFade=directorTurn?Math.min(1,Math.max(0,(state.cameraAngle-12)/40)):1;
    const beforeH=before?1.68*before.scale/atlas.bodyHeightFraction:height*f.scale;
    const beforeW=beforeH*atlas.cellWidth/atlas.cellHeight;
    const beforeX=before?before.x+(a.head.x/atlas.cellWidth-.5)*beforeW:f.x;
@@ -71,7 +71,7 @@ export function passengerFrames(state,atlases,width,height,parts=null){
    depth=f.depth;face={x:vx,y:vy,r:height*.065};if(state.staggeredCabin){p.row=f.row;p.rowBrightness=f.brightness;p.rowSaturation=f.saturation;p.zIndex=f.zIndex;}
   }
   if(x0>=width||x0+ww<=0||y0>=height||y0+hh<=0)continue;
-  out.push({id:o.id,slot:o.slot,appearance:o.appearance,clue:o.clue??null,atlas,mask,frame,ghost:!!o.ghost,alpha:o.alpha??1,x:x0,y:y0,w:ww,h:hh,depth,face,torsoInspection:torso,...(state.staggeredCabin?{row:p.row,brightness:p.rowBrightness,saturation:p.rowSaturation,zIndex:p.zIndex}:{}),footY:y0+hh*atlas.footAnchor,kneeY:atlas.anchors?.[frame]?y0+hh*kneeFraction(atlas.anchors[frame],atlas.cellHeight):null,...(grounded?{ground:{x:p.x,y:p.y,row:p.row}}:{})});
+  out.push({id:o.id,slot:o.slot,appearance:o.appearance,clue:o.clue??null,atlas,mask,mutationTags:o.mutationTags??[],frame,ghost:!!o.ghost,alpha:(o.alpha??1)*(seatFade??1),x:x0,y:y0,w:ww,h:hh,depth,face,torsoInspection:torso,...(state.staggeredCabin?{row:p.row,brightness:p.rowBrightness,saturation:p.rowSaturation,zIndex:p.zIndex}:{}),footY:y0+hh*atlas.footAnchor,kneeY:atlas.anchors?.[frame]?y0+hh*kneeFraction(atlas.anchors[frame],atlas.cellHeight):null,...(grounded?{ground:{x:p.x,y:p.y,row:p.row}}:{})});
  }
  return out.sort((a,b)=>state.tensionReview&&a.ghost!==b.ghost?(a.ghost?-1:1):state.director27?(a.zIndex-b.zIndex||b.depth-a.depth):b.depth-a.depth);
 }
@@ -111,11 +111,11 @@ export function drawPassengers(ctx,state,atlases,width,height,parts=null){
   if(witness?.active)p.witnessedAnomaly=true;
   const disposal=p.ghost&&state.tensionReview?disposalPose(p.alpha,reduced):null;
   target.save();target.globalAlpha=disposal?.opacity??p.alpha;if(state.staggeredCabin&&p.row!=null){target.shadowColor='rgba(9,7,6,'+(.24+.11*(4-p.row)/4)+')';target.shadowBlur=6+(4-p.row)*1.2;target.shadowOffsetY=3;}
-  // Project a soft floor contact shadow from the actual sprite alpha.
+  // Soft floor contact shadow. Do not project the body sprite onto the floor.
   const sx=(p.frame%a.columns)*a.cellWidth,sy=Math.floor(p.frame/a.columns)*a.cellHeight;
   const foot=p.y+p.h*a.footAnchor;
-  if(!p.torsoInspection){target.save();target.globalAlpha=.29;target.filter='brightness(0) blur(5px)';
-  target.drawImage(a.image,sx,sy,a.cellWidth,a.cellHeight,p.x+p.w*.08,foot-p.h*.018,p.w*.84,p.h*.052);
+  if(!p.torsoInspection){target.save();target.globalAlpha=.28;target.fillStyle='#050403';
+  target.beginPath();target.ellipse(p.x+p.w*.5,foot+p.h*.008,p.w*.26,Math.max(3,p.h*.024),0,0,Math.PI*2);target.fill();
   target.restore();}
   // Keep feet anchored while upper body rises subtly. Face selection remains stable.
   const breath=p.h*.0035*idle.breath*(acting?.breath??1),fall=p.h*(disposal?.drop??0),squash=disposal?.squash??1;const reflected=state.mirrorView&&p.mask?Math.sin((state.now??0)/180+p.slot)*Math.min(3,p.w*.015):0;
@@ -127,7 +127,7 @@ export function drawPassengers(ctx,state,atlases,width,height,parts=null){
   const overhead=state.staggeredCabin&&p.row!=null?staggeredOverheadStrength(p.row,p.face.x,width):0;
   if(state.staggeredCabin)p.overhead=overhead;
   const progress=state.mutationReviewProgress??1;
-  p.modules=composeCharacter(target,renderAtlas,p.frame,rect,{parts,mask:p.mask,progress,materialAge:state.mutationReviewAge??(state.roleIdle&&p.mask&1048576?Math.max(0,Math.min(3400,state.inspectionElapsedMs??2600)):2600),chestArtwork:state.mutationReviewArtwork??'original',dim:!!state.mutationReviewDim,rear:true,...(state.staggeredCabin?{visibility:{light:p.brightness,saturation:p.saturation,overhead}}:{}),pose:Math.floor((state.now??0)/130)%8,onComposite:p.mask?image=>compositeHit.set(p,image):null});
+  p.modules=composeCharacter(target,renderAtlas,p.frame,rect,{parts,mask:p.mask,tags:p.mutationTags??[],progress,materialAge:state.mutationReviewAge??(state.roleIdle&&p.mask&1048576?Math.max(0,Math.min(3400,state.inspectionElapsedMs??2600)):2600),chestArtwork:state.mutationReviewArtwork??'director',dim:!!state.mutationReviewDim,rear:true,...(state.staggeredCabin?{visibility:{light:p.brightness,saturation:p.saturation,overhead}}:{}),pose:Math.floor((state.now??0)/130)%8,onComposite:p.mask||(p.mutationTags??[]).length?image=>compositeHit.set(p,image):null});
   target.shadowColor='transparent';target.shadowBlur=0;target.shadowOffsetY=0;if(authored)p.authoredBlinkState=authoredState;
   p.hitRect={x:rect.x,y:rect.y,w:rect.w,h:rect.h};
   if(!authored&&state.blinkReview!=='neutral'&&!(p.mask&(2|16|128|512|4096|16384|65536|524288|4194304))){

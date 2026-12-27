@@ -2,6 +2,8 @@
 **Prepared:** 2026-12-17 PST · **Integration branch:** `dev/milestone-01-foundation`
 **Creative director:** ultimate visual/gameplay approval. **Models:** peer developers, neither may rewrite another developer's active branch.
 
+Current rolling status is `ACTIVE_CHECKPOINT.md`. Current ChatGPT resume brief is `docs/handoff/CHATGPT_HANDOFF.md`. Live claims are `docs/handoff/WORK_BOARD.md`. Future parallel rules are `docs/handoff/JOINT_WORKFLOW.md`. This 2026-12-17 file remains the original Cursor/Grok intake brief.
+
 ## Starting instructions (read in this order)
 1. `AGENTS.md` (rules and deployment gate), `ACTIVE_CHECKPOINT.md` (short current status).
 2. This handoff.

@@ -1,11 +1,11 @@
 import {floorSeed} from './transit.mjs';
 import {characterProfile} from './character-profile.mjs';
 import {DOOR_HITS} from './door-threat.mjs';
-export const ANTI_TURTLE=Object.freeze({panicAt:4000,leaveMin:9000,leaveMax:15000,hostileLead:1800,leaveSpan:5200,lingerMin:2800,lingerMax:5500,firstGrace:3000,peekHoldMin:1600,peekHoldMax:2800,peekSpan:2550,peekFaceHoldMs:300,blackoutMs:450,revealMs:600,shareLeadMs:4000,lingerChance:.65,peekHeadFrac:.72,peekFaceAt:.84});
+export const ANTI_TURTLE=Object.freeze({panicAt:4000,leaveMin:9000,leaveMax:15000,hostileLead:1800,leaveSpan:5200,lingerMin:2800,lingerMax:5500,firstGrace:3000,peekHoldMin:1600,peekHoldMax:2800,peekSpan:2550,peekFaceHoldMs:720,blackoutMs:1500,revealMs:700,shareLeadMs:4000,lingerChance:.65,peekHeadFrac:.72,peekFaceAt:.84,sandwichGraceMs:4800,sandwichApproachMs:2200});
 export const PEEK_SCARE_MASK=2048;
 export function peekScareMask(peeking,peekFace,base=0){
  if(!peeking||!peekFace)return base;
- return (base&~(2|16|128|256|512|1024|2048|4096|16384|65536|2097152))|PEEK_SCARE_MASK;
+ return base;
 }
 export const GLASS_PEEK_EDGES=Object.freeze(['left','right','bottom','top','corner-left','corner-right']);
 const idSalt=id=>Array.from(String(id)).reduce((n,c)=>n+c.charCodeAt(0),0);
@@ -19,6 +19,30 @@ export function pressuredLeave(plan,now){
  if(!plan?.leaveAt)return plan;
  const leaveAt=Math.max(now+800,plan.leaveAt-ANTI_TURTLE.hostileLead);
  return {...plan,leaveAt,leaveEnd:leaveAt+ANTI_TURTLE.leaveSpan};
+}
+export function holdLeaveUntil(plan,clearAt,now=0,waitingAt=plan?.waitingAt){
+ if(!plan?.leaveAt||!Number.isFinite(clearAt))return plan;
+ const cap=(Number.isFinite(waitingAt)?waitingAt:now)+28000;
+ const leaveAt=Math.min(cap,Math.max(plan.leaveAt,clearAt+ANTI_TURTLE.sandwichGraceMs,now+800));
+ return {...plan,leaveAt,leaveEnd:leaveAt+ANTI_TURTLE.leaveSpan,heldForClear:true};
+}
+export function threatClearAt(contact){
+ if(!contact)return null;
+ if(Number.isFinite(contact.retreatEnd))return contact.retreatEnd;
+ if(Number.isFinite(contact.retreatAt))return contact.retreatAt;
+ return null;
+}
+export function sandwichClearAt({contacts=[],approaching=[],linger=null,hidden=[],now=0,openedAt=0}={}){
+ let clearAt=null;
+ const consider=at=>{if(Number.isFinite(at))clearAt=clearAt==null?at:Math.max(clearAt,at);};
+ for(const contact of contacts)consider(threatClearAt(contact));
+ if(linger?.holdUntil)consider(linger.holdUntil);
+ for(const runner of approaching){
+  if(runner?.nature!=='hostile')continue;
+  const arrive=openedAt+(runner.crossingMs??0);
+  if(arrive>=now-200)consider(arrive+ANTI_TURTLE.sandwichApproachMs);
+ }
+ return clearAt;
 }
 export function lingerGapMs(seed,stage,id){
  return ANTI_TURTLE.lingerMin+Math.floor(floorSeed(seed,stage,0xb33c+idSalt(id))*(ANTI_TURTLE.lingerMax-ANTI_TURTLE.lingerMin+1));
@@ -40,6 +64,7 @@ export function peekHoldMs(seed,stage,id){
  return ANTI_TURTLE.peekHoldMin+Math.floor(floorSeed(seed,stage,0xc41b+idSalt(id))*(ANTI_TURTLE.peekHoldMax-ANTI_TURTLE.peekHoldMin+1));
 }
 export function peekCommits(seed,stage,id){return floorSeed(seed,stage,0xc41c+idSalt(id))>=.34;}
+export function peekFaceAppears(seed,stage,id){return floorSeed(seed,stage,0xf4ce+idSalt(id))<.5;}
 export function peekBeat(age,span=ANTI_TURTLE.peekSpan){
  return age<Math.max(1,span)*ANTI_TURTLE.peekHeadFrac?'head':'torso';
 }
@@ -63,7 +88,8 @@ export function civilianSharesSealedWindow(person,now,openedAt=0){
 export function sharedCivilianWindow({waiting=[],approaching=[],now=0,openedAt=0}={}){
  return [...waiting,...approaching].some(person=>civilianSharesSealedWindow(person,now,openedAt));
 }
-export function shouldUseAntiTurtleHostile({seed=1,stage=1,id='',waiting=[],approaching=[],now=0,openedAt=0}={}){
+export function shouldUseAntiTurtleHostile({seed=1,stage=1,id='',waiting=[],approaching=[],now=0,openedAt=0,blocked=false}={}){
+ if(blocked)return false;
  if(!sharedCivilianWindow({waiting,approaching,now,openedAt}))return false;
  return floorSeed(seed,stage,0xa71f+idSalt(id))<ANTI_TURTLE.lingerChance;
 }

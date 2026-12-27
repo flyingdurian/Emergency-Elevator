@@ -10,8 +10,8 @@ export const ease=x=>{const t=clamp(x);return t*t*(3-2*t);};
 const mix=(a,b,t)=>a+(b-a)*t;
 export function entranceState(event,elapsed){
  if(!event||!ENVIRONMENT_ENTRANCES[event.kind])return null;
- const progress=ease((elapsed-(event.startMs??200))/(event.openMs??800));
- return {kind:event.kind,progress,asset:ENVIRONMENT_ENTRANCES[event.kind].asset};
+ const start=event.startMs??200,open=event.openMs??800,progress=ease((elapsed-start)/open);
+ return {kind:event.kind,progress,asset:ENVIRONMENT_ENTRANCES[event.kind].asset,breakout:!!event.breakout,flyMs:Math.max(0,elapsed-(start+open))};
 }
 export function entranceQuad(kind,progress){
  const e=ENVIRONMENT_ENTRANCES[kind];if(!e)return null;

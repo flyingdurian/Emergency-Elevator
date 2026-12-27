@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<title>Character sheets</title>
+<title>Studio</title>
 <style>
  body{margin:0;background:#14120f;color:#f0e6d6;font:15px ui-sans-serif,sans-serif}
  header,form.new{padding:16px 20px;border-bottom:1px solid #3c3428}
@@ -24,14 +24,15 @@
 </head>
 <body>
 <header>
- <strong>Character sheets</strong>
+ <strong>Studio</strong>
  <p>Add up to three separate door lines and three separate lines for the ride. You do not combine them into one recording. Each door line should be 0.6–2.5 seconds. Each ride line should be 0.4–2 seconds. The game takes turns. While a door line plays, the Plea picture is on screen, so draw the mouth open on that cell. The bang on the glass is still the shared knock on the sound page.</p>
- <a href="/dev/sound-catalog.html">Sounds</a>
+ <a href="#sounds">Sounds</a>
  <button id="export" type="button">Export package</button>
 </header>
 <nav id="studio-nav">
  <a href="#civilians">Civilians</a>
  <a href="#creatures">Creatures</a>
+ <a href="#sounds">Sounds</a>
  <input id="find-role" type="search" placeholder="Find a name"/>
 </nav>
 <form class="new" id="new-character">
@@ -56,11 +57,24 @@
  <div class="meta">A name added here stays a creature, even if it does not start with entity-. Creatures are always hostile. Impact is the sheet at the door. The death lunge is one picture, added after this.</div>
 </form>
 <main id="list"></main>
+<section id="sounds">
+ <h2>Sounds</h2>
+ <p>Every game sound is listed here, including hallway ambience and each PA line. Usual lengths are a guide. Upload a file, crop the part to keep, and save it locally. Export the package when you are ready to hand it off. Play a sound in the game with <a href="/?cast=supernatural&candidate=02&campaign=02&play=1&debug=1">debug on</a>.</p>
+ <p><a href="/dev/sound-catalog.html">Open the full sound audition page</a></p>
+ <div id="sound-groups"></div>
+ <h2>PA announcements</h2>
+ <p>Going down and hall names play through the original floor PA. Edit the spoken names here. Save the downloaded JSON over <code>public/studio/pa-announcements.json</code>. The recorded lines are <code>public/audio/floor-voice.mp3</code> for basement and digits, and <code>public/audio/floor-lines.mp3</code> for going down and hall names. A renamed hall still needs a matching recorded line.</p>
+ <button id="pa-load" type="button">Load PA config</button>
+ <button id="pa-save" type="button">Download PA config</button>
+ <button id="pa-play" type="button">Play going down</button>
+ <textarea id="pa-config" style="width:min(720px,100%);min-height:220px;display:block;margin-top:8px;background:#221c16;color:#f0e6d6"></textarea>
+</section>
 <script type="module">
 import {CIVILIAN_ROLES} from '../src/core/civilian-roster.mjs';
 import {DISTRESS_POSES,frameGrid,keyMagenta} from '../src/dev/local-cast.mjs';
 import {listSheets,saveSheet,deleteSheet,listSounds,saveSound,deleteSound} from '../src/dev/audition-store.mjs';
 import {zipStore,downloadBlob} from '../src/dev/pack-zip.mjs';
+import {mountSoundStudio} from '../src/dev/sound-studio.mjs';
 const CREATURES=['entity-crawler','entity-tall','entity-apparition','entity-chorus','entity-heavy','entity-mannequin','entity-plague','entity-shadow','entity-needle','entity-ward','entity-jaw','entity-asymmetric','entity-shadow-bare','entity-display-doll','entity-nurse','entity-tongue','entity-red-knife','entity-dragger','entity-painted-doll','entity-backturned'];
 const DOOR_HITS=[['stare','Stare, then leave'],['scratch','Scratch the glass'],['sparks','Electrical sparks'],['jar','Door jars, then shuts'],['blood','Blood on the glass'],['blood-smear','Blood smear'],['blood-heavy','Heavy blood'],['blood-slather','Blood slathers the window'],['blood-slather-2','Blood slather, later face spray'],['dust','Dust from the ceiling'],['light','Light blow'],['heavy','Heavy blow, cabin shakes'],['heavier','Heavier blow, violent cabin shake'],['glass','Glass crack'],['menace','Menace, walk lane to lane'],['blackout','Lamp blackout']];
 const POSE_NAMES=['Anxious wait','Raise palm','Palm pressed','Knock windup','Fist on glass','Recoil','Plea','Exhausted'];
@@ -261,6 +275,13 @@ document.querySelector('#export').onclick=async()=>{
 };
 document.querySelector('#find-role').oninput=applyFind;
 await refresh();
+mountSoundStudio(document.querySelector('#sound-groups'));
+const paBox=document.querySelector('#pa-config');
+async function loadPa(){paBox.value=JSON.stringify(await fetch('/studio/pa-announcements.json').then(r=>r.json()),null,2);}
+document.querySelector('#pa-load').onclick=()=>loadPa();
+document.querySelector('#pa-save').onclick=()=>{const parsed=JSON.parse(paBox.value);const blob=new Blob([JSON.stringify(parsed,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pa-announcements.json';a.click();};
+document.querySelector('#pa-play').onclick=async()=>{const ctx=new AudioContext();const buf=await ctx.decodeAudioData(await fetch('/audio/floor-lines.mp3').then(r=>r.arrayBuffer()));const meta=await fetch('/audio/floor-lines.json').then(r=>r.json());const seg=meta.segments['going-down'];const src=ctx.createBufferSource();src.buffer=buf;src.connect(ctx.destination);src.start(0,seg.start,seg.duration);};
+loadPa();
 </script>
 </body>
 </html>

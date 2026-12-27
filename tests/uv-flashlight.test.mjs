@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import {createUvFlashlight,UV_FLASHLIGHT_MS} from '../src/core/uv-flashlight.mjs';
+
+const uv=createUvFlashlight({durationMs:1000});
+uv.resetFloor('15:23',true);
+assert.equal(uv.inspect().armed,false);
+assert.equal(uv.toggle(true),true);
+assert.equal(uv.hold(true,true),true);
+uv.tick(0,true);
+uv.tick(400,true);
+assert(uv.inspect().battery<.7);
+assert.equal(uv.inspect().on,true);
+uv.hold(false,true);
+const saved=uv.inspect().battery;
+uv.tick(800,true);
+assert.equal(uv.inspect().battery,saved);
+uv.aimAt(.2,.8);
+assert.equal(uv.inspect().aim.x,.2);
+uv.resetFloor('16:22',false);
+assert.equal(uv.inspect().armed,false);
+assert.equal(uv.toggle(false),false);
+assert.equal(UV_FLASHLIGHT_MS,9000);
+console.log('Industrial flashlight toggle, hold-to-shine, release conserve, and floor reset passed.');

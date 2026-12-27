@@ -1,6 +1,7 @@
 import {rememberVisibleMirrorCue} from './public-mirror-evidence.mjs';
 import {safeStageCapacity} from './variable-cabin-capacity.mjs';
 import {DOOR_FAULT,chooseDoorFault,inspectionTension,panelPowerAt} from './cabin-systems.mjs';
+import {createCabinTension} from './cabin-tension.mjs';
 import {BOARDING_MS,CABIN_BOARDING_MS,leaveDuration,uncannyPeekPose,lingerStandPose,contactApproach,disengagePose,boardingPose} from './continuous-presentation.mjs';
 import {INSPECTION,inspectionBeat,cabinPower,scheduledFlicker,scheduledBeat,publicInspectionCue} from './urgent-inspection.mjs';
 import {distressEvent,distressPose,distressVibration,contactEvent,contactPose,contactVibration} from './door-distress.mjs';
@@ -11,7 +12,8 @@ import {routeFloor,floorAppearance,transitView,floorSeed} from './transit.mjs';
 import {characterProfile,approachPresentation,inspectionPresentation,followingPresentation} from './character-profile.mjs';
 import {entityContactMotion} from './entity-behavior.mjs';
 import {entranceState} from './environment-entrance.mjs';
-import {civilianLeavePlan,pressuredLeave,lingerGapMs,waitPhase,peekEdge,standLane,shouldUseAntiTurtleHostile,legacyHostileReject,lingerReturnHit,ANTI_TURTLE} from './anti-turtle.mjs';
+import {civilianLeavePlan,pressuredLeave,holdLeaveUntil,sandwichClearAt,lingerGapMs,waitPhase,peekEdge,standLane,shouldUseAntiTurtleHostile,legacyHostileReject,lingerReturnHit,peekFaceAppears,ANTI_TURTLE} from './anti-turtle.mjs';
+import {descentPauseMs,descentTravelMs} from './descent-timing.mjs';
 
 function rng(seed) {
   let n=seed>>>0;
@@ -82,6 +84,40 @@ export function validateEncounter(e,closeMs=350,marginMs=250,independent=false) 
   return e;
 }
 
+const NARROW_LIGHT=new Set(['low-light','blackout','smoke','cascade','flicker','low-burnout','burnout']);
+const FOG_HOLD_MS=1400;
+function applyFogMutationHold(encounter){
+ if(!encounter)return encounter;
+ const runners=encounter.runners.map(r=>{
+  if(r.nature!=='hostile'||!r.profile?.fogMutate||r.profile?.alreadyHostile)return r;
+  return {...r,crossingMs:Math.min(18000,r.crossingMs+FOG_HOLD_MS),fogHoldMs:FOG_HOLD_MS};
+ }).sort((a,b)=>a.crossingMs-b.crossingMs||Number(b.nature==='hostile')-Number(a.nature==='hostile'));
+ const used=new Set();
+ for(const r of runners){let crossing=r.crossingMs;while(used.has(crossing)&&crossing<18000)crossing+=40;r.crossingMs=Math.min(18000,crossing);used.add(r.crossingMs);}
+ runners.sort((a,b)=>a.crossingMs-b.crossingMs||Number(b.nature==='hostile')-Number(a.nature==='hostile'));
+ return {...encounter,runners};
+}
+function applyNarrowReveal(encounter){
+ if(!encounter||!NARROW_LIGHT.has(encounter.lighting))return encounter;
+ const runners=encounter.runners.map(r=>{
+  const peek=['peek-left','peek-right'].includes(r.entry);
+  const late=r.nature==='hostile'&&(r.visibleFromMs??0)>0;
+  if(r.nature!=='hostile'||(!peek&&!late))return r;
+  const crossingMs=Math.min(18000,r.crossingMs+1000);
+  return {...r,crossingMs,narrowReveal:true,revealIdleMs:1000};
+ }).sort((a,b)=>a.crossingMs-b.crossingMs||Number(b.nature==='hostile')-Number(a.nature==='hostile'));
+  const used=new Set();
+  for(const r of runners){let crossing=r.crossingMs;while(used.has(crossing)&&crossing<18000)crossing+=40;r.crossingMs=Math.min(18000,crossing);used.add(r.crossingMs);}
+  runners.sort((a,b)=>a.crossingMs-b.crossingMs||Number(b.nature==='hostile')-Number(a.nature==='hostile'));
+  return {...encounter,runners};
+}
+function narrowRevealPose(r,held,elapsed){
+ if(!r.narrowReveal)return held;
+ const since=elapsed-(r.visibleFromMs??0),peek=['peek-left','peek-right'].includes(r.entry),peekMs=peek?1050:0,idle=r.revealIdleMs??1000;
+ if(since<peekMs||since>=peekMs+idle)return held;
+ return {...held,lane:0,projectionLane:0,distance:Math.max(held.distance??2.2,2.2),frame:0,idleHold:true,cue:held.cue,cueProgress:held.cue?1:held.cueProgress};
+}
+
 export function createSession(options={}) {
   const seed=(options.seed??1)>>>0, stages=options.stages??10, capacity=options.capacity??15;
   const startFloor=options.startFloor??stages;
@@ -93,31 +129,41 @@ export function createSession(options={}) {
   }else routeFloor(startFloor,stages,startStage);
   const floorFor=stage=>stage>stages?0:floorPlan?floorPlan[stage-1]:routeFloor(startFloor,stages,stage);
   const urgent=!!options.urgentInspection,scheduled=!!options.scheduledInspection,extendedWorld=!!options.extendedWorld;
-  const closeMs=350, openingMs=500, transitMs=urgent?INSPECTION.transitMs:6000, turnMs=extendedWorld?1250:scheduled?950:550, returnMs=650, lookLead=Number.isFinite(options.returnLeadMs)?options.returnLeadMs:returnMs;
+  const closeMs=Number.isFinite(options.closeMs)?options.closeMs:350, openingMs=Number.isFinite(options.openingMs)?options.openingMs:500, breachGap=Number.isFinite(options.breachGap)?options.breachGap:.58, civilianBreachGap=Number.isFinite(options.civilianBreachGap)?options.civilianBreachGap:breachGap, hostileBreachGap=Number.isFinite(options.hostileBreachGap)?options.hostileBreachGap:breachGap, autoDepartMs=Number.isFinite(options.autoDepartMs)?options.autoDepartMs:0, baseTransitMs=Number.isFinite(options.transitMs)?options.transitMs:urgent?INSPECTION.transitMs:6000, turnMs=extendedWorld?1250:scheduled?950:550, returnMs=650, lookLead=Number.isFinite(options.returnLeadMs)?options.returnLeadMs:returnMs;
+  let transitMs=baseTransitMs;
   const factory=options.encounterFactory??generateEncounter,holdMode=!!options.holdMode,persistentBarrier=holdMode&&!!options.persistentBarrier,continuousPresentation=persistentBarrier&&!!options.continuousPresentation,antiTurtle=holdMode&&!!options.antiTurtle;
   if(!Number.isInteger(stages)||stages<1||stages>100||!Number.isInteger(capacity)||capacity<1||capacity>(options.director27&&options.staggeredCabin?27:options.staggeredCabin?26:scheduled?20:15))throw Error("Invalid session options");
   let now=0, stage=startStage, phase="opening", openedAt=openingMs, closingAt=null, latchAt=null, arrival=null;
   let encounter, cursor=0, cabin=[], stageCapacity=capacity, selected=null, direction=0, turnFrom=0,turnTo=0,turnStart=0,turnEnd=0;
   let opportunities=0,lateMissed=0,purgeConfirmed=false,firstTurnAt=null,ejection=null,flickerPlan=null;
   let threat=null,impactCursor=0,lastImpact=null,departureAt=null,departed=false;
-  let waiting=[],reopenAt=null,closeFrom=1,doorFault=null,faultUsed=false,lunge=null,slipAt=null,stillThereAt=null,lingerReturnAt=null,lingerReturnId=null,linger=null,inspectionLayout=[],panelPress={door:-1e9,down:-1e9};
+  let waiting=[],reopenAt=null,resumeBoardAt=null,closeFrom=1,doorFault=null,faultUsed=false,lunge=null,slipAt=null,stillThereAt=null,lingerReturnAt=null,lingerReturnId=null,linger=null,threatHeard=false,threatClearUntil=0,inspectionLayout=[],panelPress={door:-1e9,down:-1e9},lingerUsedStage=0;
+  let bumpUntil=null,bumpHold=0,doorFryAt=null,casualDepartAt=null;
   let operator={lamp:false,intercomAt:-1e9,intercomCalls:0,replyAt:null,responseCount:0,diagnosticAt:-1e9};
   let repairedDoor=null;
+  const tensionMeter=options.tensionReview?createCabinTension():null;
   // Each sealed hostile owns its own contact clock, hit cursor and retreat.
   const contacts=new Map(),hiddenThreats=new Map();
   let lookCount=0,observedMirrorMasks=new Map(),blocked=[], revealAt=null, revealed=false, events=[], stats={boarded:0,abandoned:0,purgedHumans:0,purgedMimics:0}, reason=null;
   function log(type,data={}){events.push({at:now,type,...data});}
   function setPhase(p){phase=p;log("phase",{phase:p,stage});}
   function prepare(){
-    encounter=validateEncounter(factory(seed,stage),closeMs,250,holdMode);stageCapacity=options.stageCapacityPlan?safeStageCapacity(capacity,options.stageCapacityPlan(seed,stage),cabin.length,encounter.runners.filter(r=>r.nature==='human'||r.nature==='mimic').length):capacity;flickerPlan=scheduled?scheduledFlicker(seed,stage,stages):null;waiting=[];contacts.clear();hiddenThreats.clear();reopenAt=null;closeFrom=1;doorFault=null;lunge=null;slipAt=null;stillThereAt=null;lingerReturnAt=null;lingerReturnId=null;linger=null;repairedDoor=null;faultUsed=false;inspectionLayout=[];panelPress={door:-1e9,down:-1e9};opportunities+=encounter.runners.filter(r=>r.nature==="human").length;blocked=[];threat=null;impactCursor=0;lastImpact=null;departureAt=null;departed=false;cursor=0;closingAt=null;latchAt=null;arrival=null;selected=null;purgeConfirmed=false;
-    revealAt=null;revealed=false;firstTurnAt=null;lookCount=0;observedMirrorMasks.clear();ejection=null;direction=turnFrom=turnTo=0;turnStart=turnEnd=now;openedAt=now+openingMs;setPhase("opening");
+    encounter=validateEncounter(applyFogMutationHold(applyNarrowReveal(factory(seed,stage))),closeMs,250,holdMode);stageCapacity=options.stageCapacityPlan?safeStageCapacity(capacity,options.stageCapacityPlan(seed,stage),cabin.length,encounter.runners.filter(r=>r.nature==='human'||r.nature==='mimic').length):capacity;flickerPlan=scheduled?scheduledFlicker(seed,stage,stages):null;waiting=[];contacts.clear();hiddenThreats.clear();reopenAt=null;resumeBoardAt=null;closeFrom=1;doorFault=null;lunge=null;slipAt=null;stillThereAt=null;lingerReturnAt=null;lingerReturnId=null;linger=null;threatHeard=false;threatClearUntil=0;repairedDoor=null;faultUsed=false;inspectionLayout=[];panelPress={door:-1e9,down:-1e9};opportunities+=encounter.runners.filter(r=>r.nature==="human").length;blocked=[];threat=null;impactCursor=0;lastImpact=null;departureAt=null;departed=false;cursor=0;closingAt=null;latchAt=null;arrival=null;selected=null;purgeConfirmed=false;bumpUntil=null;bumpHold=0;doorFryAt=null;casualDepartAt=null;
+    revealAt=null;revealed=false;firstTurnAt=null;lookCount=0;observedMirrorMasks.clear();ejection=null;direction=turnFrom=turnTo=0;turnStart=turnEnd=now;openedAt=now+openingMs;tensionMeter?.resetFloor();setPhase("opening");
   }
+  function plannedRideMs(){
+    if(options.descentTiming)return descentTravelMs(floorFor(stage),floorFor(stage+1),options.descentTiming===true?undefined:options.descentTiming);
+    if(!options.skipTransit)return baseTransitMs;
+    const from=floorFor(stage),next=floorFor(stage+1),skip=next>0?Math.max(1,from-next):Math.max(1,from);
+    return skip<=2?3400:skip<=4?4100:4900;
+  }
+  function plannedPauseMs(){return options.descentTiming?descentPauseMs(options.descentTiming===true?undefined:options.descentTiming):0;}
   function angle(t=now){if(t>=turnEnd)return turnTo;if(t<=turnStart)return turnFrom;const x=(t-turnStart)/(turnEnd-turnStart);return turnFrom+(turnTo-turnFrom)*x*x*(3-2*x);}
   function turn(target){turnFrom=angle();turnTo=target;turnStart=now;turnEnd=now+turnMs;direction=target;if(target===180&&phase==='descent')lookCount++;log("camera",{target});}
   function finish(p,why){reason=why;setPhase(p);}
   function board(r){
     if(cabin.some(o=>o.id===r.id))return;
-    if(r.nature==="hostile"){lunge={appearance:r.appearance,id:r.id,at:now};log("hostile-breach",{appearance:r.appearance,id:r.id});return;}
+    if(r.nature==="hostile"){lunge={appearance:r.appearance,id:r.id,at:now,mutationMask:r.profile?.mutationMask??r.mutationMask??0,mutationTags:r.profile?.mutationTags??r.mutationTags??[]};if(options.casualMode){doorFryAt=now;casualDepartAt=null;if(phase==='closing'||phase==='sealed'){setPhase('encounter');}}log("hostile-breach",{appearance:r.appearance,id:r.id,mutationMask:lunge.mutationMask});if(options.casualMode)log('door-fry',{id:r.id});return;}
     if(cabin.length>=stageCapacity){
       if(r.nature==="mimic"){finish("failed","mimic-overflow");return;}
       stats.abandoned++;log("capacity-denied",{id:r.id});return;
@@ -125,37 +171,59 @@ export function createSession(options={}) {
     const used=new Set(cabin.map(o=>o.slot));let slot=0;while(used.has(slot))slot++;
     cabin.push({...r,slot,boardedStage:stage,boardedAt:now,seenReveal:false});stats.boarded++;log("boarded",{id:r.id,slot});
   }
-  function startClosing(){if(phase==='encounter'&&!faultUsed&&holdMode&&options.doorFault){const nearest=encounter.runners.slice(cursor).filter(r=>r.nature==='hostile').reduce((min,r)=>Math.min(min,openedAt+r.crossingMs-now),Infinity);faultUsed=true;const kind=chooseDoorFault(seed,stage,options.doorFault,contacts.size?0:nearest);if(kind){const position=kind==='half'?.48:1;doorFault={active:true,kind,startedAt:now,readyAt:now+Math.ceil(closeMs*(1-position)),lastPressAt:now,presses:0,required:DOOR_FAULT.presses,position};setPhase('door-fault');log('door-malfunction',{kind});return;}}closeFrom=phase==='door-fault'?doorFault.position:phase==="reopening"?Math.min(1,Math.max(0,1-(reopenAt-now)/openingMs)):1;closingAt=now;latchAt=now+Math.ceil(closeMs*closeFrom);setPhase("closing");}
+  function startClosing(){if(phase==='encounter'&&!faultUsed&&holdMode&&options.doorFault){const nearest=encounter.runners.slice(cursor).filter(r=>r.nature==='hostile').reduce((min,r)=>Math.min(min,openedAt+r.crossingMs-now),Infinity);faultUsed=true;const kind=chooseDoorFault(seed,stage,options.doorFault,contacts.size?0:nearest);if(kind){const position=kind==='half'?.48:1;doorFault={active:true,kind,startedAt:now,readyAt:now+Math.ceil(closeMs*(1-position)),lastPressAt:now,presses:0,required:DOOR_FAULT.presses,position};setPhase('door-fault');log('door-malfunction',{kind});return;}}closeFrom=phase==='door-fault'?doorFault.position:phase==="reopening"?Math.min(1,Math.max(0,1-(reopenAt-now)/openingMs)):1;closingAt=now;latchAt=now+Math.ceil(closeMs*closeFrom);bumpUntil=null;bumpHold=0;setPhase("closing");}
+  function closeGap(t=now){
+    if(phase!=='closing')return phase==='reopening'?Math.max(0,Math.min(1,1-(reopenAt-t)/openingMs)):phase==='encounter'||phase==='opening'?1:0;
+    if(bumpUntil!=null&&t<bumpUntil)return bumpHold;
+    const origin=bumpUntil!=null?bumpUntil:closingAt,from=bumpUntil!=null?bumpHold:closeFrom;
+    return Math.max(0,from-(t-origin)/closeMs);
+  }
   function sealedCross(r){
-    if(r.nature!=="hostile"){const pressure=antiTurtle&&(contacts.size>0||!!linger||[...hiddenThreats.values()].some(a=>a.postReject==='linger'||a.postReject==='return'));waiting.push({...r,waitingAt:now,distressIndex:0,...(antiTurtle?civilianLeavePlan(seed,stage,r.id,now,{firstLanding:stage===1,hostilePressure:pressure}):{})});log("waiting",{id:r.id});return;}
+    if(options.casualMode&&phase==='closing'){bumpHold=closeGap();bumpUntil=now+320;latchAt+=320;log('door-bump',{id:r.id,gap:bumpHold});}
+    if(r.nature!=="hostile"){const pressure=antiTurtle&&(contacts.size>0||!!linger||[...hiddenThreats.values()].some(a=>a.postReject==='linger'||a.postReject==='return'));let plan=antiTurtle?civilianLeavePlan(seed,stage,r.id,now,{firstLanding:stage===1,hostilePressure:pressure}):{};if(antiTurtle){const clearAt=sandwichClearAt({contacts:[...contacts.values()],approaching:encounter.runners.slice(cursor),linger,hidden:[...hiddenThreats.values()],now,openedAt});if(clearAt!=null)plan=holdLeaveUntil(plan,clearAt,now);}waiting.push({...r,waitingAt:now,distressIndex:0,...plan});log("waiting",{id:r.id});return;}
     const approaching=encounter.runners.slice(cursor).filter(person=>person.nature!=='hostile');
-    const useLinger=antiTurtle&&!r.lingerReturned&&shouldUseAntiTurtleHostile({seed,stage,id:r.id,waiting,approaching,now,openedAt});
-    const behavior=useLinger?'linger':legacyHostileReject(seed,stage,r.postReject);
-    if(antiTurtle)for(const person of waiting)if(person.leaveAt&&!person.leaving)Object.assign(person,pressuredLeave(person,now));
-    const plan=doorThreatPlan({seed,stage,hostile:{...r,thresholdAt:now,impactMode:r.lingerReturned?lingerReturnHit(seed,stage,r.id):r.impactMode},latchAt:now-80});
+    const lingerBlocked=lingerUsedStage===stage||(lingerUsedStage>0&&lingerUsedStage===stage-1);
+    const useLinger=antiTurtle&&!r.lingerReturned&&shouldUseAntiTurtleHostile({seed,stage,id:r.id,waiting,approaching,now,openedAt,blocked:lingerBlocked});
+    if(useLinger)lingerUsedStage=stage;
+    const behavior=options.casualMode?'camp':useLinger?'linger':legacyHostileReject(seed,stage,r.postReject);
+    if(antiTurtle)for(const person of waiting)if(person.leaveAt&&!person.leaving){const blocked=contacts.size>0||!!linger;Object.assign(person,blocked?person:pressuredLeave(person,now));}
+    const plan=doorThreatPlan({seed,stage,hostile:{...r,thresholdAt:now,impactMode:r.lingerReturned?lingerReturnHit(seed,stage,r.id):r.impactMode},latchAt:options.casualMode?now-80:now-80});
+    if(options.casualMode&&plan?.hits?.length){const lead=plan.hits[0].at-now;if(lead>0)for(const hit of plan.hits)hit.at-=lead;}
     const lastHit=plan.hits.at(-1)?.at??now,wait=plan.mode==='stare'?2200+Math.floor(floorSeed(seed,stage,0x51ee)*2800):1000+Math.floor(floorSeed(seed,stage,0x62af+Array.from(r.id).reduce((n,c)=>n+c.charCodeAt(0),0))*4000);
     const leaveMode=r.leaveMode??['side','center','peek'][Math.floor(floorSeed(seed,stage,0x77a1+Array.from(r.id).reduce((n,c)=>n+c.charCodeAt(0),0))*3)];
     const actor={...r,postReject:behavior,leaveMode,leaveSide:r.leaveSide??(r.lane<0?-1:1)},retreatAt=behavior==="camp"?null:lastHit+wait;
     contacts.set(r.id,{actor,plan,cursor:0,last:null,retreatAt,retreatEnd:retreatAt===null?null:retreatAt+(continuousPresentation?leaveDuration(leaveMode):1400)});
+    if(antiTurtle)holdSandwichedCivilians();
+    syncThreatCue();
     log("contact",{id:r.id});
+  }
+  function syncThreatCue(){
+    const present=contacts.size>0||!!linger;
+    if(present&&!threatHeard){threatHeard=true;log('hostile-present');}
+    if(!present&&threatHeard){threatHeard=false;threatClearUntil=now+1700;log('hostile-clear');}
+  }
+  function holdSandwichedCivilians(){
+    if(!antiTurtle)return;
+    const clearAt=sandwichClearAt({contacts:[...contacts.values()],approaching:encounter.runners.slice(cursor),linger,hidden:[...hiddenThreats.values()],now,openedAt});
+    if(clearAt==null)return;
+    for(const person of waiting)if(person.nature!=='hostile'&&person.leaveAt&&!person.leaving)Object.assign(person,holdLeaveUntil(person,clearAt,now,person.waitingAt));
   }
   function startLingerReturn(actor){
     const edge=peekEdge(seed,stage,actor.id,actor.peekEdge),lane=standLane(seed,stage,actor.id),side=actor.leaveSide??(actor.lane<0?-1:1);
     hiddenThreats.delete(actor.id);lingerReturnAt=null;lingerReturnId=null;
-    linger={actor:{...actor,leaveSide:side,lane:actor.lane??lane},edge,standLane:lane,side,phase:'peek',startedAt:now,holdUntil:now+ANTI_TURTLE.peekSpan+ANTI_TURTLE.peekFaceHoldMs,screamed:false,commit:true};
+    const face=peekFaceAppears(seed,stage,actor.id);
+    linger={actor:{...actor,leaveSide:side,lane:actor.lane??lane},edge,standLane:lane,side,phase:'peek',startedAt:now,holdUntil:now+ANTI_TURTLE.peekSpan+(face?ANTI_TURTLE.peekFaceHoldMs:0),screamed:false,commit:true,face};
     log('linger-peek',{id:actor.id,edge,side});
     log('anti-turtle-peek',{id:actor.id,edge,side});
+    syncThreatCue();
   }
   function lingerHallLight(){
     if(!antiTurtle)return {style:encounter.lighting??'steady',elapsed:Math.max(0,now-openedAt)};
     if(linger?.phase==='blackout')return {style:'blackout',elapsed:now-linger.startedAt};
-    if(linger?.phase==='reveal')return {style:'flicker',elapsed:now-linger.startedAt};
-    const returned=[...contacts.values()].find(c=>c.actor.lingerReturned);
-    if(returned&&returned.retreatAt!==null)return {style:'flicker',elapsed:now-(returned.plan.contact??now)};
     return {style:encounter.lighting??'steady',elapsed:Math.max(0,now-openedAt)};
   }
   function reopen(){
-    if(persistentBarrier){reopenAt=now+openingMs;lingerReturnAt=null;lingerReturnId=null;if(contacts.size)slipAt=now+160;setPhase('reopening');return;}
+    if(persistentBarrier){reopenAt=now+openingMs;resumeBoardAt=now+Math.round(openingMs*.75);lingerReturnAt=null;lingerReturnId=null;if(contacts.size)slipAt=now+160;setPhase('reopening');return;}
     const pending=encounter.runners.slice(cursor),start=now+openingMs;
     function reschedule(r,at,returning=false){
       const crossingMs=at-openedAt;
@@ -178,18 +246,19 @@ export function createSession(options={}) {
     for(const r of remaining)if(r.nature==="human"){stats.abandoned++;if(now-openedAt<(r.visibleFromMs??0))lateMissed++;}
     for(const c of contacts.values())if(!continuousPresentation)c.cursor=c.plan.hits.filter(h=>h.at<=now).length;
     blocked=[...remaining,...Array.from(contacts.values(),c=>c.actor)].map(r=>({...r,thresholdAt:contacts.has(r.id)?now:openedAt+r.crossingMs}));
-    waiting=[];linger=null;lingerReturnAt=null;lingerReturnId=null;cursor=encounter.runners.length;inspectionLayout=cabin.map(o=>o.id);departureAt=now;departed=true;arrival=now+transitMs;revealAt=now+1800;revealed=false;
+    waiting=[];linger=null;lingerReturnAt=null;lingerReturnId=null;cursor=encounter.runners.length;inspectionLayout=cabin.map(o=>o.id);const pause=plannedPauseMs();departureAt=now+pause;departed=pause===0;transitMs=plannedRideMs();arrival=departureAt+transitMs;revealAt=departureAt+1800;revealed=false;
     setPhase("descent");
   }
   function seal(){
-    if(holdMode){setPhase("sealed");return;}
+    if(holdMode){setPhase("sealed");if(options.casualMode&&autoDepartMs>0){casualDepartAt=now+autoDepartMs;log('casual-hold',{until:casualDepartAt});}return;}
     for(let i=cursor;i<encounter.runners.length;i++)if(encounter.runners[i].nature==="human"){stats.abandoned++;if(now-openedAt<(encounter.runners[i].visibleFromMs??0))lateMissed++;}
     blocked=encounter.runners.slice(cursor).map(r=>({...r,thresholdAt:openedAt+r.crossingMs}));
     const hostile=blocked.find(r=>r.nature==="hostile");
     const hold=hostile&&hostile.thresholdAt-now<1500?Math.max(0,Math.min(2500,options.doorImpactHoldMs??0)):0;
-    departureAt=now+hold;departed=hold===0;
+    const pause=plannedPauseMs();
+    departureAt=now+hold+pause;departed=hold===0&&pause===0;
     threat=doorThreatPlan({seed,stage,hostile,latchAt:now,holdMs:hold});
-    cursor=encounter.runners.length;arrival=departureAt+transitMs;revealAt=departureAt+1800;revealed=false;setPhase("descent");
+    cursor=encounter.runners.length;transitMs=plannedRideMs();arrival=departureAt+transitMs;revealAt=departureAt+1800;revealed=false;setPhase("descent");
   }
   function nextWorldEvent(){
     if(lunge&&phase!=='failed')return [lunge.at+HOSTILE_LUNGE_MS,0,'lunge-hit'];
@@ -198,15 +267,18 @@ export function createSession(options={}) {
     if(phase==="encounter"||phase==="closing"||phase==="sealed"||phase==="reopening"||phase==='door-fault'){
       const candidates=[];
       if(phase==='reopening')candidates.push([reopenAt,0,'reopen-complete']);
+      if(phase==='reopening'&&persistentBarrier&&resumeBoardAt)candidates.push([resumeBoardAt,0,'resume-board']);
       if(slipAt)candidates.push([slipAt,0,'slip-in']);
       if(stillThereAt)candidates.push([stillThereAt,7,'still-there']);
       if(lingerReturnAt&&phase==='sealed')candidates.push([lingerReturnAt,6,'linger-return']);
-      if(linger?.phase==='peek'&&!linger.screamed)candidates.push([linger.startedAt+Math.round(ANTI_TURTLE.peekSpan*ANTI_TURTLE.peekFaceAt),5,'linger-scream']);
+      if(linger?.phase==='peek'&&linger.face&&!linger.screamed)candidates.push([linger.startedAt+Math.round(ANTI_TURTLE.peekSpan*ANTI_TURTLE.peekFaceAt),5,'linger-scream']);
       if(linger?.phase==='peek')candidates.push([linger.holdUntil,6,'linger-blackout']);
       if(linger?.phase==='blackout')candidates.push([linger.holdUntil,6,'linger-reveal']);
       if(linger?.phase==='reveal')candidates.push([linger.holdUntil,2,'linger-arrive']);
       if(phase==="closing")candidates.push([latchAt,0,"latch"]);
+      if(phase==="sealed"&&casualDepartAt)candidates.push([casualDepartAt,0,"casual-depart"]);
       if(phase==="sealed"||persistentBarrier){
+        for(const person of waiting)if(person.boardFromDoorAt)candidates.push([person.boardFromDoorAt,0,'door-board',person.id]);
         for(const [id,c] of contacts){
           if(c.cursor<c.plan.hits.length)candidates.push([c.plan.hits[c.cursor].at,2,"impact",id]);
           if(c.retreatAt!==null)candidates.push([c.retreatAt,3,"retreat",id]);
@@ -245,7 +317,8 @@ export function createSession(options={}) {
       case "open":setPhase("encounter");break;
       case "lunge-hit":finish("failed","hostile-breach");break;
       case "latch":seal();break;
-      case "cross":{const r=encounter.runners[cursor++];if(cabin.some(o=>o.id===r.id))break;const gap=phase==='closing'?Math.max(0,closeFrom-(now-closingAt)/closeMs):1;if(phase==="sealed"||persistentBarrier&&phase==='reopening'||holdMode&&phase==='closing'&&gap<.58)sealedCross(r);else board(r);break;}
+      case "casual-depart":casualDepartAt=null;if(phase==='sealed')departHeld();break;
+      case "cross":{const r=encounter.runners[cursor++];if(cabin.some(o=>o.id===r.id))break;const gap=phase==='closing'?closeGap():phase==='reopening'?Math.max(0,Math.min(1,1-(reopenAt-now)/openingMs)):1;const need=r.nature==='hostile'?hostileBreachGap:civilianBreachGap;if(phase==="sealed"||persistentBarrier&&phase==='reopening'&&gap<.75||options.casualMode&&r.nature==='hostile'&&phase==='closing'||holdMode&&phase==='closing'&&gap<need)sealedCross(r);else board(r);break;}
       case "distress":{const r=waiting.find(a=>a.id===id);if(r&&!r.leaving){const index=r.distressIndex++,e=options.characterDistress?contactEvent(index,r.appearance):distressEvent(index);log("door-"+e.type,{id:r.id,appearance:r.appearance,lane:r.lane<0?-.8:.8,variant:e.variant,...(e.strength!=null?{strength:e.strength}:{})});}break;}
       case "panic":{const r=waiting.find(a=>a.id===id);if(r&&!r.panicked){r.panicked=true;log("door-panic",{id:r.id,appearance:r.appearance,lane:r.lane<0?-.8:.8});log("door-knock",{id:r.id,appearance:r.appearance,lane:r.lane<0?-.8:.8,variant:1,strength:1.05});}break;}
       case "civilian-leave":{const r=waiting.find(a=>a.id===id);if(r&&!r.leaving){r.leaving=true;log("civilian-leave",{id:r.id,appearance:r.appearance,lane:r.lane});}break;}
@@ -257,22 +330,36 @@ export function createSession(options={}) {
       case "linger-arrive":{const actor=linger?.actor,lane=linger?.standLane;linger=null;if(!actor)break;if(phase==='sealed'||phase==='closing'){sealedCross({...actor,lane:lane??actor.lane,thresholdAt:now,postReject:'retreat',lingerReturned:true});log('linger-arrive',{id:actor.id});}else if(['encounter','reopening'].includes(phase)){board({...actor,lane:lane??actor.lane});}break;}
       case "slip-in":{slipAt=null;const entry=[...contacts.entries()][0];if(entry){contacts.delete(entry[0]);board(entry[1].actor);}break;}
       case "still-there":stillThereAt=null;log('still-there');break;
+      case "door-board":{
+        const person=waiting.find(a=>a.id===id);
+        if(!person)break;
+        person.boardFromDoorAt=null;
+        if(phase!=='reopening'&&phase!=='encounter')break;
+        waiting=waiting.filter(a=>a.id!==id);
+        board(person);
+        break;}
+      case "resume-board":{
+        resumeBoardAt=null;
+        if(!persistentBarrier||lunge||phase!=='reopening')break;
+        for(const person of waiting)if(person.nature!=='hostile'&&!person.leaving&&(!person.leaveEnd||now<person.leaveEnd)&&!person.boardFromDoorAt)person.boardFromDoorAt=now+420;
+        break;}
       case "reopen-complete":{
+        resumeBoardAt=null;
         setPhase('encounter');
         if(persistentBarrier&&!lunge){
           const lurking=[...hiddenThreats.entries()].find(([,a])=>a.postReject==='return');
           if(lurking){hiddenThreats.delete(lurking[0]);board(lurking[1]);break;}
           const hostiles=waiting.filter(r=>r.nature==='hostile');
           const people=waiting.filter(r=>r.nature!=='hostile'&&(!r.leaveEnd||now<r.leaveEnd));
-          waiting=[];
+          waiting=people;
           for(const r of hostiles){board(r);if(lunge)break;}
           if(lunge)break;
-          for(const r of people)encounter.runners.splice(cursor,0,{...r,crossingMs:(now+520)-openedAt,visibleFromMs:Math.max(0,now-openedAt),holdAtDoor:true});
+          for(const r of people)if(!r.boardFromDoorAt)r.boardFromDoorAt=now+200;
           if(antiTurtle&&!linger)for(const actor of [...hiddenThreats.values()])if(actor.postReject==='linger')startLingerReturn(actor);
         }
         break;}
       case "retreat":{const c=contacts.get(id);if(c){c.retreatAt=null;if(continuousPresentation)c.cursor=c.plan.hits.length;log("retreat",{id});}break;}
-      case "hide":{const c=contacts.get(id);if(c){hiddenThreats.set(id,c.actor);contacts.delete(id);if(c.actor.postReject==='return'||c.actor.postReject==='linger')stillThereAt=now+1600;if(antiTurtle&&c.actor.postReject==='linger'&&!c.actor.lingerReturned){lingerReturnId=id;lingerReturnAt=now+lingerGapMs(seed,stage,id);}}break;}
+      case "hide":{const c=contacts.get(id);if(c){hiddenThreats.set(id,c.actor);contacts.delete(id);if(c.actor.postReject==='return'||c.actor.postReject==='linger')stillThereAt=now+1600;if(antiTurtle&&c.actor.postReject==='linger'&&!c.actor.lingerReturned){lingerReturnId=id;lingerReturnAt=now+lingerGapMs(seed,stage,id);}if(antiTurtle)holdSandwichedCivilians();syncThreatCue();}break;}
       case "return":turn(0);break;
       case "depart":departed=true;log("departure");break;
       case "impact":{
@@ -308,7 +395,13 @@ export function createSession(options={}) {
   function advanceTo(t){
     if(!Number.isInteger(t)||t<now)throw Error("Time must be monotonic integer milliseconds");
     for(let e=nextEvent();e&&e[0]<=t;e=nextEvent()){now=e[0];resolve(e[2],e[3]);}
-    now=t;return snapshot();
+    now=t;
+    if(tensionMeter){
+      const hit=Math.max(lastImpact?.strength??0,...Array.from(contacts.values(),c=>c.last?.strength??0));
+      const remainingHumans=encounter.runners.slice(cursor).some(r=>r.nature==='human'||r.nature==='mimic')||waiting.some(r=>r.nature==='human'||r.nature==='mimic');
+      tensionMeter.tick(now,{phase,hit,hostile:encounter.runners.some(r=>r.nature==='hostile'&&now-openedAt>=(r.visibleFromMs??0)),doorThreat:contacts.size>0||!!linger,doorClear:now<threatClearUntil,rescued:cabin.some(o=>o.boardedStage===stage&&o.nature==='human'),remainingHumans,scare:!!lunge,reveal:phase==='descent'&&firstTurnAt!==null&&inspectionBeat(firstTurnAt,now)==='reveal',lighting:encounter.lighting});
+    }
+    return snapshot();
   }
   function input(action,t=now){
     advanceTo(t);
@@ -324,16 +417,18 @@ export function createSession(options={}) {
     if(options.modularPanel&&['door-toggle','close','reopen','depart'].includes(action.type)){
       if(!panelPowerAt(now,openedAt,phase,departureAt,encounter.cabinFaultMs,options.panelPowerFaultMs)){log('panel-dead');return false;}
       const down=action.type==='depart';panelPress[down?'down':'door']=now;log(down?'panel-down-press':'panel-door-press');
-      if(action.type==='door-toggle'){if(['opening','reopening','closing'].includes(phase))return true;action={...action,type:phase==='sealed'?'reopen':'close'};}
+      if(action.type==='door-toggle'){if(['opening','reopening'].includes(phase))return true;if(phase==='closing'){if(options.casualMode)log('door-closing-repeat');return true;}if(options.casualMode&&phase==='sealed')return true;action={...action,type:phase==='sealed'?'reopen':'close'};}
     }
     if(action.type==='close'&&phase==='door-fault'){if(now<doorFault.readyAt||now-doorFault.lastPressAt<DOOR_FAULT.minPressMs)return false;doorFault.lastPressAt=now;doorFault.presses++;log('door-repair-press',{presses:doorFault.presses,required:doorFault.required});if(doorFault.presses>=doorFault.required){doorFault.active=false;repairedDoor={kind:doorFault.kind,at:now,stage};stats.repairs=(stats.repairs??0)+1;log('door-repaired',{kind:doorFault.kind,presses:doorFault.presses});startClosing();}return true;}
     if(action.type==="close"&&(phase==="encounter"||phase==="reopening")){startClosing();return true;}
-    if(holdMode&&phase==="sealed"){if(action.type==="reopen"){reopen();return true;}if(action.type==="depart"){departHeld();return true;}}
+    if(holdMode&&phase==="sealed"){if(options.casualMode)return action.type==="reopen"||action.type==="depart"?false:true;if(action.type==="reopen"){reopen();return true;}if(action.type==="depart"){departHeld();return true;}}
     if(phase==="descent"&&now<arrival-lookLead){
       if(action.type==="turn"){
+        if(options.campaignMode==='classic'||options.casualMode)return false;
         if(urgent&&direction===0&&firstTurnAt===null){
-          if(!scheduled&&now>departureAt+INSPECTION.latestStartMs)return false;
+          if(!scheduled&&!options.skipTransit&&now>departureAt+INSPECTION.latestStartMs)return false;
           firstTurnAt=now;log("inspection-start");
+          if(options.skipTransit){const inspectMs=Number.isFinite(options.inspectMs)?options.inspectMs:5000;arrival=Math.max(arrival,now+inspectMs+lookLead);transitMs=Math.max(transitMs,arrival-departureAt);}
         }
         turn(direction===0?180:0);return true;
       }
@@ -357,7 +452,8 @@ export function createSession(options={}) {
     const path=r.followId?followingPresentation(base,encounter.runners.find(a=>a.id===r.followId),r,elapsed):base;
     const motion=continuousPresentation?contactApproach(path,r,remaining):path;
     const held=r.holdAtDoor?{...motion,distance:0,frame:0,remainingMs:Math.max(0,openedAt+r.crossingMs-now)}:motion;
-    return {id:r.id,appearance:r.appearance,variant:r.variant,lane:held.lane,speed:r.speed,distance:held.distance,silhouette:r.profile?(held.cue?"distorted":"normal"):(r.nature==="hostile"?"distorted":"normal"),motion:held,benign:r.benign,idleHold:!!r.holdAtDoor,leaveMode:r.leaveMode,leaveSide:r.leaveSide,...(['entity-heavy','entity-red-knife'].includes(r.appearance)?{bloodEffects:floorSeed(seed,stage,0xb100+Array.from(r.id).reduce((n,c)=>n+c.charCodeAt(0),0))<.65,bloodTrail:floorSeed(seed,stage,0xb900+Array.from(r.id).reduce((n,c)=>n+c.charCodeAt(0),0))<.45}:{}),...(debug?{nature:r.nature,clue:r.clue,crossingAt:openedAt+r.crossingMs}:{})};
+    const revealed=narrowRevealPose(r,held,elapsed);
+    return {id:r.id,appearance:r.appearance,variant:r.variant,lane:revealed.lane,speed:r.speed,distance:revealed.distance,lightElapsedMs:lingerHallLight().elapsed,silhouette:r.profile?(revealed.cue?"distorted":"normal"):(r.nature==="hostile"?"distorted":"normal"),hostile:r.nature==="hostile",motion:revealed,benign:r.benign,idleHold:!!r.holdAtDoor||!!revealed.idleHold||!!revealed.fogHold,narrowReveal:!!r.narrowReveal,leaveMode:r.leaveMode,leaveSide:r.leaveSide,fogMutate:!!r.profile?.fogMutate,fogHold:!!revealed.fogHold,...(['entity-heavy','entity-red-knife'].includes(r.appearance)?{bloodEffects:floorSeed(seed,stage,0xb100+Array.from(r.id).reduce((n,c)=>n+c.charCodeAt(0),0))<.65,bloodTrail:floorSeed(seed,stage,0xb900+Array.from(r.id).reduce((n,c)=>n+c.charCodeAt(0),0))<.45}:{}),...(debug?{nature:r.nature,clue:r.clue,crossingAt:openedAt+r.crossingMs}:{})};
   }
   function mirrorGlimpseAt(t){
     if(phase!=='descent'||angle(t)>6||departureAt==null)return null;
@@ -369,7 +465,7 @@ export function createSession(options={}) {
     if(alpha<.12)return null;
     return {id:mimics[Math.floor(floorSeed(seed,stage,0x51c2)*mimics.length)%mimics.length].id,alpha:alpha*.32};
   }
-  function travelAt(t){return transitView({seed,fromFloor:floorFor(stage),toFloor:floorFor(stage+1),elapsedMs:Math.max(0,t-departureAt),durationMs:transitMs,extended:extendedWorld,holdHall:encounter?.authoredHall?{hallId:encounter.hallId,lighting:encounter.lighting==='steady'?'normal':'dim'}:null});}
+  function travelAt(t){const from=floorFor(stage),to=floorFor(stage+1);return transitView({seed,fromFloor:from,toFloor:to,elapsedMs:Math.max(0,t-departureAt),durationMs:transitMs,extended:extendedWorld,hallAt:floor=>{const plan=options.floorPlan,halls=options.hallPlan;if(!plan||!halls)return null;const i=plan.indexOf(floor);if(i<0)return null;const hall=halls[i];return typeof hall==='string'?{hallId:hall,lighting:'steady'}:hall;}});}
   function couplingAt(t){const p=travelAt(t);return landingCoupling((p.position-p.fromFloor)*3.6);}
   // Opt-in immediate-reveal review: the anomaly first becomes visible when the
   // initial player eyelid sequence is complete, not while the screen closes.
@@ -378,8 +474,15 @@ export function createSession(options={}) {
     const rear=angle()>=160;
     const beat=urgent&&phase==="descent"?(scheduled?scheduledBeat(now-departureAt,flickerPlan):inspectionBeat(firstTurnAt,now)):null;
     const hitStrength=Math.max(lastImpact?.strength??0,...Array.from(contacts.values(),c=>c.last?.strength??0));
-    const liveStress=Math.min(1,Math.max(.12,(phase==="descent"?(angle()>0?.58:.32):phase==="sealed"?.46:phase==="encounter"?.28:.22)+(extendedWorld?(encounter.cabinFaultMs!=null&&now-openedAt>encounter.cabinFaultMs?.22:0)+hitStrength*.28:0)+(encounter.lighting&&encounter.lighting!=='steady'?.12:0)+(encounter.runners?.some(r=>r.nature==='hostile')?.16:0)+(cabinPower(now,openedAt,encounter.cabinFaultMs)<.7?.18:0)));
-    const tensionFrame=options.tensionReview?inspectionTension({phase,angle:angle(),now,firstTurnAt,turnMs,remaining:phase==='descent'?Math.max(0,arrival-lookLead-now):0,beat,fault:phase==='door-fault'?doorFault:null,stress:liveStress}):null;
+    const dread=tensionMeter?.inspect(now);
+    let liveStress=Math.min(1,Math.max(.12,(phase==="descent"?(angle()>0?.58:.32):phase==="sealed"?.46:phase==="encounter"?.28:.22)+(extendedWorld?(encounter.cabinFaultMs!=null&&now-openedAt>encounter.cabinFaultMs?.22:0)+hitStrength*.28:0)+(encounter.lighting&&encounter.lighting!=='steady'?.12:0)+(encounter.runners?.some(r=>r.nature==='hostile')?.16:0)+(cabinPower(now,openedAt,encounter.cabinFaultMs)<.7?.18:0)+(dread?.level??0)*.42));
+    const tensionBase=options.tensionReview?inspectionTension({phase,angle:angle(),now,firstTurnAt,turnMs,remaining:phase==='descent'?Math.max(0,arrival-lookLead-now):0,beat,fault:phase==='door-fault'?doorFault:null,stress:liveStress}):null;
+    const doorThreatCue=contacts.size>0||linger?'present':now<threatClearUntil?'clear':'idle';
+    const threatEdge=doorThreatCue==='present' ? .62 : doorThreatCue==='clear' ? .08 : null;
+    const lightBpm=encounter.lighting==='blackout'||encounter.lighting==='cascade'?98:encounter.lighting==='steady'?66:80;
+    const pulseBpm=Math.min(220,lightBpm+(dread?.bpmBoost??0)+(doorThreatCue==='present'?26:doorThreatCue==='clear'?-8:0)+Math.round(hitStrength*18));
+    if(pulseBpm>=150)liveStress=Math.min(1,liveStress+(pulseBpm-150)/180);
+    const tensionFrame=tensionBase?{...tensionBase,...dread,bpm:Math.min(220,tensionBase.bpm+(dread?.bpmBoost??0)+(doorThreatCue==='present'?26:0)),edge:threatEdge==null?tensionBase.edge:doorThreatCue==='present'?Math.max(tensionBase.edge??0,threatEdge):Math.min(tensionBase.edge??0,threatEdge)}:dread?{...dread,edge:threatEdge??dread.fog??0,bpm:pulseBpm}:null;
     const snapshotBlinkAmount=tensionFrame?.blink??0;
     const floor=floorFor(stage);
     const travel=phase==="descent"?travelAt(now):null;
@@ -388,7 +491,7 @@ export function createSession(options={}) {
     const interactions=(holdMode?Array.from(contacts.values(),c=>continuousPresentation&&c.retreatEnd!==null&&c.retreatAt===null?null:presentThreat(c.plan,c.cursor,c.last)):[presentThreat(threat,impactCursor,lastImpact)]).filter(Boolean);
     // Legacy singular field is the most recent active impact; rendering can use every actor.
     const interaction=[...interactions].sort((a,b)=>(b.hit?.at??-1)-(a.hit?.at??-1))[0]??null;
-    const heldActors=(phase==="sealed"||persistentBarrier&&['reopening','closing','encounter'].includes(phase))?[...waiting.map(r=>{const shown=presentRunner(r,0,now-openedAt,debug),phaseName=antiTurtle?waitPhase(now,r):'wait',leaving=phaseName==='leaving',leaveT=leaving?Math.min(1,(now-r.leaveAt)/Math.max(1,r.leaveEnd-r.leaveAt)):0,hesitate=leaving&&leaveT<.38,lane=leaving?(r.lane<0?-1:1)*(Math.abs(r.lane)+(hesitate?leaveT*.18:0.07+(leaveT-.38)*.7)):(!continuousPresentation?(extendedWorld?r.lane:r.lane<0?-.8:.8):shown.lane);return {...shown,distance:leaving?(hesitate?(persistentBarrier?.04:.18):(persistentBarrier?.12:.30)+(leaveT-.38)/.62*.78):(persistentBarrier?0:.30),lane,waiting:!leaving||hesitate,leaving,waitPhase:phaseName,vanish:leaving&&leaveT>.78?(leaveT-.78)/.22:0,distressPose:leaving&&!hesitate?0:phaseName==='panic'||hesitate?7:(options.characterDistress?contactPose(now-r.waitingAt,r.appearance):distressPose(now-r.waitingAt)),distressVibration:leaving&&!hesitate?0:options.characterDistress?contactVibration(now-r.waitingAt,r.appearance)*(phaseName==='panic'?1.25:1):distressVibration(now-r.waitingAt),motion:{...(shown.motion??{}),frame:leaving&&!hesitate?Math.floor(now/140)%8:shown.motion?.frame,projectionLane:lane}};}),...Array.from(contacts.values(),c=>{const p=presentRunner(c.actor,0,now-openedAt,debug),retreating=c.retreatEnd!==null&&c.retreatAt===null,span=leaveDuration(c.actor.leaveMode);if(continuousPresentation&&retreating)return disengagePose({...p,leaveMode:c.actor.leaveMode,leaveSide:c.actor.leaveSide},now-(c.retreatEnd-span));const menace=c.plan.mode==='menace'?menaceState(now,c.plan.contact,c.actor.lane,c.plan.crosses??2):null,lane=menace?menace.lane:p.lane;return {...p,lane,menaceWalk:!!menace?.walking,motion:{...p.motion,lane,projectionLane:lane,frame:menace?.walking?Math.floor(now/150)%8:p.motion?.frame},distance:retreating?(persistentBarrier?0:.18)+8*Math.min(1,Math.max(0,1-(c.retreatEnd-now)/1400)):(persistentBarrier?0:.18),retreating,contact:true};}),...(linger&&linger.phase==='peek'?[uncannyPeekPose(presentRunner(linger.actor,0,now-openedAt,debug),now-linger.startedAt,linger.edge,ANTI_TURTLE.peekSpan)]:linger&&linger.phase==='reveal'?[lingerStandPose(presentRunner(linger.actor,0,now-openedAt,debug),linger.standLane)]:[])]:[];
+    const heldActors=(phase==="sealed"||persistentBarrier&&['reopening','closing','encounter'].includes(phase))?[...waiting.map(r=>{const shown=presentRunner(r,0,now-openedAt,debug),phaseName=antiTurtle?waitPhase(now,r):'wait',leaving=phaseName==='leaving',leaveT=leaving?Math.min(1,(now-r.leaveAt)/Math.max(1,r.leaveEnd-r.leaveAt)):0,hesitate=leaving&&leaveT<.38,lane=leaving?(r.lane<0?-1:1)*(Math.abs(r.lane)+(hesitate?leaveT*.18:0.07+(leaveT-.38)*.7)):(!continuousPresentation?(extendedWorld?r.lane:r.lane<0?-.8:.8):shown.lane);return {...shown,distance:leaving?(hesitate?(persistentBarrier?.04:.18):(persistentBarrier?.12:.30)+(leaveT-.38)/.62*.78):(persistentBarrier?0:.30),lane,waiting:!leaving||hesitate,leaving,waitPhase:phaseName,vanish:leaving&&leaveT>.78?(leaveT-.78)/.22:0,distressPose:leaving&&!hesitate?0:phaseName==='panic'||hesitate?7:(options.characterDistress?contactPose(now-r.waitingAt,r.appearance):distressPose(now-r.waitingAt)),distressVibration:leaving&&!hesitate?0:options.characterDistress?contactVibration(now-r.waitingAt,r.appearance)*(phaseName==='panic'?1.25:1):distressVibration(now-r.waitingAt),motion:{...(shown.motion??{}),frame:leaving&&!hesitate?Math.floor(now/140)%8:shown.motion?.frame,projectionLane:lane}};}),...Array.from(contacts.values(),c=>{const p=presentRunner(c.actor,0,now-openedAt,debug),retreating=c.retreatEnd!==null&&c.retreatAt===null,span=leaveDuration(c.actor.leaveMode);if(continuousPresentation&&retreating)return disengagePose({...p,leaveMode:c.actor.leaveMode,leaveSide:c.actor.leaveSide},now-(c.retreatEnd-span));const menace=c.plan.mode==='menace'?menaceState(now,c.plan.contact,c.actor.lane,c.plan.crosses??2):null,lane=menace?menace.lane:p.lane;return {...p,lane,menaceWalk:!!menace?.walking,motion:{...p.motion,lane,projectionLane:lane,frame:menace?.walking?Math.floor(now/150)%8:p.motion?.frame},distance:retreating?(persistentBarrier?0:.18)+8*Math.min(1,Math.max(0,1-(c.retreatEnd-now)/1400)):(persistentBarrier?0:.18),retreating,contact:true};}),...(linger&&linger.phase==='peek'?[uncannyPeekPose(presentRunner(linger.actor,0,now-openedAt,debug),now-linger.startedAt,linger.edge,ANTI_TURTLE.peekSpan,linger.face!==false)]:linger&&linger.phase==='reveal'?[lingerStandPose(presentRunner(linger.actor,0,now-openedAt,debug),linger.standLane)]:[])]:[];
     const originVisible=travel?.portals.some(p=>p.floor===floor&&Math.abs(p.offsetY)<2.23);
     function presentBlocked(r){
       if(continuousPresentation&&hiddenThreats.has(r.id))return null;
@@ -396,23 +499,24 @@ export function createSession(options={}) {
       if(c){const p=presentRunner(c.actor,0,now-openedAt,debug),span=leaveDuration(c.actor.leaveMode);return c.retreatEnd!==null&&c.retreatAt===null?disengagePose({...p,leaveMode:c.actor.leaveMode,leaveSide:c.actor.leaveSide},now-(c.retreatEnd-span)):{...p,distance:0,contact:true,...(()=>{const menace=c.plan.mode==='menace'?menaceState(now,c.plan.contact,c.actor.lane,c.plan.crosses??2):null;return menace?{lane:menace.lane,menaceWalk:menace.walking}:{};})()};}
       const p=presentRunner(r,r.thresholdAt-now,now-openedAt,debug);return {...p,distance:Math.max(continuousPresentation?0:.18,p.distance)};
     }
-    return {seed,stage,stages,floor,displayFloor:travel?.displayFloor??(phase==="extracted"?0:floor),haze:encounter.haze!==false,campaignStage:options.campaign?stage:null,campaignMode:options.campaign?(options.campaignMode??'nightmare'):null,antiTurtle,exterior:{...floorAppearance(seed,floor,extendedWorld),...(encounter.hallId?{hallId:encounter.hallId,authoredHall:true}:{}),encounterLighting:lingerHallLight().style,lightElapsedMs:lingerHallLight().elapsed,entrance:entranceState(encounter.entrance,Math.max(0,now-openedAt))},travel,
+    return {seed,stage,stages,floor,displayFloor:travel?.displayFloor??((phase==="extracted"||(phase==="failed"&&stage===stages))?0:floor),haze:encounter.haze!==false,campaignStage:options.campaign?stage:null,campaignLevel:options.campaign?(options.campaignLevel??1):null,campaignLevels:options.campaign?(options.campaignLevels??1):null,campaignLevelName:options.campaign?(options.campaignLevelName??null):null,campaignPace:options.campaign?(options.campaignPace??null):null,rescueQuota:options.campaign?(options.rescueQuota??null):null,campaignMode:options.campaign?(options.campaignMode??'nightmare'):null,antiTurtle,exterior:{...floorAppearance(seed,floor,extendedWorld),...(encounter.hallId?{hallId:encounter.hallId,authoredHall:true}:{}),encounterLighting:lingerHallLight().style,lightElapsedMs:lingerHallLight().elapsed,cascade:encounter.cascade??null,entrance:entranceState(encounter.entrance,Math.max(0,now-openedAt)),format:encounter.format??null,weather:encounter.weather??null,uvScan:!!(encounter.uvScan||encounter.handheld||['blackout','smoke','burnout','low-burnout'].includes(encounter.lighting)||['smoke','smoke-screen','exhaust-1','exhaust-2','burst-pipe'].includes(encounter.format))},travel,
       blockedRunners:originVisible?blocked.filter(r=>now-openedAt>=(r.visibleFromMs??0)).map(presentBlocked).filter(Boolean):[],
-      now,phase,reason,lunge:lunge?{appearance:lunge.appearance,age:Math.min(now-lunge.at,HOSTILE_LUNGE_MS),runMs:HOSTILE_RUN_MS}:null,aboard:cabin.filter(o=>o.nature==="human").length,stageExpected:encounter.runners.filter(r=>r.nature==="human").length,holdMode,heldActors,extendedWorld,continuousPresentation,enhancedBoarding:!!options.enhancedBoarding,characterDistress:!!options.characterDistress,contextualAudio:!!options.contextualAudio,roleIdle:!!options.roleIdle,groundedCabin:!!options.groundedCabin,torsoInspection:!!options.torsoInspection&&!options.groundedCabin,staggeredCabin:!!options.staggeredCabin,director27:!!options.director27,inspectionLayout:[...inspectionLayout],mutationReviewArtwork:options.mutationReviewArtwork??'original',modularPanel:!!options.modularPanel,operator:{...operator},panelPower:options.modularPanel?panelPowerAt(now,openedAt,phase,departureAt,encounter.cabinFaultMs,options.panelPowerFaultMs):true,panelPress:{...panelPress},doorFault:phase==='door-fault'?{...doorFault}:null,doorRecovery:repairedDoor&&now-repairedDoor.at<1800?{...repairedDoor,age:now-repairedDoor.at}:null,tensionReview:!!options.tensionReview,tension:tensionFrame,
+      now,phase,reason,lunge:lunge?{appearance:lunge.appearance,age:Math.min(now-lunge.at,HOSTILE_LUNGE_MS),runMs:HOSTILE_RUN_MS,mutationMask:lunge.mutationMask??0,mutationTags:lunge.mutationTags??[]}:null,antiTurtleBlackout:linger?.phase==='blackout',aboard:cabin.filter(o=>o.nature==="human").length,stageExpected:encounter.runners.filter(r=>r.nature==="human").length,holdMode,heldActors,extendedWorld,continuousPresentation,enhancedBoarding:!!options.enhancedBoarding,characterDistress:!!options.characterDistress,contextualAudio:!!options.contextualAudio,roleIdle:!!options.roleIdle,groundedCabin:!!options.groundedCabin,torsoInspection:!!options.torsoInspection&&!options.groundedCabin,staggeredCabin:!!options.staggeredCabin,director27:!!options.director27,inspectionLayout:[...inspectionLayout],mutationReviewArtwork:options.mutationReviewArtwork??'director',modularPanel:!!options.modularPanel,operator:{...operator},panelPower:options.modularPanel?panelPowerAt(now,openedAt,phase,departureAt,encounter.cabinFaultMs,options.panelPowerFaultMs):true,panelPress:{...panelPress},doorFault:phase==='door-fault'?{...doorFault}:null,doorRecovery:repairedDoor&&now-repairedDoor.at<1800?{...repairedDoor,age:now-repairedDoor.at}:null,tensionReview:!!options.tensionReview,tension:tensionFrame,
       boardingActors:continuousPresentation?cabin.filter(o=>o.boardedStage===stage&&now-o.boardedAt<(options.enhancedBoarding?CABIN_BOARDING_MS:BOARDING_MS)).map(o=>boardingPose(presentRunner(o,0,options.enhancedBoarding?o.boardedAt-openedAt:now-openedAt),now-o.boardedAt,!!options.enhancedBoarding)):[],
       inspectionBlink:extendedWorld&&phase==="descent"&&firstTurnAt!==null&&beat==="quiet"?Math.max(0,1-Math.abs(now-firstTurnAt-turnMs-90)/90)*.72:0,urgentInspection:urgent,crowdMode:scheduled,
       stress:liveStress,
-      cabinPower:urgent?cabinPower(now,openedAt,encounter.cabinFaultMs):1,inspectionBeat:beat,
-      canTurn:phase==="descent"&&now<arrival-lookLead&&(!urgent||scheduled||firstTurnAt!==null||now<=departureAt+INSPECTION.latestStartMs),
-      ejection:urgent&&ejection&&now-ejection.at<INSPECTION.fadeMs?{...ejection,alpha:Math.max(0,1-(now-ejection.at)/INSPECTION.fadeMs)}:null,departurePending:phase==="descent"&&!departed,doorThreat:interaction,doorThreats:interactions,doorProgress:phase==='door-fault'?Math.max(doorFault.position,1-(now-doorFault.startedAt)/closeMs):phase==="opening"?Math.max(0,Math.min(1,1-(openedAt-now)/openingMs)):phase==="reopening"?Math.max(0,Math.min(1,1-(reopenAt-now)/openingMs)):phase==="encounter"?1:phase==="closing"?Math.max(0,closeFrom-(now-closingAt)/closeMs):0,
+      cabinPower:linger?.phase==='blackout'?0:urgent?cabinPower(now,openedAt,encounter.cabinFaultMs):1,inspectionBeat:beat,
+      canTurn:phase==="descent"&&now<arrival-lookLead&&options.campaignMode!=='classic'&&!options.casualMode&&(!urgent||scheduled||options.skipTransit||firstTurnAt!==null||now<=departureAt+INSPECTION.latestStartMs),
+      ejection:urgent&&ejection&&now-ejection.at<INSPECTION.fadeMs?{...ejection,alpha:Math.max(0,1-(now-ejection.at)/INSPECTION.fadeMs)}:null,departurePending:phase==="descent"&&!departed,doorThreatCue,doorThreat:interaction,doorThreats:interactions,casualMode:!!options.casualMode,doorFry:doorFryAt!=null&&now-doorFryAt<1400,doorProgress:doorFryAt!=null&&now-doorFryAt<900?Math.min(1,(now-doorFryAt)/220):phase==='door-fault'?Math.max(doorFault.position,1-(now-doorFault.startedAt)/closeMs):phase==="opening"?Math.max(0,Math.min(1,1-(openedAt-now)/openingMs)):phase==="reopening"?Math.max(0,Math.min(1,1-(reopenAt-now)/openingMs)):phase==="encounter"?1:phase==="closing"?closeGap():0,
       cameraAngle:angle(),inspectionLooks:lookCount,inspectionStartedAt:firstTurnAt,inspectionElapsedMs:phase==='descent'?Math.max(0,now-departureAt):0,inspectionRemainingMs:phase==="descent"?Math.max(0,arrival-lookLead-now):0,mirrorGlimpse:mirrorGlimpseAt(now),
       arrivalRemainingMs:phase==="descent"?Math.max(0,arrival-now):0,selected,purgeConfirmed,
       brownout:!urgent&&phase==="descent"&&encounter.brownout&&now>=revealAt&&now<revealAt+800?(now<revealAt+400?"blackout":"red"):null,
       runners:["encounter","closing","sealed","reopening","door-fault"].includes(phase)?encounter.runners.slice(cursor).filter(r=>now-openedAt>=(r.visibleFromMs??0)&&!cabin.some(o=>o.id===r.id)).map(r=>presentRunner(r,openedAt+r.crossingMs-now,now-openedAt,debug)):[],
+      peekCues:["encounter","closing","reopening","door-fault"].includes(phase)?encounter.runners.slice(cursor).filter(r=>['peek-left','peek-right'].includes(r.entry)&&!cabin.some(o=>o.id===r.id)).map(r=>({id:r.id,entry:r.entry,lane:r.lane,remainingMs:openedAt+r.crossingMs-now,visibleFromMs:r.visibleFromMs??0})):[],
       cabin:cabin.map(o=>{
         const clue=urgent?(rear&&inspectionCueVisible(o,beat)?"eyes":null):rear&&o.seenReveal?(o.profile?inspectionPresentation(o.profile,true,now-(revealAt??now),encounter.brownout&&now>=revealAt+400&&now<revealAt+800?"red":null)?.cue??null:o.clue):null;
         const publicMirrorMask=rememberVisibleMirrorCue(observedMirrorMasks,{id:o.id,clue,mask:clue?(o.profile?.mutationMask??2):0,rear,blink:snapshotBlinkAmount});
-         return {id:o.id,slot:o.slot,appearance:o.appearance,variant:o.variant,benign:o.benign,...(continuousPresentation&&o.boardedStage===stage&&now-o.boardedAt<(options.enhancedBoarding?CABIN_BOARDING_MS:BOARDING_MS)&&(!options.enhancedBoarding||angle()<1)?{boarding:true}:{}),...(publicMirrorMask?{mirrorMutationMask:publicMirrorMask}:{}),clue,...(clue?{publicReveal:o.profile?.inspection?.mode??'light'}:{}),mutationMask:clue==="eyes"?(urgent?(scheduled?o.profile?.mutationMask??2:2):o.profile?.mutationMask??0):0,...(debug?{nature:o.nature,boardedStage:o.boardedStage}:{})};
+         return {id:o.id,slot:o.slot,appearance:o.appearance,variant:o.variant,benign:o.benign,...(continuousPresentation&&o.boardedStage===stage&&now-o.boardedAt<(options.enhancedBoarding?CABIN_BOARDING_MS:BOARDING_MS)&&(!options.enhancedBoarding||angle()<1)?{boarding:true}:{}),...(publicMirrorMask?{mirrorMutationMask:publicMirrorMask}:{}),clue,...(clue?{publicReveal:o.profile?.inspection?.mode??'light'}:{}),mutationMask:clue==="eyes"?(urgent?(scheduled?o.profile?.mutationMask??2:2):o.profile?.mutationMask??0):0,mutationTags:clue==="eyes"?(o.profile?.mutationTags??[]):[],...(debug?{nature:o.nature,boardedStage:o.boardedStage}:{})};
       }),
       stats:{...stats},capacity,stageCapacity,result:rescueResult({phase,opportunities,delivered:cabin.filter(o=>o.nature==="human").length,missed:stats.abandoned,lateMissed,purged:stats.purgedHumans})};
   }

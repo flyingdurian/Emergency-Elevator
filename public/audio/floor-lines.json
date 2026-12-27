@@ -1,0 +1,16 @@
+{
+  "source": "Windows Zira, played through the floor-voice intercom chain",
+  "asset": "floor-lines.mp3",
+  "segments": {
+    "going-down": { "start": 0.0, "duration": 1.7393 },
+    "unknown": { "start": 1.8593, "duration": 1.5994 },
+    "mental-ward": { "start": 3.5787, "duration": 1.7592 },
+    "nurse-ward": { "start": 5.458, "duration": 1.6843 },
+    "sick-bay": { "start": 7.2622, "duration": 1.5594 },
+    "library": { "start": 8.9416, "duration": 1.6343 },
+    "school-hallway": { "start": 10.6959, "duration": 1.9893 },
+    "patient-ward": { "start": 12.8052, "duration": 1.8393 },
+    "service-hall": { "start": 14.7644, "duration": 1.8444 },
+    "construction": { "start": 16.7288, "duration": 1.9592 }
+  }
+}

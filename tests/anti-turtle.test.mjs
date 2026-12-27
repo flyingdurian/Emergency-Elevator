@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {createSession,validateEncounter} from '../src/core/session.mjs';
-import {antiTurtleLanding,civilianLeavePlan,ANTI_TURTLE,returnStyle,peekEdge,peekBeat,GLASS_PEEK_EDGES,shouldUseAntiTurtleHostile,sharedCivilianWindow,lingerReturnHit,peekScareMask,PEEK_SCARE_MASK} from '../src/core/anti-turtle.mjs';
+import {antiTurtleLanding,civilianLeavePlan,ANTI_TURTLE,returnStyle,peekEdge,peekBeat,GLASS_PEEK_EDGES,shouldUseAntiTurtleHostile,sharedCivilianWindow,lingerReturnHit,peekScareMask,PEEK_SCARE_MASK,peekFaceAppears} from '../src/core/anti-turtle.mjs';
 import {DOOR_HITS} from '../src/core/door-threat.mjs';
 import {reentryDuration,reentryPose,uncannyPeekPose} from '../src/core/continuous-presentation.mjs';
 import {ingressPose,glassPeekClip,ingressVisibility} from '../src/art/ingress-motion.mjs';
@@ -37,10 +37,11 @@ assert.equal(peekBeat(200,ANTI_TURTLE.peekSpan),'head');
 assert.equal(peekBeat(Math.round(ANTI_TURTLE.peekSpan*.82),ANTI_TURTLE.peekSpan),'torso');
 assert.equal(ANTI_TURTLE.peekFaceAt,.84);
 assert.equal(ANTI_TURTLE.peekSpan,2550);
-assert.equal(ANTI_TURTLE.peekFaceHoldMs,300);
-assert.equal(ANTI_TURTLE.blackoutMs,450);
+assert.equal(ANTI_TURTLE.peekFaceHoldMs,720);
+assert.equal(ANTI_TURTLE.blackoutMs,1500);
 assert.equal(peekScareMask(true,false),0);
-assert.equal(peekScareMask(true,true),PEEK_SCARE_MASK);
+assert.equal(peekScareMask(true,true),0);
+assert.equal(peekScareMask(true,true,4|16),4|16);
 assert.equal(peekScareMask(false,true,4),4);
 assert(sharedCivilianWindow({waiting:[{id:'turtle-patient',nature:'human',waitingAt:7000}],now:8000,openedAt:500}));
 assert(!sharedCivilianWindow({approaching:[{id:'turtle-patient',nature:'human',crossingMs:11800}],now:5600,openedAt:500}));
@@ -94,6 +95,10 @@ assert(peekPose.peeking);assert.equal(peekPose.motion.entry,'glass-peek-bottom')
 assert.equal(peekPose.peekBeat,'head');assert.equal(peekPose.emerging,false);assert.equal(peekPose.peekFace,false);
 const torsoPose=uncannyPeekPose({id:'h',lane:.42,motion:{}},Math.round(ANTI_TURTLE.peekSpan*.90),'bottom',ANTI_TURTLE.peekSpan);
 assert.equal(torsoPose.peekBeat,'torso');assert.equal(torsoPose.emerging,true);assert.equal(torsoPose.peekFace,true);
+const hiddenFace=uncannyPeekPose({id:'h',lane:.42,motion:{}},Math.round(ANTI_TURTLE.peekSpan*.90),'bottom',ANTI_TURTLE.peekSpan,false);
+assert.equal(hiddenFace.peekBeat,'torso');assert.equal(hiddenFace.peekFace,false);
+assert.equal(peekFaceAppears(1,1,'turtle-nurse'),peekFaceAppears(1,1,'turtle-nurse'));
+assert(new Set(Array.from({length:40},(_,i)=>peekFaceAppears(i+1,1,'turtle-nurse'))).size===2,'face peek should be able to appear or stay hidden');
 
 const sideBack=reentryPose({id:'h',lane:.42,leaveSide:1,leaveMode:'side',returnMode:'side',motion:{}},0);
 assert(sideBack.reentering);assert(sideBack.lane>1);assert(sideBack.distance===0);
@@ -158,20 +163,45 @@ for(let t=6000;t<=40000;t+=50){
  if(nurse?.peeking&&nurse.peekBeat==='head')headBeat=true;
  if(nurse?.peeking&&nurse.peekBeat==='torso')torsoBeat=true;
  if(returnAt&&!blackoutAt&&light==='blackout'){blackoutAt=t;assert(!nurse);}
- if(blackoutAt&&!revealAt&&nurse?.staring){revealAt=t;assert.equal(light,'flicker');assert(Math.abs(nurse.lane)>=.4);}
- if(revealAt&&!arriveAt&&nurse?.contact){arriveAt=t;assert.equal(light,'flicker');break;}
+ if(blackoutAt&&!revealAt&&nurse?.staring){revealAt=t;assert.equal(light,'steady');assert(Math.abs(nurse.lane)>=.4);}
+ if(revealAt&&!arriveAt&&nurse?.contact){arriveAt=t;assert.equal(light,'steady');break;}
 }
 assert(hiddenAt,'linger hostile should leave the glass');
 assert(returnAt&&returnAt-hiddenAt>=ANTI_TURTLE.lingerMin-50);
 assert(headBeat&&torsoBeat,'peek must show head first, then torso');
 assert(blackoutAt&&revealAt&&arriveAt);
-assert(blackoutAt-returnAt>=ANTI_TURTLE.peekSpan+ANTI_TURTLE.peekFaceHoldMs-80,'face reveal should hold 0.3 s longer before blackout');
+assert.equal(peekFaceAppears(1,1,'turtle-nurse'),false);
+assert(blackoutAt-returnAt>=ANTI_TURTLE.peekSpan-80,'hidden face peek still holds the torso beat before blackout');
+assert(blackoutAt-returnAt<ANTI_TURTLE.peekSpan+ANTI_TURTLE.peekFaceHoldMs-40,'hidden face peek should not add the face hold');
 assert(actor(g,'turtle-nurse')?.contact);
 assert.equal(g.snapshot().doorThreats?.find(t=>t.id==='turtle-nurse')?.mode??g.snapshot().doorThreat?.mode,lingerReturnHit(1,1,'turtle-nurse'));
 const lingerEvents=g.drainEvents();
 assert(lingerEvents.some(e=>e.type==='anti-turtle-peek'));
-assert(lingerEvents.some(e=>e.type==='anti-turtle-scream'));
+assert(!lingerEvents.some(e=>e.type==='anti-turtle-scream'));
 assert(lingerEvents.some(e=>e.type==='anti-turtle-reveal'));
+
+g=createSession(opts(true,5));closeEarly(g);
+hiddenAt=null;returnAt=null;blackoutAt=null;revealAt=null;arriveAt=null;headBeat=false;torsoBeat=false;
+let faceBeat=false;
+for(let t=6000;t<=40000;t+=50){
+ g.advanceTo(t);
+ const nurse=actor(g,'turtle-nurse');
+ const light=g.snapshot().exterior.encounterLighting;
+ if(!hiddenAt&&!nurse&&t>9000)hiddenAt=t;
+ if(hiddenAt&&!returnAt&&nurse?.peeking)returnAt=t;
+ if(nurse?.peeking&&nurse.peekBeat==='head')headBeat=true;
+ if(nurse?.peeking&&nurse.peekBeat==='torso')torsoBeat=true;
+ if(nurse?.peeking&&nurse.peekFace)faceBeat=true;
+ if(returnAt&&!blackoutAt&&light==='blackout'){blackoutAt=t;assert(!nurse);}
+ if(blackoutAt&&!revealAt&&nurse?.staring){revealAt=t;assert.equal(light,'steady');}
+ if(revealAt&&!arriveAt&&nurse?.contact){arriveAt=t;break;}
+}
+assert.equal(peekFaceAppears(5,1,'turtle-nurse'),true);
+assert(hiddenAt&&returnAt&&headBeat&&torsoBeat&&faceBeat);
+assert(blackoutAt&&revealAt&&arriveAt);
+assert(blackoutAt-returnAt>=ANTI_TURTLE.peekSpan+ANTI_TURTLE.peekFaceHoldMs-80,'face reveal should hold longer before blackout');
+const faceEvents=g.drainEvents();
+assert(faceEvents.some(e=>e.type==='anti-turtle-scream'));
 g.advanceTo(arriveAt+8000);
 if(actor(g,'turtle-nurse')?.disengaging)assert.equal(g.snapshot().exterior.encounterLighting,'steady');
 

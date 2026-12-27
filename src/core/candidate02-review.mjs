@@ -6,9 +6,10 @@ import {supernaturalOptions} from './supernatural-route.mjs';
 import {groundedInspectionReview} from './cd001-review.mjs';
 // Milliseconds before arrival when the cabin look ends. Larger shortens the look.
 export const CANDIDATE_LOOK_LEAD_MS=2100;
+export const CANDIDATE_TRANSIT_MS=14000;
 // Explicit integration review only. The original campaign and pinned releases
 // remain unchanged. The smoke route exercises the same systems with a known cast.
-export function candidate02Options(seed,roster={},smoke=false){const director27=roster.layout!=='legacy26',hardMax=director27?DIRECTOR_REVIEW_CAPACITY:LEGACY_CABIN_CAPACITY;return {...supernaturalOptions(seed,roster),persistentBarrier:true,continuousPresentation:true,enhancedBoarding:true,torsoInspection:true,staggeredCabin:true,director27,capacity:hardMax,stageCapacityPlan:Array.isArray(roster.stageCaps)?authoredStageCapacity(roster.stageCaps,hardMax):(seed,stage)=>seededStageCapacity(seed,stage,hardMax),groundedCabin:false,modularPanel:true,tensionReview:true,characterDistress:true,contextualAudio:true,roleIdle:true,mutationReviewArtwork:'director',returnLeadMs:CANDIDATE_LOOK_LEAD_MS,doorFault:smoke?'half':'random',...(smoke?{stages:2,startFloor:2,encounterFactory:groundedInspectionReview}:{})};}
+export function candidate02Options(seed,roster={},smoke=false){const director27=roster.layout!=='legacy26',hardMax=director27?DIRECTOR_REVIEW_CAPACITY:LEGACY_CABIN_CAPACITY;return {...supernaturalOptions(seed,roster),persistentBarrier:true,continuousPresentation:true,enhancedBoarding:true,torsoInspection:true,staggeredCabin:true,director27,capacity:hardMax,stageCapacityPlan:Array.isArray(roster.stageCaps)?authoredStageCapacity(roster.stageCaps,hardMax):(seed,stage)=>seededStageCapacity(seed,stage,hardMax),groundedCabin:false,modularPanel:true,tensionReview:true,characterDistress:true,contextualAudio:true,roleIdle:true,mutationReviewArtwork:'director',returnLeadMs:CANDIDATE_LOOK_LEAD_MS,transitMs:CANDIDATE_TRANSIT_MS,skipTransit:true,inspectMs:5000,descentTiming:true,doorFault:smoke?'half':'random',...(smoke?{stages:2,startFloor:2,encounterFactory:groundedInspectionReview}:{})};}
 
 // Developer audit only; never expose expected cues in the playable HUD.
 // Persistent cues remain actionable on quiet landings; scheduled cues can

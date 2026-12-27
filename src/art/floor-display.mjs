@@ -12,7 +12,8 @@ export function floorDisplay(state){
 }
 export function overlayText(state){
  const d=floorDisplay(state);
- return d.direction?d.floor+' '+d.arrow+'  '+d.destination:d.floor+' · STOPPED';
+ const level=state.campaignLevel?('L'+state.campaignLevel+(state.campaignLevelName?' '+state.campaignLevelName:''))+' · ':'';
+ return level+(d.direction?d.floor+' '+d.arrow+'  '+d.destination:d.floor+' · STOPPED');
 }
 
 // Roll into the next physical floor just before the boundary; no separate timer.

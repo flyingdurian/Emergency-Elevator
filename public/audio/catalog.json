@@ -1,4 +1,7 @@
 {
   "version": 1,
-  "clips": {}
+  "clips": {
+    "cascade-shutoff": "catalog/cascade-shutoff.wav",
+    "side-door-burst": "catalog/side-door-burst.wav"
+  }
 }

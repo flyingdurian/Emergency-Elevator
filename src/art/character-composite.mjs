@@ -8,7 +8,8 @@ import {polishSpriteEdge} from './sprite-matte.mjs';
 import {drawContactDeform} from './contact-deform.mjs';
 import {animateChorusFaces} from './chorus-faces.mjs';
 import {drawPeekScare} from './peek-scare.mjs';
-import {drawMutationLayer,neckLift,moduleProgress} from './mutation-art.mjs';
+import {drawMutationLayer,drawCatalogLayer,neckLift,moduleProgress,catalogPlacementEpoch} from './mutation-art.mjs';
+import {catalogNeckRig} from '../core/mutation-catalog.mjs';
 import {characterGrade} from './character-grade.mjs';
 import {localDetail} from './hall-depth.mjs';
 // Cache small graded actor layers rather than filter scaled sprites on the main canvas every frame.
@@ -16,13 +17,14 @@ import {localDetail} from './hall-depth.mjs';
 const cache=new Map(),limit=72;
 let scratch;
 const quantize=(v,n)=>Math.round(Math.max(0,Math.min(1,v))*n)/n;
-export function composeCharacter(ctx,atlas,frame,rect,{parts=null,blood=true,mask=0,progress=1,dim=false,rear=false,visibility=null,pose=0,contactPose=null,contact=null,chorusTime=0,materialAge=2600,chestArtwork='original',onComposite=null,peekScare=false}={}){
+export function composeCharacter(ctx,atlas,frame,rect,{parts=null,blood=true,mask=0,tags=null,progress=1,dim=false,rear=false,visibility=null,pose=0,contactPose=null,contact=null,chorusTime=0,materialAge=2600,chestArtwork='director',onComposite=null,peekScare=false}={}){
  const detail=visibility?.detail??1,alpha=visibility?.alpha??1;
  if(alpha<.001)return [];
  const cw=atlas.cellWidth,ch=atlas.cellHeight,W=cw*3,H=ch*2;
- const d=quantize(detail,visibility?.enhanced?64:24),p=mask?quantize(progress,24):1,overhead=quantize(visibility?.overhead??0,20);
+ const tagKey=(tags??[]).join(',');
+ const d=quantize(detail,visibility?.enhanced?64:24),p=(mask||tagKey)?quantize(progress,24):1,overhead=quantize(visibility?.overhead??0,20);
  const flowAge=Math.min(3400,Math.max(0,Math.floor(materialAge/200)*200));
- const key=[atlas.role,atlas.reviewVariant??'',frame,mask,p,d,dim,rear,overhead,mask&1048576?chestArtwork:'',mask&(2097152|1048576)?flowAge:0,visibility?.enhanced??false,mask&(1|32|64|512|1024|2048|65536|1048576|2097152|4194304)?pose:0,mask&1?contactPose:null,atlas.role==='entity-chorus'?Math.floor(chorusTime/50):0,atlas.role==='entity-heavy'&&blood&&!!parts?.['blood-streaks'],peekScare?1:0].join(':');
+ const key=[atlas.role,atlas.reviewVariant??'',frame,mask,tagKey,p,d,dim,rear,overhead,mask&1048576?chestArtwork:'',mask&(2097152|1048576)?flowAge:0,visibility?.enhanced??false,visibility?.legsFirst??false,(mask&(1|32|64|512|1024|2048|65536|1048576|2097152|4194304)||tagKey)?pose:0,mask&1?contactPose:null,atlas.role==='entity-chorus'?Math.floor(chorusTime/50):0,atlas.role==='entity-heavy'&&blood&&!!parts?.['blood-streaks'],peekScare?1:0,tagKey?catalogPlacementEpoch():0].join(':');
  let entry=cache.get(key);
  if(entry){cache.delete(key);cache.set(key,entry);}
  else{
@@ -31,37 +33,50 @@ export function composeCharacter(ctx,atlas,frame,rect,{parts=null,blood=true,mas
   const g=scratch.getContext('2d');g.clearRect(0,0,W,H);g.globalAlpha=1;g.filter='none';g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
   const r={x:cw,y:ch*.5,w:cw,h:ch};
   const behind=drawMutationLayer(g,atlas,frame,r,mask,p,parts,'behind',0,pose,contactPose);
+  behind.push(...drawCatalogLayer(g,atlas,frame,r,tags,p,parts,'behind',null,null,pose));
+  let silhouette=null;
   const sx=(frame%atlas.columns)*cw,sy=Math.floor(frame/atlas.columns)*ch;
   const a=atlas.anchors[frame],cut=a.neckCut,px=r.x+a.head.x,py=r.y+cut;
-  const lift=neckLift(atlas,frame,mask,p,parts);
-  const bent=!!(mask&32),droop=!!(mask&64),headAsset=mask&4096?'waist-hair-front':mask&16384?'back-head':mask&2?'face-hair':null, hair=!!headAsset&&!!parts?.[headAsset];
+  const lift=neckLift(atlas,frame,mask,p,parts,tags);
+  const rig=catalogNeckRig(tags);
+  const bent=!!(mask&32)||rig==='snap',droop=!!(mask&64),headAsset=mask&4096?'waist-hair-front':mask&16384?'back-head':mask&2?'face-hair':null, hair=!!headAsset&&!!parts?.[headAsset];
   const wave=Math.sin(pose*Math.PI/4),sign=atlas.role.length%2?1:-1;
-  const dx=droop?sign*a.h*(.24+.035*wave)*p:bent?sign*a.h*.004*p:0;
+  const dx=droop?sign*a.h*(.24+.035*wave)*p:bent?sign*a.h*(rig==='snap'?.07:.004)*p:lift?sign*a.h*.035*wave*p:0;
   const dy=droop?a.h*(.12+.025*wave)*p:-lift;
-  const rot=(bent?sign*(.93+.14*wave):droop?sign*(1.55+.28*wave):0)*p;
+  const rot=(bent?sign*((rig==='snap'?1.12:.93)+.18*wave):droop?sign*(1.55+.28*wave):lift?sign*.08*wave:0)*p;
   function connector(){
-   if(!droop||!parts?.['long-neck']||p<.03)return;
-   const n=parts['long-neck'],steps=18,nw=a.head.w*.54;
-   const curve=t=>({x:px+dx*t,y:py+dy*t-a.h*.095*p*Math.sin(Math.PI*t)});
+   if((!droop&&!lift)||p<.03)return;
+   const n=parts?.[rig==='stretch'?'dislocated-long-neck':'long-neck']??parts?.['long-neck'];if(!n)return;
+   const steps=22,nw=a.head.w*(lift?.62:.58);
+   const curve=t=>({x:px+dx*t+Math.sin(Math.PI*t)*a.h*(lift?.07:.05)*wave*p,y:py+dy*t-a.h*(lift?.06:.095)*p*Math.sin(Math.PI*t)});
    for(let i=0;i<steps;i++){
-    const u=curve(i/steps),v=curve((i+1)/steps),len=Math.hypot(v.x-u.x,v.y-u.y);
+    const u=curve(i/steps),v=curve((i+1)/steps),len=Math.hypot(v.x-u.x,v.y-u.y),taper=1-.18*(i/steps);
     g.save();g.translate(u.x,u.y);g.rotate(Math.atan2(v.y-u.y,v.x-u.x)-Math.PI/2);
-    g.drawImage(n.image,0,n.height*i/steps,n.width,n.height/steps,nw*-.5,-1,nw,len+3);g.restore();
+    g.drawImage(n.image,0,n.height*i/steps,n.width,n.height/steps,nw*-.5*taper,-1,nw*taper,len+3);g.restore();
    }
   }
   function body(image){
    if(!lift&&!bent&&!droop&&!hair){
     if(mask&32768){
-     const cutCrown=Math.round(a.face.y+a.face.h*.035);
-     // Crossfade the original top of the head, not the entire face.
+     const closed=p<.22,open=Math.max(0,Math.min(1,(p-.22)/.58)),hairH=Math.max(7,Math.round(a.face.y-a.top)),cutCrown=Math.round(a.top+hairH*.82),spread=Math.round(a.head.w*(.02+.14*open)),lift=Math.round(open*3);
      g.drawImage(image,sx,sy+cutCrown,cw,ch-cutCrown,r.x,r.y+cutCrown,cw,ch-cutCrown);
-     g.save();g.globalAlpha*=1-Math.min(1,p*2.0);g.drawImage(image,sx,sy,cw,cutCrown,r.x,r.y,cw,cutCrown);g.restore();
+     if(closed){
+      g.drawImage(image,sx,sy,cw,cutCrown,r.x,r.y,cw,cutCrown);
+      if(p>.10){
+       g.save();g.strokeStyle='rgba(42,10,12,'+Math.min(.9,(p-.10)*4)+')';g.lineWidth=Math.max(1,a.head.w*.035);
+       g.beginPath();g.moveTo(px,r.y+a.top+1);g.lineTo(px,r.y+cutCrown);g.stroke();g.restore();
+      }
+     }else{
+      const half=Math.round(cw/2);
+      g.save();g.fillStyle='rgba(36,10,12,'+(.45+.40*open)+')';
+      g.beginPath();g.ellipse(px,r.y+a.top+hairH*.42,a.head.w*(.14+.20*open),hairH*(.38+.18*open),0,0,Math.PI*2);g.fill();g.restore();
+      g.save();
+      g.drawImage(image,sx,sy,half,cutCrown,r.x-spread,r.y-lift,half,cutCrown);
+      g.drawImage(image,sx+half,sy,cw-half,cutCrown,r.x+half+spread,r.y-lift,cw-half,cutCrown);
+      g.restore();
+     }
     }else g.drawImage(image,sx,sy,cw,ch,r.x,r.y,cw,ch);
     return;
-   }
-   if(lift){
-    const n=parts['long-neck'],nh=lift+a.h*.05,nw=Math.min(a.head.w*.63,nh*n.width/n.height);
-    g.drawImage(n.image,px-nw/2,py-lift-a.h*.022,nw,nh);
    }
    connector();
    g.drawImage(image,sx,sy+cut,cw,ch-cut,r.x,r.y+cut,cw,ch-cut);
@@ -87,12 +102,23 @@ export function composeCharacter(ctx,atlas,frame,rect,{parts=null,blood=true,mas
    g.save();g.globalAlpha=Math.min(1,p*2.5);g.drawImage(part.image,px-w/2,r.y+a.top-2+(mask&16384?3:0),w,h);g.restore();
    behind.push(mask&4096?'waist-hair-front':mask&16384?'back-head':'veiled-eyes');
   }
-  if((mask&32768)&&parts?.['opened-crown']){
-   const part=parts['opened-crown'],w=a.head.w*1.03,bottom=a.face.y+a.face.h*.035,h=Math.max(a.h*.064,bottom-a.top+a.h*.018*p);
-   g.save();g.globalAlpha=Math.min(1,p*2.6);
-   g.drawImage(part.variants?.[atlas.role]??part.image,px-w/2,r.y+bottom-h*(.64+.36*p)+2,w,h*(.64+.36*p));g.restore();behind.push('opened-crown');
+  if((mask&32768)&&parts?.['opened-crown']&&p>.40){
+   const part=parts['opened-crown'],img=part.variants?.[atlas.role]??part.image,open=Math.max(0,Math.min(1,(p-.40)/.45));
+   const srcX=img.width*.08,srcY=img.height*.02,srcW=img.width*.84,srcH=img.height*.78;
+   const w=a.head.w*(.70+.16*open),h=w*(srcH/srcW)*(.78+.12*open);
+   const x=px-w/2,y=r.y+a.top-h*.18;
+   g.save();g.beginPath();g.ellipse(px,r.y+a.top+a.h*.045,w*.48,h*.52,0,0,Math.PI*2);g.clip();
+   g.globalAlpha=Math.min(1,.20+open*1.15);
+   g.drawImage(img,srcX,srcY,srcW,srcH,x,y,w,h);g.restore();
+   if(p>.72&&parts?.['blood-streaks']){
+    const drip=parts['blood-streaks'],flow=Math.min(1,(p-.72)/.28),len=a.face.h*(.16+.36*flow);
+    g.save();g.globalAlpha=.55+.35*flow;g.drawImage(bloodDecalImage(drip),drip.width*.28,drip.height*.34,drip.width*.16,drip.height*.52,px-a.head.w*.07,r.y+a.face.y-2,a.head.w*.14,len);g.restore();
+   }
+   behind.push('opened-crown');
   }
-  const front=drawMutationLayer(g,atlas,frame,r,mask,p,parts,'front',0,pose);if(peekScare){drawPeekScare(g,atlas,frame,r,parts);front.push('peek-scare');}g.restore();
+  const front=drawMutationLayer(g,atlas,frame,r,mask,p,parts,'front',0,pose);front.push(...drawCatalogLayer(g,atlas,frame,r,tags,p,parts,'front','head',null,pose));if(peekScare){drawPeekScare(g,atlas,frame,r,parts);front.push('peek-scare');}g.restore();
+  if(tags?.length){silhouette??=document.createElement('canvas');if(silhouette.width!==W||silhouette.height!==H){silhouette.width=W;silhouette.height=H;}const sg=silhouette.getContext('2d');sg.clearRect(0,0,W,H);sg.drawImage(scratch,0,0);}
+  front.push(...drawCatalogLayer(g,atlas,frame,r,tags,p,parts,'front','body',silhouette,pose));
   if((mask&4194304)&&p>0&&parts?.['chest-rib-breakout']){
    const part=parts['chest-rib-breakout'],growth=.42+.58*Math.sqrt(p),w=a.head.w*1.23*growth,h=Math.max(a.face.h*1.35,w*part.height/part.width),x=r.x+a.head.x-w/2,y=r.y+a.face.y+a.face.h*.46-h/2;
    g.save();g.globalAlpha=Math.min(1,p*2.5);g.drawImage(claspFrame(part,pose),x,y,w,h);g.restore();behind.push('face-clasp');
@@ -129,7 +155,7 @@ export function composeCharacter(ctx,atlas,frame,rect,{parts=null,blood=true,mas
    g.save();g.globalCompositeOperation='source-atop';
    if(visibility?.enhanced){
     const gradient=g.createLinearGradient(0,r.y,0,r.y+r.h);
-    for(const y of [0,.22,.45,.70,1])gradient.addColorStop(y,'rgba(12,18,19,'+((1-localDetail(d,y))*.97)+')');
+    for(const y of [0,.22,.45,.70,1])gradient.addColorStop(y,'rgba(12,18,19,'+((1-localDetail(d,y,!!visibility?.legsFirst))*.97)+')');
     g.fillStyle=gradient;
    }else g.fillStyle='rgba(26,33,33,'+(1-d)*.97+')';
    g.fillRect(0,0,W,H);g.restore();

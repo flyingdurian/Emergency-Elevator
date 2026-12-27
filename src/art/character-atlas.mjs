@@ -4,7 +4,8 @@ import {ENTITIES} from '../core/supernatural-route.mjs';
 import {undeadPixels} from './undead-material.mjs';
 import {atlasAnchors} from './mutation-art.mjs';
 import {composeCharacter} from './character-composite.mjs';
-import {depthVisibility} from './hall-depth.mjs';
+import {depthVisibility,smokeScreenReveal} from './hall-depth.mjs';
+import {hostileHallVisibility,smokeHall,fogSilhouette} from './hostile-readout.mjs';
 import {ingressPose,ingressVisibility} from './ingress-motion.mjs';
 import {entityContactPose} from '../core/entity-behavior.mjs';
 import {ageMannequin} from './mannequin-material.mjs';
@@ -96,7 +97,7 @@ export async function loadCharacterAtlases(root='/art/characters/'){
  await applyLocalCast(atlases);
  return atlases;
 }
-export function drawRunner(ctx,atlas,r,aperture,portalY,now,{parts=null,mask=0,dim=false,lighting="steady",enhanced=false,chestArtwork='original',onModules=null,shadow=1}={}){
+export function drawRunner(ctx,atlas,r,aperture,portalY,now,{parts=null,mask=0,dim=false,lighting="steady",enhanced=false,chestArtwork='director',onModules=null,shadow=1,format=null}={}){
  const projection=runnerProjection(r,aperture,portalY),{cx,feet,body}=projection;
  const contact=entityContactPose(r.appearance??atlas.role,r.contactMode,r.contactMotion,r.lane);
  const rotation=(projection.rotation??0)+(contact?.rotation??((!projection.phase||projection.phase==='ground')&&!r.retreating?(r.motion?.entityLean??0):0));
@@ -104,22 +105,22 @@ export function drawRunner(ctx,atlas,r,aperture,portalY,now,{parts=null,mask=0,d
  if(["entity-mannequin","entity-display-doll"].includes(atlas.role)&&!Number.isInteger(r.impactPose)&&!r.motion?.entityStyle)frame=[0,0,2,2,4,4,6,6][Math.floor(now/210)%8];
  if(r.retreating&&!r.disengaging&&r.motion?.entityStyle)frame=atlas.frames-1-Math.floor(now/160)%atlas.frames;
  frame=r.waiting&&!atlas.role.endsWith('-distress')||r.idleHold?(atlas.idleFrame??0):nativePose(atlas,r,frame);
+ const walking=!r.waiting&&!r.contact&&!r.idleHold&&!Number.isInteger(r.impactPose);
  const sh=body*(contact?.scale??1)/atlas.bodyHeightFraction,sw=sh*atlas.cellWidth/atlas.cellHeight;
- const walking=!r.waiting&&!r.contact&&!r.idleHold&&!Number.isInteger(r.impactPose),bob=walking?body*.012*castBob(r.appearance??atlas.role)*(frame%2):0;
+ const bob=walking?body*(.012*castBob(r.appearance??atlas.role)*(frame%2)):0;
  const rect={x:cx-sw/2,y:feet-sh*atlas.footAnchor-bob,w:sw,h:sh},progress=r.benign==="blood-stain"?1:(r.motion?.cueProgress??1);
- const visibility=r.enhancedBoarding?{alpha:1,detail:1,enhanced:true,light:r.boardingLight}:ingressVisibility(r.motion,depthVisibility(r.distance,lighting,r.motion?.remainingMs,enhanced));
+ const visibility=r.enhancedBoarding||r.peekFace||r.motion?.peekFace?{alpha:1,detail:1,enhanced:true,light:r.boardingLight}:((base)=>{if(!smokeHall(lighting,format))return hostileHallVisibility(base,r,{lighting,format});const emerge=smokeScreenReveal(r.motion?.remainingMs??0),held=fogSilhouette(r);return hostileHallVisibility({...base,detail:Math.min(base.detail,held ? .22 : emerge),alpha:Math.max(base.alpha,emerge*.55),legsFirst:!held},r,{lighting,format});})(ingressVisibility(r.motion,depthVisibility(r.distance,lighting,r.motion?.remainingMs,enhanced,r.lightElapsedMs??0)));
  ctx.save();
  try{
   const clip=r.retreating||r.enhancedBoarding?null:environmentClip(r.motion,aperture,portalY);if(clip){ctx.beginPath();ctx.rect(...clip);ctx.clip();}
   if(rotation){ctx.translate(cx,feet);ctx.rotate(rotation);ctx.translate(-cx,-feet);}
   const ground=Math.max(0,shadow)*castShadow(r.appearance??atlas.role)*(lighting==='low-light'?.55:1)*(r.distance>6?.25:1);
-  if(ground>.04&&atlas.image&&!r.enhancedBoarding){
-   const sx=(frame%atlas.columns)*atlas.cellWidth,sy=Math.floor(frame/atlas.columns)*atlas.cellHeight;
-   ctx.save();ctx.globalAlpha*=.5*ground*(visibility.alpha??1);ctx.filter='brightness(0) blur(6px)';
-   ctx.drawImage(atlas.image,sx,sy,atlas.cellWidth,atlas.cellHeight,rect.x+rect.w*.06,feet-rect.h*.012,rect.w*.88,rect.h*.07);
+  if(ground>.04&&!r.enhancedBoarding){
+   ctx.save();ctx.globalAlpha*=.42*ground*(visibility.alpha??1);ctx.fillStyle='#050403';
+   ctx.beginPath();ctx.ellipse(cx,feet+rect.h*.01,rect.w*.28,Math.max(3,rect.h*.028),0,0,Math.PI*2);ctx.fill();
    ctx.restore();
   }
-  const modules=composeCharacter(ctx,atlas,frame,rect,{parts,blood:r.bloodEffects!==false,mask:mask|(atlas.intrinsicMask??0),progress:atlas.intrinsicMask?1:progress,dim,visibility,chorusTime:now,materialAge:r.motion?.cueAgeMs??2600,chestArtwork,pose:Math.floor(now/130)%8,contactPose:r.contactPose??null,contact:{mode:r.contactMode,beat:r.contactMotion},peekScare:!!r.peekScare});
+  const modules=composeCharacter(ctx,atlas,frame,rect,{parts,blood:r.bloodEffects!==false,mask:mask|(atlas.intrinsicMask??0),tags:r.motion?.mutationTags??r.mutationTags??[],progress:atlas.intrinsicMask?1:progress,dim,visibility,chorusTime:now,materialAge:r.motion?.cueAgeMs??2600,chestArtwork,pose:Math.floor(now/130)%8,contactPose:r.contactPose??null,contact:{mode:r.contactMode,beat:r.contactMotion},peekScare:!!r.peekScare});
   onModules?.(modules);
  }finally{ctx.restore();}
  return frame;
