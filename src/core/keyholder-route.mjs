@@ -1,4 +1,5 @@
 // Campaign 3: Keyholder. Pure deterministic simulation; renderer/input are adapters.
+import {createKeyholderShowcaseEncounter,keyholderShowcaseBeatsBetween,keyholderShowcaseCivilianProgress,keyholderShowcaseStage} from './keyholder-showcase.mjs';
 // Each landing uses fresh lock cuts and an ordered shift card; memorizing a
 // previously solved sequence never solves the next floor.
 export const KEYHOLDER_STOPS_PER_LEVEL=12;
@@ -93,16 +94,19 @@ export function keyholderCivilianProgress(encounter,civilian,now){
  const start=civilian.startMs,finish=civilian.boardAtMs;
  if(now<=start)return 0;
  const boarding=keyholderBoardAtMs(encounter,civilian);
- if(boarding===finish||now<=encounter.panicStartMs)return clamp((now-start)/(finish-start),0,1);
+ if(boarding===finish||now<=encounter.panicStartMs)return keyholderShowcaseCivilianProgress(encounter,civilian,now,clamp((now-start)/(finish-start),0,1));
  const panic=encounter.panicStartMs;
  const before=clamp((panic-start)/(finish-start),0,1);
- return clamp(before+(1-before)*(now-panic)/Math.max(1,boarding-panic),0,1);
+ return keyholderShowcaseCivilianProgress(encounter,civilian,now,
+  clamp(before+(1-before)*(now-panic)/Math.max(1,boarding-panic),0,1));
 }
 
-export function createKeyholderSession({seed=1,level=1,stop=1,carry=null}={}){
+export function createKeyholderSession({seed=1,level=1,stop=1,carry=null,showcase=false}={}){
+ if(showcase){level=1;stop=1;}
  let rescueDebt=clamp(Number(carry?.rescueDebt)||0,0,8),
      emergencyEscapes=Math.max(0,Number(carry?.emergencyEscapes)||0);
- let encounter=keyholderPressure(makeKeyholderEncounter(seed,level,stop),rescueDebt);
+ let encounter=showcase?createKeyholderShowcaseEncounter(makeKeyholderEncounter(seed,1,1)):
+  keyholderPressure(makeKeyholderEncounter(seed,level,stop),rescueDebt);
  let time=0,phase='boarding',view='hall',chosen=null,inserted=null,turnAmount=0,progress=0,jamUntil=0,armReadyAt=null,door=0,closeAt=null;
  let rescuedTotal=carry?.rescued??0,abandonedTotal=carry?.abandoned??0,mistakesTotal=carry?.mistakes??0,cleared=carry?.cleared??0;
  let boarded=new Set(),misses=0,log=[],events=[];
@@ -111,6 +115,7 @@ export function createKeyholderSession({seed=1,level=1,stop=1,carry=null}={}){
  const threatRemaining=()=>Math.max(0,encounter.threatArrivalMs-time);
  function snapshot(){
   return {seed,level,stop,phase,view,now:Math.round(time),encounter,
+   showcase:!!showcase,showcaseStage:keyholderShowcaseStage(encounter,time),
    selectedKey:chosen,insertedKey:inserted,turnAmount,progress,door,jamRemainingMs:Math.max(0,jamUntil-time),
    boarded:[...boarded],boardedCount:boarded.size,civilianCount:encounter.civilians.length,
    rescuedTotal,abandonedTotal,mistakesTotal,cleared,misses,rescueDebt,emergencyEscapes,
@@ -126,6 +131,7 @@ export function createKeyholderSession({seed=1,level=1,stop=1,carry=null}={}){
    for(const c of encounter.civilians)if(!boarded.has(c.id)&&time>=keyholderBoardAtMs(encounter,c)){boarded.add(c.id);emit('board',c.role+' boarded');}
    if(armReadyAt!==null&&before<armReadyAt&&time>=armReadyAt)emit('armed','Interlock relay engaged — seal available');
    if(before<encounter.threatStartMs&&time>=encounter.threatStartMs)emit('steps','Footsteps in the hallway');
+   for(const beat of keyholderShowcaseBeatsBetween(encounter,before,time))emit(beat.kind,beat.message);
    if(before<encounter.panicStartMs&&time>=encounter.panicStartMs)emit('panic','Passengers hear something approaching');
    if(before<encounter.threatArrivalMs-2100&&time>=encounter.threatArrivalMs-2100)emit('rush','Something is running toward the elevator');
    if(time>=encounter.threatArrivalMs){phase='failed';emit('breach','Hostile reached the open cabin');}
@@ -138,6 +144,8 @@ export function createKeyholderSession({seed=1,level=1,stop=1,carry=null}={}){
     if(shortfall){rescueDebt=clamp(rescueDebt+shortfall,0,8);emergencyEscapes++;}
     else rescueDebt=Math.max(0,rescueDebt-1);
     rescuedTotal+=boarded.size;abandonedTotal+=encounter.civilians.length-boarded.size;cleared++;
+    if(showcase&&encounter.threatArrivalMs-time<2300)
+     emit('impact','Something slams into the closed elevator door. The lock holds.');
     emit('sealed','Landing sealed; departure authorized');
    }
   }
@@ -168,17 +176,19 @@ export function createKeyholderSession({seed=1,level=1,stop=1,carry=null}={}){
   return false;
  };
  const look=direction=>{
-  if(!['hall','keys'].includes(direction)||phase==='failed'||phase==='complete')return false;
+  if(!['hall','keys'].includes(direction)||phase==='complete'||
+     (phase==='failed'&&(!showcase||direction!=='hall')))return false;
   view=direction;return true;
  };
  const closeDoor=()=>{
-  if(phase!=='boarding'||progress!==encounter.sequence.length||(armReadyAt!==null&&time<armReadyAt))return false;
+  if(phase!=='boarding'||(showcase&&view!=='hall')||progress!==encounter.sequence.length||(armReadyAt!==null&&time<armReadyAt))return false;
   phase='closing';closeAt=time;door=0;
   emit('closing',boarded.size<encounter.requiredRescues?'Emergency departure; rescue quota missed':'Closing the elevator doors');
   return true;
  };
  const nextFloor=()=>{
   if(phase!=='clear')return false;
+  if(showcase){phase='complete';emit('complete','Keyholder 2.0 showcase concluded');return true;}
   if(stop===KEYHOLDER_STOPS_PER_LEVEL){if(level===KEYHOLDER_LEVEL_COUNT){phase='complete';emit('complete','Keyholder campaign completed');return true;}level++;stop=1;}
   else stop++;
   encounter=keyholderPressure(makeKeyholderEncounter(seed,level,stop),rescueDebt);

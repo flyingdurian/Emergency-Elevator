@@ -24,8 +24,11 @@ const keys=[
 const snapshot={level:1,stop:1,progress:0,phase:'boarding',
  insertedKey:null,encounter:{sequence:['K1','K3'],keys}};
 const env={dom,snapshot,selected:null,paused:false,
- document:{createElement:tag=>({tagName:tag,className:'',innerHTML:'',title:'',disabled:false,setAttribute(){}})},
+ document:{createElement:tag=>({tagName:tag,className:'',innerHTML:'',title:'',disabled:false,dataset:{},
+  style:{setProperty(){}},listeners:{},setAttribute(){},
+  addEventListener(name,fn){this.listeners[name]=fn;}})},
  keyShape:(profile,name='')=>'<svg>'+profile.cuts.join('-')+name+'</svg>',
+ keyholderKeyFan:(index,count)=>({degrees:(index-(count-1)/2)*14,x:index*21,y:0,z:index}),
  engine:{chooseKey:()=>true},sound:{tone:()=>{}},updateUi:()=>{}};
 vm.runInNewContext(fragment+'; drawShift();',env);
 assert.equal(dom['shift-id'].textContent,'SHIFT 01 / 01');
@@ -34,4 +37,5 @@ assert.equal(dom.rack.children.length,5,'all five physical rack keys must appear
 for(const item of dom.sequence.children)assert(item.innerHTML.includes('<svg>'));
 for(const button of dom.rack.children)assert(button.innerHTML.includes('<svg>'));
 assert(dom.rack.children.every(b=>!b.disabled),'rack enabled when player faces keys');
+assert(dom.rack.children.every(b=>typeof b.listeners.pointerdown==='function'),'all physical keys must accept pointer dragging');
 console.log('Keyholder runtime DOM regression: shift header, two target cuts and five selectable keys rendered.');

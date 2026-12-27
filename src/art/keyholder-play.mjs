@@ -6,37 +6,43 @@ import {loadMutationArt} from './mutation-art.mjs';
 import {composeCharacter} from './character-composite.mjs';
 import {keyholderAssetPlan,keyholderAssetURL} from './keyholder-assets.mjs';
 import {loadKeyholePlate,keyholeFloorNumber,normalizedKeyholeRect} from './keyhole-plate.mjs';
+import {keyholderDropAccept,keyholderKeyFan,keyholderTurnTorque} from './keyholder-physical.mjs';
+import {keyholderShowcaseHostileProgress} from '../core/keyholder-showcase.mjs';
 
 const params=new URLSearchParams(location.search);
 const bound=(v,min,max)=>Math.min(max,Math.max(min,v));
 const readInt=(key,fallback,min,max)=>{const n=Number(params.get(key));return Number.isInteger(n)?bound(n,min,max):fallback;};
 const saveKey='ee.keyholder.progress.v1';
 const $=id=>document.getElementById(id);
-const dom=Object.fromEntries(['viewport','hall','floor','rescues','lock-status','threat','pressure','rack','sequence','cab-floor-display','shift-id','station-warning','key-progress','lock','insert','look-hall','look-keys','close-door','sound-toggle','pause','event-log','splash','splash-title','splash-body','start','hall-fx','left-door','right-door'].map(id=>[id,$(id)]));
+const dom=Object.fromEntries(['viewport','hall','floor','rescues','lock-status','threat','pressure','rack','sequence','cab-floor-display','shift-id','station-warning','key-progress','lock','insert','look-hall','look-keys','close-door','sound-toggle','pause','event-log','splash','splash-title','splash-body','start','hall-fx','left-door','right-door','occupants','machine'].map(id=>[id,$(id)]));
 let saved=null;try{saved=JSON.parse(localStorage.getItem(saveKey)??'null');}catch{}
 const hasLevel=params.has('level')||params.has('stage');
 const nextSaved=!hasLevel&&params.get('continue')==='1'&&saved&&saved.schema===1?saved:null;
 const initialSeed=readInt('seed',nextSaved?.seed??(Math.floor(Date.now()%0x7fffffff)+1),1,0x7fffffff);
 const initialLevel=readInt('level',nextSaved?.level??1,1,KEYHOLDER_LEVEL_COUNT);
 const initialStage=readInt('stage',nextSaved?.stop??1,1,KEYHOLDER_STOPS_PER_LEVEL);
-let engine=createKeyholderSession({seed:initialSeed,level:initialLevel,stop:initialStage,carry:nextSaved?.carry??null});
+const showcase=params.get('showcase')==='1';
+let engine=createKeyholderSession({seed:initialSeed,level:initialLevel,stop:initialStage,carry:showcase?null:nextSaved?.carry??null,showcase});
 let snapshot=engine.snapshot(),atlases={},parts={},hallways={},artPlan=null,customPlate=null;
 let running=false,paused=false,ready=false,initialStarted=false,lastFrame=0,raf=0,lastUi=0,lastStep=0,lastHeartbeat=0;
-let selected=null,holdTimer=null,holdStarted=0,turnStart=0,lastTurnX=0,turnDown=false,soundEnabled=true,panicPlayed=false,closingAnnounced=false;
+let selected=null,holdTimer=null,holdStarted=0,turnStart=0,lastTurnX=0,lastTurnY=0,turnDown=false,soundEnabled=true,panicPlayed=false,closingAnnounced=false;
+let keyDrag=null,ghostKey=null,lastStrain=0,pendingOutcome=null;
 // Corridor filenames come from active front-registration + expansion manifests.
 // Never use obsolete /art/halls/ placeholder paths from public/art/manifest.json.
 class Sound {
- constructor(){this.ctx=null;this.bed=null;this.volume=.42;this.plea=null;}
+ constructor(){this.ctx=null;this.bed=null;this.volume=.53;this.plea=null;this.currentStage=null;}
  start(){
   const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
-  if(!this.ctx){const ctx=new Ctx();this.ctx=ctx;const osc=ctx.createOscillator(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();osc.type='sawtooth';osc.frequency.value=45;filter.type='lowpass';filter.frequency.value=95;gain.gain.value=.009*soundEnabled;osc.connect(filter).connect(gain).connect(ctx.destination);osc.start();this.bed=gain;}
+  if(!this.ctx){const ctx=new Ctx();this.ctx=ctx;const osc=ctx.createOscillator(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();osc.type='sawtooth';osc.frequency.value=45;filter.type='lowpass';filter.frequency.value=95;gain.gain.value=.002*soundEnabled;osc.connect(filter).connect(gain).connect(ctx.destination);osc.start();this.bed=gain;}
   this.ctx.resume().catch(()=>{});
  }
  tone(name){
   if(!soundEnabled||!this.ctx)return;
   const ctx=this.ctx,t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();
   const settings={
-   select:[420,.045,.11,'triangle'],insert:[320,.09,.20,'triangle'],turn:[630,.12,.21,'square'],
+   select:[420,.045,.07,'triangle'],insert:[285,.085,.12,'triangle'],turn:[475,.11,.12,'square'],
+   strain:[104,.16,.08,'sawtooth'],head:[73,.14,.025,'triangle'],hesitate:[137,.19,.10,'sine'],
+   distant:[80,.15,.06,'sine'],near:[62,.50,.22,'sawtooth'],impact:[48,.70,.32,'sawtooth'],
    wrong:[90,.24,.22,'sawtooth'],jam:[84,.42,.26,'sawtooth'],step:[53,.10,.13,'sine'],
    pulse:[70,.13,.19,'sine'],rush:[118,.22,.16,'sawtooth'],seal:[58,.65,.26,'sawtooth'],
    breach:[47,.96,.33,'sawtooth'],board:[495,.11,.11,'triangle'],arrival:[260,.26,.11,'sine'],
@@ -45,7 +51,7 @@ class Sound {
   const [hz,len,vol,shape]=settings[name]??settings.warning;
   // Threat sound retains its own position and becomes louder with proximity.
   // Turning toward the key panel muffles the hallway without silencing it.
-  const threat=['step','rush','breach','warning'].includes(name);
+  const threat=['step','rush','breach','warning','near','distant','impact','hesitate'].includes(name);
   const proximity=threat?snapshot.threatProgress:1;
   const intensity=threat?(.28+.72*proximity)*(snapshot.view==='keys'?.78:1):1;
   o.type=shape;o.frequency.setValueAtTime(hz,t);o.frequency.exponentialRampToValueAtTime(Math.max(18,hz*.68),t+len);
@@ -59,23 +65,36 @@ class Sound {
   }else o.connect(f).connect(g).connect(ctx.destination);
   o.start(t);o.stop(t+len+.03);
   // Tactile broadband rattles supplement the synthetic tonal key sounds.
-  if(['insert','turn','wrong','jam','seal','breach'].includes(name)){
-   const length=name==='seal'||name==='breach'?.34:name==='jam'?.20:.075;
+  if(['insert','turn','wrong','jam','seal','breach','impact','step','strain'].includes(name)){
+   const length=['seal','breach','impact'].includes(name)?.34:name==='jam'?.20:name==='step'?.09:.075;
    const count=Math.max(64,Math.floor(ctx.sampleRate*length)),buffer=ctx.createBuffer(1,count,ctx.sampleRate),data=buffer.getChannelData(0);
    for(let i=0;i<count;i++){const decay=Math.pow(1-i/count,name==='seal'?1.2:2.7);data[i]=(Math.random()*2-1)*decay;}
    const noise=ctx.createBufferSource(),band=ctx.createBiquadFilter(),metal=ctx.createGain();
-   noise.buffer=buffer;band.type='bandpass';band.frequency.value=name==='seal'||name==='breach'?210:1400;band.Q.value=.7;
-   metal.gain.setValueAtTime(.00001,t);metal.gain.exponentialRampToValueAtTime(.095*this.volume,t+.007);
+   noise.buffer=buffer;band.type='bandpass';band.frequency.value=['seal','breach','impact'].includes(name)?210:name==='step'?260:1400;band.Q.value=.7;
+   metal.gain.setValueAtTime(.00001,t);metal.gain.exponentialRampToValueAtTime((name==='step'?.07:name==='strain'?.03:.095)*this.volume,t+.007);
    metal.gain.exponentialRampToValueAtTime(.00001,t+length);
    noise.connect(band).connect(metal).connect(ctx.destination);noise.start(t);noise.stop(t+length+.02);
   }
  }
- panic(){
-  if(!soundEnabled||panicPlayed)return;
-  panicPlayed=true;
-  try{const clip=new Audio('/audio/patient-plea-0.mp3');clip.volume=.26;clip.play().catch(()=>{});this.plea=clip;}catch{}
+ panic(secondary=false){
+  if(!soundEnabled||(panicPlayed&&!secondary))return;
+  if(!secondary)panicPlayed=true;
+  try{const clip=new Audio(secondary?'/audio/patient-plea-1.mp3':'/audio/patient-plea-0.mp3');
+   clip.volume=secondary?.47:.36;clip.play().catch(()=>{});this.plea=clip;}catch{}
  }
- setEnabled(enabled){soundEnabled=enabled;if(this.bed)this.bed.gain.setTargetAtTime(enabled?.009:0,this.ctx.currentTime,.03);if(!enabled)this.plea?.pause();}
+ recorded(kind){
+  if(!soundEnabled)return;
+  const path=kind==='impact'?'/audio/catalog/side-door-burst.wav':'/audio/catalog/cascade-shutoff.wav';
+  try{const clip=new Audio(path);clip.volume=kind==='impact'?.55:.2;clip.play().catch(()=>{});}catch{}
+ }
+ tension(stage){
+  if(!this.ctx||!this.bed||this.currentStage===stage)return;
+  this.currentStage=stage;
+  const level={quiet:.0015,uncertain:.0035,panic:.007,sprint:.010,'last-chance':.013,
+   procedural:.008}[stage]??.007;
+  this.bed.gain.setTargetAtTime(soundEnabled?level:0,this.ctx.currentTime,.09);
+ }
+ setEnabled(enabled){soundEnabled=enabled;if(this.bed)this.bed.gain.setTargetAtTime(enabled?.005:0,this.ctx.currentTime,.03);if(!enabled)this.plea?.pause();}
 }
 const sound=new Sound();
 function keyShape(profile,label=null){
@@ -102,7 +121,16 @@ function drawShift(){
   b.title='Key '+String.fromCharCode(65+index)+' · compare metal cuts with shift card';
   b.setAttribute('aria-label','Select rack key '+String.fromCharCode(65+index)+' cut profile '+key.cuts.join('-'));
   b.disabled=paused||snapshot.phase!=='boarding'||snapshot.insertedKey!==null;
-  b.onclick=()=>{if(!paused&&engine.chooseKey(key.id)){selected=key.id;sound.tone('select');updateUi(true);}};
+  const fan=keyholderKeyFan(index,e.keys.length);
+  b.style.setProperty('--fan-angle',fan.degrees+'deg');
+  b.style.setProperty('--fan-x',fan.x+'px');
+  b.style.setProperty('--fan-y',fan.y+'px');
+  b.style.setProperty('--fan-z',String(fan.z));
+  b.addEventListener('pointerdown',ev=>beginKeyDrag(ev,key,b));
+  b.onclick=()=>{
+   if(b.dataset.dragged==='1'){b.dataset.dragged='0';return;}
+   if(!paused&&engine.chooseKey(key.id)){selected=key.id;snapshot=engine.snapshot();sound.tone('select');updateUi(true);}
+  };
   dom.rack.append(b);
  });
 }
@@ -119,10 +147,10 @@ function updateUi(force=false){
  dom.pressure.textContent=s.rescueDebt?'DEBT '+s.rescueDebt:s.quotaMet?'QUOTA MET':'NEED '+Math.max(0,s.requiredRescues-s.boardedCount);
  dom['lock-status'].textContent=s.armed?'ARMED':s.progress+' / '+s.encounter.sequence.length+' TURNS';
  const bpm=bound(Math.round(78+48*s.threatProgress+(s.panic?13:0)+(s.misses?7:0)),78,155);
- dom.threat.textContent=(s.threatProgress<.03?'DISTANT':s.threatProgress<.48?'APPROACHING':s.threatProgress<.82?'CLOSING':'DANGER')+' · '+bpm+' BPM';
+ dom.threat.textContent=showcase?bpm+' BPM · LISTEN':(s.threatProgress<.03?'DISTANT':s.threatProgress<.48?'APPROACHING':s.threatProgress<.82?'CLOSING':'DANGER')+' · '+bpm+' BPM';
  dom['hall-fx'].classList.toggle('alert',s.panic||s.threatProgress>.80);
  dom['station-warning'].textContent=s.jamRemainingMs>0?'MECHANISM BINDING':s.armed?'READY / SEAL NOW':s.encounter.anomaly==='stiff-turn'?'HIGH TORQUE':s.encounter.anomaly==='relay-delay'?'SLOW RELAY':'CABIN SEAL / MANUAL';
- dom['key-progress'].textContent=s.jamRemainingMs>0?'JAM '+(s.jamRemainingMs/1000).toFixed(1)+'s':s.insertedKey?'TURN RIGHT · '+Math.round(s.turnAmount/(s.encounter.anomaly==='stiff-turn'?1.28:1)*100)+'%':s.armed?'INTERLOCK ARMED · LOOK AT HALL':s.progress===s.encounter.sequence.length?'WAIT FOR RELAY ENGAGEMENT':selected?'HOLD INSERT TO SEAT '+String.fromCharCode(65+s.encounter.keys.findIndex(k=>k.id===selected)):'CHOOSE A KEY FROM THE RACK';
+ dom['key-progress'].textContent=s.jamRemainingMs>0?'KEY BIND · WAIT '+(s.jamRemainingMs/1000).toFixed(1)+'s':s.insertedKey?'RESISTANCE '+Math.round(s.turnAmount/(s.encounter.anomaly==='stiff-turn'?1.28:1)*100)+'% · TURN RIGHT':s.armed?'INTERLOCK ARMED · LOOK BACK':s.progress===s.encounter.sequence.length?'WAIT FOR RELAY':'GRAB A KEY · DRAG INTO SLOT';
  dom['lock'].classList.toggle('inserted',!!s.insertedKey);
  dom['lock'].style.setProperty('--key-angle',(s.turnAmount/(s.encounter.anomaly==='stiff-turn'?1.28:1)*86)+'deg');
  dom['lock'].setAttribute('aria-valuenow',String(Math.round(s.turnAmount/(s.encounter.anomaly==='stiff-turn'?1.28:1)*100)));
@@ -130,6 +158,7 @@ function updateUi(force=false){
  dom['close-door'].disabled=paused||!readyToDepart||s.view!=='hall';
  dom['close-door'].textContent=s.phase==='closing'?'SEALING...':readyToDepart?(s.quotaMet?'SEAL & DESCEND':'EMERGENCY SEAL · QUOTA MISSED'):'INTERLOCK LOCKED';
  dom.viewport.classList.toggle('looking-keys',s.view==='keys');
+ dom.viewport.classList.toggle('showcase-mode',showcase);
  dom['look-hall'].disabled=paused||s.view==='hall';dom['look-keys'].disabled=paused||s.view==='keys';
  dom.pause.textContent=paused?'RESUME':'PAUSE';
  dom['left-door'].style.transform='translateX('+(-105+105*s.door)+'%)';
@@ -138,16 +167,18 @@ function updateUi(force=false){
 }
 function loadImage(url){return new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>reject(Error('Missing environment '+url));i.src=url;});}
 const canvas=dom.hall,ctx=canvas.getContext('2d');
+const crowdCtx=dom.occupants.getContext('2d');
 function actorProjection(actor,now){
  if(actor.kind==='human'){
   if(now<actor.startMs||now>=keyholderBoardAtMs(snapshot.encounter,actor))return null;
   const t=keyholderCivilianProgress(snapshot.encounter,actor,now);
-  return {role:actor.role,t,lane:actor.lane,tag:null,frame:Math.floor(now/(snapshot.panic?87:135)+actor.index*2)%8};
+  const frozen=snapshot.encounter.showcase&&actor.id==='civilian-2'&&now>=6900&&now<7540;
+  return {role:actor.role,t,lane:actor.lane,tag:null,frame:frozen?3:Math.floor(now/(snapshot.panic?87:135)+actor.index*2)%8};
  }
  const e=snapshot.encounter;
  if(now<e.threatStartMs)return null;
  const t=bound((now-e.threatStartMs)/(e.threatArrivalMs-e.threatStartMs),0,1);
- const progress=t<.55?t*.78:.429+(t-.55)*1.269;
+ const progress=e.showcase?keyholderShowcaseHostileProgress(e,now):t<.55?t*.78:.429+(t-.55)*1.269;
  return {role:e.hostile.role,t:bound(progress,0,1),lane:e.hostile.lane,tag:e.hostile.mutant&&t>.66?'cyclops-eye':null,frame:Math.floor(now/(t>.75?85:140))%8};
 }
 function drawActor(p,now){
@@ -162,6 +193,26 @@ function drawActor(p,now){
   parts,mask:0,tags,progress:tags.length?bound((t-.66)/.16,0,1):1,pose:p.frame,
   visibility:{alpha:1,detail:snapshot.panic?.85:1,overhead:.07}
  });
+}
+function drawBoarded(){
+ const g=crowdCtx,s=snapshot;
+ g.clearRect(0,0,960,540);
+ let index=0;
+ for(const c of s.encounter.civilians){
+  if(!s.boarded.includes(c.id))continue;
+  const atlas=atlases[c.role];if(!atlas)continue;
+  const left=index%2===0;
+  const x=left?104+Math.floor(index/2)*72:856-Math.floor(index/2)*72;
+  const h=270,w=h*atlas.cellWidth/atlas.cellHeight;
+  const wobble=s.panic?Math.sin(s.now*.018+index)*2.4:0;
+  g.save();g.globalAlpha=s.panic?.96:.83;
+  composeCharacter(g,atlas,Math.floor(s.now/(s.panic?115:170)+index*3)%8,
+   {x:x-w/2+wobble,y:515-h,w,h},{
+    parts,mask:0,tags:[],progress:1,pose:0,
+    visibility:{alpha:1,detail:s.panic?.76:.93,overhead:.02}
+   });
+  g.restore();index++;
+ }
 }
 function drawHall(){
  const s=snapshot,e=s.encounter,file=artPlan?.floors[s.stop+':'+e.landing];
@@ -184,13 +235,72 @@ function drawHall(){
  }
  actors.sort((a,b)=>a.t-b.t);
  for(const p of actors)drawActor(p,s.now);
+ if(s.phase==='failed'&&e.showcase&&hostile){
+  drawActor({...hostile,t:1.65,lane:0,frame:Math.floor(s.now/62)%8},s.now);
+ }
+ drawBoarded();
  if(s.panic){ctx.fillStyle='rgba(126,18,14,'+(.05+.06*Math.abs(Math.sin(s.now/190)))+')';ctx.fillRect(0,0,960,540);}
  if(s.threatProgress>.8){ctx.strokeStyle='rgba(190,54,42,'+(.2+.28*Math.sin(s.now/95)**2)+')';ctx.lineWidth=8;ctx.strokeRect(0,0,960,540);}
 }
 function setView(view){
  if(paused)return;
- if(engine.look(view)){snapshot=engine.snapshot();selected=snapshot.selectedKey;updateUi(true);sound.tone('select');}
+ if(engine.look(view)){cancelKeyDrag();snapshot=engine.snapshot();selected=snapshot.selectedKey;updateUi(true);sound.tone('head');}
 }
+// The primary control is a physical drag from a fanned, overlapping keyring
+// into the actual lock. Clicking/keyboard selection remains an accessibility
+// fallback, not the main interaction.
+function clearKeyGhost(){
+ ghostKey?.remove();ghostKey=null;
+ dom.lock.classList.remove('receiving');
+}
+function moveKeyGhost(x,y){
+ if(!ghostKey)return;
+ ghostKey.style.left=(x-43)+'px';ghostKey.style.top=(y-28)+'px';
+}
+function cancelKeyDrag(){
+ if(keyDrag){keyDrag.button.dataset.dragged='1';keyDrag=null;}
+ clearKeyGhost();
+}
+function beginKeyDrag(ev,key,button){
+ if(paused||!running||snapshot.phase!=='boarding'||snapshot.view!=='keys'||
+    snapshot.insertedKey!==null||ev.button>0||keyDrag)return;
+ ev.preventDefault();
+ keyDrag={key,button,start:{x:ev.clientX,y:ev.clientY},moved:false};
+ try{button.setPointerCapture(ev.pointerId);}catch{}
+ ghostKey=document.createElement('div');
+ ghostKey.className='held-key';ghostKey.innerHTML=keyShape(key);
+ ghostKey.setAttribute('aria-hidden','true');document.body.append(ghostKey);
+ moveKeyGhost(ev.clientX,ev.clientY);sound.tone('select');
+}
+window.addEventListener('pointermove',ev=>{
+ if(!keyDrag)return;
+ ev.preventDefault();
+ const distance=Math.hypot(ev.clientX-keyDrag.start.x,ev.clientY-keyDrag.start.y);
+ if(distance>9)keyDrag.moved=true;
+ moveKeyGhost(ev.clientX,ev.clientY);
+ dom.lock.classList.toggle('receiving',
+  keyholderDropAccept({x:ev.clientX,y:ev.clientY},
+   dom.lock.getBoundingClientRect(),keyDrag.start));
+},{passive:false});
+window.addEventListener('pointerup',ev=>{
+ if(!keyDrag)return;
+ const state=keyDrag;keyDrag=null;
+ if(state.moved)state.button.dataset.dragged='1';
+ const accepted=keyholderDropAccept({x:ev.clientX,y:ev.clientY},
+  dom.lock.getBoundingClientRect(),state.start);
+ clearKeyGhost();
+ if(paused||snapshot.view!=='keys')return;
+ if(accepted){
+  if(engine.chooseKey(state.key.id)){
+   selected=state.key.id;seatKey();
+  }else logMessage('The lock is not ready for another key.',true);
+ }else if(!state.moved&&engine.chooseKey(state.key.id)){
+  selected=state.key.id;snapshot=engine.snapshot();updateUi(true);
+ }else if(state.moved){
+  sound.tone('wrong');logMessage('The key missed the cylinder. Grab it again.',true);
+ }
+});
+window.addEventListener('pointercancel',cancelKeyDrag);
 const buttons={};
 function cancelHold(){if(holdTimer!==null){clearTimeout(holdTimer);holdTimer=null;}dom.insert.classList.remove('pressing');}
 function seatKey(){
@@ -211,12 +321,20 @@ for(const ev of ['pointerup','pointercancel','lostpointercapture'])dom.insert.ad
 dom.insert.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!dom.insert.disabled){e.preventDefault();seatKey();}});
 dom.lock.addEventListener('pointerdown',e=>{
  if(paused||!snapshot.insertedKey||snapshot.view!=='keys')return;
- e.preventDefault();dom.lock.setPointerCapture?.(e.pointerId);turnStart=e.clientX;lastTurnX=e.clientX;turnDown=true;
+ e.preventDefault();dom.lock.setPointerCapture?.(e.pointerId);turnStart=e.clientX;lastTurnX=e.clientX;lastTurnY=e.clientY;turnDown=true;
 });
 dom.lock.addEventListener('pointermove',e=>{
  if(paused||!turnDown||!snapshot.insertedKey)return;
- e.preventDefault();const positive=Math.max(0,e.clientX-lastTurnX);lastTurnX=e.clientX;
- if(positive>0){const completed=engine.turnKey(positive/62);snapshot=engine.snapshot();if(completed){sound.tone('turn');turnDown=false;logMessage(snapshot.armed?'Final key turned. Interlock armed! Look back and seal.':'One tumbler released. Match the next cut.');}updateUi(completed);}
+ e.preventDefault();
+ const dx=e.clientX-lastTurnX,dy=e.clientY-lastTurnY;
+ lastTurnX=e.clientX;lastTurnY=e.clientY;
+ const torque=keyholderTurnTorque(dx,dy,snapshot.turnAmount,snapshot.encounter.anomaly==='stiff-turn');
+ if(torque>0){
+  const completed=engine.turnKey(torque);snapshot=engine.snapshot();
+  if(completed){sound.tone('turn');turnDown=false;logMessage(snapshot.armed?'Final key turned. Interlock armed! Look back and seal.':'Tumblers released. Reach for the next key.');}
+  else if(performance.now()-lastStrain>165){sound.tone('strain');lastStrain=performance.now();}
+  updateUi(completed);
+ }
 });
 for(const ev of ['pointerup','pointercancel','lostpointercapture'])dom.lock.addEventListener(ev,()=>{turnDown=false;});
 function turnKeyboard(){if(!paused&&snapshot.insertedKey&&snapshot.view==='keys'){const done=engine.turnKey(.55);snapshot=engine.snapshot();if(done){sound.tone('turn');logMessage(snapshot.armed?'Interlock armed. Look back and seal.':'Tumbler released. Next key.');}updateUi(done);}}
@@ -227,7 +345,7 @@ dom['close-door'].onclick=()=>{
  if(!paused&&engine.closeDoor()){snapshot=engine.snapshot();sound.tone('seal');logMessage('Magnetic locks release — steel doors sealing.');updateUi(true);}
 };
 dom['sound-toggle'].onclick=()=>{sound.setEnabled(!soundEnabled);dom['sound-toggle'].textContent=soundEnabled?'SOUND ON':'SOUND OFF';};
-dom.pause.onclick=()=>{paused=!paused;if(paused){cancelHold();turnDown=false;}lastFrame=performance.now();updateUi(true);logMessage(paused?'PAUSED — danger clock and all key controls stopped':'SIMULATION RESUMED');};
+dom.pause.onclick=()=>{paused=!paused;if(paused){cancelHold();turnDown=false;cancelKeyDrag();}lastFrame=performance.now();updateUi(true);logMessage(paused?'PAUSED — danger clock and all key controls stopped':'SIMULATION RESUMED');};
 window.addEventListener('keydown',e=>{
  if(paused)return;
  if(e.repeat&&e.key.toLowerCase()==='q')return;
@@ -261,8 +379,17 @@ function showIntermission(title,description,actionLabel,action){
  dom.start.textContent=actionLabel;dom.splash.hidden=false;dom.start.onclick=action;
 }
 function advance(){
+ if(showcase&&(snapshot.phase==='clear'||snapshot.phase==='failed')){
+  engine=createKeyholderSession({seed:initialSeed,level:1,stop:1,showcase:true});
+  snapshot=engine.snapshot();selected=null;panicPlayed=false;pendingOutcome=null;
+  lastStep=0;lastHeartbeat=0;lastStrain=0;
+  dom.viewport.classList.remove('breached','door-hit');
+  for(const e of engine.drainEvents())handleEvent(e);
+  dom.splash.hidden=true;paused=false;running=true;lastFrame=performance.now();
+  updateUi(true);raf=requestAnimationFrame(frame);return;
+ }
  if(snapshot.phase==='clear'){
-  saveNextProgress(snapshot);engine.nextFloor();snapshot=engine.snapshot();selected=null;panicPlayed=false;closingAnnounced=false;lastStep=0;lastHeartbeat=0;
+  if(!showcase)saveNextProgress(snapshot);engine.nextFloor();snapshot=engine.snapshot();selected=null;panicPlayed=false;closingAnnounced=false;lastStep=0;lastHeartbeat=0;
   if(snapshot.phase==='complete'){
    showIntermission('FINAL DESCENT COMPLETE','Eight levels completed. People rescued: '+snapshot.rescuedTotal+'. The director can review this experimental route without changing the original campaigns.','RETURN TO TITLE',()=>{try{localStorage.removeItem(saveKey);}catch{};location.href='/';});
    return;
@@ -277,14 +404,21 @@ function handleEvent(e){
  switch(e.kind){
   case 'arrival':sound.tone('arrival');break;
   case 'board':sound.tone('board');break;
+  case 'distant':sound.tone('distant');break;
+  case 'hesitate':sound.tone('hesitate');break;
   case 'steps':sound.tone('step');break;
   case 'panic':sound.tone('warning');sound.panic();break;
+  case 'sprint':sound.tone('rush');sound.panic(true);break;
+  case 'near':sound.tone('near');break;
+  case 'last-chance':sound.tone('warning');break;
   case 'rush':sound.tone('rush');break;
-  case 'breach':sound.tone('breach');break;
+  case 'breach':sound.tone('breach');sound.recorded('impact');break;
+  case 'impact':sound.tone('impact');sound.recorded('impact');
+   dom.viewport.classList.add('door-hit');break;
   case 'sealed':sound.tone('armed');break;
   case 'armed':sound.tone('armed');break;
  }
- logMessage(e.message,['panic','rush','breach','wrong'].includes(e.kind));
+ logMessage(e.message,['panic','sprint','near','rush','breach','wrong'].includes(e.kind));
 }
 function frame(now){
  if(!running)return;
@@ -293,33 +427,52 @@ function frame(now){
   const before=snapshot.phase;
   snapshot=engine.tick(dt);
   for(const ev of engine.drainEvents())handleEvent(ev);
+  sound.tension(snapshot.showcaseStage);
   if(snapshot.phase==='boarding'&&snapshot.threatProgress>.06){
-   const gap=480-270*snapshot.threatProgress;
+   const gap=showcase
+    ?(snapshot.showcaseStage==='uncertain'?590:snapshot.showcaseStage==='sprint'?180:snapshot.showcaseStage==='last-chance'?125:430)
+    :480-270*snapshot.threatProgress;
    if(now-lastStep>gap){sound.tone('step');lastStep=now;}
   }
-  const bpm=78+56*snapshot.threatProgress;
-  if(now-lastHeartbeat>60000/bpm){sound.tone('pulse');lastHeartbeat=now;}
+  if(!showcase||snapshot.showcaseStage!=='quiet'){
+   const bpm=78+56*snapshot.threatProgress;
+   if(now-lastHeartbeat>60000/bpm){sound.tone('pulse');lastHeartbeat=now;}
+  }
   if(snapshot.phase==='failed'&&before!=='failed'){
-   showIntermission('CONTAINMENT BREACH','The doors were not sealed before the approaching hostile entered. Your previous rescues are retained; this landing can be retried.','RETRY LANDING',advance);
-   return;
+   engine.look('hall');snapshot=engine.snapshot();
+   dom.viewport.classList.add('breached');sound.recorded('impact');
+   pendingOutcome={kind:'failed',at:now};
   }
   if(snapshot.phase==='clear'&&before!=='clear'){
-   saveNextProgress(snapshot);
-   const remaining=snapshot.encounter.civilians.length-snapshot.boardedCount;
-   const summary='Rescued '+snapshot.boardedCount+' on this landing; left behind '+remaining+'. Total rescued: '+snapshot.rescuedTotal+'. '+(snapshot.quotaMet?'Rescue quota met.':'Rescue quota missed; future hostile arrivals are accelerated.')+' Current rescue pressure: '+snapshot.rescueDebt+'. The key order changes next landing.';
-   showIntermission('LANDING SEALED',summary,'NEXT LANDING',advance);
+   if(!showcase)saveNextProgress(snapshot);
+   pendingOutcome={kind:'clear',at:now};
+  }
+  if(pendingOutcome&&now-pendingOutcome.at>=1100){
+   const kind=pendingOutcome.kind;pendingOutcome=null;
+   if(kind==='failed'){
+    showIntermission('CONTAINMENT BREACH',
+     'The hostile crossed the threshold before the steel doors sealed. The sound you heard was the lock giving way.',
+     showcase?'REPLAY SHOWCASE':'RETRY LANDING',advance);
+   }else{
+    const remaining=snapshot.encounter.civilians.length-snapshot.boardedCount;
+    const verdict=snapshot.quotaMet?'Extraction secured':'Extraction compromised';
+    showIntermission(verdict.toUpperCase(),
+     'Rescued '+snapshot.boardedCount+' people; abandoned '+remaining+'. '+
+     (snapshot.quotaMet?'The steel took the final impact.':'The rescue quota was missed.'),
+     showcase?'REPLAY SHOWCASE':'NEXT LANDING',advance);
+   }
    return;
   }
   if(snapshot.phase==='complete'&&before!=='complete'){
-   showIntermission('FINAL DESCENT COMPLETE','You completed eight Keyholder levels and saved '+snapshot.rescuedTotal+' people.','RETURN TO TITLE',advance);
-   return;
+   showIntermission('FINAL DESCENT COMPLETE','Campaign complete. People rescued: '+snapshot.rescuedTotal,
+    'RETURN TO TITLE',advance);return;
   }
  }
- if(snapshot.view==='hall')drawHall();
+ if(snapshot.view==='hall'||snapshot.phase==='failed')drawHall();
  if(now-lastUi>100){updateUi(false);lastUi=now;}
  raf=requestAnimationFrame(frame);
 }
-document.addEventListener('visibilitychange',()=>{lastFrame=performance.now();if(document.hidden&&running&&!paused){paused=true;cancelHold();turnDown=false;updateUi(true);logMessage('AUTO-PAUSED — returned from background to resume');}});
+document.addEventListener('visibilitychange',()=>{lastFrame=performance.now();if(document.hidden&&running&&!paused){paused=true;cancelHold();turnDown=false;cancelKeyDrag();updateUi(true);logMessage('AUTO-PAUSED — returned from background to resume');}});
 async function start(){
  if(initialStarted)return;initialStarted=true;dom.start.disabled=true;dom.start.textContent='LOADING CHARACTER ATLASES…';
  sound.start();

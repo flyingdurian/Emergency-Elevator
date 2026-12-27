@@ -130,6 +130,88 @@ header a{color:#d4c8ac;text-decoration:none}
  #toolbar button{font-size:12px;padding:7px}
 }
 @media(prefers-reduced-motion:reduce){#hallside,#keyside{transition:none}#hall-fx.alert{animation:none}}
+
+/* Keyholder 2.0: a pivoting first-person head turn, not an app-page slide. */
+#viewport{perspective:1450px;perspective-origin:52% 45%}
+#hallside,#keyside{
+ transform-style:preserve-3d;transition:transform .48s cubic-bezier(.16,.76,.18,1),
+ opacity .35s ease,filter .48s ease;will-change:transform,opacity;
+}
+#hallside{transform-origin:97% 50%;transform:perspective(1450px) rotateY(0deg);opacity:1;filter:none}
+#keyside{transform-origin:3% 50%;transform:perspective(1450px) rotateY(-88deg);opacity:0;pointer-events:none;filter:brightness(.60)}
+#viewport.looking-keys #hallside{transform:perspective(1450px) rotateY(88deg);opacity:0;pointer-events:none;filter:brightness(.55)}
+#viewport.looking-keys #keyside{transform:perspective(1450px) rotateY(0deg);opacity:1;pointer-events:auto;filter:none}
+#viewport::after{
+ content:"";position:absolute;inset:0;z-index:10;pointer-events:none;opacity:.25;
+ background:radial-gradient(ellipse at 50% 51%,transparent 42%,#020607a8 100%);
+ transition:opacity .5s ease;
+}
+#viewport.looking-keys::after{opacity:.43}
+#hallside #occupants{
+ position:absolute;inset:0;width:100%;height:100%;z-index:4;
+ pointer-events:none;object-fit:fill;
+}
+/* Loose metal keyring. Keys retain identifiable cuts but overlap naturally. */
+#rack{
+ position:relative;flex:0 0 162px;min-height:162px;max-width:325px;
+ align-self:center;border-bottom:2px solid #8b8063;overflow:visible;
+ background:radial-gradient(ellipse at 50% 18%,#9d948a23,transparent 36%);
+}
+#rack::before{
+ content:"";position:absolute;top:1px;left:calc(50% - 31px);
+ width:62px;height:42px;border:6px ridge #b5a28b;border-radius:50%;
+ transform:rotate(-16deg);box-shadow:1px 4px 10px #000a;pointer-events:none;
+}
+#rack .key{
+ position:absolute;left:calc(50% - 36px);top:23px;width:72px;height:119px;
+ flex:none;min-height:0;padding:1px 4px 3px;border:0;background:transparent;
+ box-shadow:none;touch-action:none;user-select:none;cursor:grab;
+ transform-origin:50% 9px;
+ transform:translate(var(--fan-x),var(--fan-y)) rotate(var(--fan-angle));
+ z-index:var(--fan-z,1);transition:filter .12s,transform .18s ease-out;
+}
+#rack .key:hover,#rack .key.selected{filter:drop-shadow(0 0 6px #d6b983);z-index:12}
+#rack .key:active{cursor:grabbing}
+#rack .key svg{width:52px;max-width:52px;height:90px;filter:drop-shadow(3px 4px 3px #000a)}
+#rack .key span{display:block;position:relative;font:700 10px ui-monospace,monospace;
+ color:#e3d7b6;text-shadow:0 1px 3px black}
+.held-key{
+ position:fixed;width:86px;height:123px;z-index:100;pointer-events:none;
+ transform:rotate(21deg) scale(1.2);filter:drop-shadow(6px 10px 7px #000a)
+}
+.held-key svg{width:76px;height:110px}
+#lock.receiving{border-color:#e5d4a2;box-shadow:0 0 16px #dfb468bd,inset 0 0 25px black}
+#insert{min-height:40px;font-size:10px;max-width:146px;opacity:.72}
+#machine{justify-content:space-between;gap:6px}
+#shift-card{transform:none!important;border:3px ridge #8f7657;
+ background:linear-gradient(135deg,#1c2824eb,#131b1dbd);color:#d2c5a4}
+.seq{background:linear-gradient(#3c493f,#18211d);color:#f1d8a0;border:1px ridge #a88e62}
+.seq.done{background:#384f43;color:#d9e9cc}
+.seq.current{outline:2px solid #e5b35e}
+#viewport.breached{animation:keyhole-breach .45s 2;box-shadow:inset 0 0 130px #871c19}
+#viewport.door-hit{animation:keyhole-impact .21s 3}
+#viewport.breached #hall-fx{background:rgba(127,10,8,.30)}
+@keyframes keyhole-breach{
+ 0%,100%{transform:translate(0,0)}
+ 20%{transform:translate(-11px,7px)}45%{transform:translate(12px,-5px)}
+ 70%{transform:translate(-5px,-10px)}
+}
+@keyframes keyhole-impact{
+ 0%,100%{transform:translateX(0)}
+ 40%{transform:translateX(-7px)}75%{transform:translateX(5px)}
+}
+@media(max-width:710px){
+ #viewport{min-height:570px}
+ #keyside{overflow-y:auto}
+ #station{min-height:530px}
+ #rack{flex-basis:132px;min-height:132px;transform:scale(.85)}
+ #rack .key{height:109px}
+ #machine{min-height:310px}
+}
+@media(prefers-reduced-motion:reduce){
+ #hallside,#keyside{transition:none}
+ #viewport.breached,#viewport.door-hit{animation:none}
+}
 </style>
 </head>
 <body>
@@ -144,21 +226,22 @@ header a{color:#d4c8ac;text-decoration:none}
 </section>
 <section id="viewport" aria-label="First person elevator view">
 <div id="hallside"><canvas id="hall" width="960" height="540" aria-label="Elevator hallway with approaching passengers"></canvas>
+<canvas id="occupants" width="960" height="540" aria-label="Survivors who have entered the elevator"></canvas>
 <div class="cabin-column left"></div><div class="cabin-column right"></div><div class="cabin-roof"></div><div class="cabin-sill"></div>
 <div class="door" id="left-door"></div><div class="door" id="right-door"></div><div id="cab-floor-display" role="status" aria-label="Current elevator floor"></div><div id="hall-fx"></div>
 <div id="looking-indicator">LOOK RIGHT (Q) · KEY CABINET</div></div>
 <div id="keyside"><div id="station"><div id="station-label"><span>MAINTENANCE INTERLOCK · <b id="shift-id">SHIFT 000</b></span><span id="station-warning">CABIN SEAL / MANUAL</span></div>
-<div id="shift-card"><strong>AUTHORIZED KEY CUTS</strong><p>Follow these blade profiles IN ORDER · each landing is different.</p><div id="sequence"></div></div>
-<div id="machine"><div id="rack" aria-label="Key rack"></div><div id="lock-row"><div id="lock" role="slider" aria-label="Rotate inserted key to the right" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"></div><button id="insert" disabled>HOLD TO INSERT</button></div>
-<div id="key-progress">SELECT A KEY</div><div id="turn-help">Drag the lock RIGHT to turn · Arrow Right also works</div></div></div></div>
+<div id="shift-card"><strong>INTERLOCK PROFILE · SHIFT ORDER</strong><p>Match the cuts. Extract a key, physically seat it, then turn.</p><div id="sequence"></div></div>
+<div id="machine"><div id="rack" aria-label="Loose physical keyring — drag keys onto the lock"></div><div id="lock-row"><div id="lock" role="slider" aria-label="Rotate inserted key to the right" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"></div><button id="insert" disabled>SEAT SELECTED (ACCESS)</button></div>
+<div id="key-progress">SELECT A KEY</div><div id="turn-help">Drag the inserted cylinder clockwise · resistance is mechanical</div></div></div></div>
 </section>
 <section id="toolbar"><button id="look-hall">LOOK AT HALL (Q)</button><button id="look-keys">LOOK AT KEYS (Q)</button><button id="close-door">SEAL & DESCEND</button><button id="sound-toggle">SOUND ON</button><button id="pause">PAUSE</button></section>
 <output id="event-log" role="status" aria-live="polite">At each floor: rescue passengers, complete the shift card, then seal before the threat arrives.</output>
 </main>
 <section id="splash"><div id="splash-card"><h1 id="splash-title">CAMPAIGN 03 · KEYHOLDER</h1>
-<p id="splash-body">A fresh mechanical sequence at every landing. Turn away to operate the key cabinet while civilians board and hostiles approach. Listen, check the hallway, finish the keys, and seal the doors.</p>
+<p id="splash-body">One wing. Two required key cuts. Three people pleading for rescue. Your head turns toward the lock, but the hallway keeps moving. Drag a loose key into the slot, twist through the resistance, and seal the cabin before the footsteps reach you.</p>
 <button id="start">START SHIFT</button>
-<details><summary>Controls & fairness</summary><p><b>Q:</b> look between hallway and keys. Click a key. Hold INSERT for 0.22s. Drag the inserted key to the right, or press Arrow Right twice. Return to the hallway to seal. Wrong keys briefly jam, but already-turned keys stay complete. Skipping rescues adds pressure to later landings. Pausing or switching browser tabs stops both the simulation clock and key controls.</p></details>
+<details><summary>Controls & fairness</summary><p><b>Q:</b> look between hallway and keys. Grab and drag a key from the keyring into the slot, then drag the cylinder clockwise. Keyboard/touch accessibility: tap a key, hold SEAT SELECTED, then press Arrow Right. Return to the hallway to seal. Wrong keys briefly jam, but already-turned keys stay complete. Skipping rescues adds pressure to later landings. Pausing or switching browser tabs stops both the simulation clock and key controls.</p></details>
 </div></section>
 <script type="module" src="/src/art/keyholder-play.mjs"></script>
 </body></html>

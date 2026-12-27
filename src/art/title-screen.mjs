@@ -96,7 +96,7 @@ export function mountTitleScreen(main=document.querySelector('main')){
  note.textContent=save?runSaveSummary(save):'No saved run yet.';
  const hint=document.createElement('p');
  hint.className='title-hint';
- hint.textContent='Campaign 1 has '+CAMPAIGN_LEVEL_COUNT+' levels. Campaign 2 has '+CAMPAIGN_TWO_LEVEL_COUNT+' mutation-heavy levels. Keyholder is Campaign 3 (8 levels × 12 landings). Casual has '+CASUAL_LEVEL_COUNT+' levels. Version 0.0.6';
+ hint.textContent='Campaign 1 has '+CAMPAIGN_LEVEL_COUNT+' levels. Campaign 2 has '+CAMPAIGN_TWO_LEVEL_COUNT+' mutation-heavy levels. Keyholder 2.0 opens one showcase encounter; its 8×12 procedural experiment remains accessible separately. Casual has '+CASUAL_LEVEL_COUNT+' levels. Version 0.0.6';
  const levels=document.createElement('div');
  levels.id='title-levels';
  levels.hidden=true;
@@ -131,7 +131,7 @@ export function mountTitleScreen(main=document.querySelector('main')){
  };
  campaign.onclick=()=>{chosenBook='02';campaign.hidden=true;campaign2.hidden=true;campaign3.hidden=true;casual.hidden=true;nightmare.hidden=false;classic.hidden=false;};
  campaign2.onclick=()=>{chosenBook='2';campaign.hidden=true;campaign2.hidden=true;campaign3.hidden=true;casual.hidden=true;nightmare.hidden=false;classic.hidden=false;};
- campaign3.onclick=()=>go('/keyholder.html?continue=1');
+ campaign3.onclick=()=>go('/keyholder.html?showcase=1');
  nightmare.onclick=()=>showLevels('nightmare');
  classic.onclick=()=>showLevels('classic');
  casual.onclick=()=>{chosenBook='casual';chosenMode='casual';showLevels('casual');};

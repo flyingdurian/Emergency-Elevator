@@ -14,7 +14,7 @@ for(const part of ['loadCharacterAtlases','loadMutationArt','composeCharacter','
  assert(player.includes(part),'missing implementation '+part);
 }
 assert(title.includes('Campaign 3 · Keyholder'),'must appear in title menu');
-assert(title.includes('/keyholder.html?continue=1'),'must enter playable Keyholder route');
+assert(title.includes('/keyholder.html?showcase=1'),'Campaign 3 menu must launch Keyholder 2.0 showcase');
 assert(vite.includes('keyholder.html'),'Vite must bundle campaign route');
 assert(model.includes('KEYHOLDER_STOPS_PER_LEVEL=12'));
 assert(model.includes('keyholderPressure'),'subsequent landings must react to rescue shortfall');
