@@ -62,20 +62,32 @@ export const MUTATION_CATALOG=Object.freeze([
  {id:'forehead-bruise',socket:'brow',layer:'material',family:'undead',set:'new',kind:'pixel',description:'A deep bruise spreads across the forehead.'},
  {id:'neck-vein',socket:'neck',layer:'material',family:'anatomy',set:'new',kind:'pixel',anim:'pulse',description:'A dark vein pulses along the neck.'},
  {id:'saliva-thread',socket:'mouth',layer:'front',family:'material',set:'new',kind:'animated-feature',anim:'drip',description:'A thin saliva thread stretches from the lip.'},
- {id:'eye-twitch',socket:'eyes',layer:'material',family:'possession',set:'new',kind:'pixel',anim:'blink',description:'One eyelid twitches while the other stays still.'}
+ {id:'eye-twitch',socket:'eyes',layer:'material',family:'possession',set:'new',kind:'pixel',anim:'blink',description:'One eyelid twitches while the other stays still.'},
+ {id:'cyclops-eye',socket:'eyes',layer:'front',family:'supernatural',set:'new',kind:'procedural',description:'One oversized living eye grows out of the face.'},
+ {id:'harlequin-smile',socket:'face',layer:'front',family:'ritual',set:'new',kind:'procedural',description:'Original face pixels become a vintage red carnival paint persona.'},
+ {id:'greasepaint-tears',socket:'eyes',layer:'front',family:'ritual',set:'new',kind:'procedural',description:'Smeared black-red circus makeup runs down the cheeks.'},
+ {id:'slasher-mask',socket:'face',layer:'front',family:'supernatural',set:'new',kind:'procedural',description:'An original pale slasher mask emerges from the actual face.'},
+ {id:'chest-eye',socket:'chest',layer:'front',family:'possession',set:'new',kind:'procedural',description:'A third eye opens over the sternum, anchored to walking torso motion.'},
+ {id:'porcelain-doll-face',socket:'face',layer:'front',family:'ritual',set:'new',kind:'procedural',description:'The face becomes ivory doll porcelain with hairline cracks.'},
+ {id:'mannequin-joints',socket:'neck',layer:'front',family:'anatomy',set:'new',kind:'procedural',description:'Seamed doll-like articulation emerges across the neck and shoulder.'},
+ {id:'button-eyes',socket:'eyes',layer:'front',family:'ritual',set:'new',kind:'procedural',description:'Black glossy button eyes emerge at the actual eye sockets.'}
 ]);
 export const MUTATION_BY_ID=Object.freeze(Object.fromEntries(MUTATION_CATALOG.map(m=>[m.id,m])));
 export const THEME_COMBOS=Object.freeze({
  'hopping-corpse':['jiangshi-fangs','ofuda-flesh-seal','black-sclera'],
  'shrine-bound-vessel':['shaman-blindfold','porcelain-crack-mask','collar-spines'],
- 'ink-mourner':['weeping-ink-tears','wet-hair-mask','noppera-faceless']
+ 'ink-mourner':['weeping-ink-tears','wet-hair-mask','noppera-faceless'],
+ 'circus-widow':['harlequin-smile','greasepaint-tears','button-eyes'],
+ 'slasher-ward':['slasher-mask','neck-vein'],
+ 'porcelain-mannequin':['porcelain-doll-face','mannequin-joints','chest-eye'],
+ 'cyclops-vessel':['cyclops-eye','throat-pulse']
 });
-const FACE_COVER=new Set(['noppera-faceless','wet-hair-mask','porcelain-crack-mask','stitch-mask']);
+const FACE_COVER=new Set(['noppera-faceless','wet-hair-mask','porcelain-crack-mask','stitch-mask','slasher-mask','porcelain-doll-face']);
 const MOUTH_FULL=new Set(['slit-mouth-ear','jiangshi-fangs','cheek-parasite-mouth','split-jaw','extended-preta-tongue','hanging-jaw','cracked-lips','mouth-tendrils','unhinged-grin','blood-run-mouth','gaping-mouth','mouth-stretch','torn-smile','blood-chin','cracked-teeth','jaw-drip','lip-split','saliva-thread']);
-const EYE_FULL=new Set(['shaman-blindfold','weeping-ink-tears','pin-cluster-eyes','black-sclera','blood-drip-eyes','wide-stare','hollow-stare','one-white-eye','sunken-sockets','bloodshot-eyes','cataract-eyes','asymmetric-stare','lid-bruise','under-eye-vein','eye-twitch']);
+const EYE_FULL=new Set(['shaman-blindfold','weeping-ink-tears','pin-cluster-eyes','black-sclera','blood-drip-eyes','wide-stare','hollow-stare','one-white-eye','sunken-sockets','bloodshot-eyes','cataract-eyes','asymmetric-stare','lid-bruise','under-eye-vein','eye-twitch','cyclops-eye','button-eyes']);
 const TENDRIL=new Set(['mouth-tendrils','face-tendrils']);
 const HAIR_HEAVY=new Set(['wet-hair-mask']);
-const NECK_RIG=new Set(['dislocated-long-neck','neck-snap']);
+const NECK_RIG=new Set(['dislocated-long-neck','neck-snap','mannequin-joints']);
 export function catalogConflicts(tags=[]){
  const set=new Set(tags??[]);
  if([...EYE_FULL].some(id=>set.has(id))&&(set.has('noppera-faceless')||set.has('wet-hair-mask')))return true;
@@ -86,6 +98,8 @@ export function catalogConflicts(tags=[]){
  if([...TENDRIL].filter(id=>set.has(id)).length>1)return true;
  if(set.has('face-tendrils')&&[...FACE_COVER].some(id=>set.has(id)))return true;
  if(set.has('extra-eyes-brow')&&set.has('forehead-eye'))return true;
+ if((set.has('cyclops-eye')||set.has('button-eyes'))&&(set.has('extra-eyes-brow')||set.has('forehead-eye')))return true;
+ if((set.has('slasher-mask')||set.has('porcelain-doll-face'))&&([...EYE_FULL,...MOUTH_FULL,'extra-eyes-brow','forehead-eye','harlequin-smile'].some(id=>set.has(id))))return true;
  return false;
 }
 export function visibleCatalogTags(tags=[]){
@@ -112,6 +126,11 @@ export function pickCatalogLoadout(seed,stage,index,roll,budget=4){
   if(catalogConflicts([...tags,id]))return;
   tags.push(id);
  };
+ // New looks appear in one quarter of eligible hostile rolls, not every encounter.
+ if(count&&((seed+stage*7+index*13)%4)===0){
+  const fresh=['cyclops-eye','harlequin-smile','greasepaint-tears','slasher-mask','chest-eye','porcelain-doll-face','mannequin-joints','button-eyes'];
+  tryAdd(fresh[Math.abs(seed*3+stage*5+index*11)%fresh.length]);
+ }
  if(count>=3){
   const combos=Object.values(THEME_COMBOS).map(list=>list.filter(ready)).filter(list=>list.length&&list.length<=count);
   if(combos.length&&((seed*3+stage+index)%7)===0)for(const id of combos[(seed+stage+index)%combos.length])tryAdd(id);

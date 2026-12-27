@@ -28,3 +28,9 @@ Face and neck overlays: `split-jaw`, `extra-eyes-brow`, `stitch-mask`, `collar-s
 
 ## Studio
 `/dev/mutation-studio.html` maps from per-frame face, eye, mouth, neck, and sternum anchors. Crop, split, scale, rotation, and opacity belong to the mutation, not to each civilian.
+
+## Native-pixel expansion: eight experimental review variants (2026-12-27)
+
+`cyclops-eye`, `harlequin-smile`, `greasepaint-tears`, `slasher-mask`, `chest-eye`, `porcelain-doll-face`, `mannequin-joints`, `button-eyes` are registered as `kind: 'procedural'`. Unlike the older transparent asset plates, these change actual rendered walking-character pixels at each frame's face/neck/sternum landmarks, preserving source alpha and following head transform. No blank costume plate or arbitrary screen-space sticker is added. All original 62 IDs and bitmask modules remain available.
+
+For a deterministic review use `/dev/mutation-studio.html?mutation=cyclops-eye`, selecting each ID, character role, all eight frames, animation pose, and low-light/blackout. `npm run test:mutations` checks code integrity; director approval requires **actual visual review on the original photographic characters**, not only Node checks. Higgsfield cost was zero because no image generation was submitted (connected balance 0).

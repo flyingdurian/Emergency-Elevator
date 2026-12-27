@@ -85,7 +85,8 @@ import {MUTATION_CATALOG,MUTATION_BY_ID} from '../src/core/mutation-catalog.mjs'
 const ROLES=['doctor','nurse','janitor','courier','orderly','grandmother','patient','visitor'];
 const GROUPS=['head','neck','torso'];
 const blank=()=>({x:0,y:0,scale:1,rot:0,opacity:1});
-const state={id:MUTATION_CATALOG[0].id,role:'doctor',frame:0,pose:0,light:'steady',anchors:true,map:{groups:Object.fromEntries(GROUPS.map(g=>[g,blank()])),mutations:{}}};
+const selected=new URLSearchParams(location.search).get('mutation');
+const state={id:MUTATION_BY_ID[selected]?selected:MUTATION_CATALOG[0].id,role:'doctor',frame:0,pose:0,light:'steady',anchors:true,map:{groups:Object.fromEntries(GROUPS.map(g=>[g,blank()])),mutations:{}}};
 const view=document.querySelector('#view'),ctx=view.getContext('2d'),status=document.querySelector('#status');
 let atlases={},parts={};
 

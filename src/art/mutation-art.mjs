@@ -1,6 +1,7 @@
 import {repairSpriteMatte} from './sprite-matte.mjs';
 import {activeModules} from '../core/mutation-matrix.mjs';
 import {MUTATION_BY_ID} from '../core/mutation-catalog.mjs';
+import {drawProceduralCatalog} from './catalog-procedural.mjs';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function recolorAttachment(data,palette){
  // Preserve line art and luminance texture; tint the existing cuff and pale skin separately.
@@ -286,6 +287,12 @@ export function drawCatalogLayer(ctx,atlas,frame,rect,tags,progress,parts,layer,
  const applied=[],a=atlas.anchors?.[frame];
  for(const id of tags){
   const meta=MUTATION_BY_ID[id];if(!meta||meta.kind==='neck-rig')continue;
+  if(meta.kind==='procedural'){
+   const body=id==='chest-eye'||id==='mannequin-joints';
+   if(layer!=='front'||(body?group!=='body':group!=='head'))continue;
+   if(drawProceduralCatalog(ctx,atlas,frame,rect,id,t,pose))applied.push(id);
+   continue;
+  }
   if(meta.kind==='pixel'){
    if(layer!=='front'||group==='body'||!a)continue;
    const scaleX=rect.w/atlas.cellWidth,scaleY=rect.h/atlas.cellHeight,fx=rect.x+a.face.x*scaleX,fy=rect.y+a.face.y*scaleY,fw=a.face.w*scaleX,fh=a.face.h*scaleY;

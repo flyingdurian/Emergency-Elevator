@@ -23,7 +23,7 @@ const rect={x:0,y:0,w:112,h:280};
 const part=id=>({width:200,height:200,content:{x:4,y:4,w:192,h:192},id});
 
 for(const m of MUTATION_CATALOG){
- if(m.kind==='pixel'||m.kind==='neck-rig'||m.id==='drool-strand'||m.id==='saliva-thread'||m.id==='ear-bleed'||m.id==='nose-bleed'||m.id==='blood-brow'||m.id==='jaw-drip'||m.id==='blood-chin')continue;
+ if(m.kind==='pixel'||m.kind==='procedural'||m.kind==='neck-rig'||m.id==='drool-strand'||m.id==='saliva-thread'||m.id==='ear-bleed'||m.id==='nose-bleed'||m.id==='blood-brow'||m.id==='jaw-drip'||m.id==='blood-chin')continue;
  const place=catalogPlacement(atlas,0,rect,m.id,part(m.id),1);
  assert.ok(place,m.id);
  assert.ok(place.dw>2&&place.dh>2,m.id+' size');
