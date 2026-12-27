@@ -1,6 +1,6 @@
 // Campaign 3: Keyholder. Separate gameplay adapter — never mutates Campaign 1/2
 // sessions, the director's cabin geometry or existing saved-run identity.
-import {createKeyholderSession,keyholderBoardAtMs,KEYHOLDER_LEVEL_COUNT,KEYHOLDER_STOPS_PER_LEVEL} from '../core/keyholder-route.mjs';
+import {createKeyholderSession,keyholderBoardAtMs,keyholderCivilianProgress,KEYHOLDER_LEVEL_COUNT,KEYHOLDER_STOPS_PER_LEVEL} from '../core/keyholder-route.mjs';
 import {loadCharacterAtlases} from './character-atlas.mjs';
 import {loadMutationArt} from './mutation-art.mjs';
 import {composeCharacter} from './character-composite.mjs';
@@ -10,7 +10,7 @@ const bound=(v,min,max)=>Math.min(max,Math.max(min,v));
 const readInt=(key,fallback,min,max)=>{const n=Number(params.get(key));return Number.isInteger(n)?bound(n,min,max):fallback;};
 const saveKey='ee.keyholder.progress.v1';
 const $=id=>document.getElementById(id);
-const dom=Object.fromEntries(['viewport','hall','floor','rescues','lock-status','threat','rack','sequence','shift-id','station-warning','key-progress','lock','insert','look-hall','look-keys','close-door','sound-toggle','pause','event-log','splash','splash-title','splash-body','start','hall-fx','left-door','right-door'].map(id=>[id,$(id)]));
+const dom=Object.fromEntries(['viewport','hall','floor','rescues','lock-status','threat','pressure','rack','sequence','shift-id','station-warning','key-progress','lock','insert','look-hall','look-keys','close-door','sound-toggle','pause','event-log','splash','splash-title','splash-body','start','hall-fx','left-door','right-door'].map(id=>[id,$(id)]));
 let saved=null;try{saved=JSON.parse(localStorage.getItem(saveKey)??'null');}catch{}
 const hasLevel=params.has('level')||params.has('stage');
 const nextSaved=!hasLevel&&params.get('continue')==='1'&&saved&&saved.schema===1?saved:null;
@@ -40,11 +40,32 @@ class Sound {
    warning:[205,.24,.16,'square'],armed:[760,.29,.14,'triangle']
   };
   const [hz,len,vol,shape]=settings[name]??settings.warning;
+  // Threat sound retains its own position and becomes louder with proximity.
+  // Turning toward the key panel muffles the hallway without silencing it.
+  const threat=['step','rush','breach','warning'].includes(name);
+  const proximity=threat?snapshot.threatProgress:1;
+  const intensity=threat?(.28+.72*proximity)*(snapshot.view==='keys'?.78:1):1;
   o.type=shape;o.frequency.setValueAtTime(hz,t);o.frequency.exponentialRampToValueAtTime(Math.max(18,hz*.68),t+len);
-  f.type='lowpass';f.frequency.value=name==='breach'?480:900;
-  g.gain.setValueAtTime(.00001,t);g.gain.exponentialRampToValueAtTime(Math.max(.00002,vol*this.volume),t+.016);
+  f.type='lowpass';f.frequency.value=threat&&snapshot.view==='keys'?440:name==='breach'?480:900;
+  g.gain.setValueAtTime(.00001,t);g.gain.exponentialRampToValueAtTime(Math.max(.00002,vol*this.volume*intensity),t+.016);
   g.gain.exponentialRampToValueAtTime(.00001,t+len);
-  o.connect(f).connect(g).connect(ctx.destination);o.start(t);o.stop(t+len+.03);
+  if(threat&&typeof ctx.createStereoPanner==='function'){
+   const pan=ctx.createStereoPanner();
+   pan.pan.value=bound((snapshot.encounter.hostile.lane??0)*.55+(snapshot.view==='keys'?-.22:0),-.9,.9);
+   o.connect(f).connect(pan).connect(g).connect(ctx.destination);
+  }else o.connect(f).connect(g).connect(ctx.destination);
+  o.start(t);o.stop(t+len+.03);
+  // Tactile broadband rattles supplement the synthetic tonal key sounds.
+  if(['insert','turn','wrong','jam','seal','breach'].includes(name)){
+   const length=name==='seal'||name==='breach'?.34:name==='jam'?.20:.075;
+   const count=Math.max(64,Math.floor(ctx.sampleRate*length)),buffer=ctx.createBuffer(1,count,ctx.sampleRate),data=buffer.getChannelData(0);
+   for(let i=0;i<count;i++){const decay=Math.pow(1-i/count,name==='seal'?1.2:2.7);data[i]=(Math.random()*2-1)*decay;}
+   const noise=ctx.createBufferSource(),band=ctx.createBiquadFilter(),metal=ctx.createGain();
+   noise.buffer=buffer;band.type='bandpass';band.frequency.value=name==='seal'||name==='breach'?210:1400;band.Q.value=.7;
+   metal.gain.setValueAtTime(.00001,t);metal.gain.exponentialRampToValueAtTime(.095*this.volume,t+.007);
+   metal.gain.exponentialRampToValueAtTime(.00001,t+length);
+   noise.connect(band).connect(metal).connect(ctx.destination);noise.start(t);noise.stop(t+length+.02);
+  }
  }
  panic(){
   if(!soundEnabled||panicPlayed)return;
@@ -77,8 +98,8 @@ function drawShift(){
   b.innerHTML=keyShape(key,String.fromCharCode(65+index));
   b.title='Key '+String.fromCharCode(65+index)+' · compare metal cuts with shift card';
   b.setAttribute('aria-label','Select rack key '+String.fromCharCode(65+index)+' cut profile '+key.cuts.join('-'));
-  b.disabled=snapshot.phase!=='boarding'||snapshot.insertedKey!==null;
-  b.onclick=()=>{if(engine.chooseKey(key.id)){selected=key.id;sound.tone('select');updateUi(true);}};
+  b.disabled=paused||snapshot.phase!=='boarding'||snapshot.insertedKey!==null;
+  b.onclick=()=>{if(!paused&&engine.chooseKey(key.id)){selected=key.id;sound.tone('select');updateUi(true);}};
   dom.rack.append(b);
  });
 }
@@ -89,6 +110,7 @@ function updateUi(force=false){
  const s=snapshot,readyToDepart=s.armed&&s.phase==='boarding';
  dom.floor.textContent='L'+String(s.level).padStart(2,'0')+' · STOP '+String(s.stop).padStart(2,'0');
  dom.rescues.textContent=s.boardedCount+'/'+s.civilianCount+' HERE · '+s.rescuedTotal+' SAVED';
+ dom.pressure.textContent=s.rescueDebt?'DEBT '+s.rescueDebt:s.quotaMet?'QUOTA MET':'NEED '+Math.max(0,s.requiredRescues-s.boardedCount);
  dom['lock-status'].textContent=s.armed?'ARMED':s.progress+' / '+s.encounter.sequence.length+' TURNS';
  const bpm=bound(Math.round(78+48*s.threatProgress+(s.panic?13:0)+(s.misses?7:0)),78,155);
  dom.threat.textContent=(s.threatProgress<.03?'DISTANT':s.threatProgress<.48?'APPROACHING':s.threatProgress<.82?'CLOSING':'DANGER')+' · '+bpm+' BPM';
@@ -98,11 +120,11 @@ function updateUi(force=false){
  dom['lock'].classList.toggle('inserted',!!s.insertedKey);
  dom['lock'].style.setProperty('--key-angle',(s.turnAmount/(s.encounter.anomaly==='stiff-turn'?1.28:1)*86)+'deg');
  dom['lock'].setAttribute('aria-valuenow',String(Math.round(s.turnAmount/(s.encounter.anomaly==='stiff-turn'?1.28:1)*100)));
- dom.insert.disabled=!selected||!!s.insertedKey||s.jamRemainingMs>0||s.phase!=='boarding';
- dom['close-door'].disabled=!readyToDepart||s.view!=='hall';
- dom['close-door'].textContent=s.phase==='closing'?'SEALING...':readyToDepart?'SEAL & DESCEND':'INTERLOCK LOCKED';
+ dom.insert.disabled=paused||!selected||!!s.insertedKey||s.jamRemainingMs>0||s.phase!=='boarding';
+ dom['close-door'].disabled=paused||!readyToDepart||s.view!=='hall';
+ dom['close-door'].textContent=s.phase==='closing'?'SEALING...':readyToDepart?(s.quotaMet?'SEAL & DESCEND':'EMERGENCY SEAL · QUOTA MISSED'):'INTERLOCK LOCKED';
  dom.viewport.classList.toggle('looking-keys',s.view==='keys');
- dom['look-hall'].disabled=s.view==='hall';dom['look-keys'].disabled=s.view==='keys';
+ dom['look-hall'].disabled=paused||s.view==='hall';dom['look-keys'].disabled=paused||s.view==='keys';
  dom.pause.textContent=paused?'RESUME':'PAUSE';
  dom['left-door'].style.transform='translateX('+(-105+105*s.door)+'%)';
  dom['right-door'].style.transform='translateX('+(105-105*s.door)+'%)';
@@ -113,8 +135,7 @@ const canvas=dom.hall,ctx=canvas.getContext('2d');
 function actorProjection(actor,now){
  if(actor.kind==='human'){
   if(now<actor.startMs||now>=keyholderBoardAtMs(snapshot.encounter,actor))return null;
-  const boarding=keyholderBoardAtMs(snapshot.encounter,actor);
-  const t=bound((now-actor.startMs)/(boarding-actor.startMs),0,1);
+  const t=keyholderCivilianProgress(snapshot.encounter,actor,now);
   return {role:actor.role,t,lane:actor.lane,tag:null,frame:Math.floor(now/(snapshot.panic?87:135)+actor.index*2)%8};
  }
  const e=snapshot.encounter;
@@ -160,13 +181,14 @@ function drawHall(){
  if(s.threatProgress>.8){ctx.strokeStyle='rgba(190,54,42,'+(.2+.28*Math.sin(s.now/95)**2)+')';ctx.lineWidth=8;ctx.strokeRect(0,0,960,540);}
 }
 function setView(view){
+ if(paused)return;
  if(engine.look(view)){snapshot=engine.snapshot();selected=snapshot.selectedKey;updateUi(true);sound.tone('select');}
 }
 const buttons={};
 function cancelHold(){if(holdTimer!==null){clearTimeout(holdTimer);holdTimer=null;}dom.insert.classList.remove('pressing');}
 function seatKey(){
  cancelHold();
- if(!selected)return;
+ if(paused||!selected)return;
  const ok=engine.insertKey();snapshot=engine.snapshot();selected=null;
  sound.tone(ok?'insert':snapshot.misses%3===0?'jam':'wrong');
  if(!ok)logMessage('Wrong blade profile — mechanical resistance. Try another cut.',true);
@@ -174,37 +196,38 @@ function seatKey(){
  updateUi(true);
 }
 dom.insert.addEventListener('pointerdown',e=>{
- if(dom.insert.disabled)return;e.preventDefault();dom.insert.setPointerCapture?.(e.pointerId);
+ if(paused||dom.insert.disabled)return;e.preventDefault();dom.insert.setPointerCapture?.(e.pointerId);
  cancelHold();dom.insert.classList.add('pressing');holdStarted=performance.now();holdTimer=setTimeout(seatKey,220);
 });
 for(const ev of ['pointerup','pointercancel','lostpointercapture'])dom.insert.addEventListener(ev,cancelHold);
 // Keyboard activation is accessible without timing precision.
 dom.insert.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!dom.insert.disabled){e.preventDefault();seatKey();}});
 dom.lock.addEventListener('pointerdown',e=>{
- if(!snapshot.insertedKey||snapshot.view!=='keys')return;
+ if(paused||!snapshot.insertedKey||snapshot.view!=='keys')return;
  e.preventDefault();dom.lock.setPointerCapture?.(e.pointerId);turnStart=e.clientX;lastTurnX=e.clientX;turnDown=true;
 });
 dom.lock.addEventListener('pointermove',e=>{
- if(!turnDown||!snapshot.insertedKey)return;
+ if(paused||!turnDown||!snapshot.insertedKey)return;
  e.preventDefault();const positive=Math.max(0,e.clientX-lastTurnX);lastTurnX=e.clientX;
  if(positive>0){const completed=engine.turnKey(positive/62);snapshot=engine.snapshot();if(completed){sound.tone('turn');turnDown=false;logMessage(snapshot.armed?'Final key turned. Interlock armed! Look back and seal.':'One tumbler released. Match the next cut.');}updateUi(completed);}
 });
 for(const ev of ['pointerup','pointercancel','lostpointercapture'])dom.lock.addEventListener(ev,()=>{turnDown=false;});
-function turnKeyboard(){if(snapshot.insertedKey&&snapshot.view==='keys'){const done=engine.turnKey(.55);snapshot=engine.snapshot();if(done){sound.tone('turn');logMessage(snapshot.armed?'Interlock armed. Look back and seal.':'Tumbler released. Next key.');}updateUi(done);}}
+function turnKeyboard(){if(!paused&&snapshot.insertedKey&&snapshot.view==='keys'){const done=engine.turnKey(.55);snapshot=engine.snapshot();if(done){sound.tone('turn');logMessage(snapshot.armed?'Interlock armed. Look back and seal.':'Tumbler released. Next key.');}updateUi(done);}}
 dom.lock.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();e.stopPropagation();turnKeyboard();}});
 dom['look-hall'].onclick=()=>setView('hall');
 dom['look-keys'].onclick=()=>setView('keys');
 dom['close-door'].onclick=()=>{
- if(engine.closeDoor()){snapshot=engine.snapshot();sound.tone('seal');logMessage('Magnetic locks release — steel doors sealing.');updateUi(true);}
+ if(!paused&&engine.closeDoor()){snapshot=engine.snapshot();sound.tone('seal');logMessage('Magnetic locks release — steel doors sealing.');updateUi(true);}
 };
 dom['sound-toggle'].onclick=()=>{sound.setEnabled(!soundEnabled);dom['sound-toggle'].textContent=soundEnabled?'SOUND ON':'SOUND OFF';};
-dom.pause.onclick=()=>{paused=!paused;lastFrame=performance.now();updateUi();logMessage(paused?'PAUSED — danger clock stopped':'SIMULATION RESUMED');};
+dom.pause.onclick=()=>{paused=!paused;if(paused){cancelHold();turnDown=false;}lastFrame=performance.now();updateUi(true);logMessage(paused?'PAUSED — danger clock and all key controls stopped':'SIMULATION RESUMED');};
 window.addEventListener('keydown',e=>{
+ if(paused)return;
  if(e.repeat&&e.key.toLowerCase()==='q')return;
  if(e.key.toLowerCase()==='q'){e.preventDefault();setView(snapshot.view==='hall'?'keys':'hall');}
  if(e.key==='Escape'&&snapshot.view==='keys'){e.preventDefault();setView('hall');}
  if(e.key==='ArrowRight'&&snapshot.view==='keys'&&e.target!==dom.lock){e.preventDefault();turnKeyboard();}
- if(/^[1-5]$/.test(e.key)&&snapshot.view==='keys'){const k=snapshot.encounter.keys[Number(e.key)-1];if(k&&engine.chooseKey(k.id)){selected=k.id;snapshot=engine.snapshot();sound.tone('select');updateUi(true);}}
+ if(/^[1-5]$/.test(e.key)&&snapshot.view==='keys'){const k=snapshot.encounter.keys[Number(e.key)-1];if(k&&!paused&&engine.chooseKey(k.id)){selected=k.id;snapshot=engine.snapshot();sound.tone('select');updateUi(true);}}
  if(e.key.toLowerCase()==='c'&&snapshot.view==='hall'&&snapshot.armed){e.preventDefault();dom['close-door'].click();}
 });
 let gestureStart=null;
@@ -223,7 +246,7 @@ function saveNextProgress(s){
   const nextStop=s.stop>=KEYHOLDER_STOPS_PER_LEVEL?1:s.stop+1;
   const nextLevel=s.stop>=KEYHOLDER_STOPS_PER_LEVEL?Math.min(KEYHOLDER_LEVEL_COUNT,s.level+1):s.level;
   localStorage.setItem(saveKey,JSON.stringify({schema:1,seed:s.seed,level:nextLevel,stop:nextStop,
-   carry:{rescued:s.rescuedTotal,abandoned:s.abandonedTotal,mistakes:s.mistakesTotal,cleared:s.cleared}}));
+   carry:{rescued:s.rescuedTotal,abandoned:s.abandonedTotal,mistakes:s.mistakesTotal,cleared:s.cleared,rescueDebt:s.rescueDebt,emergencyEscapes:s.emergencyEscapes}}));
  }catch{}
 }
 function showIntermission(title,description,actionLabel,action){
@@ -239,7 +262,7 @@ function advance(){
   }
   drawShift();
  }
- else if(snapshot.phase==='failed'){engine=createKeyholderSession({seed:snapshot.seed,level:snapshot.level,stop:snapshot.stop,carry:{rescued:snapshot.rescuedTotal,abandoned:snapshot.abandonedTotal,mistakes:snapshot.mistakesTotal,cleared:snapshot.cleared}});snapshot=engine.snapshot();selected=null;panicPlayed=false;drawShift();}
+ else if(snapshot.phase==='failed'){engine=createKeyholderSession({seed:snapshot.seed,level:snapshot.level,stop:snapshot.stop,carry:{rescued:snapshot.rescuedTotal,abandoned:snapshot.abandonedTotal,mistakes:snapshot.mistakesTotal,cleared:snapshot.cleared,rescueDebt:snapshot.rescueDebt,emergencyEscapes:snapshot.emergencyEscapes}});snapshot=engine.snapshot();selected=null;panicPlayed=false;drawShift();}
  else if(snapshot.phase==='complete'){try{localStorage.removeItem(saveKey);}catch{};location.href='/';return;}
  dom.splash.hidden=true;paused=false;running=true;lastFrame=performance.now();updateUi(true);raf=requestAnimationFrame(frame);
 }
@@ -276,7 +299,7 @@ function frame(now){
   if(snapshot.phase==='clear'&&before!=='clear'){
    saveNextProgress(snapshot);
    const remaining=snapshot.encounter.civilians.length-snapshot.boardedCount;
-   const summary='Rescued '+snapshot.boardedCount+' on this landing; left behind '+remaining+'. Total rescued: '+snapshot.rescuedTotal+'. The key order changes again at the next landing.';
+   const summary='Rescued '+snapshot.boardedCount+' on this landing; left behind '+remaining+'. Total rescued: '+snapshot.rescuedTotal+'. '+(snapshot.quotaMet?'Rescue quota met.':'Rescue quota missed; future hostile arrivals are accelerated.')+' Current rescue pressure: '+snapshot.rescueDebt+'. The key order changes next landing.';
    showIntermission('LANDING SEALED',summary,'NEXT LANDING',advance);
    return;
   }
@@ -289,7 +312,7 @@ function frame(now){
  if(now-lastUi>100){updateUi(false);lastUi=now;}
  raf=requestAnimationFrame(frame);
 }
-document.addEventListener('visibilitychange',()=>{lastFrame=performance.now();if(document.hidden&&running&&!paused){paused=true;updateUi();logMessage('AUTO-PAUSED — returned from background to resume');}});
+document.addEventListener('visibilitychange',()=>{lastFrame=performance.now();if(document.hidden&&running&&!paused){paused=true;cancelHold();turnDown=false;updateUi(true);logMessage('AUTO-PAUSED — returned from background to resume');}});
 async function start(){
  if(initialStarted)return;initialStarted=true;dom.start.disabled=true;dom.start.textContent='LOADING CHARACTER ATLASES…';
  sound.start();

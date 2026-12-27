@@ -2,7 +2,7 @@
 // visible mutation, never hidden identity. Quantized phases bound the cache.
 import {ribBreakoutRect} from './cavity-material.mjs';
 const clamp=n=>Math.max(0,Math.min(1,n));
-export function chestFlow(age,progress,pose=0){const p=clamp(progress),t=Math.max(0,age);return [0,1,2,3].map(i=>({x:[.24,.42,.61,.78][i],length:p*clamp((t+420-i*140)/1600)*[.72,.96,.64,.84][i],pulse:.5+.5*Math.sin(pose*Math.PI/4+i*2.1)}));}
+export function chestFlow(age,progress,pose=0){const p=clamp(progress),t=Math.max(0,age);return [0,1,2,3].map(i=>({x:[.24,.42,.61,.78][i],length:p*clamp((t-i*140)/1600)*[.72,.96,.64,.84][i],pulse:.5+.5*Math.sin(pose*Math.PI/4+i*2.1)}));}
 export function drawChestFlow(ctx,anchor,rect,progress,age,pose,part){const q=ribBreakoutRect(anchor,rect,progress);if(!q||progress<=0)return false;let applied=false;ctx.save();ctx.globalCompositeOperation='source-atop';
  for(const stream of chestFlow(Math.max(age,900),progress,pose)){if(stream.length<.01)continue;const x=q.x+q.w*stream.x,y=q.y+q.h*.78,h=Math.max(q.h*.42,q.h*stream.length*1.35),w=Math.max(1.6,q.w*.09);if(part?.image){ctx.globalAlpha=.86*q.opacity;ctx.drawImage(part.image,part.width*.29,part.height*.32,part.width*.14,part.height*.58,x-w*.5,y,w*1.9,h);}ctx.globalAlpha=.92*q.opacity;ctx.strokeStyle='#6a1418';ctx.lineWidth=Math.max(.9,w*.42);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+w*.45,y+h*.52,x-w*.28,y+h);ctx.stroke();ctx.fillStyle='#9a2428';ctx.beginPath();ctx.ellipse(x-w*.28,y+h,Math.max(.7,w*.32),Math.max(1.1,w*.58*(.7+stream.pulse*.3)),0,0,Math.PI*2);ctx.fill();applied=true;}
  ctx.restore();return applied;}

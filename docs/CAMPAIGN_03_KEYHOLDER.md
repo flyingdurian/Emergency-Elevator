@@ -21,7 +21,7 @@ Civilians walk from a photographic corridor into the cabin, while a hostile stea
 - Responsive desktop and mobile: Q or Look Hall/Look Keys, swipe outside physical controls, click/tap rack key, hold INSERT about 220 ms, drag tumbler right, or accessible keyboard Arrow Right. C seals while facing forward. Interruption does not discard key progress.
 
 ## Local play and verification
-- Run: npm ci && npm run test:keyholder && npm run test:mutations && npm run build && npm run dev
+- Run: npm install && npm run test:keyholder && npm run test:mutations && npm run build && npm run dev
 - Play: http://localhost:5173/keyholder.html?level=1&stage=1&seed=314159
 - Resume via title Campaign 3 button -> /keyholder.html?continue=1
 - Production build includes keyholder.html through vite.config.mjs. No public deployment has been performed.
@@ -36,3 +36,19 @@ Play three or more floors repeatedly, record calm/panicked key times, ensure no 
 
 ## Protected invariants
 Candidate 02 director-approved 27 slots, Campaign 1 15x12 Nightmare/Classic, Campaign 2 8x12, Casual 10x12, original CD001, frozen/Instant branches and the current public playtest remain untouched. No deployment without separate authorization.
+
+## First director terminal log and corrective pass (2026-12-27)
+
+The director pulled commit cee47d9 and reported the following measured results on Windows / Node v24.18:
+- `npm run test:keyholder` **passed** both route and browser-contract tests.
+- `npm run build` **passed**, outputting both index.html and keyholder.html; the large main JS chunk was a nonfatal bundler warning.
+- `npm ci` failed because no `package-lock.json` exists in this repository. Use `npm install` (or skip installation if existing node_modules is current); do NOT advise `npm ci` until a committed lockfile exists.
+- `npm run test:mutations` failed at `chestFlow(0,1)` with unexpectedly nonzero length. The presentation helper had a +420ms lead. This corrective slice changes the flow start to zero and adds a focused zero-time regression.
+
+Keyholder source audit found two additional gameplay defects:
+1. Panic mostly occurred after the last civilian had boarded (4 of 96 seed 314159 encounters). It now affects late walking civilians on 61 of 96 seeded landings, with a piecewise motion curve continuous at onset. Walking speed only increases after the panic event.
+2. Emergency sealing with zero rescues had no strategic consequence. Each floor now tracks the rescue quota and rescue-debt pressure. Quota shortfalls shorten subsequent enemy approach windows up to a capped amount, while preserving at least 3.4 seconds beyond normal final boarding. A successful quota reduces debt. Emergency departure still remains possible.
+
+Other fixes: keys, camera and seal commands cannot be manipulated while paused (including background-tab pause), the UI displays rescue pressure, committed saves carry debt across landings, and hostile audio now changes in level and filtering with proximity/camera direction; metallic actions have brief synthesized noisy transients as well as the prior tonal feedback.
+
+All art from the original approved assets and all other campaigns remain unchanged. This remains experimental: photographic visual quality, touch interactions, audio balance and gameplay pacing require a real browser playthrough after these corrections. No deployment was authorized.

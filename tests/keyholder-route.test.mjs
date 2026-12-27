@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {createKeyholderSession,makeKeyholderEncounter,keyholderBoardAtMs,KEYHOLDER_LEVEL_COUNT,KEYHOLDER_STOPS_PER_LEVEL,KEY_PROFILES} from '../src/core/keyholder-route.mjs';
+import {createKeyholderSession,makeKeyholderEncounter,keyholderBoardAtMs,keyholderCivilianProgress,keyholderPressure,KEYHOLDER_LEVEL_COUNT,KEYHOLDER_STOPS_PER_LEVEL,KEY_PROFILES} from '../src/core/keyholder-route.mjs';
 
 assert.equal(KEYHOLDER_LEVEL_COUNT,8);
 assert.equal(KEYHOLDER_STOPS_PER_LEVEL,12);
@@ -104,3 +104,46 @@ while(cleared<96){
 assert.equal(session.snapshot().phase,'complete','final floor ends campaign');
 assert.equal(session.snapshot().cleared,96);
 console.log('Keyholder: 96 generated encounters, 96 playable clears, deterministic key variations, physical lock/jam/look, all rescue quotas and breach risk verified.');
+
+
+// Panic must actually reach walking civilians, not fire after everyone boarded.
+// Visual speed is continuous across the panic threshold; no instant jumps.
+let panicWhileBoarding=0;
+for(let level=1;level<=8;level++)for(let stop=1;stop<=12;stop++){
+ const encounter=makeKeyholderEncounter(314159,level,stop);
+ const last=encounter.civilians.at(-1);
+ if(encounter.panicStartMs<last.boardAtMs)panicWhileBoarding++;
+ for(const civilian of encounter.civilians){
+  const p=encounter.panicStartMs;
+  const expected=Math.max(0,Math.min(1,(p-civilian.startMs)/(civilian.boardAtMs-civilian.startMs)));
+  assert(Math.abs(keyholderCivilianProgress(encounter,civilian,p)-expected)<1e-9,'no jump at the start of panic');
+  const before=keyholderCivilianProgress(encounter,civilian,p-30);
+  const after=keyholderCivilianProgress(encounter,civilian,p+30);
+  assert(after>=before&&after-before<.06,'walk motion continuous across panic');
+ }
+ const pressured=keyholderPressure(encounter,8);
+ assert(pressured.threatArrivalMs<=encounter.threatArrivalMs,'rescue debt increases pressure');
+ assert(pressured.threatArrivalMs>=last.boardAtMs+3400,'preserve fair chance to rescue final person');
+}
+assert(panicWhileBoarding>=35,'panic should affect walking civilians regularly');
+
+// Emergency escape remains available, but repeated abandonment must hurt.
+const emergency=createKeyholderSession({seed:441,level:3,stop:2});
+emergency.look('keys');
+for(const id of emergency.snapshot().encounter.sequence){
+ assert(emergency.chooseKey(id));assert(emergency.insertKey());assert(emergency.turnKey(1.3));
+}
+if(!emergency.snapshot().armed)for(let i=0;i<5;i++)emergency.tick(160);
+assert(emergency.snapshot().armed);
+assert.equal(emergency.snapshot().boardedCount,0);
+assert(emergency.closeDoor());
+for(let i=0;i<5;i++)emergency.tick(160);
+const escape=emergency.snapshot();
+assert.equal(escape.phase,'clear');
+assert.equal(escape.emergencyEscapes,1);
+assert(escape.rescueDebt>0);
+assert(emergency.nextFloor());
+const pressuredFloor=emergency.snapshot(),normalFloor=makeKeyholderEncounter(pressuredFloor.seed,pressuredFloor.level,pressuredFloor.stop);
+assert(pressuredFloor.encounter.threatArrivalMs<normalFloor.threatArrivalMs);
+assert.equal(pressuredFloor.rescueDebt,escape.rescueDebt);
+console.log('Keyholder rescue-pressure, panic timing, safe deadlines and continuity passed.');

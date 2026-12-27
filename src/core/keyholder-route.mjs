@@ -58,10 +58,14 @@ export function makeKeyholderEncounter(seed=1,level=1,stop=1){
  // Hard-floor margins avoid impossible key sequences when boarding is delayed.
  const lastBoard=civilians[civilians.length-1].boardAtMs;
  const threatArrivalMs=Math.max(lastBoard+4700,14000+plan.threatBonusMs+Math.round(rng()*2350)-(stop%6)*240);
+ const panicStartMs=Math.min(
+  threatArrivalMs-3500,
+  Math.max(threatStartMs+700,lastBoard-(level>=4?1800:850)+Math.round(rng()*1150))
+ );
  const anomaly=(stop+level)%5===0?'relay-delay':(stop+level)%7===0?'stiff-turn':null;
  return {seed,level,stop,name:plan.name,keys,sequence,civilians,
   hostile:{role:hostileRole,mutant,tags:mutant?['cyclops-eye']:[],lane:rng()*.7-.35},
-  threatStartMs,threatArrivalMs,panicStartMs:Math.max(6500,threatArrivalMs-5700),
+  threatStartMs,threatArrivalMs,panicStartMs,
   anomaly,landing:['maintenance','patient-ward','isolation-wing','utility','surgical-ward'][Math.floor(rng()*5)],
   requiredRescues:Math.max(1,count-1),bonusThreats:level>=5&&stop%3===0?1:0};
 }
@@ -71,8 +75,34 @@ export function keyholderBoardAtMs(encounter,civilian){
  const time=civilian.boardAtMs,panic=encounter.panicStartMs;
  return time>panic?Math.round(panic+(time-panic)*.72):time;
 }
+// A rescue shortfall makes later landings harder. Emergency departure is still
+// possible, but repeatedly abandoning everybody is no longer a winning tactic.
+// The adjusted deadline always preserves a fixed post-boarding safety margin.
+export function keyholderPressure(encounter,rescueDebt=0){
+ const penalty=Math.min(2600,Math.max(0,Number(rescueDebt)||0)*650);
+ if(!penalty)return encounter;
+ const lastBoard=encounter.civilians.at(-1).boardAtMs;
+ const arrival=Math.max(lastBoard+3400,encounter.threatArrivalMs-penalty);
+ return {...encounter,threatArrivalMs:arrival,
+  panicStartMs:Math.min(encounter.panicStartMs,arrival-3100)};
+}
+
+// Piecewise motion: people don't accelerate until the panic audio occurs.
+// Visual position and logical boarding both reach the same adjusted deadline.
+export function keyholderCivilianProgress(encounter,civilian,now){
+ const start=civilian.startMs,finish=civilian.boardAtMs;
+ if(now<=start)return 0;
+ const boarding=keyholderBoardAtMs(encounter,civilian);
+ if(boarding===finish||now<=encounter.panicStartMs)return clamp((now-start)/(finish-start),0,1);
+ const panic=encounter.panicStartMs;
+ const before=clamp((panic-start)/(finish-start),0,1);
+ return clamp(before+(1-before)*(now-panic)/Math.max(1,boarding-panic),0,1);
+}
+
 export function createKeyholderSession({seed=1,level=1,stop=1,carry=null}={}){
- let encounter=makeKeyholderEncounter(seed,level,stop);
+ let rescueDebt=clamp(Number(carry?.rescueDebt)||0,0,8),
+     emergencyEscapes=Math.max(0,Number(carry?.emergencyEscapes)||0);
+ let encounter=keyholderPressure(makeKeyholderEncounter(seed,level,stop),rescueDebt);
  let time=0,phase='boarding',view='hall',chosen=null,inserted=null,turnAmount=0,progress=0,jamUntil=0,armReadyAt=null,door=0,closeAt=null;
  let rescuedTotal=carry?.rescued??0,abandonedTotal=carry?.abandoned??0,mistakesTotal=carry?.mistakes??0,cleared=carry?.cleared??0;
  let boarded=new Set(),misses=0,log=[],events=[];
@@ -83,7 +113,8 @@ export function createKeyholderSession({seed=1,level=1,stop=1,carry=null}={}){
   return {seed,level,stop,phase,view,now:Math.round(time),encounter,
    selectedKey:chosen,insertedKey:inserted,turnAmount,progress,door,jamRemainingMs:Math.max(0,jamUntil-time),
    boarded:[...boarded],boardedCount:boarded.size,civilianCount:encounter.civilians.length,
-   rescuedTotal,abandonedTotal,mistakesTotal,cleared,misses,
+   rescuedTotal,abandonedTotal,mistakesTotal,cleared,misses,rescueDebt,emergencyEscapes,
+   requiredRescues:encounter.requiredRescues,quotaMet:boarded.size>=encounter.requiredRescues,
    armed:progress===encounter.sequence.length&&(armReadyAt===null||time>=armReadyAt),
    threatRemainingMs:threatRemaining(),threatProgress:clamp((time-encounter.threatStartMs)/(encounter.threatArrivalMs-encounter.threatStartMs),0,1),
    panic:panic(),log:[...log],events:[...events]};
@@ -102,7 +133,11 @@ export function createKeyholderSession({seed=1,level=1,stop=1,carry=null}={}){
    door=clamp((time-closeAt)/720,0,1);
    if(time>=encounter.threatArrivalMs&&door<1){phase='failed';emit('breach','Door failed to seal in time');}
    else if(door>=1){
-    phase='clear';rescuedTotal+=boarded.size;abandonedTotal+=encounter.civilians.length-boarded.size;cleared++;
+    phase='clear';
+    const shortfall=Math.max(0,encounter.requiredRescues-boarded.size);
+    if(shortfall){rescueDebt=clamp(rescueDebt+shortfall,0,8);emergencyEscapes++;}
+    else rescueDebt=Math.max(0,rescueDebt-1);
+    rescuedTotal+=boarded.size;abandonedTotal+=encounter.civilians.length-boarded.size;cleared++;
     emit('sealed','Landing sealed; departure authorized');
    }
   }
@@ -146,7 +181,7 @@ export function createKeyholderSession({seed=1,level=1,stop=1,carry=null}={}){
   if(phase!=='clear')return false;
   if(stop===KEYHOLDER_STOPS_PER_LEVEL){if(level===KEYHOLDER_LEVEL_COUNT){phase='complete';emit('complete','Keyholder campaign completed');return true;}level++;stop=1;}
   else stop++;
-  encounter=makeKeyholderEncounter(seed,level,stop);
+  encounter=keyholderPressure(makeKeyholderEncounter(seed,level,stop),rescueDebt);
   time=0;phase='boarding';view='hall';chosen=null;inserted=null;turnAmount=0;progress=0;jamUntil=0;armReadyAt=null;door=0;closeAt=null;boarded=new Set();misses=0;log=[];events=[];
   emit('arrival','Landing '+stop+' · '+KEYHOLDER_LEVELS[level-1].name);
   return true;

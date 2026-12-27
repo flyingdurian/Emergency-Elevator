@@ -1,17 +1,13 @@
-# ChatGPT handoff — Campaign 3 KEYHOLDER (2026-12-27)
+# ChatGPT handoff — Keyholder correction after first director log
 
-Current full-stack lead: ChatGPT, sequential handoff. Repo flyingdurian/Emergency-Elevator, development branch feature/openai-lead-development, pre-change HEAD 3a392f06f751f2a08f1fbe5a7b021b06293393ba. ALWAYS verify the branch's latest SHA before working.
+Repo `flyingdurian/Emergency-Elevator`; development branch `feature/openai-lead-development`. Parent of this corrective slice: `cee47d9e2173f5e354ca88baa18d9c42ad1c0ba3`; verify live HEAD after commit.
 
-Consult AGENTS.md, ACTIVE_CHECKPOINT.md, docs/handoff/JOINT_WORKFLOW.md, docs/handoff/WORK_BOARD.md and docs/CAMPAIGN_03_KEYHOLDER.md.
+Read `AGENTS.md`, `ACTIVE_CHECKPOINT.md`, `docs/handoff/JOINT_WORKFLOW.md`, `docs/handoff/WORK_BOARD.md`, `docs/CAMPAIGN_03_KEYHOLDER.md`.
 
-## Implemented branch work
-Director approved the Keyholder concept and shelved the predictable Quarantine roll-up blast-door inspection. Keyholder has eight baseline procedural levels, twelve landing encounters each, with a random-per-floor physical key-rack/shift-card sequence. Existing civilians board while old and mutated hostiles approach. The player turns sideways to insert/rotate keys while the corridor leaves the frame; sound/heartbeat/panic continue. Manual seal/depart only after armed interlock. Wrong blade jams, stiff-turn and relay faults, panic speed, breach fail, aggregate rescue and separate Keyholder continue save included. New standalone Vite page /keyholder.html; title button Campaign 3. Uses approved photographic halls, original walking atlas compositor, right cabin image and patient voice. No deployment, new sprite sheets or credit spend.
+The director's first local checkout test log verified that `npm run test:keyholder` and `npm run build` passed. `npm ci` failed due to absent package-lock; use `npm install`. Mutation matrix test failed `chestFlow(0,1)` because blood flow started with a +420ms offset, contrary to its zero-time requirement. That helper has been corrected and a standalone regression test added. Do not claim the full mutation suite passes until it is rerun on a full checkout.
 
-Director's mutation approval: Cyclops-eye ONLY among the eight recent experimental effects. The seven others are still accessible in studio for rework but excluded from runtime randomization. Do not claim them accepted.
+Keyholder source audit fixed: panic/visual acceleration timing (61 of 96 seeded landings now affect late walkers), step/hostile auditory direction and metallic timbre, paused key-operation exploit, and rescue abandonment being consequence-free. A bounded rescue-pressure counter is saved and reduces future threat arrival margins when quotas are missed; normal rescue reduces it. Model tests executed directly with fetched source passed 3,726 assertions. Full browser interactions and build after this pass not run.
 
-## Test / review
-Direct V8 execution of the retrieved Keyholder source and test passed 2,973 assertions (96 generated, 96 cleared); 2,392 mutation loadouts passed Cyclops-only gate. This does not equal full checkout tests or browser approval.
+Test on director's checkout: `git pull --ff-only`; `npm install`; `npm run test:keyholder`; `npm run test:mutations`; `npm run test:campaigns`; `npm run build`; `npm run dev`. Play `http://localhost:5173/keyholder.html?level=1&stage=1&seed=314159`, including Q, mouse/phone swipe, held insertion, rotary turn, panic boarding, emergency sealing and pause.
 
-On a real checkout run npm ci && npm run test:keyholder && npm run test:mutations && npm run build && npm run dev, then open http://localhost:5173/keyholder.html?level=1&stage=1&seed=314159. Validate real sprites, side panel, touch drag, audio, 10–15s pressure and panic. Do not deploy without director instruction.
-
-Preserve Candidate 02 27 slots, Campaign 1 15x12 Nightmare/Classic, Campaign 2 8x12, Casual 10x12, all frozen and Instant branches, original CD001, and hidden natures. Older Casual Continue patch remains separate.
+No deployment. Preserve 27-slot Candidate 02 geometry, campaigns 1/2/Casual, approved Cyclops-only amongst 8 new effects, all original art/asset systems, frozen/Instant builds, CD001, and public playtest. Previous uncommitted Casual Continue patch not part of this work.

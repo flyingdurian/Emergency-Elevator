@@ -13,7 +13,7 @@ button:disabled{opacity:.38;cursor:not-allowed}button:focus-visible{outline:2px 
 header{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;font:600 12px ui-monospace,monospace;letter-spacing:.08em;color:#c5be9f}
 header strong{font:700 18px Georgia,serif;color:#f0ddad;letter-spacing:.12em}
 header a{color:#d4c8ac;text-decoration:none}
-#dashboard{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#dashboard{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .meter{border:1px solid #485651;background:rgba(12,20,19,.9);padding:8px 10px;display:grid;gap:5px;min-width:0}
 .meter label{font:600 10px ui-monospace,monospace;color:#9ead9d;letter-spacing:.12em}
 .meter output{font:700 15px ui-monospace,monospace;color:#e1d7b6;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -96,6 +96,7 @@ header a{color:#d4c8ac;text-decoration:none}
 <div class="meter"><label>RESCUES</label><output id="rescues">0 / 0</output></div>
 <div class="meter"><label>HYDRAULIC LOCK</label><output id="lock-status">DISARMED</output></div>
 <div class="meter"><label>THREAT / HEART RATE</label><output id="threat">DISTANT · 82 BPM</output></div>
+<div class="meter"><label>RESCUE PRESSURE</label><output id="pressure">NEED RESCUES</output></div>
 </section>
 <section id="viewport" aria-label="First person elevator view">
 <div id="hallside"><canvas id="hall" width="960" height="540" aria-label="Elevator hallway with approaching passengers"></canvas>
@@ -113,7 +114,7 @@ header a{color:#d4c8ac;text-decoration:none}
 <section id="splash"><div id="splash-card"><h1 id="splash-title">CAMPAIGN 03 · KEYHOLDER</h1>
 <p id="splash-body">A fresh mechanical sequence at every landing. Turn away to operate the key cabinet while civilians board and hostiles approach. Listen, check the hallway, finish the keys, and seal the doors.</p>
 <button id="start">START SHIFT</button>
-<details><summary>Controls & fairness</summary><p><b>Q:</b> look between hallway and keys. Click a key. Hold INSERT for 0.22s. Drag the inserted key to the right, or press Arrow Right twice. Return to the hallway to seal. Wrong keys briefly jam, but already-turned keys stay complete. Pausing or switching browser tabs stops the simulation clock.</p></details>
+<details><summary>Controls & fairness</summary><p><b>Q:</b> look between hallway and keys. Click a key. Hold INSERT for 0.22s. Drag the inserted key to the right, or press Arrow Right twice. Return to the hallway to seal. Wrong keys briefly jam, but already-turned keys stay complete. Skipping rescues adds pressure to later landings. Pausing or switching browser tabs stops both the simulation clock and key controls.</p></details>
 </div></section>
 <script type="module" src="/src/art/keyholder-play.mjs"></script>
 </body></html>
