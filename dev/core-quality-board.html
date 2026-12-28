@@ -150,7 +150,7 @@ async function loadImage(url){
 }
 async function init(){
  try{
-  [atlases,parts]=await Promise.all([loadCharacterAtlases('/art/characters/'),loadMutationArt('/art/mutations/')]);
+  [atlases,parts]=await Promise.all([loadCharacterAtlases('/art/characters/',{localAuditions:false}),loadMutationArt('/art/mutations/')]);
   try{hall=await loadImage('/art/patient-ward.webp');}catch(e){$('status').textContent='Hall plate unavailable: '+e.message;}
   ready=true;refresh();render();
   timer=setInterval(()=>{if(!state.animate)return;state.frame=(state.frame+1)%8;$('frame').value=String(state.frame);render();},160);

@@ -66,7 +66,7 @@ function cleanAtlas(image,solid,nativeAlpha=false,role=''){
  const rgba=ctx.getImageData(0,0,c.width,c.height);
  if(!nativeAlpha){recoverSoftKeyGaps(rgba.data,c.width,c.height,role);repairSpriteMatte(rgba.data,c.width,c.height,{solid});refineLegacyOutline(rgba.data,c.width,c.height,role);}ctx.putImageData(rgba,0,0);return {image:c,rgba:rgba.data};
 }
-export async function loadCharacterAtlases(root='/art/characters/'){
+export async function loadCharacterAtlases(root='/art/characters/',{localAuditions=true}={}){
  const base=await fetch(root+'manifest.json').then(r=>{if(!r.ok)throw Error('Missing anime atlas manifest');return r.json();});
  const ext=await fetch(root+'character-expansion.json').then(r=>{if(!r.ok)throw Error('Missing character expansion manifest');return r.json();});
  const extra=await fetch(root+'civilian-expansion.json').then(r=>{if(!r.ok)throw Error('Missing civilian expansion manifest');return r.json();});
@@ -94,7 +94,7 @@ export async function loadCharacterAtlases(root='/art/characters/'){
   atlases[role]={...a,image,anchors:atlasAnchors(pixels.data,image.width,image.height,a),bodyHeightFraction:walk.bodyHeightFraction,reactionRig:true};
  }
  if(!atlases['entity-backturned']&&atlases['entity-tall'])atlases['entity-backturned']={...atlases['entity-tall'],role:'entity-backturned',intrinsicMask:16384|4};
- await applyLocalCast(atlases);
+ if(localAuditions)await applyLocalCast(atlases);
  return atlases;
 }
 export function drawRunner(ctx,atlas,r,aperture,portalY,now,{parts=null,mask=0,dim=false,lighting="steady",enhanced=false,chestArtwork='director',onModules=null,shadow=1,format=null}={}){

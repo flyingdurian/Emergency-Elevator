@@ -14,7 +14,7 @@
 | Next landing / continue | Shared Campaign 1/2 best scores and ambiguous saves could cross-contaminate. | Separate campaign records, correct continuation, no redesign or extra buttons. **Implemented in slice 1.** |
 
 ## Actual visual reference, not a generated concept
-Open `/dev/core-quality-board.html` using `npm run dev`. It renders **real installed character sprites with the same character compositor used by gameplay**, has an eight-frame filmstrip, can toggle a catalog mutation and dim-hall treatment, and marks absent accepted reaction sheets. The hallway is the installed patient-ward plate; the board is a composition review, **not an actual live encounter screenshot**.
+Open `/dev/core-quality-board.html` using `npm run dev`. It renders **real installed character sprites with the same character compositor used by gameplay** (unapproved local browser auditions disabled), has an eight-frame filmstrip, can toggle a catalog mutation and dim-hall treatment, and marks absent accepted reaction sheets. The hallway is the installed patient-ward plate; the board is a composition review, **not an actual live encounter screenshot**.
 
 Suggested director review pairings: Patient with authored distress; Nurse with hostile/scratch/impact banks; Retiree and Salaryman for missing distress; Doctor + Cyclops under both lighting modes. Look for feet, alpha fringe, face placement, neck seam and preserved garment. Rejected procedural distress and seven rejected experimental mutations must remain disabled.
 

@@ -11,6 +11,7 @@ assert(result.authoredDistressIdentities>=1,'Original patient distress must be p
 assert(result.remainingDistressIdentities.length>0,'Unapproved authored sheets must not be silently installed');
 const html=readFileSync(new URL('../dev/core-quality-board.html',import.meta.url),'utf8');
 assert(html.includes("loadCharacterAtlases("));
+assert(html.includes('localAuditions:false'),'Director board must exclude locally auditioned art');
 assert(html.includes("loadMutationArt("));
 assert(html.includes("composeCharacter("));
 assert(html.includes("CIVILIAN_ROLES"));
