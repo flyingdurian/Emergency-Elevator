@@ -1,24 +1,38 @@
 # Emergency Elevator — ACTIVE_CHECKPOINT (2026-12-28)
 
-Owner: ChatGPT, sequential full-stack lead. Development branch: `feature/openai-lead-development`. Verified parent HEAD `aa53f26eb3850aa996eb2af51adaeb950c067bc5`; fetch live HEAD after this corrective commit. Integration `dev/milestone-01-foundation`, Cursor/Grok `dev/cursor-grok-cd001`, frozen and Instant untouched.
+**Owner:** ChatGPT, sequential full-stack lead. **Active branch:** `feature/openai-core-polish-candidate` created from `e1d86f10c87a25212612757334ea7d50faacf99e` (`feature/openai-lead-development`). Fetch current HEAD after the new commit; don't assume starting SHA remains HEAD. Frozen releases, Cursor/Grok and integration untouched.
 
-## Director verdict / priority
-Director rejects the feel of Keyholder 1.0: generic key matching, abrupt Q transition, monotonous tones, unconvincing civilians/hostiles, little urgency. Keyholder 2.0 is an **unapproved one-encounter quality gate** rather than a finished 96-floor Campaign 3. Keep existing experimental procedural mode available at `/keyholder.html?continue=1`. Title Campaign 3 opens `/keyholder.html?showcase=1`.
+## Director decision — takes precedence over preceding Keyholder checkpoint
+- **Campaign X · Keyholder is on hold.** Existing `/keyholder.html?showcase=1` and `?continue=1` are preserved as experimental archives; no future numbered Campaign 3 has been selected. Keyholder is not a candidate approval gate.
+- Director authorizes a new isolated **Core Polish Candidate** branch and incremental improvements to original elevator-door + rescue + mimic-inspection gameplay, Campaign 1, Campaign 2, Casual, Candidate 02. Preserve the established formula, approved 27 slots, photographic plates, dynamic display, patient native distress, mutation matrix, and Cyclops-only among latest eight trial additions.
+- Director prefers actual visual references from installed assets rather than conceptual art and concise, gameplay-oriented reports. No broad redesign or asset credit spending.
 
-## This corrective slice
-- New `src/art/keyholder-passenger-placement.mjs`: interpolate each newly boarded civilian from the **exact prior exterior foot contact, scale and x-position** to a left/right inside standing location over 1050 ms; remove instantaneous cabin teleport and repeated walking-in-place once seated. `drawBoarded()` retains the continuous original walking frame during entry.
-- Core `src/core/keyholder-route.mjs`: 14s showcase final key can seat/turn to 82% early, but its last detent is mechanically blocked until all three civilians have actually boarded (10.55s); then the load contact emits one readiness cue and the player finishes the turn, looks forward and seals before hostile arrival. This is a *visible* sensor rule, not RNG delay; existing 8×12 route is unchanged. Showcase no longer emits duplicate generic panic or rush events over authored cues.
-- New `src/art/keyholder-foley.mjs`: differentiated native WebAudio material transients for keyring/select, insertion, friction, turn, wrong key, jam, footsteps (heel/toe), heartbeat (double thud), distant/near threat, rush, relay, door seal and impact; sample variation and distance/view panning/muffling. Uses existing recorded voice clips and catalog WAVs, no paid generator or new binary art.
-- `src/art/keyholder-play.mjs`: integrate Foley, track/stop recorded sounds when muted/paused/hidden, add desktop horizontal drag to Q/swipe camera controls, display load-contact gate clearly, use actual cabin entry poses. Breach shot visibly advances toward camera during 1.1s debrief delay rather than frozen at failed-phase timestamp; eliminate duplicate impact WAV playback. Success text reports whether impact actually occurred rather than always claiming one.
-- `src/art/keyholder-physical.mjs` and `keyholder.html`: spread fanned keyring further for touch selection; high-contrast load-contact lamp with reduced-motion handling; explain the final tumbler rule on key plaque and introduction. Dynamic floor-number overlay remains separate; NO clipboard/intercom. The unapproved optional Keyhole photo ZIP remains separate, and approved Candidate 02 photo art was not altered.
-- New `tests/keyholder-sensory.test.mjs`, updated `tests/keyholder-showcase.test.mjs`, `tests/keyholder-interaction.test.mjs`, `package.json`; preserve prior route, asset, contract, render and photo tests. See `docs/KEYHOLDER_02_SHOWCASE.md`.
+## First candidate slice — correctness and visible art review
+1. Separate Campaign 1, Campaign 2 and Casual persisted runs/progression; versioned `ee.campaign.run.v2.{02,2,casual}` and `ee.campaign.progress.v2.{02,2,casual}`. Continue uses the saved campaign identity, never assumes Campaign 1. Invalid/mismatched save modes/levels rejected; legacy v1 carries into Campaign 1 only. Clearing or dying in one campaign does not destroy the others; Casual progress records separately; Campaign 1 unlock gate unchanged.
+2. Rename Keyholder label on landing, archived experiment page and docs to **Campaign X**. Leave numbered Campaign 3 vacant; Keyholder game logic, assets and URLs unchanged.
+3. Add `dev/core-quality-board.html`, displaying real registered civilian/creature frames and mutation variants through the **same** `composeCharacter` compositor as gameplay against an installed hallway plate; eight-frame strip, actual content coverage, lighting toggles. This is a visual review tool, not an invented environment or approved gameplay screenshot.
+4. Add `scripts/audit-core-assets.mjs` that verifies registered character and mutation image file byte sizes / SHA-256, eight-frame metadata, 27 civilian definitions, 20 creature definitions and authored reaction coverage. Records unregistered sources separately; never auto-installs rejected distress art.
+5. Add `tests/campaign-state-isolation.test.mjs`, `tests/core-assets.test.mjs`; update `tests/run-save.test.mjs` and `npm test`/`npm run test:campaigns` to include coverage. Preserve all existing tests and campaigns.
 
-## Verification — distinguish source checks from artistic evidence
-- Through GitHub connector, exact staged source passed 506,214 assertions from combined preexisting 96-floor simulation, new showcase and sensory tests, including single panic/sprint, 82% sensor hold, last survivor's boarding, continuous interior positions, and sample finiteness/variation. The large assertion count includes per-sample finite checks, not 506k independent gameplay scenarios.
-- Executed the real staged Keyholder adapter in controlled V8 DOM to verify both physical drag-in keys, rotary hold, mouse camera turn, load-contact release and manual sealing; PASS. Changed JS syntax and registered DOM identifiers checked.
-- **Not yet verified in a full writable checkout:** `npm run test:keyholder`, `npm run test:mutations`, `npm run test:campaigns`, Vite production build or Playwright. **Not yet verified by real browser/headphones:** photographic visual fit, 60fps mobile gestures, actual Foley balance/tension, physical feel, stress/performance or director approval. Do not claim this subjective experience is fixed until the director plays it.
+## Verification — do not overclaim
+- New state isolation test executed via exact staged JavaScript in controlled V8: **34 assertions PASS**. New source `src/art/title-screen.mjs` and `src/art/front-lab.mjs` syntax parsed. GitHub manifest tree confirms 50 base/expanded atlases plus two specialized, 48 image mutation parts, and no missing manifest-referenced files or byte-count mismatches. This does **not** verify SHA-256 content, image appearance, camera/animation or browser input.
+- **Not yet executed on a full local Node checkout:** `npm test`, `npm run test:campaigns`, `npm run test:mutations`, `npm run build`, Playwright, and the new byte/hash preflight. Browser visual board has not been captured/approved. The new scripts and tests are committed for local execution; any failures must be reported and corrected.
+- No gameplay sprites, character motions, mutation rendering/selection, 27-slot layout or live sound engine have been changed in this first slice.
 
-## Preservation and next gate
-Candidate 02 27 slots, Campaign 1 15×12, Campaign 2 8×12, Casual 10×12, CD001, hidden passenger identities, Cyclops-only among eight experimental overlays, and frozen/Instant/pinned releases preserved. No deployment and no paid assets generated.
+## Next candidate gates
+**Activation 2:** director-representative before/after gameplay scenarios: patient pleading, civilian waiting/panic, hostile glass approach/retreat, mimic inspection; identify exact native sprite and synchronized audio gaps, improve only evidence-supported existing mechanics without generic deformation. Use recorded original audio where available; no paid credits without separate approval.
+**Activation 3:** coherent encounter/pacing/physical-audio refinements, stress/performance test on Campaign 1/2/Casual, desktop/portrait quality evidence; do not modify pinned geometry or create slop.
+**Activation 4 only if needed:** fix real-playtest blockers, package a **Core Polish Candidate A** for a local gameplay pass. No deployment until director explicitly authorizes it.
 
-Director local run: `git pull --ff-only`; `npm run test:keyholder`; `npm run test:mutations`; `npm run test:campaigns`; `npm run build`; `npm run dev`. Play `http://localhost:5173/keyholder.html?showcase=1&seed=314159`, especially late 82%-load-contact hold, panic of third civilian, camera drag/Q, headphones, door impact vs early seal and breach close-up. Report actual screenshots/logs. No deployment without separate authorization.
+## Local instructions
+```sh
+git switch feature/openai-core-polish-candidate
+git pull --ff-only
+npm run audit:core-assets
+npm run test:campaigns
+npm run test:mutations
+npm test
+npm run build
+npm run dev
+```
+Open `http://localhost:5173/dev/core-quality-board.html` to inspect actual registered sprites and mutation placement. Main game remains at `http://localhost:5173/`. Developer board is **not** a substitute for live browser capture or director acceptance. Follow `docs/CORE_POLISH_CANDIDATE.md`. Commit to this new branch only. No deploy.

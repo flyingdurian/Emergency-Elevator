@@ -67,7 +67,8 @@ export function mountTitleScreen(main=document.querySelector('main')){
  const campaign3=document.createElement('button');
  campaign3.type='button';
  campaign3.id='title-campaign-3';
- campaign3.textContent='Campaign 3 · Keyholder';
+ campaign3.textContent='Campaign X · Keyholder';
+ campaign3.title='Experimental prototype on hold. This does not occupy the Campaign 3 slot.';
  const nightmare=document.createElement('button');
  nightmare.type='button';
  nightmare.id='title-nightmare';
@@ -96,14 +97,14 @@ export function mountTitleScreen(main=document.querySelector('main')){
  note.textContent=save?runSaveSummary(save):'No saved run yet.';
  const hint=document.createElement('p');
  hint.className='title-hint';
- hint.textContent='Campaign 1 has '+CAMPAIGN_LEVEL_COUNT+' levels. Campaign 2 has '+CAMPAIGN_TWO_LEVEL_COUNT+' mutation-heavy levels. Keyholder 2.0 opens one showcase encounter; its 8×12 procedural experiment remains accessible separately. Casual has '+CASUAL_LEVEL_COUNT+' levels. Version 0.0.6';
+ hint.textContent='Campaign 1: '+CAMPAIGN_LEVEL_COUNT+' levels · Campaign 2: '+CAMPAIGN_TWO_LEVEL_COUNT+' levels · Casual: '+CASUAL_LEVEL_COUNT+' levels. Campaign X · Keyholder is on hold as an optional prototype, not the next numbered campaign. Version 0.0.6';
  const levels=document.createElement('div');
  levels.id='title-levels';
  levels.hidden=true;
  const go=async href=>{await enterFullscreen();location.href=href;};
  let chosenMode='nightmare',chosenBook='02';
- const progress=readCampaignProgress();
  const showLevels=mode=>{
+  const progress=readCampaignProgress(undefined,chosenBook);
   chosenMode=mode;
   actions.hidden=true;
   levels.hidden=false;
@@ -116,7 +117,7 @@ export function mountTitleScreen(main=document.querySelector('main')){
    const button=document.createElement('button');
    button.type='button';
    button.dataset.level=String(plan.id);
-   const best=chosenBook==='02'?progress.best[String(plan.id)]:null;
+   const best=progress.best[String(plan.id)];
    button.textContent=plan.id+'. '+plan.name+(best?' · '+best.points+' pts':'');
    button.disabled=chosenBook==='02'&&plan.id>progress.unlocked;
    button.onclick=()=>go(playUrl({mode:chosenMode,level:plan.id,campaign:chosenBook}));
@@ -135,7 +136,7 @@ export function mountTitleScreen(main=document.querySelector('main')){
  nightmare.onclick=()=>showLevels('nightmare');
  classic.onclick=()=>showLevels('classic');
  casual.onclick=()=>{chosenBook='casual';chosenMode='casual';showLevels('casual');};
- cont.onclick=()=>{if(save)go(playUrl({mode:save.mode,continueRun:true,seed:save.seed,level:save.level??1,campaign:save.mode==='casual'?'casual':save.mode==='classic'||save.mode==='nightmare'?'02':'02'}));};
+ cont.onclick=()=>{if(save)go(playUrl({mode:save.mode,continueRun:true,seed:save.seed,level:save.level??1,campaign:save.campaign??'02'}));};
  const settings=readSettings();
  const sheet=document.createElement('div');
  sheet.id='title-options-sheet';

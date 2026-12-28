@@ -1,4 +1,4 @@
-// Campaign 3: Keyholder. Separate gameplay adapter — never mutates Campaign 1/2
+// Campaign X: Keyholder (on hold). Separate gameplay adapter — never mutates Campaign 1/2
 // sessions, the director's cabin geometry or existing saved-run identity.
 import {createKeyholderSession,keyholderBoardAtMs,keyholderCivilianProgress,KEYHOLDER_LEVEL_COUNT,KEYHOLDER_STOPS_PER_LEVEL} from '../core/keyholder-route.mjs';
 import {loadCharacterAtlases} from './character-atlas.mjs';

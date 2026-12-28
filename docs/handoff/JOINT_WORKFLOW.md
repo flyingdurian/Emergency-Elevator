@@ -6,7 +6,7 @@ ChatGPT continues in **normal ChatGPT chat**, the same way the game was original
 
 ## Source of truth
 GitHub repo: `https://github.com/flyingdurian/Emergency-Elevator.git`
-Working branch: `dev/cursor-grok-cd001`
+**Current core-polish branch (director authorized 2026-12-28):** `feature/openai-core-polish-candidate`, from `feature/openai-lead-development` at `${parent}`. Cursor historical branch: `dev/cursor-grok-cd001`. Campaign X Keyholder preserved but development paused.
 
 Read at every activation:
 1. `AGENTS.md`

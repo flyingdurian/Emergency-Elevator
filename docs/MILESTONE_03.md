@@ -1,6 +1,6 @@
-# Milestone 03 — Keyholder campaign and later stage ideas
+# Milestone 03 — future campaign concepts (Campaign 3 unassigned)
 
-Keyholder is now implemented as an EXPERIMENTAL playable Campaign 3 on the ChatGPT development branch (not publicly deployed or director-approved). See docs/CAMPAIGN_03_KEYHOLDER.md. The special variants and blast doors below remain future concepts; Quarantine was shelved because the inspection-only loop would become predictable without major new animation assets.
+2026-12-28 director decision: Campaign 3 is **unassigned**. The existing Keyholder experiment is renamed **Campaign X · Keyholder**, placed on hold, and retained on its original isolated page for future consideration. It is not an approved numbered campaign or a public release. See docs/CAMPAIGN_03_KEYHOLDER.md for its historical implementation. The special variants and blast doors below remain future concepts; Quarantine was shelved because the inspection-only loop would become predictable without major new animation assets.
 
 ## Special variants
 Every five or ten Campaign stages, later campaigns can insert a special stage. Those stages reuse the same rescue loop, then change one rule: a new door, a new cabin, or a new inspection. Campaign 1 stays on the current elevator doors. Special variants are Milestone 03 work, authored after Campaign 1 is playable.

@@ -1,3 +1,5 @@
+> **2026-12-28 naming update:** This document records the former Campaign 3 experiment, now **Campaign X · Keyholder (on hold)**. The executable source, asset paths and URL remain unchanged. The numbered Campaign 3 slot is vacant. No new Keyholder development is authorized by this naming change.
+
 # Campaign 3 — KEYHOLDER (experimental)
 
 ## Purpose and status

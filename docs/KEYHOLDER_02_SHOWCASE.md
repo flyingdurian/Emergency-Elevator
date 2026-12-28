@@ -1,8 +1,8 @@
 # Keyholder 2.0 — director quality gate (2026-12-28)
 
-**Status:** experimental playable 14-second encounter. This is not a completed Campaign 3 or a public deployment.
+**Status:** experimental playable 14-second encounter. This no longer occupies the Campaign 3 slot and is not a public deployment.
 
-The director rejected Keyholder 1.0 for insufficient tension, monotonous audio and disconnected physical inputs. The live Campaign 3 title now opens `/keyholder.html?showcase=1`; original 96-floor experiment remains at `/keyholder.html?continue=1`. No other campaigns change.
+The director rejected Keyholder 1.0 for insufficient tension, monotonous audio and disconnected physical inputs. The shelved Campaign X prototype entry opens `/keyholder.html?showcase=1`; original 96-floor experiment remains at `/keyholder.html?continue=1`. No other campaigns change.
 
 ## Scripted experience
 

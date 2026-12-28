@@ -1,15 +1,12 @@
-# Emergency Elevator — WORK_BOARD (2026-12-28)
+# Emergency Elevator — Work board (2026-12-28)
 
-**Current owner:** ChatGPT, sequential full-stack lead.
-**Branch:** `feature/openai-lead-development`; verify newest HEAD after this commit. Parent `aa53f26eb3850aa996eb2af51adaeb950c067bc5`. No parallel integration writer; `dev/cursor-grok-cd001`, integration, frozen and Instant untouched.
+**Claim:** ChatGPT sole active developer, `feature/openai-core-polish-candidate` from `e1d86f10c87a25212612757334ea7d50faacf99e`. Cursor/Grok handoff is sequential; no parallel shared-file writer. Integration, original ChatGPT branch, Cursor branch, frozen and Instant left untouched.
 
-## Claimed slice: Campaign 3 Keyholder 2.0 sensory + fairness correction
-Director's complaint: current key UX, Q camera, crowd/hostile art and sound do not evoke urgency. Do not expand 96-floor procedural campaign yet.
+## Director-approved core candidate, NOT Keyholder
+Campaign X Keyholder archived/on hold; Campaign 3 slot vacant. Recommit to Campaign 1, Campaign 2, Casual and 27-slot Candidate 02 original formula. Read `ACTIVE_CHECKPOINT.md` and `docs/CORE_POLISH_CANDIDATE.md`.
 
-Updated pure model: 82% final tumbler until actual 3/3 passenger load, single readiness cue, no duplicate scripted panic/rush. New renderer: smooth cabin entry for every boarded character, idle pose indoors, dynamic failure lunge, true early-vs-impact result text; mouse drag view, broader key spread and accessible load lamp. New native mechanical Foley with distinct synthesized material samples, spatial threat cues, mute/pause tracking; existing real impact WAV and plea recordings reused. No paid generation/deployment.
+**First change set:** campaign-aware run save and progression (legacy Campaign 1 migration, Campaign 2 and Casual isolation), title Continue logic, correctly labeled experimental Keyholder, read-only live-compositor 8-frame asset board, character/mutation manifest SHA/byte preflight, new isolated tests. No creative gameplay/pacing/audio edits, no asset generation.
 
-**Changed:** `src/core/keyholder-route.mjs`, `src/art/keyholder-play.mjs`, new `src/art/keyholder-passenger-placement.mjs`, new `src/art/keyholder-foley.mjs`, `src/art/keyholder-physical.mjs`, `keyholder.html`, new `tests/keyholder-sensory.test.mjs`, `tests/keyholder-showcase.test.mjs`, `tests/keyholder-interaction.test.mjs`, `package.json`, active checkpoint and handoff docs.
+**Verified:** 34 direct V8 assertions on staged v2 save/progress logic and JS syntax. Tree metadata checks prior confirm manifest-listed character/mutation files and byte sizes but not SHA and not visual quality. **Not verified:** full Node suite/build/Playwright/real-browser board, dynamic frame visuals, artist approval. Avoid calling this finished release.
 
-**Evidence:** 506,214 direct V8 assertions (many individual waveform samples), 96 old floors and showcase regression, correct staged adapter mouse/Q/drag/tumbler/seal; all source checks pass. **Not** a full Node checkout run, Vite build, Playwright, browser screenshot, phone/touch or listening test. The subjective feel remains unapproved.
-
-**Next:** director pull+test, play one `?showcase=1&seed=314159` encounter with headphones, report real issues; no deployment. Original 8×12 campaign available separately via `?continue=1`. See `ACTIVE_CHECKPOINT.md` and `docs/KEYHOLDER_02_SHOWCASE.md`.
+**Next work:** inspect installed source sprites in live render, add selective native reaction + sound sync improvements without redoing rigs, then play representative Campaign 1/2/Casual cases. Do not deploy. Share local candidate instructions only after actual focused checks.

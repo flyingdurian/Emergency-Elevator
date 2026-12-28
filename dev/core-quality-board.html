@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Emergency Elevator · Core Art Review</title>
+<style>
+:root{color-scheme:dark;--ink:#eee3d2;--muted:#bea98d;--border:#675c4a;--paper:#191915;--bright:#cda970}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:#080a09}
+header{padding:22px clamp(16px,3vw,42px);border-bottom:1px solid #554937;background:linear-gradient(120deg,#171a17,#29241c)}
+header h1{font:500 clamp(26px,4vw,42px) Georgia,serif;margin:3px 0 6px}
+header p{margin:0;color:var(--muted);max-width:880px}
+a{color:#e4c494}.eyebrow{letter-spacing:.19em;text-transform:uppercase;font-size:11px;color:#d9b17b}
+main{display:grid;grid-template-columns:minmax(220px,270px) minmax(0,1fr);gap:20px;padding:20px clamp(12px,2vw,26px)}
+aside,.stage{border:1px solid var(--border);background:var(--paper);border-radius:5px}
+aside{padding:14px;min-width:0;max-height:78vh;overflow:auto}
+aside h2,.stage h2{font:500 21px Georgia,serif;margin:5px 0 12px}
+button,input,select{font:inherit}button,select,input[type=search]{background:#24241e;border:1px solid #776850;color:var(--ink);padding:9px;border-radius:3px}
+button{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #efcb8b;outline-offset:2px}
+button[aria-pressed=true]{border-color:#e4b774;background:#49392a}
+nav{display:flex;gap:7px;margin-bottom:12px}nav button{flex:1}
+#find{width:100%;margin-bottom:10px}
+#roles{display:grid;grid-template-columns:1fr 1fr;gap:5px}#roles button{text-align:left;padding:7px;font-size:12px;min-width:0;overflow-wrap:anywhere}
+.stage{padding:16px;min-width:0}.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
+.controls label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
+.controls select{max-width:220px}.checks{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.checks span{border:1px solid #575448;padding:4px 9px;border-radius:100px;color:#d4c3aa;font-size:12px}
+.checks .missing{border-color:#806047;color:#f1bc93}
+#portrait{width:100%;height:auto;background:#11120f;display:block;aspect-ratio:16 / 9;border:1px solid #534a3e}
+#frames{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin-top:10px}
+#frames canvas{width:100%;aspect-ratio:130 / 200;background:#141713;border:1px solid #575047;display:block}
+#frames canvas.current{border:2px solid #ebc58c}
+#frames span{text-align:center;color:var(--muted);font-size:10px;display:block}
+.note{font-size:12px;color:var(--muted);padding-top:10px}
+#status{display:block;margin-top:14px;color:#d9c5a5;min-height:24px}
+.footer{padding:0 22px 26px;color:var(--muted);font-size:13px}
+@media(max-width:770px){main{grid-template-columns:1fr}aside{max-height:300px}#frames{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<div class="eyebrow">Emergency Elevator / director tools / no gameplay changes</div>
+<h1>Core Character Quality Board</h1>
+<p>This is not new concept art. Every preview uses the game's registered character atlases and its actual character compositor. Review movement, mutation fit and missing authored reactions before approving new production work.</p>
+</header>
+<main>
+<aside>
+<h2>Cast inventory</h2>
+<nav><button id="civilians" aria-pressed="true">27 civilians</button><button id="creatures" aria-pressed="false">20 creatures</button></nav>
+<input id="find" type="search" placeholder="Filter characters" aria-label="Filter character roles">
+<div id="roles" aria-label="Registered character list"></div>
+</aside>
+<section class="stage">
+<h2 id="roleTitle">Loading the real sprite bank…</h2>
+<div id="checks" class="checks" aria-live="polite"></div>
+<div class="controls">
+<label>Mutation <select id="mutation"></select></label>
+<label>Lighting <select id="light"><option value="steady">Steady hall</option><option value="dim">Dim hall</option></select></label>
+<label>Walk frame <input id="frame" type="range" min="0" max="7" value="0"></label>
+<button id="animate" aria-pressed="false">Play 8-frame walk</button>
+</div>
+<canvas id="portrait" width="1000" height="563" aria-label="Registered hallway asset and actual character compositor"></canvas>
+<div id="frames" aria-label="Eight frames using the same renderer"></div>
+<p class="note">The hallway is the installed patient-ward plate. The comparison uses the registered game compositor with review lighting; it is not a screenshot of a simulated encounter. Only Cyclops is approved from the last eight experimental mutations. A missing reaction means additional authored art is required, not that a procedural replacement is acceptable.</p>
+<output id="status" role="status">Loading art…</output>
+</section>
+</main>
+<div class="footer"><a href="/">Return to the existing game</a> · No assets are generated, modified or promoted by this page.</div>
+<script type="module">
+import {CIVILIAN_ROLES} from '../src/core/civilian-roster.mjs';
+import {ENTITIES} from '../src/core/supernatural-route.mjs';
+import {loadCharacterAtlases} from '../src/art/character-atlas.mjs';
+import {loadMutationArt} from '../src/art/mutation-art.mjs';
+import {composeCharacter} from '../src/art/character-composite.mjs';
+import {MUTATION_CATALOG,CATALOG_READY} from '../src/core/mutation-catalog.mjs';
+const $=id=>document.getElementById(id);
+const W=1000,H=563,ctx=$('portrait').getContext('2d');
+const state={mode:'civilian',role:'nurse',frame:0,light:'steady',mutation:'',animate:false};
+const frames=[];
+for(let i=0;i<8;i++){
+ const div=document.createElement('div');
+ const c=document.createElement('canvas');c.width=130;c.height=200;
+ const label=document.createElement('span');label.textContent='Frame '+(i+1);
+ div.append(c,label);$('frames').append(div);frames.push(c);
+ c.title='Inspect walk frame '+(i+1);
+ c.onclick=()=>{state.frame=i;state.animate=false;$('animate').setAttribute('aria-pressed','false');$('frame').value=String(i);render();};
+}
+for(const [value,label] of [['','Unmodified'],...MUTATION_CATALOG.map(m=>[m.id,m.id+(CATALOG_READY.has(m.id)?'':' · NOT APPROVED')])]){
+ const option=document.createElement('option');option.value=value;option.textContent=label;option.disabled=!!value&&!CATALOG_READY.has(value);$('mutation').append(option);
+}
+$('mutation').onchange=e=>{state.mutation=e.target.value;render();};
+$('light').onchange=e=>{state.light=e.target.value;render();};
+$('frame').oninput=e=>{state.frame=Number(e.target.value);render();};
+$('animate').onclick=()=>{state.animate=!state.animate;$('animate').setAttribute('aria-pressed',String(state.animate));};
+$('find').oninput=refresh;
+$('civilians').onclick=()=>switchMode('civilian');
+$('creatures').onclick=()=>switchMode('creature');
+let atlases={},parts={},hall=null,ready=false,timer=null;
+function switchMode(mode){
+ state.mode=mode;state.role=mode==='civilian'?'nurse':'entity-nurse';
+ for(const id of ['civilians','creatures'])$(id).setAttribute('aria-pressed',String(id===(mode==='civilian'?'civilians':'creatures')));
+ refresh();render();
+}
+function refresh(){
+ const query=$('find').value.toLowerCase().trim();const list=state.mode==='civilian'?CIVILIAN_ROLES:Object.keys(ENTITIES);
+ $('roles').replaceChildren();
+ for(const role of list.filter(x=>x.includes(query))){
+  const b=document.createElement('button');b.textContent=role.replaceAll('-',' ');b.setAttribute('aria-pressed',String(state.role===role));
+  b.onclick=()=>{state.role=role;state.frame=0;$('frame').value='0';refresh();render();};$('roles').append(b);
+ }
+}
+function reactions(role){
+ return ['distress','impact','scratch','hostile'].filter(kind=>!!atlases[role+'-'+kind]);
+}
+function paint(ctx,w,h,frame=state.frame,small=false){
+ ctx.clearRect(0,0,w,h);
+ if(!small&&hall)ctx.drawImage(hall,0,0,w,h);
+ else{ctx.fillStyle='#1b221d';ctx.fillRect(0,0,w,h);}
+ const a=atlases[state.role];if(!a)return;
+ const hgt=small?h*.83:h*.73,wide=hgt*(a.cellWidth/a.cellHeight);
+ const rect={x:w*.5-wide*.5,y:small?h*.12:h*.14,w:wide,h:hgt};
+ composeCharacter(ctx,a,frame,rect,{parts,mask:0,tags:state.mutation?[state.mutation]:[],progress:1,
+  pose:frame,dim:state.light==='dim',visibility:{light:state.light==='dim'?.58:1,saturation:1}});
+ if(!small){
+  const shade=ctx.createLinearGradient(0,h*.78,0,h);
+  shade.addColorStop(0,'rgba(0,0,0,0)');shade.addColorStop(1,'rgba(0,0,0,.82)');
+  ctx.fillStyle=shade;ctx.fillRect(0,h*.78,w,h*.22);
+  ctx.fillStyle='#eed8b5';ctx.font='24px Georgia,serif';
+  ctx.fillText(state.role.replaceAll('-',' ').toUpperCase(),30,h-35);
+  ctx.font='15px monospace';ctx.fillStyle='#cfc0a1';
+  ctx.fillText(state.mutation||'ORIGINAL SPRITE',30,h-13);
+ }
+}
+function render(){
+ if(!ready)return;
+ const role=state.role,a=atlases[role];
+ $('roleTitle').textContent=role.replaceAll('-',' ').replace(/\b\w/g,x=>x.toUpperCase());
+ const checks=$('checks');checks.replaceChildren();
+ for(const [label,ok] of [['Walk atlas',!!a],['8 frames',a?.frames===8],['Authored distress',!!atlases[role+'-distress']],['Impact sheet',!!atlases[role+'-impact']],['Scratch sheet',!!atlases[role+'-scratch']]]){
+  const b=document.createElement('span');b.textContent=(ok?'✓ ':'— ')+label;if(!ok)b.classList.add('missing');checks.append(b);
+ }
+ try{
+  paint(ctx,W,H,state.frame);
+  frames.forEach((c,i)=>{c.classList.toggle('current',i===state.frame);paint(c.getContext('2d'),c.width,c.height,i,true);});
+  $('status').textContent='Registered: '+(a?a.file:'no source sheet')+' · Mutations rendered through the live compositor · No approval recorded here.';
+ }catch(error){$('status').textContent='Render failure: '+String(error.message??error);}
+}
+async function loadImage(url){
+ return new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(Error('Missing '+url));image.src=url;});
+}
+async function init(){
+ try{
+  [atlases,parts]=await Promise.all([loadCharacterAtlases('/art/characters/'),loadMutationArt('/art/mutations/')]);
+  try{hall=await loadImage('/art/patient-ward.webp');}catch(e){$('status').textContent='Hall plate unavailable: '+e.message;}
+  ready=true;refresh();render();
+  timer=setInterval(()=>{if(!state.animate)return;state.frame=(state.frame+1)%8;$('frame').value=String(state.frame);render();},160);
+ }catch(error){$('status').textContent='Unable to load registered game assets: '+String(error);}
+}
+window.addEventListener('pagehide',()=>{if(timer)clearInterval(timer);});
+init();
+</script>
+</body>
+</html>

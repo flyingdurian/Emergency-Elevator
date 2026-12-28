@@ -12,7 +12,7 @@ const loaded=readRunSave(storage);
 assert.equal(loaded.seed,7);
 assert.equal(loaded.stage,4);
 assert.equal(loaded.mode,'classic');
-assert.equal(runSaveSummary(loaded),'Classic · level 1 · floor 44 · 1 aboard');
+assert.equal(runSaveSummary(loaded),'Campaign 1 · Classic · level 1 · floor 44 · 1 aboard');
 clearRunSave(storage);
 assert.equal(storage.getItem(RUN_SAVE_KEY),null);
 
