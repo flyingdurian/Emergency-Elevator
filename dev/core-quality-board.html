@@ -54,13 +54,21 @@ nav{display:flex;gap:7px;margin-bottom:12px}nav button{flex:1}
 <h2 id="roleTitle">Loading the real sprite bank…</h2>
 <div id="checks" class="checks" aria-live="polite"></div>
 <div class="controls">
+<label>Registered sheet <select id="sheet"></select></label>
 <label>Mutation <select id="mutation"></select></label>
-<label>Lighting <select id="light"><option value="steady">Steady hall</option><option value="dim">Dim hall</option></select></label>
+<label>Lighting <select id="light"><option value="steady">Steady hall</option><option value="dim">Dim hall</option><option value="flat">Neutral matte inspection</option></select></label>
 <label>Walk frame <input id="frame" type="range" min="0" max="7" value="0"></label>
 <button id="animate" aria-pressed="false">Play 8-frame walk</button>
+<label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="anchors"> Anatomy anchors</label>
 </div>
 <canvas id="portrait" width="1000" height="563" aria-label="Registered hallway asset and actual character compositor"></canvas>
 <div id="frames" aria-label="Eight frames using the same renderer"></div>
+<div class="checks" role="group" aria-label="Open the actual game with a representative scenario">
+<a href="/?cast=supernatural&amp;candidate=02&amp;scenario=door-test&amp;role=patient" target="_blank" rel="noopener">Play: Patient waiting at glass</a>
+<a href="/?cast=supernatural&amp;candidate=02&amp;scenario=door-test&amp;role=nurse&amp;hostile=1" target="_blank" rel="noopener">Play: Nurse hostile contact</a>
+<a href="/?cast=supernatural&amp;candidate=02&amp;scenario=cd001-retreat" target="_blank" rel="noopener">Play: Hostile retreat</a>
+</div>
+<p class="note">These links open the real existing-game scenario route for gameplay and sound review. This board by itself does not simulate boarding, door motion or horror pacing.</p>
 <p class="note">The hallway is the installed patient-ward plate. The comparison uses the registered game compositor with review lighting; it is not a screenshot of a simulated encounter. Only Cyclops is approved from the last eight experimental mutations. A missing reaction means additional authored art is required, not that a procedural replacement is acceptable.</p>
 <output id="status" role="status">Loading art…</output>
 </section>
@@ -70,12 +78,12 @@ nav{display:flex;gap:7px;margin-bottom:12px}nav button{flex:1}
 import {CIVILIAN_ROLES} from '../src/core/civilian-roster.mjs';
 import {ENTITIES} from '../src/core/supernatural-route.mjs';
 import {loadCharacterAtlases} from '../src/art/character-atlas.mjs';
-import {loadMutationArt} from '../src/art/mutation-art.mjs';
+import {loadMutationArt,catalogPlacement} from '../src/art/mutation-art.mjs';
 import {composeCharacter} from '../src/art/character-composite.mjs';
 import {MUTATION_CATALOG,CATALOG_READY} from '../src/core/mutation-catalog.mjs';
 const $=id=>document.getElementById(id);
 const W=1000,H=563,ctx=$('portrait').getContext('2d');
-const state={mode:'civilian',role:'nurse',frame:0,light:'steady',mutation:'',animate:false};
+const state={mode:'civilian',role:'nurse',sheet:'',frame:0,light:'steady',mutation:'',animate:false,anchors:false};
 const frames=[];
 for(let i=0;i<8;i++){
  const div=document.createElement('div');
@@ -89,6 +97,8 @@ for(const [value,label] of [['','Unmodified'],...MUTATION_CATALOG.map(m=>[m.id,m
  const option=document.createElement('option');option.value=value;option.textContent=label;option.disabled=!!value&&!CATALOG_READY.has(value);$('mutation').append(option);
 }
 $('mutation').onchange=e=>{state.mutation=e.target.value;render();};
+$('sheet').onchange=e=>{state.sheet=e.target.value;render();};
+$('anchors').onchange=e=>{state.anchors=e.target.checked;render();};
 $('light').onchange=e=>{state.light=e.target.value;render();};
 $('frame').oninput=e=>{state.frame=Number(e.target.value);render();};
 $('animate').onclick=()=>{state.animate=!state.animate;$('animate').setAttribute('aria-pressed',String(state.animate));};
@@ -97,7 +107,7 @@ $('civilians').onclick=()=>switchMode('civilian');
 $('creatures').onclick=()=>switchMode('creature');
 let atlases={},parts={},hall=null,ready=false,timer=null;
 function switchMode(mode){
- state.mode=mode;state.role=mode==='civilian'?'nurse':'entity-nurse';
+ state.mode=mode;state.role=mode==='civilian'?'nurse':'entity-nurse';state.sheet='';updateSheetOptions();
  for(const id of ['civilians','creatures'])$(id).setAttribute('aria-pressed',String(id===(mode==='civilian'?'civilians':'creatures')));
  refresh();render();
 }
@@ -106,21 +116,56 @@ function refresh(){
  $('roles').replaceChildren();
  for(const role of list.filter(x=>x.includes(query))){
   const b=document.createElement('button');b.textContent=role.replaceAll('-',' ');b.setAttribute('aria-pressed',String(state.role===role));
-  b.onclick=()=>{state.role=role;state.frame=0;$('frame').value='0';refresh();render();};$('roles').append(b);
+  b.onclick=()=>{state.role=role;state.sheet='';state.frame=0;$('frame').value='0';updateSheetOptions();refresh();render();};$('roles').append(b);
  }
 }
 function reactions(role){
- return ['distress','impact','scratch','hostile'].filter(kind=>!!atlases[role+'-'+kind]);
+ return ['distress','impact','scratch','hostile','contort'].filter(kind=>!!atlases[role+'-'+kind]);
+}
+function updateSheetOptions(){
+ const sheet=$('sheet');sheet.replaceChildren();
+ for(const [value,label] of [['','Walking / original'],...reactions(state.role).map(k=>[k,k[0].toUpperCase()+k.slice(1)+' / registered'])]){
+  const option=document.createElement('option');option.value=value;option.textContent=label;sheet.append(option);
+ }
+ sheet.value=state.sheet;
 }
 function paint(ctx,w,h,frame=state.frame,small=false){
  ctx.clearRect(0,0,w,h);
- if(!small&&hall)ctx.drawImage(hall,0,0,w,h);
+ if(state.light==='flat'){
+  ctx.fillStyle='#62645e';ctx.fillRect(0,0,w,h);
+ }else if(!small&&hall)ctx.drawImage(hall,0,0,w,h);
  else{ctx.fillStyle='#1b221d';ctx.fillRect(0,0,w,h);}
- const a=atlases[state.role];if(!a)return;
+ const a=atlases[state.sheet?state.role+'-'+state.sheet:state.role];if(!a)return;
  const hgt=small?h*.83:h*.73,wide=hgt*(a.cellWidth/a.cellHeight);
  const rect={x:w*.5-wide*.5,y:small?h*.12:h*.14,w:wide,h:hgt};
  composeCharacter(ctx,a,frame,rect,{parts,mask:0,tags:state.mutation?[state.mutation]:[],progress:1,
   pose:frame,dim:state.light==='dim',visibility:{light:state.light==='dim'?.58:1,saturation:1}});
+ if(state.anchors&&a.anchors?.[frame]){
+  const anchor=a.anchors[frame],sx=rect.w/a.cellWidth,sy=rect.h/a.cellHeight;
+  const mark=(pt,colour)=>{
+   if(!pt)return;const x=rect.x+pt.x*sx,y=rect.y+pt.y*sy;
+   ctx.save();ctx.lineWidth=small?1:2;ctx.strokeStyle='#101412';ctx.fillStyle=colour;
+   ctx.beginPath();ctx.arc(x,y,small?2:4,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();
+  };
+  // Diagnostic overlay only. Never affects mutation placement or gameplay.
+  mark(anchor.eyeL,'#f7d065');mark(anchor.eyeR,'#f7d065');
+  mark(anchor.mouth,'#e38e82');mark(anchor.sternum,'#89d6b0');
+  mark(anchor.footL,'#77acfc');mark(anchor.footR,'#77acfc');
+  if(state.mutation&&parts[state.mutation]){
+   // Catalog placement uses a *scratch* sprite cell. Transform the actual
+   // registered overlay bounds into this preview; no fitted box is invented.
+   const raw=catalogPlacement(a,frame,{
+    x:a.cellWidth,y:a.cellHeight*.5,w:a.cellWidth,h:a.cellHeight
+   },state.mutation,parts[state.mutation],1);
+   if(raw){
+    ctx.save();ctx.strokeStyle='#e8b66b';ctx.lineWidth=small?1:2;
+    ctx.setLineDash(small?[3,2]:[7,4]);
+    ctx.strokeRect(rect.x-rect.w+raw.dx*sx,rect.y-rect.h*.5+raw.dy*sy,
+     raw.dw*sx,raw.dh*sy);
+    ctx.restore();
+   }
+  }
+ }
  if(!small){
   const shade=ctx.createLinearGradient(0,h*.78,0,h);
   shade.addColorStop(0,'rgba(0,0,0,0)');shade.addColorStop(1,'rgba(0,0,0,.82)');
@@ -133,7 +178,7 @@ function paint(ctx,w,h,frame=state.frame,small=false){
 }
 function render(){
  if(!ready)return;
- const role=state.role,a=atlases[role];
+ const role=state.role,a=atlases[state.sheet?role+'-'+state.sheet:role];
  $('roleTitle').textContent=role.replaceAll('-',' ').replace(/\b\w/g,x=>x.toUpperCase());
  const checks=$('checks');checks.replaceChildren();
  for(const [label,ok] of [['Walk atlas',!!a],['8 frames',a?.frames===8],['Authored distress',!!atlases[role+'-distress']],['Impact sheet',!!atlases[role+'-impact']],['Scratch sheet',!!atlases[role+'-scratch']]]){
@@ -142,7 +187,11 @@ function render(){
  try{
   paint(ctx,W,H,state.frame);
   frames.forEach((c,i)=>{c.classList.toggle('current',i===state.frame);paint(c.getContext('2d'),c.width,c.height,i,true);});
-  $('status').textContent='Registered: '+(a?a.file:'no source sheet')+' · Mutations rendered through the live compositor · No approval recorded here.';
+  $('status').textContent='Registered: '+(a?a.file:'no source sheet')+
+   (a?.poseSource?' · Pose source: '+a.poseSource:'')+
+   ' · Actual 8-frame compositor + registered atlas.'+
+   (state.mutation?' · Mutation type: '+(MUTATION_CATALOG.find(m=>m.id===state.mutation)?.kind??'unknown'):'')+
+   ' · Art approval remains separate.';
  }catch(error){$('status').textContent='Render failure: '+String(error.message??error);}
 }
 async function loadImage(url){
@@ -152,7 +201,7 @@ async function init(){
  try{
   [atlases,parts]=await Promise.all([loadCharacterAtlases('/art/characters/',{localAuditions:false}),loadMutationArt('/art/mutations/')]);
   try{hall=await loadImage('/art/patient-ward.webp');}catch(e){$('status').textContent='Hall plate unavailable: '+e.message;}
-  ready=true;refresh();render();
+  ready=true;updateSheetOptions();refresh();render();
   timer=setInterval(()=>{if(!state.animate)return;state.frame=(state.frame+1)%8;$('frame').value=String(state.frame);render();},160);
  }catch(error){$('status').textContent='Unable to load registered game assets: '+String(error);}
 }

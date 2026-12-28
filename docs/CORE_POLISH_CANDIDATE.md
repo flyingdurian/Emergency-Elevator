@@ -39,3 +39,9 @@ Suggested director review pairings: Patient with authored distress; Nurse with h
 5. Director approves visual/audio feel separately; a passing unit test is not artistic signoff.
 
 **Planning:** target two additional substantive development activations after the initial slice to assemble a local playable Core Polish Candidate; a third if real browser, native art or sound defects require rework. This is a planning scope, not a promise of QA success.
+
+## Activation 2 (2026-12-28) — continuity rather than more mechanics
+- Preserved all existing creatures and boarding deadlines after testing 20 root-motion profiles and both board-to-cabin projection paths; no evidence justified changing the schedules.
+- Fixed an observed wiring problem: for most civilians without authored distress sheets, the game suppressed both door-knock sound and registered leaf vibration. The same event now drives bounded identity-neutral barrier motion and sound while the actor is visibly waiting, without manufacturing a new body animation.
+- Added actual native walking/impact/scratch/distress selection, 8-frame comparison, anatomical anchor overlays, registered mutation bitmap bounding overlay and neutral matte view to `/dev/core-quality-board.html`. Rejected source art remains excluded. See `docs/CORE_POLISH_VISUAL_REVIEW.md`.
+- A2 test module `tests/core-polish-contact.test.mjs` (6,167 source assertions passed), npm `test:polish`. Browser, Node suite and art approval pending; the Candidate A gate is the *next activation*, not this one.

@@ -1,38 +1,24 @@
-# Emergency Elevator — ACTIVE_CHECKPOINT (2026-12-28)
+# Emergency Elevator — ACTIVE_CHECKPOINT (2026-12-28, Core Polish Activation 2)
 
-**Owner:** ChatGPT, sequential full-stack lead. **Active branch:** `feature/openai-core-polish-candidate` created from `e1d86f10c87a25212612757334ea7d50faacf99e` (`feature/openai-lead-development`). Fetch current HEAD after the new commit; don't assume starting SHA remains HEAD. Frozen releases, Cursor/Grok and integration untouched.
+**Owner:** ChatGPT, sequential developer. **Active branch:** `feature/openai-core-polish-candidate`. Verified activation-start HEAD: `b0df36907a12ed87c1eb300311cb7ea5c3b3c7f8`. Fetch live branch HEAD after this commit. Original `feature/openai-lead-development`, Cursor/Grok `dev/cursor-grok-cd001`, integration and pinned/Instant branches untouched.
 
-## Director decision — takes precedence over preceding Keyholder checkpoint
-- **Campaign X · Keyholder is on hold.** Existing `/keyholder.html?showcase=1` and `?continue=1` are preserved as experimental archives; no future numbered Campaign 3 has been selected. Keyholder is not a candidate approval gate.
-- Director authorizes a new isolated **Core Polish Candidate** branch and incremental improvements to original elevator-door + rescue + mimic-inspection gameplay, Campaign 1, Campaign 2, Casual, Candidate 02. Preserve the established formula, approved 27 slots, photographic plates, dynamic display, patient native distress, mutation matrix, and Cyclops-only among latest eight trial additions.
-- Director prefers actual visual references from installed assets rather than conceptual art and concise, gameplay-oriented reports. No broad redesign or asset credit spending.
+## Director's current mandate
+Improve established Emergency Elevator Campaign 1 (15×12), Campaign 2 (8×12), Casual (10×12) and the director-approved **27-slot Candidate 02**; preserve the rescue/close/inspect/eject identity, existing photographic cabin and door/glass layers, floor overlay and approved art. Don't confuse technical tests or source-sheet inspection with director visual/audio signoff. **Campaign X · Keyholder is shelved. Campaign 3 remains unassigned.** No deployment, paid image generation or mass new reaction sheets.
 
-## First candidate slice — correctness and visible art review
-1. Separate Campaign 1, Campaign 2 and Casual persisted runs/progression; versioned `ee.campaign.run.v2.{02,2,casual}` and `ee.campaign.progress.v2.{02,2,casual}`. Continue uses the saved campaign identity, never assumes Campaign 1. Invalid/mismatched save modes/levels rejected; legacy v1 carries into Campaign 1 only. Clearing or dying in one campaign does not destroy the others; Casual progress records separately; Campaign 1 unlock gate unchanged.
-2. Rename Keyholder label on landing, archived experiment page and docs to **Campaign X**. Leave numbered Campaign 3 vacant; Keyholder game logic, assets and URLs unchanged.
-3. Add `dev/core-quality-board.html`, displaying real registered civilian/creature frames and mutation variants through the **same** `composeCharacter` compositor as gameplay against an installed hallway plate, with locally auditioned replacements disabled; eight-frame strip, actual content coverage, lighting toggles. This is a visual review tool, not an invented environment or approved gameplay screenshot.
-4. Add `scripts/audit-core-assets.mjs` that verifies registered character and mutation image file byte sizes / SHA-256, eight-frame metadata, 27 civilian definitions, 20 creature definitions and authored reaction coverage. Records unregistered sources separately; never auto-installs rejected distress art.
-5. Add `tests/campaign-state-isolation.test.mjs`, `tests/core-assets.test.mjs`; update `tests/run-save.test.mjs` and `npm test`/`npm run test:campaigns` to include coverage. Preserve all existing tests and campaigns.
+## Activation 2: verified source comparisons, precise correction
+1. Inspected the real registered binary source sheets (not generated concepts): `patient-distress-walk.webp` has independently authored reaching/pleading frames, `nurse-impact-walk.webp` has separate contact poses, `nurse-scratch-walk.webp` has a different contact sequence, `retiree-walk.webp` has only walking, `entity-heavy-walk.webp` uses its existing heavy approach sheet. Inspected the original `patient-ward.webp` plate. These are **asset-source previews, not a full game-composited browser screenshot**; the bright green key outline visible on source sheets must be checked after actual compositor matte cleanup.
+2. Confirmed **27 civilian role-specific knock/plea schedules already exist**, but original `front-lab.mjs` suppressed knock audio if no `-distress` atlas, and `front-compositor.mjs` suppressed knock-induced door vibration for the same roles. New pure `src/art/civilian-contact-feedback.mjs` provides bounded physical door/glass impulses and public, presently visible knock-sound eligibility. Existing `door-knock` event reaches already-installed audio, with separate actual-contact feedback on the leaf. No fake limb/face animation or patient voice copy; mimic and human share identical public reactions.
+3. Extended the read-only `dev/core-quality-board.html` to switch between **real installed walking/impact/scratch/distress/hostile sheets**, inspect all eight registered frames, toggle computed eye/mouth/chest/foot anchors and exact bitmap mutation bounds, compare on original patient-ward hall or neutral matte backdrop, and follow links to actual game scenarios for Patient contact, Nurse hostile contact, and retreat. This board disables local unapproved auditions. No mutation recipes, offsets or source binaries changed.
+4. Before altering entity curves or boarding interpolation, source-executed all 20 `entityApproach` profiles and contact→retreat continuity, and both boarding projection modes, finding **no tested positional backward jump or crossing-frame snap**. Accordingly **left those approved systems unchanged** rather than blindly refactoring them.
+5. New `tests/core-polish-contact.test.mjs` covers the public reaction/audio gate for 27 roles, bounded glass response, hidden-nature neutrality, 20 creature approach profiles, contact/retreat and boarding continuity, plus active game/board source wiring. Added `npm run test:polish` and included new suite in `npm test` and campaign tests. Existing tests untouched.
 
-## Verification — do not overclaim
-- New state isolation test executed via exact staged JavaScript in controlled V8: **34 assertions PASS**. New source `src/art/title-screen.mjs` and `src/art/front-lab.mjs` syntax parsed. GitHub manifest tree confirms 50 base/expanded atlases plus two specialized, 48 image mutation parts, and no missing manifest-referenced files or byte-count mismatches. This does **not** verify SHA-256 content, image appearance, camera/animation or browser input.
-- **Not yet executed on a full local Node checkout:** `npm test`, `npm run test:campaigns`, `npm run test:mutations`, `npm run build`, Playwright, and the new byte/hash preflight. Browser visual board has not been captured/approved. The new scripts and tests are committed for local execution; any failures must be reported and corrected.
-- No gameplay sprites, character motions, mutation rendering/selection, 27-slot layout or live sound engine have been changed in this first slice.
+## Verification and outstanding gate
+- Staged source parsed: `src/art/front-lab.mjs`, `src/art/front-compositor.mjs`, `dev/core-quality-board.html` (inline module). Pure source execution of core polish contact logic: **6,167 assertions PASS** from 27 civilian profiles, 20 entity profiles, six boarding configurations and robustness checks.
+- Existing Campaign 1/2/Casual simulation, prior mutation catalog and 27-slot Candidate 02 code **were not edited**. This is preservation, **not proof all browser regressions pass**.
+- **Unavailable on exact full repository checkout in this chat:** Node `npm run test:polish`, `npm run test:campaigns`, `npm run test:mutations`, Vite production build, headless/real Chrome, mobile audio/visual screenshots, final in-game matte proof and headphones. Do not present code-only checks as real rendered verification.
+- Audio cue remains a short existing sampled/synthesized door knock; no approved expressive voice for other identities. Native distress pipeline remains sparse. Real browser presentation and creative approval are the next gating evidence.
 
-## Next candidate gates
-**Activation 2:** director-representative before/after gameplay scenarios: patient pleading, civilian waiting/panic, hostile glass approach/retreat, mimic inspection; identify exact native sprite and synchronized audio gaps, improve only evidence-supported existing mechanics without generic deformation. Use recorded original audio where available; no paid credits without separate approval.
-**Activation 3:** coherent encounter/pacing/physical-audio refinements, stress/performance test on Campaign 1/2/Casual, desktop/portrait quality evidence; do not modify pinned geometry or create slop.
-**Activation 4 only if needed:** fix real-playtest blockers, package a **Core Polish Candidate A** for a local gameplay pass. No deployment until director explicitly authorizes it.
-
-## Local instructions
-```sh
-git switch feature/openai-core-polish-candidate
-git pull --ff-only
-npm run audit:core-assets
-npm run test:campaigns
-npm run test:mutations
-npm test
-npm run build
-npm run dev
-```
-Open `http://localhost:5173/dev/core-quality-board.html` to inspect actual registered sprites and mutation placement. Main game remains at `http://localhost:5173/`. Developer board is **not** a substitute for live browser capture or director acceptance. Follow `docs/CORE_POLISH_CANDIDATE.md`. Commit to this new branch only. No deploy.
+## Next activation — Core Polish Candidate A local playthrough
+- Finish focused presentation/audio proof on actual gameplay: test `?cast=supernatural&candidate=02&scenario=door-test&role=patient`, `&role=nurse&hostile=1`, and `?cast=supernatural&candidate=02&scenario=cd001-retreat`. Check glass impact alignment, no fake limbs, smooth retreat, original walking boarding, green matte disappearance, mutation anchors; then Campaign 1/2/Casual actual gameplay.
+- Run `npm run test:polish && npm run test:campaigns && npm run test:mutations && npm test && npm run build` on a full checkout, plus browser regression if available. Resolve blockers before offering **Core Polish Candidate A** as a player playthrough. **No deployment unless explicitly separately approved**.
+- Visual references and accepted/rejected asset treatment: `docs/CORE_POLISH_VISUAL_REVIEW.md`; candidate plan `docs/CORE_POLISH_CANDIDATE.md`. Keep rolling checkpoint concise and precise.

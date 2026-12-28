@@ -27,6 +27,7 @@ import {drawStageWeather,drawWaterSplashes,drawTensionWeather} from './stage-wea
 import {smokeScreenReveal} from './hall-depth.mjs';
 import {drawUvCone,drawUvHand,drawDirectionalShadows,drawLitEntityResponse,flashlightHandPose,hallOriginFromLens} from './uv-flashlight.mjs';
 import {loadCharacterAtlases,drawRunner,runnerProjection} from './character-atlas.mjs';
+import {civilianGlassImpulse} from './civilian-contact-feedback.mjs';
 import {hostileHallVisibility,smokeHall} from './hostile-readout.mjs';
 import {drawUncannyRunner} from './uncanny-rig.mjs';
 import {castCadence} from '../dev/cast-timing.mjs';
@@ -107,7 +108,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
   if(s.director27&&!director27Image&&!director27Loading)void loadDirectorPlate().catch(()=>{});
   if(mirror)mirror.setRear(s.director27&&director27Image?director27Image:views.rear);
   if(lastRenderedState&&s.now<lastRenderedState.now){smokeHits=[];bloodVisionAt=-1e9;}
-  lastRenderedState=s;passengers=[];panelInfo=null;doorSparks=[];hazePlanes=0;mirrorInfo=null;fixtureInfo=null;entranceInfo=null;doorMotion=(s.doorThreats??(s.doorThreat?[s.doorThreat]:[])).reduce((sum,t)=>sum+t.vibration,0)+(s.heldActors??[]).reduce((sum,r)=>sum+(hasDistress(r.appearance)?r.distressVibration??0:0),0);
+  lastRenderedState=s;passengers=[];panelInfo=null;doorSparks=[];hazePlanes=0;mirrorInfo=null;fixtureInfo=null;entranceInfo=null;doorMotion=(s.doorThreats??(s.doorThreat?[s.doorThreat]:[])).reduce((sum,t)=>sum+t.vibration,0)+civilianGlassImpulse(s.heldActors);
   if(s.cameraAngle>0&&!interior)throw Error('Interior artwork unavailable');
   const f=exteriorFrame(s,reg,images[reg.exterior.shaft].naturalHeight);drawn=[];const peekFaces=[];const readableHostiles=[];if(playable&&s.extendedWorld)sampleGlassBlood(s);
   ctx.fillStyle='#101311';ctx.fillRect(0,0,W,H);
@@ -217,7 +218,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
   }
   // Leaves and their corresponding glass move together; extend edges so a vibration never exposes a gap.
   const pry=(s.doorThreats??[]).reduce((n,t)=>{const hit=t.hit;if(!hit||(hit.kind!=='jar'&&hit.kind!=='heavier'))return n;const age=s.now-hit.at,span=hit.kind==='heavier'?980:hit.index%2?980:760,amp=hit.kind==='heavier'?46:hit.index%3===0?34:22;return age<0||age>span?n:Math.max(n,(1-age/span)*amp*hit.strength);},0);
-  function leaf(side,px,pw){const jam=doorJamMotion(s.doorFault,s.now,!!(reducedFlash&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches));const dy=Math.max(-12,Math.min(12,(s.doorThreats??(s.doorThreat?[s.doorThreat]:[])).reduce((sum,t)=>sum+(t.vibration*hitShake(t.hit?.kind,1))*(t.hit?.side===side?1:.43),0)+(s.heldActors??[]).reduce((sum,r)=>sum+(hasDistress(r.appearance)?r.distressVibration??0:0)*((r.lane<0?-1:1)===side?1:.25),0)+(side<0?jam.left:jam.right))),extra=Math.abs(dy);const suffix=side<0?'left':'right';
+  function leaf(side,px,pw){const jam=doorJamMotion(s.doorFault,s.now,!!(reducedFlash&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches));const dy=Math.max(-12,Math.min(12,(s.doorThreats??(s.doorThreat?[s.doorThreat]:[])).reduce((sum,t)=>sum+(t.vibration*hitShake(t.hit?.kind,1))*(t.hit?.side===side?1:.43),0)+civilianGlassImpulse(s.heldActors,side)+(side<0?jam.left:jam.right))),extra=Math.abs(dy);const suffix=side<0?'left':'right';
    draw('door-'+suffix+'.png',px,y+dy-extra,pw,h+2*extra);
    draw('glass-'+suffix+'.png',px,y+dy-extra,pw,h+2*extra);
    if(playable&&s.extendedWorld){glassBlood.draw(ctx,side,px,y+dy-extra,pw,h+2*extra,parts,s.now);glassDamage.draw(ctx,side,px,y+dy-extra,pw,h+2*extra,parts,glassBlood.inspect(),s.now);}
