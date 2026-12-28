@@ -23,7 +23,7 @@ class FakeNode {
 }
 const source=readFileSync(new URL('../src/art/keyholder-play.mjs',import.meta.url),'utf8');
 const stripped=source.replace(/^import .*;$/gm,'')+
- '\n;globalThis.__adapter={getSnapshot:()=>snapshot,dom};running=true;';
+ '\n;globalThis.__adapter={getSnapshot:()=>snapshot,dom,advanceTime:(ms)=>{for(let t=0;t<ms;t+=160)snapshot=engine.tick(160);updateUi(true);return snapshot;}};running=true;';
 const ids=source.match(/Object\.fromEntries\(\[([^\]]+)\]\.map\(id=>\[id,\$\(id\)\]\)\)/)?.[1];
 assert(ids,'registered DOM elements must be discoverable');
 const nodes=Object.fromEntries([...ids.matchAll(/'([^']+)'/g)].map(m=>[m[1],new FakeNode(m[1])]));
@@ -75,10 +75,26 @@ window.dispatch('pointerup',event(550,150));
 assert.equal(app.getSnapshot().insertedKey,second);
 app.dom.lock.dispatch('pointerdown',event(500,150));
 app.dom.lock.dispatch('pointermove',event(750,150));
+assert.equal(app.getSnapshot().progress,1,'final tumbler must physically resist before survivors arrive');
+assert.equal(app.getSnapshot().turnAmount,.82);
+assert.equal(app.getSnapshot().armed,false);
+window.dispatch('keydown',{key:'q',repeat:false,preventDefault(){}});
+assert.equal(app.getSnapshot().view,'hall');
+app.dom['close-door'].onclick();
+assert.equal(app.getSnapshot().phase,'boarding','interlock cannot be bypassed by early sealing');
+// Drag the view on desktop to turn back; this must not accidentally operate a key.
+app.dom.viewport.dispatch('pointerdown',{...event(100,150),pointerType:'mouse',
+ target:{closest:()=>null}});
+window.dispatch('pointerup',event(210,150));
+assert.equal(app.getSnapshot().view,'keys','dragging the empty cabin turns the camera');
+app.advanceTime(10720);
+assert.equal(app.getSnapshot().boardedCount,3,'the actual sensor only engages when everyone has boarded');
+app.dom.lock.dispatch('pointerdown',event(500,150));
+app.dom.lock.dispatch('pointermove',event(580,150));
 assert.equal(app.getSnapshot().progress,2);
 assert.equal(app.getSnapshot().armed,true);
 window.dispatch('keydown',{key:'q',repeat:false,preventDefault(){}});
 assert.equal(app.getSnapshot().view,'hall');
 app.dom['close-door'].onclick();
 assert.equal(app.getSnapshot().phase,'closing','only armed player can seal');
-console.log('Keyholder 2.0 adapter: start UI, Q head turn, drag-seat both keys, rotary input and manual seal passed.');
+console.log('Keyholder 2.0 adapter: start UI, Q head turn, drag-seat both keys, rotary detent, mouse-turn, load-contact release and manual seal passed.');

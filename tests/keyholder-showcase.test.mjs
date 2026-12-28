@@ -39,10 +39,22 @@ assert(keyholderTurnTorque(43,0,.61)<keyholderTurnTorque(43,0,.36),
 
 // Authorised two-key rescue after the second civilian arrives.
 e.look('keys');
-for(const id of s.encounter.sequence){assert(e.chooseKey(id));assert(e.insertKey());assert(e.turnKey(1.2));}
+for(const [index,id] of s.encounter.sequence.entries()){
+ assert(e.chooseKey(id));assert(e.insertKey());
+ const turned=e.turnKey(1.2);
+ if(index===0)assert(turned);
+ else{
+  assert.equal(turned,false,'last tumbler waits for the actual passenger load');
+  assert.equal(e.snapshot().turnAmount,.82);
+ }
+}
 e.look('hall');
 while(e.snapshot().now<11000)e.tick(160);
-s=e.snapshot();assert.equal(s.boardedCount,3);assert.equal(s.armed,true);
+s=e.snapshot();assert.equal(s.boardedCount,3);
+e.look('keys');
+assert(e.turnKey(.2),'final lock releases when the third civilian boards');
+s=e.snapshot();assert.equal(s.armed,true);
+e.look('hall');
 assert(e.closeDoor());
 for(let i=0;i<5;i++)e.tick(160);
 s=e.snapshot();assert.equal(s.phase,'clear');assert.equal(s.quotaMet,true);

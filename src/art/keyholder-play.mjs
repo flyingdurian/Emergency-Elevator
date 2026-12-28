@@ -8,6 +8,8 @@ import {keyholderAssetPlan,keyholderAssetURL} from './keyholder-assets.mjs';
 import {loadKeyholePlate,keyholeFloorNumber,normalizedKeyholeRect} from './keyhole-plate.mjs';
 import {keyholderDropAccept,keyholderKeyFan,keyholderTurnTorque} from './keyholder-physical.mjs';
 import {keyholderShowcaseHostileProgress} from '../core/keyholder-showcase.mjs';
+import {keyholderBoardedPose} from './keyholder-passenger-placement.mjs';
+import {playKeyholderFoley,keyholderFoleyPreset} from './keyholder-foley.mjs';
 
 const params=new URLSearchParams(location.search);
 const bound=(v,min,max)=>Math.min(max,Math.max(min,v));
@@ -30,14 +32,29 @@ let keyDrag=null,ghostKey=null,lastStrain=0,pendingOutcome=null;
 // Corridor filenames come from active front-registration + expansion manifests.
 // Never use obsolete /art/halls/ placeholder paths from public/art/manifest.json.
 class Sound {
- constructor(){this.ctx=null;this.bed=null;this.volume=.53;this.plea=null;this.currentStage=null;}
+ constructor(){this.ctx=null;this.bed=null;this.volume=.53;this.plea=null;this.currentStage=null;this.activeClips=new Set();this.activeFoley=new Set();this.paused=false;}
  start(){
   const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
   if(!this.ctx){const ctx=new Ctx();this.ctx=ctx;const osc=ctx.createOscillator(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();osc.type='sawtooth';osc.frequency.value=45;filter.type='lowpass';filter.frequency.value=95;gain.gain.value=.002*soundEnabled;osc.connect(filter).connect(gain).connect(ctx.destination);osc.start();this.bed=gain;}
   this.ctx.resume().catch(()=>{});
  }
  tone(name){
-  if(!soundEnabled||!this.ctx)return;
+  if(!soundEnabled||this.paused||!this.ctx)return;
+  if(keyholderFoleyPreset(name)){
+   const isThreat=['step','impact','breach'].includes(name);
+   const distance=isThreat?(.28+.72*snapshot.threatProgress):1;
+   const muffle=isThreat&&snapshot.view==='keys';
+   const source=playKeyholderFoley(this.ctx,name,{
+    volume:this.volume*distance*(muffle?.65:1),
+    pan:isThreat?bound((snapshot.encounter.hostile.lane??0)*.7+(muffle?-.22:0),-.9,.9):0,
+    variant:Math.floor(snapshot.now/160)%101,muffle
+   });
+   if(source){
+    this.activeFoley.add(source);
+    source.onended=()=>this.activeFoley.delete(source);
+   }
+   return;
+  }
   const ctx=this.ctx,t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();
   const settings={
    select:[420,.045,.07,'triangle'],insert:[285,.085,.12,'triangle'],turn:[475,.11,.12,'square'],
@@ -64,6 +81,7 @@ class Sound {
    o.connect(f).connect(pan).connect(g).connect(ctx.destination);
   }else o.connect(f).connect(g).connect(ctx.destination);
   o.start(t);o.stop(t+len+.03);
+  this.activeFoley.add(o);o.onended=()=>this.activeFoley.delete(o);
   // Tactile broadband rattles supplement the synthetic tonal key sounds.
   if(['insert','turn','wrong','jam','seal','breach','impact','step','strain'].includes(name)){
    const length=['seal','breach','impact'].includes(name)?.34:name==='jam'?.20:name==='step'?.09:.075;
@@ -76,25 +94,47 @@ class Sound {
    noise.connect(band).connect(metal).connect(ctx.destination);noise.start(t);noise.stop(t+length+.02);
   }
  }
+ playClip(path,volume){
+  if(!soundEnabled||this.paused)return null;
+  try{
+   const clip=new Audio(path);clip.volume=volume;this.activeClips.add(clip);
+   const finish=()=>this.activeClips.delete(clip);
+   clip.addEventListener('ended',finish,{once:true});
+   clip.play().catch(finish);return clip;
+  }catch{return null;}
+ }
  panic(secondary=false){
   if(!soundEnabled||(panicPlayed&&!secondary))return;
   if(!secondary)panicPlayed=true;
-  try{const clip=new Audio(secondary?'/audio/patient-plea-1.mp3':'/audio/patient-plea-0.mp3');
-   clip.volume=secondary?.47:.36;clip.play().catch(()=>{});this.plea=clip;}catch{}
+  this.plea=this.playClip(secondary?'/audio/patient-plea-1.mp3':'/audio/patient-plea-0.mp3',
+   secondary?.47:.36);
  }
  recorded(kind){
-  if(!soundEnabled)return;
-  const path=kind==='impact'?'/audio/catalog/side-door-burst.wav':'/audio/catalog/cascade-shutoff.wav';
-  try{const clip=new Audio(path);clip.volume=kind==='impact'?.55:.2;clip.play().catch(()=>{});}catch{}
+  const path=kind==='impact'?'/audio/catalog/side-door-burst.wav':
+   '/audio/catalog/cascade-shutoff.wav';
+  this.playClip(path,kind==='impact'?.55:.20);
  }
  tension(stage){
   if(!this.ctx||!this.bed||this.currentStage===stage)return;
   this.currentStage=stage;
   const level={quiet:.0015,uncertain:.0035,panic:.007,sprint:.010,'last-chance':.013,
    procedural:.008}[stage]??.007;
-  this.bed.gain.setTargetAtTime(soundEnabled?level:0,this.ctx.currentTime,.09);
+  this.bed.gain.setTargetAtTime(soundEnabled&&!this.paused?level:0,this.ctx.currentTime,.09);
  }
- setEnabled(enabled){soundEnabled=enabled;if(this.bed)this.bed.gain.setTargetAtTime(enabled?.005:0,this.ctx.currentTime,.03);if(!enabled)this.plea?.pause();}
+ stopShots(){
+  for(const node of this.activeFoley){try{node.stop();}catch{}}
+  this.activeFoley.clear();
+ }
+ setEnabled(enabled){
+  soundEnabled=enabled;this.currentStage=null;
+  if(!enabled){for(const clip of this.activeClips)clip.pause();this.activeClips.clear();this.stopShots();}
+  if(this.bed)this.tension(snapshot.showcaseStage);
+ }
+ setPaused(pausedNow){
+  this.paused=pausedNow;this.currentStage=null;
+  if(pausedNow){for(const clip of this.activeClips)clip.pause();this.activeClips.clear();this.stopShots();}
+  if(this.bed)this.tension(snapshot.showcaseStage);
+ }
 }
 const sound=new Sound();
 function keyShape(profile,label=null){
@@ -149,8 +189,17 @@ function updateUi(force=false){
  const bpm=bound(Math.round(78+48*s.threatProgress+(s.panic?13:0)+(s.misses?7:0)),78,155);
  dom.threat.textContent=showcase?bpm+' BPM · LISTEN':(s.threatProgress<.03?'DISTANT':s.threatProgress<.48?'APPROACHING':s.threatProgress<.82?'CLOSING':'DANGER')+' · '+bpm+' BPM';
  dom['hall-fx'].classList.toggle('alert',s.panic||s.threatProgress>.80);
- dom['station-warning'].textContent=s.jamRemainingMs>0?'MECHANISM BINDING':s.armed?'READY / SEAL NOW':s.encounter.anomaly==='stiff-turn'?'HIGH TORQUE':s.encounter.anomaly==='relay-delay'?'SLOW RELAY':'CABIN SEAL / MANUAL';
- dom['key-progress'].textContent=s.jamRemainingMs>0?'KEY BIND · WAIT '+(s.jamRemainingMs/1000).toFixed(1)+'s':s.insertedKey?'RESISTANCE '+Math.round(s.turnAmount/(s.encounter.anomaly==='stiff-turn'?1.28:1)*100)+'% · TURN RIGHT':s.armed?'INTERLOCK ARMED · LOOK BACK':s.progress===s.encounter.sequence.length?'WAIT FOR RELAY':'GRAB A KEY · DRAG INTO SLOT';
+ dom['station-warning'].textContent=s.jamRemainingMs>0?'MECHANISM BINDING':
+  s.showcase&&!s.quotaMet&&s.progress===s.encounter.sequence.length-1?
+   'LOAD CONTACT · '+s.boardedCount+'/'+s.requiredRescues+' ABOARD':
+   s.showcase&&s.quotaMet&&!s.armed?'LOAD CONTACT ENGAGED':
+   s.armed?'READY / SEAL NOW':s.encounter.anomaly==='stiff-turn'?'HIGH TORQUE':
+   s.encounter.anomaly==='relay-delay'?'SLOW RELAY':'CABIN SEAL / MANUAL';
+ dom['key-progress'].textContent=s.jamRemainingMs>0?'KEY BIND · WAIT '+(s.jamRemainingMs/1000).toFixed(1)+'s':
+  s.showcase&&s.insertedKey&&s.turnAmount>=.82&&!s.quotaMet?'CONTACT OPEN · WAIT FOR LAST SURVIVOR':
+  s.insertedKey?'RESISTANCE '+Math.round(s.turnAmount/(s.encounter.anomaly==='stiff-turn'?1.28:1)*100)+'% · TURN RIGHT':
+  s.armed?'INTERLOCK ARMED · LOOK BACK':s.progress===s.encounter.sequence.length?'WAIT FOR RELAY':
+  'GRAB A KEY · DRAG INTO SLOT';
  dom['lock'].classList.toggle('inserted',!!s.insertedKey);
  dom['lock'].style.setProperty('--key-angle',(s.turnAmount/(s.encounter.anomaly==='stiff-turn'?1.28:1)*86)+'deg');
  dom['lock'].setAttribute('aria-valuenow',String(Math.round(s.turnAmount/(s.encounter.anomaly==='stiff-turn'?1.28:1)*100)));
@@ -159,6 +208,7 @@ function updateUi(force=false){
  dom['close-door'].textContent=s.phase==='closing'?'SEALING...':readyToDepart?(s.quotaMet?'SEAL & DESCEND':'EMERGENCY SEAL · QUOTA MISSED'):'INTERLOCK LOCKED';
  dom.viewport.classList.toggle('looking-keys',s.view==='keys');
  dom.viewport.classList.toggle('showcase-mode',showcase);
+ dom.viewport.classList.toggle('load-contact',s.showcase&&!s.quotaMet&&s.progress===s.encounter.sequence.length-1);
  dom['look-hall'].disabled=paused||s.view==='hall';dom['look-keys'].disabled=paused||s.view==='keys';
  dom.pause.textContent=paused?'RESUME':'PAUSE';
  dom['left-door'].style.transform='translateX('+(-105+105*s.door)+'%)';
@@ -195,26 +245,28 @@ function drawActor(p,now){
  });
 }
 function drawBoarded(){
- const g=crowdCtx,s=snapshot;
- g.clearRect(0,0,960,540);
+ const g=crowdCtx,curr=snapshot;g.clearRect(0,0,960,540);
  let index=0;
- for(const c of s.encounter.civilians){
-  if(!s.boarded.includes(c.id))continue;
-  const atlas=atlases[c.role];if(!atlas)continue;
-  const left=index%2===0;
-  const x=left?104+Math.floor(index/2)*72:856-Math.floor(index/2)*72;
-  const h=270,w=h*atlas.cellWidth/atlas.cellHeight;
-  const wobble=s.panic?Math.sin(s.now*.018+index)*2.4:0;
-  g.save();g.globalAlpha=s.panic?.96:.83;
-  composeCharacter(g,atlas,Math.floor(s.now/(s.panic?115:170)+index*3)%8,
-   {x:x-w/2+wobble,y:515-h,w,h},{
-    parts,mask:0,tags:[],progress:1,pose:0,
-    visibility:{alpha:1,detail:s.panic?.76:.93,overhead:.02}
+ for(const person of curr.encounter.civilians){
+  if(!curr.boarded.includes(person.id))continue;
+  const atlas=atlases[person.role];if(!atlas)continue;
+  const boardTime=keyholderBoardAtMs(curr.encounter,person);
+  const pos=keyholderBoardedPose(curr.encounter,person,index,curr.now,boardTime);
+  if(!pos)continue;
+  const width=pos.height*atlas.cellWidth/atlas.cellHeight;
+  const frame=pos.inCabin?(curr.panic?3:1):
+   Math.floor(curr.now/(curr.panic?87:135)+index*2)%8;
+  const tremor=pos.inCabin&&curr.panic?Math.sin(curr.now*.018+index)*1.3:0;
+  g.save();g.globalAlpha=1;
+  composeCharacter(g,atlas,frame,
+   {x:pos.x-width/2+tremor,y:pos.footY-pos.height,w:width,h:pos.height},{
+    parts,mask:0,tags:[],progress:1,pose:frame,
+    visibility:{alpha:1,detail:curr.panic?.80:.96,overhead:.02}
    });
   g.restore();index++;
  }
 }
-function drawHall(){
+function drawHall(visualElapsed=0){
  const s=snapshot,e=s.encounter,file=artPlan?.floors[s.stop+':'+e.landing];
  const im=hallways[file]??Object.values(hallways).find(Boolean);
  ctx.clearRect(0,0,960,540);
@@ -231,12 +283,14 @@ function drawHall(){
  const hostile=actorProjection({kind:'hostile'},s.now);
  if(hostile){
   if(e.bonusThreats)actors.push({...hostile,role:'entity-ward',tag:null,t:bound(hostile.t-.19,0,.9),lane:hostile.lane<0?.58:-.58});
-  actors.push(hostile);
+  if(!(s.phase==='failed'&&e.showcase))actors.push(hostile);
  }
  actors.sort((a,b)=>a.t-b.t);
  for(const p of actors)drawActor(p,s.now);
  if(s.phase==='failed'&&e.showcase&&hostile){
-  drawActor({...hostile,t:1.65,lane:0,frame:Math.floor(s.now/62)%8},s.now);
+  const lunge=bound(visualElapsed/880,0,1);
+  drawActor({...hostile,t:1.1+.57*lunge,lane:0,
+   frame:Math.floor(visualElapsed/95)%8},s.now+visualElapsed);
  }
  drawBoarded();
  if(s.panic){ctx.fillStyle='rgba(126,18,14,'+(.05+.06*Math.abs(Math.sin(s.now/190)))+')';ctx.fillRect(0,0,960,540);}
@@ -345,7 +399,7 @@ dom['close-door'].onclick=()=>{
  if(!paused&&engine.closeDoor()){snapshot=engine.snapshot();sound.tone('seal');logMessage('Magnetic locks release — steel doors sealing.');updateUi(true);}
 };
 dom['sound-toggle'].onclick=()=>{sound.setEnabled(!soundEnabled);dom['sound-toggle'].textContent=soundEnabled?'SOUND ON':'SOUND OFF';};
-dom.pause.onclick=()=>{paused=!paused;if(paused){cancelHold();turnDown=false;cancelKeyDrag();}lastFrame=performance.now();updateUi(true);logMessage(paused?'PAUSED — danger clock and all key controls stopped':'SIMULATION RESUMED');};
+dom.pause.onclick=()=>{paused=!paused;sound.setPaused(paused);if(paused){cancelHold();turnDown=false;cancelKeyDrag();}lastFrame=performance.now();updateUi(true);logMessage(paused?'PAUSED — danger clock and all key controls stopped':'SIMULATION RESUMED');};
 window.addEventListener('keydown',e=>{
  if(paused)return;
  if(e.repeat&&e.key.toLowerCase()==='q')return;
@@ -355,6 +409,23 @@ window.addEventListener('keydown',e=>{
  if(/^[1-5]$/.test(e.key)&&snapshot.view==='keys'){const k=snapshot.encounter.keys[Number(e.key)-1];if(k&&!paused&&engine.chooseKey(k.id)){selected=k.id;snapshot=engine.snapshot();sound.tone('select');updateUi(true);}}
  if(e.key.toLowerCase()==='c'&&snapshot.view==='hall'&&snapshot.armed){e.preventDefault();dom['close-door'].click();}
 });
+// Desktop first-person turning: horizontal mouse drag on the scene, while
+// keys/lock/shift plaques keep exclusive pointer ownership.
+let lookDrag=null;
+dom.viewport.addEventListener('pointerdown',ev=>{
+ if(paused||!running||ev.pointerType==='touch'||ev.button!==0||
+    ev.target.closest('#machine,#shift-card,button'))return;
+ lookDrag={x:ev.clientX,y:ev.clientY,view:snapshot.view};
+});
+window.addEventListener('pointerup',ev=>{
+ if(!lookDrag)return;
+ const dx=ev.clientX-lookDrag.x,dy=ev.clientY-lookDrag.y;
+ const from=lookDrag.view;lookDrag=null;
+ if(paused||Math.abs(dx)<66||Math.abs(dx)<=Math.abs(dy)*1.25)return;
+ if(dx>0&&from==='hall')setView('keys');
+ else if(dx<0&&from==='keys')setView('hall');
+});
+window.addEventListener('pointercancel',()=>{lookDrag=null;});
 let gestureStart=null;
 dom.viewport.addEventListener('touchstart',e=>{gestureStart=e.target.closest('#machine,#shift-card')?null:{x:e.touches[0]?.clientX??0,y:e.touches[0]?.clientY??0};},{passive:true});
 dom.viewport.addEventListener('touchend',e=>{
@@ -375,7 +446,7 @@ function saveNextProgress(s){
  }catch{}
 }
 function showIntermission(title,description,actionLabel,action){
- running=false;dom['splash-title'].textContent=title;dom['splash-body'].textContent=description;
+ running=false;sound.setPaused(true);dom['splash-title'].textContent=title;dom['splash-body'].textContent=description;
  dom.start.textContent=actionLabel;dom.splash.hidden=false;dom.start.onclick=action;
 }
 function advance(){
@@ -385,7 +456,7 @@ function advance(){
   lastStep=0;lastHeartbeat=0;lastStrain=0;
   dom.viewport.classList.remove('breached','door-hit');
   for(const e of engine.drainEvents())handleEvent(e);
-  dom.splash.hidden=true;paused=false;running=true;lastFrame=performance.now();
+  dom.splash.hidden=true;paused=false;sound.setPaused(false);running=true;lastFrame=performance.now();
   updateUi(true);raf=requestAnimationFrame(frame);return;
  }
  if(snapshot.phase==='clear'){
@@ -405,20 +476,22 @@ function handleEvent(e){
   case 'arrival':sound.tone('arrival');break;
   case 'board':sound.tone('board');break;
   case 'distant':sound.tone('distant');break;
-  case 'hesitate':sound.tone('hesitate');break;
+  case 'hesitate':sound.tone('head');break;
   case 'steps':sound.tone('step');break;
-  case 'panic':sound.tone('warning');sound.panic();break;
+  case 'panic':sound.panic();break;
   case 'sprint':sound.tone('rush');sound.panic(true);break;
   case 'near':sound.tone('near');break;
-  case 'last-chance':sound.tone('warning');break;
+  case 'last-chance':sound.tone('near');break;
+  case 'load-hold':sound.tone('strain');break;
+  case 'load-ready':sound.tone('relay');sound.recorded('relay');break;
   case 'rush':sound.tone('rush');break;
   case 'breach':sound.tone('breach');sound.recorded('impact');break;
   case 'impact':sound.tone('impact');sound.recorded('impact');
    dom.viewport.classList.add('door-hit');break;
-  case 'sealed':sound.tone('armed');break;
-  case 'armed':sound.tone('armed');break;
+  case 'sealed':sound.tone('relay');sound.recorded('seal');break;
+  case 'armed':sound.tone('relay');break;
  }
- logMessage(e.message,['panic','sprint','near','rush','breach','wrong'].includes(e.kind));
+ logMessage(e.message,['panic','sprint','near','rush','breach','wrong','load-hold','load-ready'].includes(e.kind));
 }
 function frame(now){
  if(!running)return;
@@ -440,7 +513,7 @@ function frame(now){
   }
   if(snapshot.phase==='failed'&&before!=='failed'){
    engine.look('hall');snapshot=engine.snapshot();
-   dom.viewport.classList.add('breached');sound.recorded('impact');
+   dom.viewport.classList.add('breached');
    pendingOutcome={kind:'failed',at:now};
   }
   if(snapshot.phase==='clear'&&before!=='clear'){
@@ -458,7 +531,9 @@ function frame(now){
     const verdict=snapshot.quotaMet?'Extraction secured':'Extraction compromised';
     showIntermission(verdict.toUpperCase(),
      'Rescued '+snapshot.boardedCount+' people; abandoned '+remaining+'. '+
-     (snapshot.quotaMet?'The steel took the final impact.':'The rescue quota was missed.'),
+     (!snapshot.quotaMet?'The rescue quota was missed.':
+       snapshot.log.some(e=>e.kind==='impact')?'The steel took the final impact.':
+       'You sealed the cabin before the hostile reached the doors.'),
      showcase?'REPLAY SHOWCASE':'NEXT LANDING',advance);
    }
    return;
@@ -468,11 +543,11 @@ function frame(now){
     'RETURN TO TITLE',advance);return;
   }
  }
- if(snapshot.view==='hall'||snapshot.phase==='failed')drawHall();
+ if(snapshot.view==='hall'||snapshot.phase==='failed')drawHall(pendingOutcome?.kind==='failed'?Math.max(0,now-pendingOutcome.at):0);
  if(now-lastUi>100){updateUi(false);lastUi=now;}
  raf=requestAnimationFrame(frame);
 }
-document.addEventListener('visibilitychange',()=>{lastFrame=performance.now();if(document.hidden&&running&&!paused){paused=true;cancelHold();turnDown=false;cancelKeyDrag();updateUi(true);logMessage('AUTO-PAUSED — returned from background to resume');}});
+document.addEventListener('visibilitychange',()=>{lastFrame=performance.now();if(document.hidden&&running&&!paused){paused=true;sound.setPaused(true);cancelHold();turnDown=false;cancelKeyDrag();updateUi(true);logMessage('AUTO-PAUSED — returned from background to resume');}});
 async function start(){
  if(initialStarted)return;initialStarted=true;dom.start.disabled=true;dom.start.textContent='LOADING CHARACTER ATLASES…';
  sound.start();
@@ -522,10 +597,10 @@ async function start(){
   atlases=a;parts=p;hallways=Object.fromEntries(images);
   if(!Object.values(hallways).some(Boolean))throw Error('No registered photographic hallway could be loaded');
   if(!atlases.doctor||!atlases['entity-nurse'])throw Error('Required walking atlases unavailable');
-  ready=true;dom.splash.hidden=true;running=true;lastFrame=performance.now();selected=null;
+  ready=true;dom.splash.hidden=true;sound.setPaused(false);running=true;lastFrame=performance.now();selected=null;
   for(const e of engine.drainEvents())handleEvent(e);
   updateUi(true);raf=requestAnimationFrame(frame);
- }catch(error){initialStarted=false;dom.start.disabled=false;dom.start.textContent='RETRY LOAD';dom['splash-body'].textContent='Asset load failed: '+String(error?.message??error);console.error(error);}
+ }catch(error){sound.setPaused(true);initialStarted=false;dom.start.disabled=false;dom.start.textContent='RETRY LOAD';dom['splash-body'].textContent='Asset load failed: '+String(error?.message??error);console.error(error);}
 }
 dom.start.onclick=start;
 updateUi(true);

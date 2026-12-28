@@ -118,6 +118,35 @@ header a{color:#d4c8ac;text-decoration:none}
 #keyside.keyhole-master #station{width:min(1120px,95%)}
 #keyside.keyhole-master #shift-card{background:linear-gradient(160deg,#192723ee,#1a2222dd)}
 #keyside.keyhole-master .key{background:#141f1dc9;border-color:#b29766}
+
+/* A mechanical contact lamp communicates why the second key has stopped.
+   Audio cues support the state, but never substitute for an accessible label. */
+#station-warning::before{
+ content:"";display:inline-block;width:9px;height:9px;margin-right:8px;
+ vertical-align:middle;border-radius:50%;background:#75b99b;
+ box-shadow:0 0 7px #5bc69a66;
+}
+#viewport.load-contact #station-warning{color:#edc39a}
+#viewport.load-contact #station-warning::before{
+ background:#df814d;box-shadow:0 0 10px #ff8d5f;
+ animation:contact-fault 1.1s ease-in-out infinite;
+}
+@keyframes contact-fault{
+ 50%{opacity:.28;box-shadow:0 0 2px #ff8d5f}
+}
+#viewport.showcase-mode #rack .key{
+ transform:translate(var(--fan-x),var(--fan-y)) rotate(var(--fan-angle));
+}
+#viewport.showcase-mode #rack .key:focus-visible{
+ outline:2px solid #edca8e;outline-offset:-2px;border-radius:9px;
+}
+@media(pointer:coarse){
+ #viewport.showcase-mode #rack .key{width:78px;min-height:110px;touch-action:none}
+ #viewport.showcase-mode #rack .key svg{height:98px}
+}
+@media(prefers-reduced-motion:reduce){
+ #viewport.load-contact #station-warning::before{animation:none}
+}
 @media(max-width:710px){
  #app{padding:4px;gap:6px}header{padding:6px;gap:6px}header strong{font-size:15px}
  #dashboard{grid-template-columns:repeat(2,1fr);gap:3px}.meter{padding:5px}.meter output{font-size:12px}
@@ -231,7 +260,7 @@ header a{color:#d4c8ac;text-decoration:none}
 <div class="door" id="left-door"></div><div class="door" id="right-door"></div><div id="cab-floor-display" role="status" aria-label="Current elevator floor"></div><div id="hall-fx"></div>
 <div id="looking-indicator">LOOK RIGHT (Q) · KEY CABINET</div></div>
 <div id="keyside"><div id="station"><div id="station-label"><span>MAINTENANCE INTERLOCK · <b id="shift-id">SHIFT 000</b></span><span id="station-warning">CABIN SEAL / MANUAL</span></div>
-<div id="shift-card"><strong>INTERLOCK PROFILE · SHIFT ORDER</strong><p>Match the cuts. Extract a key, physically seat it, then turn.</p><div id="sequence"></div></div>
+<div id="shift-card"><strong>INTERLOCK PROFILE · SHIFT ORDER</strong><p>Match the cuts. Seat and turn both keys. The final detent needs the passenger load contact.</p><div id="sequence"></div></div>
 <div id="machine"><div id="rack" aria-label="Loose physical keyring — drag keys onto the lock"></div><div id="lock-row"><div id="lock" role="slider" aria-label="Rotate inserted key to the right" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"></div><button id="insert" disabled>SEAT SELECTED (ACCESS)</button></div>
 <div id="key-progress">SELECT A KEY</div><div id="turn-help">Drag the inserted cylinder clockwise · resistance is mechanical</div></div></div></div>
 </section>
@@ -239,9 +268,9 @@ header a{color:#d4c8ac;text-decoration:none}
 <output id="event-log" role="status" aria-live="polite">At each floor: rescue passengers, complete the shift card, then seal before the threat arrives.</output>
 </main>
 <section id="splash"><div id="splash-card"><h1 id="splash-title">CAMPAIGN 03 · KEYHOLDER</h1>
-<p id="splash-body">One wing. Two required key cuts. Three people pleading for rescue. Your head turns toward the lock, but the hallway keeps moving. Drag a loose key into the slot, twist through the resistance, and seal the cabin before the footsteps reach you.</p>
+<p id="splash-body">One wing. Two key cuts. Three people to rescue. Drag a loose key into the lock and force it clockwise. The last detent only releases when everyone is aboard. Turn back and seal the doors before the footsteps reach you.</p>
 <button id="start">START SHIFT</button>
-<details><summary>Controls & fairness</summary><p><b>Q:</b> look between hallway and keys. Grab and drag a key from the keyring into the slot, then drag the cylinder clockwise. Keyboard/touch accessibility: tap a key, hold SEAT SELECTED, then press Arrow Right. Return to the hallway to seal. Wrong keys briefly jam, but already-turned keys stay complete. Skipping rescues adds pressure to later landings. Pausing or switching browser tabs stops both the simulation clock and key controls.</p></details>
+<details><summary>Controls & fairness</summary><p><b>Q:</b> look between hallway and keys. Grab and drag a key from the keyring into the slot, then drag the cylinder clockwise. Keyboard/touch accessibility: tap a key, hold SEAT SELECTED, then press Arrow Right. Mouse drag or Q turns your head. The last tumbler waits for all three survivors. Return to the hallway to seal. Wrong keys briefly jam, but already-turned keys stay complete. Skipping rescues adds pressure to later landings. Pausing or switching browser tabs stops both the simulation clock and key controls.</p></details>
 </div></section>
 <script type="module" src="/src/art/keyholder-play.mjs"></script>
 </body></html>

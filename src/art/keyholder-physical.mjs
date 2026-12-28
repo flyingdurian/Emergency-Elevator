@@ -3,7 +3,7 @@
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 export function keyholderKeyFan(index,count=5){
  const mid=(count-1)/2,offset=index-mid;
- return {degrees:offset*14,x:offset*21,y:Math.abs(offset)*8,z:count-Math.abs(offset)};
+ return {degrees:offset*14,x:offset*29,y:Math.abs(offset)*8,z:count-Math.abs(offset)};
 }
 export function keyholderDropAccept(pointer,lockRect,start,minimumTravel=24){
  if(!pointer||!lockRect||!start)return false;

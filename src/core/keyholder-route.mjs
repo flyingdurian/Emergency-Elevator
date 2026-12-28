@@ -128,12 +128,16 @@ export function createKeyholderSession({seed=1,level=1,stop=1,carry=null,showcas
   const dt=clamp(Number(deltaMs)||0,0,160);if(phase==='failed'||phase==='complete'||phase==='clear')return snapshot();
   const before=time;time+=dt;
   if(phase==='boarding'){
-   for(const c of encounter.civilians)if(!boarded.has(c.id)&&time>=keyholderBoardAtMs(encounter,c)){boarded.add(c.id);emit('board',c.role+' boarded');}
+   for(const c of encounter.civilians)if(!boarded.has(c.id)&&time>=keyholderBoardAtMs(encounter,c)){
+    boarded.add(c.id);emit('board',c.role+' boarded');
+    if(showcase&&boarded.size===encounter.requiredRescues)
+     emit('load-ready','CABIN LOAD CONTACT — final tumbler can turn now');
+   }
    if(armReadyAt!==null&&before<armReadyAt&&time>=armReadyAt)emit('armed','Interlock relay engaged — seal available');
    if(before<encounter.threatStartMs&&time>=encounter.threatStartMs)emit('steps','Footsteps in the hallway');
    for(const beat of keyholderShowcaseBeatsBetween(encounter,before,time))emit(beat.kind,beat.message);
-   if(before<encounter.panicStartMs&&time>=encounter.panicStartMs)emit('panic','Passengers hear something approaching');
-   if(before<encounter.threatArrivalMs-2100&&time>=encounter.threatArrivalMs-2100)emit('rush','Something is running toward the elevator');
+   if(!showcase&&before<encounter.panicStartMs&&time>=encounter.panicStartMs)emit('panic','Passengers hear something approaching');
+   if(!showcase&&before<encounter.threatArrivalMs-2100&&time>=encounter.threatArrivalMs-2100)emit('rush','Something is running toward the elevator');
    if(time>=encounter.threatArrivalMs){phase='failed';emit('breach','Hostile reached the open cabin');}
   }else if(phase==='closing'){
    door=clamp((time-closeAt)/720,0,1);
@@ -165,7 +169,18 @@ export function createKeyholderSession({seed=1,level=1,stop=1,carry=null,showcas
  const turnKey=amount=>{
   if(phase!=='boarding'||view!=='keys'||inserted===null||jamUntil>time)return false;
   const needed=encounter.anomaly==='stiff-turn'?1.28:1;
-  turnAmount=clamp(turnAmount+clamp(Number(amount)||0,0,1.75),0,needed);
+  const delta=clamp(Number(amount)||0,0,1.75);
+  // Physical final detent: the rescue cabin's load contact prevents
+  // the last 18% of rotation until the final passenger is aboard.
+  // Pre-seating and partial turning are permitted. Procedural remains unchanged.
+  if(showcase&&progress===encounter.sequence.length-1&&boarded.size<encounter.requiredRescues){
+   const previous=turnAmount;
+   turnAmount=Math.min(.82,turnAmount+delta);
+   if(previous<.82&&turnAmount===.82)
+    emit('load-hold','LOAD CONTACT OPEN — the last tumbler cannot release until everyone boards');
+   return false;
+  }
+  turnAmount=clamp(turnAmount+delta,0,needed);
   if(turnAmount>=needed){
    progress++;inserted=null;turnAmount=0;
    const final=progress===encounter.sequence.length;
