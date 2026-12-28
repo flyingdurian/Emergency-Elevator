@@ -9,7 +9,11 @@ game.input({type:'close'},1500);s=game.advanceTo(1850);assert.equal(s.doorProgre
 const frames=[];for(let t=1850;t<7850;t+=50){const s=game.advanceTo(t);const f=exteriorFrame(s,reg,1256);assert.equal(f.left,497);assert.equal(f.right,836);assert.ok(f.shaftOffset>=0&&f.shaftOffset<f.repeat);frames.push(f);}
 assert.ok(frames.some(f=>f.portals.some(p=>p.asset==='surgical-ward.webp'&&p.watcher)));
 assert.ok(frames.some(f=>f.portals.some(p=>p.asset==='maintenance.webp')));
-assert.ok(frames.some(f=>f.portals.some(p=>p.watcher?.h>400)));
+// The seeded pass is head-tracking (312px); only a *near-glass* watcher
+// should be taller than 400px. Test both without changing photographic scale.
+assert.ok(frames.some(f=>f.portals.some(p=>p.sighting?.kind==='head-tracking'&&p.watcher?.h>300)));
+const nearGlass=exteriorFrame({...s,travel:{position:0,portals:[{...s.exterior,offsetY:0,sighting:{kind:'near-glass',lane:.2}}]}},reg,1256);
+assert.ok(nearGlass.portals.some(p=>p.sighting?.kind==='near-glass'&&p.watcher?.h>400));
 const next=game.advanceTo(7850);assert.equal(next.floor,6);assert.equal(exteriorFrame(next,reg,1256).portals[0].asset,'maintenance.webp');
 console.log('Exterior layer mapping, independent doors, continuous shaft offset and seeded watcher checks passed.');
 

@@ -1,6 +1,8 @@
 import {drawRunner,runnerProjection} from './character-atlas.mjs';
 
-const scratch=document.createElement('canvas');
+// Allocate the renderer scratch surface only when drawing. Pure projection/tests
+// can import the compositor in Node without a DOM; browser visuals stay unchanged.
+let scratch=null;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const smooth=t=>{const x=clamp(t,0,1);return x*x*(3-2*x);};
 const mix=(a,b,t)=>a+(b-a)*t;
@@ -119,6 +121,7 @@ export function drawUncannyRunner(ctx,atlas,r,aperture,portalY,now,options={}){
  if(amount<.02)return drawRunner(ctx,atlas,r,aperture,portalY,now,options);
  const projection=runnerProjection(r,aperture,portalY);
  const canvas=ctx.canvas;
+ if(!scratch)scratch=document.createElement('canvas');
  if(scratch.width!==canvas.width||scratch.height!==canvas.height){scratch.width=canvas.width;scratch.height=canvas.height;}
  const g=scratch.getContext('2d',{willReadFrequently:true});
  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,scratch.width,scratch.height);

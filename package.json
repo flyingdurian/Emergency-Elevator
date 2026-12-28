@@ -14,7 +14,8 @@
     "preview": "vite preview",
     "test:browser": "playwright test",
     "audit:core-assets": "node scripts/audit-core-assets.mjs",
-    "test:polish": "node tests/core-polish-contact.test.mjs && node tests/crowd-reactivity.test.mjs && node tests/ingress-motion.test.mjs && node tests/door-distress.test.mjs && node tests/catalog-placement.test.mjs"
+    "test:polish": "node tests/core-polish-contact.test.mjs && node tests/crowd-reactivity.test.mjs && node tests/ingress-motion.test.mjs && node tests/door-distress.test.mjs && node tests/catalog-placement.test.mjs",
+    "test:core-browser": "node scripts/verify-core-polish-browser.mjs"
   },
   "engines": {
     "node": ">=20"

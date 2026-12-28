@@ -37,5 +37,19 @@ assert.equal(g.snapshot().result.delivered,15);assert.equal(g.snapshot().result.
 const fixture=(seed,stage)=>({runners:stage===1?[{id:'m',nature:'mimic',appearance:'doctor',variant:0,speed:1.2,lane:0,crossingMs:2000,clue:'eyes'}]:[]});
 const h=createSession({...crowdOptions(1),encounterFactory:fixture});
 h.input({type:'close'},2700);h.advanceTo(3050);h.input({type:'depart'});h.advanceTo(10050);assert.equal(h.snapshot().stage,2);assert.equal(h.snapshot().cabin.length,1);
-h.input({type:'close'},10600);h.advanceTo(10950);h.input({type:'depart'});h.advanceTo(17950);assert.equal(h.snapshot().phase,'failed');
+h.input({type:'close'},10600);h.advanceTo(10950);h.input({type:'depart'});h.advanceTo(17950);
+assert.equal(h.snapshot().stage,3);assert.equal(h.snapshot().phase,'opening');
+// Scheduled Campaign 2-style inspection intentionally preserves a missed mimic
+// until the guaranteed final-floor opportunity, rather than auto-failing on leg 2.
+let quietArrival=17950;
+for(let stage=3;stage<=10;stage++){
+ const sealAt=quietArrival+650;
+ assert(h.input({type:'close'},sealAt),'quiet stage close: '+stage);
+ h.advanceTo(sealAt+350);
+ assert(h.input({type:'depart'}),'quiet stage depart: '+stage);
+ quietArrival=sealAt+350+7000;
+ h.advanceTo(quietArrival);
+ if(stage<10){assert.equal(h.snapshot().stage,stage+1);assert.equal(h.snapshot().phase,'opening');}
+}
+assert.equal(h.snapshot().phase,'failed');assert.equal(h.snapshot().reason,'uncontained-mimic');
 console.log('Ten landings, fifteen deliveries, five independently scheduled reveal legs including final, quiet mimic persistence, twenty recipes and 15/20 face hit tests passed.');
