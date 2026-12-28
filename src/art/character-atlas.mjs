@@ -100,7 +100,7 @@ export async function loadCharacterAtlases(root='/art/characters/',{localAuditio
 export function drawRunner(ctx,atlas,r,aperture,portalY,now,{parts=null,mask=0,dim=false,lighting="steady",enhanced=false,chestArtwork='director',onModules=null,shadow=1,format=null}={}){
  const projection=runnerProjection(r,aperture,portalY),{cx,feet,body}=projection;
  const contact=entityContactPose(r.appearance??atlas.role,r.contactMode,r.contactMotion,r.lane);
- const rotation=(projection.rotation??0)+(contact?.rotation??((!projection.phase||projection.phase==='ground')&&!r.retreating?(r.motion?.entityLean??0):0));
+ const rotation=(projection.rotation??0)+(contact?.rotation??((!projection.phase||projection.phase==='ground')&&!r.retreating?(r.motion?.entityLean??0):0))+(r.flinch?.angle??0);
  let frame=Number.isInteger(r.impactPose)?r.impactPose:atlas.role.endsWith("-hostile")?Math.min(atlas.frames-1,Math.floor((r.motion?.cueProgress??1)*atlas.frames)):(r.motion?.frame??Math.floor(now/90)%atlas.frames);
  if(["entity-mannequin","entity-display-doll"].includes(atlas.role)&&!Number.isInteger(r.impactPose)&&!r.motion?.entityStyle)frame=[0,0,2,2,4,4,6,6][Math.floor(now/210)%8];
  if(r.retreating&&!r.disengaging&&r.motion?.entityStyle)frame=atlas.frames-1-Math.floor(now/160)%atlas.frames;

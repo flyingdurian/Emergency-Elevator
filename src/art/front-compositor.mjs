@@ -28,6 +28,7 @@ import {smokeScreenReveal} from './hall-depth.mjs';
 import {drawUvCone,drawUvHand,drawDirectionalShadows,drawLitEntityResponse,flashlightHandPose,hallOriginFromLens} from './uv-flashlight.mjs';
 import {loadCharacterAtlases,drawRunner,runnerProjection} from './character-atlas.mjs';
 import {civilianGlassImpulse} from './civilian-contact-feedback.mjs';
+import {activeImpact,impactCameraOffset,civilianBrace,drawGlassContactFlash,drawCabinImpactFallout,drawBoardingGrounding} from './impact-performance.mjs';
 import {hostileHallVisibility,smokeHall} from './hostile-readout.mjs';
 import {drawUncannyRunner} from './uncanny-rig.mjs';
 import {castCadence} from '../dev/cast-timing.mjs';
@@ -113,7 +114,10 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
   const f=exteriorFrame(s,reg,images[reg.exterior.shaft].naturalHeight);drawn=[];const peekFaces=[];const readableHostiles=[];if(playable&&s.extendedWorld)sampleGlassBlood(s);
   ctx.fillStyle='#101311';ctx.fillRect(0,0,W,H);
   mechanical=cabinMotion(s,reducedFlash&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  const publicImpact=playable&&s.extendedWorld&&['sealed','closing','door-fault'].includes(s.phase)?activeImpact(s.doorThreats,s.now):null;
+  const cameraHit=impactCameraOffset(publicImpact,reducedFlash&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   ctx.save();
+  if(cameraHit.x||cameraHit.y)ctx.translate(cameraHit.x,cameraHit.y);
   if(mechanical.x||mechanical.y){ctx.translate(W/2+mechanical.x,H/2+mechanical.y);ctx.scale(1.009,1.009);ctx.translate(-W/2,-H/2);}
   framing=frontFraming(s.extendedWorld,s.cameraAngle);ctx.translate(W/2,H/2);ctx.scale(framing,framing);ctx.translate(-W/2,-H/2);
   if((s.mirrorFocus??0)>0.001&&s.cameraAngle<12){const k=Math.max(0,Math.min(1,s.mirrorFocus)),[mx,my,mw,mh]=reg.mirror?.rect??[1215,49,213,198],cx=mx+mw*.5,cy=my+mh*.45,zoom=1+k*2.05;ctx.translate(cx+(W/2-cx)*k*.5,cy+(H/2-cy)*k*.35);ctx.scale(zoom,zoom);ctx.translate(-cx,-cy);}
@@ -177,7 +181,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
       if(atmosphere&&s.exterior.encounterLighting!=='blackout')haze.wake(ctx,projection,r.distance,visibility,s.now,r.id,false);
       const actor=r.waiting&&atlas.role.endsWith('-distress')?{...r,impactPose:r.distressPose}:r.retreating?{...r,motion:{...r.motion,remainingMs:Infinity}}:contact&&(atlas.role.endsWith('-impact')||atlas.role.endsWith('-scratch'))?{...r,impactPose:contact.pose}:r;
       let modules=[];
-      const drawnActor={...actor,contactPose:contact?.pose??null,contactMode:contact?.mode,contactMotion:contact?.motion};
+      const drawnActor={...actor,flinch:!r.contact?civilianBrace(r.appearance,r.lane,publicImpact):null,contactPose:contact?.pose??null,contactMode:contact?.mode,contactMotion:contact?.motion};
       const hall=hallLight(s.exterior.encounterLighting,s.exterior.lightElapsedMs),ground=s.exterior.encounterLighting==='blackout'||s.uvScan?.on?0:hall.power*(s.exterior.encounterLighting==='low-light'?.5:1);
       if(r.disengaging&&(r.leaveMode==='center'||r.leaveMode==='peek')){ctx.save();const side=(r.leaveSide??r.lane)<0?-1:1;ctx.beginPath();ctx.rect(side<0?x:x+w/2,y,w/2,h);ctx.clip();}
       if(r.peeking){ctx.save();const clip=glassPeekClip(r.motion?.entry??'',r.peekBeat??(r.emerging?'torso':'head'),[x,y,w,h]);ctx.beginPath();ctx.rect(...clip);ctx.clip();}
@@ -221,6 +225,7 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
   function leaf(side,px,pw){const jam=doorJamMotion(s.doorFault,s.now,!!(reducedFlash&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches));const dy=Math.max(-12,Math.min(12,(s.doorThreats??(s.doorThreat?[s.doorThreat]:[])).reduce((sum,t)=>sum+(t.vibration*hitShake(t.hit?.kind,1))*(t.hit?.side===side?1:.43),0)+civilianGlassImpulse(s.heldActors,side)+(side<0?jam.left:jam.right))),extra=Math.abs(dy);const suffix=side<0?'left':'right';
    draw('door-'+suffix+'.png',px,y+dy-extra,pw,h+2*extra);
    draw('glass-'+suffix+'.png',px,y+dy-extra,pw,h+2*extra);
+   if(playable&&s.extendedWorld)drawGlassContactFlash(ctx,reg,side,px,y+dy-extra,pw,h+2*extra,publicImpact);
    if(playable&&s.extendedWorld){glassBlood.draw(ctx,side,px,y+dy-extra,pw,h+2*extra,parts,s.now);glassDamage.draw(ctx,side,px,y+dy-extra,pw,h+2*extra,parts,glassBlood.inspect(),s.now);}
   }
   leaf(-1,f.left-pry,lw);leaf(1,f.right+pry,rw);
@@ -231,11 +236,12 @@ export async function createFrontCompositor(canvas,root='/art/',provided=null){
   const rideFlicker=Math.min(lampFlicker(s.doorThreats,s.now,!!(reducedFlash&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)),descentFlicker(s,!!(reducedFlash&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)));
   if(rideFlicker<1)ctx.filter='brightness('+rideFlicker+')';
   ctx.drawImage(cabinPlate,0,0,W,H);ctx.filter='none';
+  if(playable&&s.extendedWorld)drawCabinImpactFallout(ctx,reg,publicImpact,reducedFlash&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   if(playable&&s.extendedWorld)drawCabinSeep(ctx,reg,glassBlood.inspectSeep(),s.now);
   if(s.uncannyGlass){const glass=atlases[s.uncannyGlass.appearance+'-contort']??atlases[s.uncannyGlass.appearance];if(glass){ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.globalAlpha*=.78;if(glass.role.endsWith('-contort'))drawRunner(ctx,glass,{...s.uncannyGlass,motion:{frame:0}},reg.aperture,y,s.now,{enhanced:true});else drawUncannyRunner(ctx,glass,s.uncannyGlass,reg.aperture,y,s.now,{enhanced:true});ctx.restore();}}
   // A passenger already across the threshold belongs in front of the cabin
   // plate. Keep the same actor/scale at crossing and move it past the viewer.
-  if(s.cameraAngle<1)for(const r of s.boardingActors??[]){const a=atlases[r.appearance];if(!a)continue;const projection=runnerProjection(r,reg.aperture,y),progress=r.boardingProgress??0,hallDark=['blackout','cascade','low-light','smoke'].includes(s.exterior.encounterLighting),light=hallDark?(.38+.62*progress):(r.boardingLight??1),frame=drawRunner(ctx,a,{...r,boardingLight:light,lightElapsedMs:s.exterior.lightElapsedMs},reg.aperture,y,s.now,{parts,mask:r.benign==='blood-stain'?131072:0,enhanced:true,shadow:hallDark&&progress<.55?0:1});drawn.push({id:r.id,role:r.appearance,atlas:a.role,frame,projection,boarding:true,boardingProgress:progress,boardingLight:light});}
+  if(s.cameraAngle<1)for(const r of s.boardingActors??[]){const a=atlases[r.appearance];if(!a)continue;const projection=runnerProjection(r,reg.aperture,y),progress=r.boardingProgress??0,hallDark=['blackout','cascade','low-light','smoke'].includes(s.exterior.encounterLighting),light=hallDark?(.38+.62*progress):(r.boardingLight??1),frame=(drawBoardingGrounding(ctx,projection,progress,light),drawRunner(ctx,a,{...r,boardingLight:light,lightElapsedMs:s.exterior.lightElapsedMs},reg.aperture,y,s.now,{parts,mask:r.benign==='blood-stain'?131072:0,enhanced:true,shadow:hallDark&&progress<.55?0:1}));drawn.push({id:r.id,role:r.appearance,atlas:a.role,frame,projection,boarding:true,boardingProgress:progress,boardingLight:light});}
   if(playable&&s.extendedWorld){drawImpactDust(ctx,impactDust(s,reg),!!(reducedFlash&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches));drawHitSparks(ctx,reg,(s.doorThreats??[]).filter(t=>t.hit?.kind==='jar'||t.hit?.kind==='sparks'),s.now,!!(reducedFlash&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches));}
   if(!s.modularPanel&&s.phase==='closing')draw('close-pressed.png',bx,by,bw,bh);
   drawFloorDisplay(ctx,s,[dx,dy,dw,dh],reducedFlash&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
