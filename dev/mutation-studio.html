@@ -37,6 +37,7 @@
  <section id="stage">
   <div class="row">
    <label>Role <select id="role"></select></label>
+   <a href="/?cast=supernatural&amp;candidate=02&amp;scenario=cd001-retreat&amp;play=1" title="Runs the original game encounter on this same server/port">Play Heavy glass encounter in game</a>
    <label>Frame <input id="frame" type="range" min="0" max="7" value="0"/></label>
    <label>Lighting <select id="light"><option value="steady">Steady</option><option value="low-light">Low light</option><option value="blackout">Blackout</option></select></label>
    <label><input id="anchors" type="checkbox" checked/> Show anchors</label>
@@ -81,8 +82,9 @@ import {loadCharacterAtlases} from '../src/art/character-atlas.mjs';
 import {loadMutationArt,setCatalogPlacement,catalogPlacementMap,catalogAnatomyGroup,catalogDefaultCrop} from '../src/art/mutation-art.mjs';
 import {composeCharacter} from '../src/art/character-composite.mjs';
 import {MUTATION_CATALOG,MUTATION_BY_ID} from '../src/core/mutation-catalog.mjs';
+import {CIVILIAN_ROLES} from '../src/core/civilian-roster.mjs';
 
-const ROLES=['doctor','nurse','janitor','courier','orderly','grandmother','patient','visitor'];
+const ROLES=[...new Set(['doctor','nurse','janitor','courier','orderly','grandmother','patient','visitor',...CIVILIAN_ROLES])];
 const GROUPS=['head','neck','torso'];
 const blank=()=>({x:0,y:0,scale:1,rot:0,opacity:1});
 const selected=new URLSearchParams(location.search).get('mutation');
@@ -125,7 +127,7 @@ function render(){
   if(state.anchors)drawAnchors(atlas,state.frame,rect);
   ctx.fillStyle='#cbbba6';ctx.font='16px sans-serif';ctx.fillText(focus+'  frame '+state.frame,24,28);
  }
- const others=roles.filter(role=>role!==focus);
+ const others=roles.filter(role=>role!==focus).slice(0,8);
  others.forEach((role,i)=>{
   const atlas=atlases[role],rect={x:560+(i%4)*170,y:70+Math.floor(i/4)*340,w:120,h:280};
   composeCharacter(ctx,atlas,state.frame,rect,{parts,mask:0,tags:[state.id],progress:1,pose:state.pose,dim:state.light!=='steady',visibility:{alpha:1,detail:state.light==='blackout'?.18:state.light==='low-light'?.42:1,enhanced:true}});

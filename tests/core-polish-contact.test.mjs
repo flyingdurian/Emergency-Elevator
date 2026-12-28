@@ -72,6 +72,16 @@ for(const role of Object.keys(ENTITY_BEHAVIOR)){
  const retreat=disengagePose({id:'h',lane:contact.lane,motion:contact},0);
  assert.equal(retreat.lane,contact.lane,'retreat snaps on first frame: '+role);
  assert.equal(retreat.distance,0);
+ for(const mode of ['side','center','peek']){
+  const initial=disengagePose({id:role,lane:.42,leaveSide:1,leaveMode:mode,motion:contact},0);
+  let previous=initial.distance;
+  for(let ms=100;ms<2300;ms+=100){
+   const pose=disengagePose({id:role,lane:.42,leaveSide:1,leaveMode:mode,motion:contact},ms);
+   assert(pose.distance>=previous-.00001,'retreat should back away smoothly '+role+'/'+mode);
+   previous=pose.distance;
+  }
+  assert(previous>0,'retreat depth visible '+mode);
+ }
  const beat=entityContactMotion(1000,400,{at:1050},{at:740});
  const response=entityContactPose(role,ENTITY_BEHAVIOR[role].contact,beat,1);
  assert(response&&Number.isFinite(response.rotation)&&Number.isFinite(response.scale));

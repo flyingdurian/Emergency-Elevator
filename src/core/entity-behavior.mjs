@@ -73,5 +73,8 @@ export function entityContactPose(role,mode,beat,side=1){
  const {wind,strike}=beat,sign=side<0?-1:1;
  const strengths={stare:[0,0],tap:[.025,.018],scratch:[.045,.035],punch:[.08,.05],ram:[.13,.11],headbang:[.16,.07]};
  const [lean,advance]=strengths[mode]??strengths.stare;
- return {rotation:sign*lean*(strike-wind*.55),scale:1+advance*(strike-wind*.45)};
+ // Attack energy is transmitted through the actual approved full-body atlas:
+ // heavier entities briefly advance into laminated glass and recoil before retreat.
+ const mass=role==='entity-heavy'||role==='entity-asymmetric'?2.15:role==='entity-jaw'||role==='entity-tall'?1.55:1.26;
+ return {rotation:Math.max(-.21,Math.min(.21,sign*lean*mass*(strike-wind*.55))),scale:Math.max(.93,Math.min(1.18,1+advance*mass*(strike-wind*.45)))};
 }

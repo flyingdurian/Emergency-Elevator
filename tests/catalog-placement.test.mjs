@@ -50,6 +50,16 @@ setCatalogPlacement({groups:{head:{x:.04,y:-.02,scale:1.1,rot:.05}},mutations:{'
 const tuned=catalogPlacement(atlas,0,rect,'split-jaw',{width:341,height:420,content:{x:2,y:2,w:337,h:416}},1);
 assert.ok(tuned.dw>jaw.dw);
 assert.ok(Math.abs(tuned.rot-.05)<1e-9);
+const cropped={width:300,height:260,content:{x:0,y:0,w:300,h:260}};
+setCatalogPlacement({mutations:{'split-jaw':{crop:{x:.23,y:.12,w:.61,h:.59},split:true,socket:'eyes'}}});
+const corrected=catalogPlacement(atlas,0,rect,'split-jaw',cropped,1);
+assert(corrected.sw<300&&corrected.sh<260,'Studio crop must reach game renderer');
+assert.equal(corrected.split,true,'Studio split must reach game renderer');
+assert.equal(corrected.socket,'eyes','Studio socket must reach game renderer');
+const normalNeck=catalogPlacement(atlas,0,rect,'collar-spines',cropped,1);
+const hairHead={...atlas,anchors:[{...atlas.anchors[0],head:{...atlas.anchors[0].head,w:85},face:{...atlas.anchors[0].face,w:26}}]};
+const hairNeck=catalogPlacement(hairHead,0,rect,'collar-spines',cropped,1);
+assert(hairNeck.dw<=normalNeck.dw*1.2,'hair width must not enlarge actual neck anatomy');
 setCatalogPlacement({});
 assert.equal(catalogNeckRig(null),null);
 assert.equal(catalogNeckRig(['neck-snap']),'snap');

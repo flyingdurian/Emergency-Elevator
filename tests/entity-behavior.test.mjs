@@ -18,7 +18,7 @@ for(const [appearance,b] of Object.entries(ENTITY_BEHAVIOR)){
  assert(prev.distance<1e-10);
  const contact=entityContactPose(appearance,b.contact,{wind:0,strike:1});
  assert(contact.scale>=1&&contact.scale<1.2);
- assert(Math.abs(contact.rotation)<.2);
+ assert(Math.abs(contact.rotation)<=.21+1e-9,'contact must remain grounded for '+appearance);
 }
 assert.equal(motions.size,7);assert.equal(contacts.size,6);
 const doll={appearance:'entity-display-doll',speed:1.1,crossingMs:5000,profile:{cadence:1.5}};

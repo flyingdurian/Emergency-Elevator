@@ -47,12 +47,16 @@ export function composeCharacter(ctx,atlas,frame,rect,{parts=null,blood=true,mas
   function connector(){
    if((!droop&&!lift)||p<.03)return;
    const n=parts?.[rig==='stretch'?'dislocated-long-neck':'long-neck']??parts?.['long-neck'];if(!n)return;
-   const steps=22,nw=a.head.w*(lift?.62:.58);
+   const steps=22,nw=rig==='stretch'?Math.min(a.head.w*.58,a.face.w*1.16):a.head.w*(lift?.62:.58);
+   // The approved stretched-neck source includes a broad, standalone jaw cup
+   // and shoulder skirt. Crop those from the moving connector so they never
+   // appear as a floating white bib on small-faced, wide-haired characters.
+   const sourceTop=rig==='stretch'?n.height*.18:0,sourceHeight=n.height*(rig==='stretch'?.63:1);
    const curve=t=>({x:px+dx*t+Math.sin(Math.PI*t)*a.h*(lift?.07:.05)*wave*p,y:py+dy*t-a.h*(lift?.06:.095)*p*Math.sin(Math.PI*t)});
    for(let i=0;i<steps;i++){
     const u=curve(i/steps),v=curve((i+1)/steps),len=Math.hypot(v.x-u.x,v.y-u.y),taper=1-.18*(i/steps);
     g.save();g.translate(u.x,u.y);g.rotate(Math.atan2(v.y-u.y,v.x-u.x)-Math.PI/2);
-    g.drawImage(n.image,0,n.height*i/steps,n.width,n.height/steps,nw*-.5*taper,-1,nw*taper,len+3);g.restore();
+    g.drawImage(n.image,0,sourceTop+sourceHeight*i/steps,n.width,sourceHeight/steps,nw*-.5*taper,-1,nw*taper,len+3);g.restore();
    }
   }
   function body(image){

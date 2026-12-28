@@ -145,6 +145,8 @@ function catalogOverride(id,socket){
   scale:(Number.isFinite(group.scale)?group.scale:1)*(Number.isFinite(item.scale)?item.scale:1),
   rot:(group.rot??0)+(item.rot??0),
   clip:item.clip??group.clip,
+  crop:item.crop??group.crop,
+  split:item.split??group.split,
   layer:item.layer??group.layer,
   socket:item.socket??group.socket,
   opacity:item.opacity??group.opacity??1
@@ -157,11 +159,15 @@ export function catalogPlacement(atlas,frame,rect,id,part,progress=1){
  const grow=.28+.72*Math.min(1,t*1.4);
  const over=catalogOverride(id,m.socket);
  const raw=part.content??{x:0,y:0,w:part.width??part.image?.width??1,h:part.height??part.image?.height??1};
- const spec=PLACE[id]??{align:m.socket,w:.2,h:.2};
+ const base=PLACE[id]??{align:m.socket,w:.62,h:.25};
+ const spec=over.socket?{...base,align:over.socket}:base;
  const crop=over.crop??spec.crop;
- const content=crop?{x:raw.x+raw.w*(crop.x??0),y:raw.y+raw.h*(crop.y??0),w:raw.w*(crop.w??1),h:raw.h*(crop.h??1)}:raw;
+ const content=crop?{x:raw.x+raw.w*clamp(crop.x??0,0,.98),y:raw.y+raw.h*clamp(crop.y??0,0,.98),w:raw.w*clamp(crop.w??1,.02,1-clamp(crop.x??0,0,.98)),h:raw.h*clamp(crop.h??1,.02,1-clamp(crop.y??0,0,.98))}:raw;
  const faceW=a.face.w*scaleX,faceH=a.face.h*scaleY,torsoW=(a.torso?.w??a.head.w*1.7)*scaleX;
- const maxW=(['face','brow','eyes','eyeR','mouth','cheek','tongue'].includes(spec.align)?faceW:spec.align==='chest'?torsoW:a.head.w*scaleX)*spec.w*grow;
+ // Hair-heavy portrait atlases have a head bound 2-3x wider than exposed skin.
+ // Neck and collar parts must follow anatomy, not a schoolgirl's hair width.
+ const neckW=Math.min(a.head.w,a.face.w*1.7)*scaleX;
+ const maxW=(['face','brow','eyes','eyeR','mouth','cheek','tongue'].includes(spec.align)?faceW:spec.align==='chest'?torsoW:['neck','long-neck'].includes(spec.align)?neckW:a.head.w*scaleX)*spec.w*grow;
  const maxH=(spec.align==='face'?faceH:['mouth','eyes','eyeR','brow','cheek','tongue'].includes(spec.align)?faceH:body)*spec.h*grow;
  const {w,h}=fitAspect(content.w,content.h,maxW,maxH);
  const faceX=rect.x+a.face.x*scaleX,eyeY=rect.y+((a.eyeL?.y??a.face.y+a.face.h*.34)+(a.eyeR?.y??a.face.y+a.face.h*.34))*scaleY/2;
@@ -212,7 +218,11 @@ export function neckLift(atlas,frame,mask,progress,parts,tags=[]){
  const catalog=tags?.includes('dislocated-long-neck');
  if(!(mask&8)&&!catalog)return 0;
  const t=catalog&&!(mask&8)?Math.max(0,Math.min(1,progress??1)):moduleProgress(8,mask,progress);
- return Math.round(atlas.anchors[frame].h*(.04+.18*t));
+ const anchor=atlas.anchors[frame],height=anchor.h;
+ const lift=Math.round(height*(.04+.18*t));
+ // Catalog long neck keeps the full original face within its authored frame.
+ // The connector still elongates visibly; no head gets cut off above the canvas.
+ return catalog?Math.min(lift,Math.max(0,Math.round(anchor.top-3))):lift;
 }
 export function drawMutationLayer(ctx,atlas,frame,rect,mask,progress,parts,layer,lift=0,pose=0,contactPose=null){
  const a=atlas.anchors?.[frame];if(!a||!mask||!parts)return [];

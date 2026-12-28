@@ -101,7 +101,7 @@ assert.equal(peekFaceAppears(1,1,'turtle-nurse'),peekFaceAppears(1,1,'turtle-nur
 assert(new Set(Array.from({length:40},(_,i)=>peekFaceAppears(i+1,1,'turtle-nurse'))).size===2,'face peek should be able to appear or stay hidden');
 
 const sideBack=reentryPose({id:'h',lane:.42,leaveSide:1,leaveMode:'side',returnMode:'side',motion:{}},0);
-assert(sideBack.reentering);assert(sideBack.lane>1);assert(sideBack.distance===0);
+assert(sideBack.reentering);assert(sideBack.lane>1);assert(Math.abs(sideBack.distance-.88)<.001,'side reentry begins at retreat end depth');
 const sideIn=reentryPose({id:'h',lane:.42,leaveSide:1,leaveMode:'side',returnMode:'side',motion:{}},reentryDuration('side'));
 assert(Math.abs(sideIn.lane-.42)<.001);
 const peekBack=reentryPose({id:'h',lane:.42,leaveSide:1,leaveMode:'peek',returnMode:'peek',motion:{}},200);

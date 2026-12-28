@@ -16,8 +16,8 @@ export function lingerStandPose(p,lane){
 export function reentryPose(p,age){
  const mode=p.returnMode??p.leaveMode??'side',side=p.leaveSide??(p.lane<0?-1:1),span=reentryDuration(mode),t=clamp(age/span),doorLane=p.lane??side*.42;
  let lane=doorLane,distance=0,frame=Math.floor(age/180)%8,entry='corridor',ingressAgeMs=0,remainingMs=Math.max(0,span-age);
- if(mode==='side'){const start=side*(Math.abs(doorLane)+.95);lane=start+(doorLane-start)*ease(t);}
- else if(mode==='peek'){const edge=side*.98,hold=t<.62;lane=hold?edge:edge+(doorLane-edge)*ease((t-.62)/.38);frame=hold?0:frame;}
+ if(mode==='side'){const start=side*(Math.abs(doorLane)+.95);lane=start+(doorLane-start)*ease(t);distance=.88*(1-ease(t));}
+ else if(mode==='peek'){const edge=side*.98,hold=t<.62;lane=hold?edge:edge+(doorLane-edge)*ease((t-.62)/.38);distance=.70*(1-ease(t));frame=hold?0:frame;}
  else{distance=.62*(1-ease(t));lane=doorLane*(.35+.65*ease(t));}
  return {...p,distance,lane,reentering:true,peeking:mode==='peek'&&t<.68,contact:false,retreating:false,disengaging:false,returnMode:mode,leaveMode:p.leaveMode??mode,leaveSide:side,motion:{...(p.motion??{}),entry,ingressAgeMs,remainingMs,targetLane:doorLane,projectionLane:lane,lane,frame,entityLean:0,heightOffset:0}};
 }
@@ -31,15 +31,16 @@ export function contactApproach(motion,r,remaining){
 export function disengagePose(p,age){
  const mode=p.leaveMode??'center',side=p.leaveSide??(p.lane<0?-1:1),span=leaveDuration(mode),t=clamp(age/span);
  let lane=p.lane,distance=0,heightOffset=0,vanish=t>.72?(t-.72)/.28:0,frame=Math.floor(age/220)%8;
- if(mode==='side'){lane=side*(Math.abs(p.lane)+t*.95);vanish=t>.86?(t-.86)/.14:0;frame=Math.floor(age/280)%8;}
+ if(mode==='side'){lane=p.lane+side*.95*ease((t-.15)/.85);distance=.18*ease(t/.18)+.70*ease((t-.1)/.9);vanish=t>.86?(t-.86)/.14:0;frame=7-Math.floor(age/280)%8;}
  else if(mode==='peek'){
   const half=side*(Math.abs(p.lane)+.52);
   if(t<.34)lane=p.lane+(half-p.lane)*ease(t/.34);
   else if(t<.62){lane=half;frame=0;}
   else lane=half+side*ease((t-.62)/.38)*.7;
+  distance=.28*ease(t/.27)+.42*ease((t-.51)/.49);
   vanish=t>.88?(t-.88)/.12:0;
  }
- else{lane=p.lane*(1-ease(t));vanish=t>.7?(t-.7)/.3:0;}
+ else{lane=p.lane*(1-.35*ease(t));distance=.62*ease(t/.88);vanish=t>.82?(t-.82)/.18:0;}
  return {...p,distance,lane,retreating:true,disengaging:true,contact:false,vanish,leaveMode:mode,leaveSide:side,motion:{...p.motion,entry:'corridor',targetLane:lane,projectionLane:lane,lane,remainingMs:Infinity,frame,entityLean:0,heightOffset}};
 }
 export function boardingLight(t){return .46+.54*ease(t/.72);}

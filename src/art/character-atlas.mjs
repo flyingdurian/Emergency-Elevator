@@ -97,16 +97,38 @@ export async function loadCharacterAtlases(root='/art/characters/',{localAuditio
  if(localAuditions)await applyLocalCast(atlases);
  return atlases;
 }
+// Public body-language only. Existing approved walk poses become staggered
+// weight shifts for civilians without a dedicated authored distress sheet.
+// Roles differ by temperament, never by their hidden human/mimic identity.
+export function waitingBodyLanguage(r,atlas,now,reduced=false){
+ if(!r.waiting||atlas.role.endsWith('-distress')||atlas.role==='nurse-scratch'&&r.appearance==='nurse')return null;
+ const name=r.appearance??atlas.role;
+ const quiet=['grandmother','retiree','teacher','doctor','administrator'].includes(name);
+ const brisk=['security','janitor','courier','mechanic','athletic-man'].includes(name);
+ const tempo=quiet?.65:brisk?1.25:1;
+ const pose=Math.max(0,Math.min(7,Math.round(r.distressPose??0)));
+ const chart=quiet?[0,1,1,3,3,5,2,0]:brisk?[0,2,3,4,6,5,4,1]:[0,1,2,3,5,4,3,0];
+ const beat=Math.min(1,Math.abs(r.distressVibration??0)*.9);
+ const panic=r.waitPhase==='panic';
+ const push=pose===5||pose===7?-1:1;
+ const calm=pose===0&&!panic;
+ const motion=reduced?0:calm?.007:Math.min(.14,(.028+(pose===4?.035:0)+(panic?.036:0)+beat*.052)*tempo);
+ const side=r.lane<0?-1:1;
+ return {frame:(chart[pose]??0)%Math.max(1,atlas.frames),lean:side*push*motion,scale:1+(calm?0:Math.min(.04,beat*.022+Math.abs(motion)*.12))};
+}
 export function drawRunner(ctx,atlas,r,aperture,portalY,now,{parts=null,mask=0,dim=false,lighting="steady",enhanced=false,chestArtwork='director',onModules=null,shadow=1,format=null}={}){
  const projection=runnerProjection(r,aperture,portalY),{cx,feet,body}=projection;
  const contact=entityContactPose(r.appearance??atlas.role,r.contactMode,r.contactMotion,r.lane);
- const rotation=(projection.rotation??0)+(contact?.rotation??((!projection.phase||projection.phase==='ground')&&!r.retreating?(r.motion?.entityLean??0):0))+(r.flinch?.angle??0);
+ const authoredWait=r.waiting&&(atlas.role.endsWith('-distress')||atlas.role==='nurse-scratch'&&r.appearance==='nurse');
+ const wait=waitingBodyLanguage(r,atlas,now,!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+ const rotation=(projection.rotation??0)+(contact?.rotation??((!projection.phase||projection.phase==='ground')&&!r.retreating?(r.motion?.entityLean??0):0))+(r.flinch?.angle??0)+(wait?.lean??0);
  let frame=Number.isInteger(r.impactPose)?r.impactPose:atlas.role.endsWith("-hostile")?Math.min(atlas.frames-1,Math.floor((r.motion?.cueProgress??1)*atlas.frames)):(r.motion?.frame??Math.floor(now/90)%atlas.frames);
  if(["entity-mannequin","entity-display-doll"].includes(atlas.role)&&!Number.isInteger(r.impactPose)&&!r.motion?.entityStyle)frame=[0,0,2,2,4,4,6,6][Math.floor(now/210)%8];
  if(r.retreating&&!r.disengaging&&r.motion?.entityStyle)frame=atlas.frames-1-Math.floor(now/160)%atlas.frames;
- frame=r.waiting&&!atlas.role.endsWith('-distress')||r.idleHold?(atlas.idleFrame??0):nativePose(atlas,r,frame);
+ frame=r.waiting&&!authoredWait||r.idleHold?(atlas.idleFrame??0):nativePose(atlas,r,frame);
+ if(wait)frame=wait.frame;
  const walking=!r.waiting&&!r.contact&&!r.idleHold&&!Number.isInteger(r.impactPose);
- const sh=body*(contact?.scale??1)/atlas.bodyHeightFraction,sw=sh*atlas.cellWidth/atlas.cellHeight;
+ const sh=body*(contact?.scale??1)*(wait?.scale??1)/atlas.bodyHeightFraction,sw=sh*atlas.cellWidth/atlas.cellHeight;
  const bob=walking?body*(.012*castBob(r.appearance??atlas.role)*(frame%2)):0;
  const rect={x:cx-sw/2,y:feet-sh*atlas.footAnchor-bob,w:sw,h:sh},progress=r.benign==="blood-stain"?1:(r.motion?.cueProgress??1);
  const visibility=r.enhancedBoarding||r.peekFace||r.motion?.peekFace?{alpha:1,detail:1,enhanced:true,light:r.boardingLight}:((base)=>{if(!smokeHall(lighting,format))return hostileHallVisibility(base,r,{lighting,format});const emerge=smokeScreenReveal(r.motion?.remainingMs??0),held=fogSilhouette(r);return hostileHallVisibility({...base,detail:Math.min(base.detail,held ? .22 : emerge),alpha:Math.max(base.alpha,emerge*.55),legsFirst:!held},r,{lighting,format});})(ingressVisibility(r.motion,depthVisibility(r.distance,lighting,r.motion?.remainingMs,enhanced,r.lightElapsedMs??0)));
