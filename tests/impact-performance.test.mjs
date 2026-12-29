@@ -20,4 +20,15 @@ const left=activeImpact([{hit:{...cue.hit,side:-1}}],1120);
 assert.equal(left.side,-1);
 assert.notEqual(civilianBrace('nurse',1,bang).angle,civilianBrace('nurse',1,left).angle);
 assert(activeImpact([cue],2000).power<bang.power);
+assert.equal(human.atlasRole,'patient-distress','approved authored Patient panic sheet selected');
+assert.equal(civilianBrace('nurse',1,bang).atlasRole,'nurse-impact','existing Nurse impact sheet selected');
+assert.equal(civilianBrace('schoolgirl',1,bang).atlasRole,undefined,'do not invent distress sheets');
+assert(civilianBrace('patient',-.4,bang).step<0,'glass strike from right must not pull Patient toward attacker');
+assert(civilianBrace('patient',-.4,bang).compression>0,'public impact visibly compresses body');
+assert.equal(civilianBrace('patient',-.4,bang,3.5),null,'no flinch from civilians several metres away');
+assert.deepEqual(civilianBrace('patient',-.4,bang),civilianBrace('patient',-.4,{...bang,truth:'mimic'}),'no hidden identity leaking into public distress');
+const begin=civilianBrace('patient',-.4,{...bang,age:90});
+const settle=civilianBrace('patient',-.4,{...bang,age:345});
+assert.notEqual(begin.pose,settle.pose,'visible staged recoil frames');
+
 console.log('Public-impact contact, restrained camera/civilian response and identity-neutral presentation passed.');

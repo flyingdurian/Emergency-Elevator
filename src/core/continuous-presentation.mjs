@@ -31,7 +31,14 @@ export function contactApproach(motion,r,remaining){
 export function disengagePose(p,age){
  const mode=p.leaveMode??'center',side=p.leaveSide??(p.lane<0?-1:1),span=leaveDuration(mode),t=clamp(age/span);
  let lane=p.lane,distance=0,heightOffset=0,vanish=t>.72?(t-.72)/.28:0,frame=Math.floor(age/220)%8;
- if(mode==='side'){lane=p.lane+side*.95*ease((t-.15)/.85);distance=.18*ease(t/.18)+.70*ease((t-.1)/.9);vanish=t>.86?(t-.86)/.14:0;frame=7-Math.floor(age/280)%8;}
+ // Plant the weight on contact, then recover through the approved walking
+ // atlas instead of snapping directly to its final reverse-step frame.
+ const planted=t<.115,departureStep=Math.max(0,age-span*.115);
+ const recoil=Math.sin(Math.PI*clamp(t/.24))*(1-clamp(t/.35));
+ const gait=Math.sin(Math.PI*clamp((t-.11)/.82))*Math.sin(departureStep/185*Math.PI);
+ const retreatLean=side*(.22*recoil+.065*gait);
+ const retreatCompress=.10*recoil;
+ if(mode==='side'){lane=p.lane+side*.95*ease((t-.15)/.85);distance=.18*ease(t/.18)+.70*ease((t-.1)/.9);vanish=t>.86?(t-.86)/.14:0;frame=planted?(p.motion?.frame??0):(7-Math.floor(departureStep/205)%8);}
  else if(mode==='peek'){
   const half=side*(Math.abs(p.lane)+.52);
   if(t<.34)lane=p.lane+(half-p.lane)*ease(t/.34);
@@ -41,7 +48,7 @@ export function disengagePose(p,age){
   vanish=t>.88?(t-.88)/.12:0;
  }
  else{lane=p.lane*(1-.35*ease(t));distance=.62*ease(t/.88);vanish=t>.82?(t-.82)/.18:0;}
- return {...p,distance,lane,retreating:true,disengaging:true,contact:false,vanish,leaveMode:mode,leaveSide:side,motion:{...p.motion,entry:'corridor',targetLane:lane,projectionLane:lane,lane,remainingMs:Infinity,frame,entityLean:0,heightOffset}};
+ return {...p,distance,lane,retreating:true,disengaging:true,contact:false,vanish,leaveMode:mode,leaveSide:side,retreatLean,retreatCompress,retreatProgress:t,motion:{...p.motion,entry:'corridor',targetLane:lane,projectionLane:lane,lane,remainingMs:Infinity,frame,entityLean:0,heightOffset}};
 }
 export function boardingLight(t){return .46+.54*ease(t/.72);}
 export function boardingPose(p,age,enhanced=false){

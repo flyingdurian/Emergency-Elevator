@@ -121,16 +121,16 @@ export function drawRunner(ctx,atlas,r,aperture,portalY,now,{parts=null,mask=0,d
  const contact=entityContactPose(r.appearance??atlas.role,r.contactMode,r.contactMotion,r.lane);
  const authoredWait=r.waiting&&(atlas.role.endsWith('-distress')||atlas.role==='nurse-scratch'&&r.appearance==='nurse');
  const wait=waitingBodyLanguage(r,atlas,now,!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
- const rotation=(projection.rotation??0)+(contact?.rotation??((!projection.phase||projection.phase==='ground')&&!r.retreating?(r.motion?.entityLean??0):0))+(r.flinch?.angle??0)+(wait?.lean??0);
+ const rotation=(projection.rotation??0)+(contact?.rotation??((!projection.phase||projection.phase==='ground')&&!r.retreating?(r.motion?.entityLean??0):0))+(r.flinch?.angle??0)+(wait?.lean??0)+(r.disengaging?(r.retreatLean??0):0);
  let frame=Number.isInteger(r.impactPose)?r.impactPose:atlas.role.endsWith("-hostile")?Math.min(atlas.frames-1,Math.floor((r.motion?.cueProgress??1)*atlas.frames)):(r.motion?.frame??Math.floor(now/90)%atlas.frames);
  if(["entity-mannequin","entity-display-doll"].includes(atlas.role)&&!Number.isInteger(r.impactPose)&&!r.motion?.entityStyle)frame=[0,0,2,2,4,4,6,6][Math.floor(now/210)%8];
  if(r.retreating&&!r.disengaging&&r.motion?.entityStyle)frame=atlas.frames-1-Math.floor(now/160)%atlas.frames;
  frame=r.waiting&&!authoredWait||r.idleHold?(atlas.idleFrame??0):nativePose(atlas,r,frame);
  if(wait)frame=wait.frame;
  const walking=!r.waiting&&!r.contact&&!r.idleHold&&!Number.isInteger(r.impactPose);
- const sh=body*(contact?.scale??1)*(wait?.scale??1)/atlas.bodyHeightFraction,sw=sh*atlas.cellWidth/atlas.cellHeight;
+ const sh=body*(contact?.scale??1)*(wait?.scale??1)*(1-(r.flinch?.compression??0))*(1-(r.disengaging?(r.retreatCompress??0):0))/atlas.bodyHeightFraction,sw=sh*atlas.cellWidth/atlas.cellHeight;
  const bob=walking?body*(.012*castBob(r.appearance??atlas.role)*(frame%2)):0;
- const rect={x:cx-sw/2,y:feet-sh*atlas.footAnchor-bob,w:sw,h:sh},progress=r.benign==="blood-stain"?1:(r.motion?.cueProgress??1);
+ const rect={x:cx-sw/2+(r.flinch?.step??0)*body,y:feet-sh*atlas.footAnchor-bob,w:sw,h:sh},progress=r.benign==="blood-stain"?1:(r.motion?.cueProgress??1);
  const visibility=r.enhancedBoarding||r.peekFace||r.motion?.peekFace?{alpha:1,detail:1,enhanced:true,light:r.boardingLight}:((base)=>{if(!smokeHall(lighting,format))return hostileHallVisibility(base,r,{lighting,format});const emerge=smokeScreenReveal(r.motion?.remainingMs??0),held=fogSilhouette(r);return hostileHallVisibility({...base,detail:Math.min(base.detail,held ? .22 : emerge),alpha:Math.max(base.alpha,emerge*.55),legsFirst:!held},r,{lighting,format});})(ingressVisibility(r.motion,depthVisibility(r.distance,lighting,r.motion?.remainingMs,enhanced,r.lightElapsedMs??0)));
  ctx.save();
  try{

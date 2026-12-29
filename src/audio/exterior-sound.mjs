@@ -136,6 +136,16 @@ export function createExteriorSound({volume=.48,beds=true,audition=false,context
  function deathSting(role){if(role&&playCatalogLine('death-'+role,{space:'dry',gain:1}))return;cue([[55,40],[82,48]],.7,.55);cue([140,1.6],.55,.4,0,.05,'noise');}
  function impact(e,s){
   const q=spatialCue(e.side*24,s.cameraAngle,e.coupling),a=q.gain;
+  // The real glass hit causes a visible civilian to catch their breath.
+  // Select by publicly visible appearance and proximity, never hidden truth.
+  if(e.strength>=.55&&['punch','ram','headbang','heavy','heavier'].includes(e.kind)&&s.cameraAngle<85){
+   const witness=[...(s.runners??[]),...(s.heldActors??[])].filter(r=>r.appearance&&!r.appearance.startsWith('entity-')&&!r.contact&&r.distance<=1.5)
+    .sort((u,v)=>u.distance-v.distance)[0];
+   if(witness){const wp=spatialCue((witness.lane??0)*24,s.cameraAngle,e.coupling).pan;
+    playFoley('breath',{gain:.078*a,pan:wp,cutoff:q.rear?780:1700,rate:1.32,variant:(e.index??0)%3,reflection:.13});
+    counts['glass-civilian-brace']=(counts['glass-civilian-brace']??0)+1;
+   }
+  }
   if(e.appearance)playCatalogLine('attack-'+e.appearance,{space:'behind-door',gain:Math.max(.45,a),pan:q.pan});
   if(catalog?.play('impact-'+e.kind,{space:s.doorProgress<.2?'behind-door':'dry',gain:a,pan:q.pan})){counts['impact-'+e.kind]=(counts['impact-'+e.kind]??0)+1;lastImpact={kind:e.kind,pan:q.pan,gain:a,rear:q.rear,at:e.at};return;}
   lastImpact={kind:e.kind,pan:q.pan,gain:a,rear:q.rear,at:e.at};

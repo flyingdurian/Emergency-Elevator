@@ -14,10 +14,22 @@ export function impactCameraOffset(impact,reduced=false){
  if(!impact||reduced)return {x:0,y:0};
  return {x:Math.sin(impact.age*.119+1.2)*impact.power*31,y:Math.sin(impact.age*.083+.8)*impact.power*19};
 }
-export function civilianBrace(role,lane,impact){
- if(!impact||!role||role.startsWith('entity-'))return null;
+// All responses depend exclusively on the visible costume and public glass
+// strike. The same civilian appearance reacts identically for human/mimic.
+export function civilianBrace(role,lane,impact,distance=0){
+ if(!impact||!role||role.startsWith('entity-')||distance>2.4)return null;
  const id=Array.from(role).reduce((v,c)=>(v*31+c.charCodeAt(0))|0,17);
- return {angle:((lane<0?-1:1)===impact.side?-1:1)*impact.power*(.76+(Math.abs(id)%7)*.066)*.24};
+ const near=Math.min(1,Math.max(0,(2.4-distance)/1.6)),energy=Math.min(1.15,impact.power)*near;
+ if(energy<.025)return null;
+ const side=lane<0?-1:1,flinch=-impact.side; // Step away from the struck glass, never toward the attacker.
+ // A bracing foot-step and compressed knees instead of rotation alone.
+ // Directly registered authored hands take priority when available.
+ const age=Math.max(0,impact.age),pose=age<85?1:age<175?2:age<285?4:age<380?5:6;
+ const atlasRole=role==='patient'?'patient-distress':role==='nurse'?'nurse-impact':null;
+ return {angle:flinch*energy*(.76+(Math.abs(id)%7)*.066)*.25,
+  step:flinch*energy*(.068+(Math.abs(id)%4)*.008),
+  compression:Math.min(.095,energy*(.060+(Math.abs(id)%3)*.012)),
+  ...(atlasRole?{atlasRole,pose}:{}),age};
 }
 export function drawGlassContactFlash(ctx,reg,side,px,py,pw,ph,impact){
  if(!impact||impact.side!==side||impact.power<.035)return;
