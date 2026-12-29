@@ -159,5 +159,6 @@ export function catalogNeckRig(tags=[]){
  const list=tags??[];
  if(list.includes('dislocated-long-neck'))return 'stretch';
  if(list.includes('neck-snap'))return 'snap';
+ if(list.includes('crooked-spine-nape'))return 'nape';
  return null;
 }

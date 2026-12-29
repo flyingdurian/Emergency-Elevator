@@ -27,7 +27,16 @@ const before=entityContactMotion(750,0,{at:1000},null),after=entityContactMotion
 assert(before.wind>0&&before.strike===0);assert(after.strike===.5&&after.wind===0);
 assert.equal(entityContactMotion(1000,0,null,{at:1000}).strike,1);
 assert(entityContactMotion(999,0,{at:1000},null).strike>.99);
-assert.deepEqual(entityContactMotion(1500,0,null,{at:1000}),{wind:0,strike:0});
+const recovery=entityContactMotion(1500,0,null,{at:1000});
+assert.equal(recovery.strike,0);assert.equal(recovery.wind,0);assert(recovery.recoil>.5);
+assert.deepEqual(entityContactMotion(2000,0,null,{at:1000}),{wind:0,strike:0});
+for(const name of ['entity-heavy','entity-jaw','entity-nurse']){
+ const mode=ENTITY_BEHAVIOR[name].contact;
+ const hit=entityContactPose(name,mode,{wind:0,strike:1},1);
+ const back=entityContactPose(name,mode,{wind:0,strike:0,recoil:1},1);
+ assert(back.scale<hit.scale-.02,'hostile must visibly recoil by mode '+name);
+ assert(back.rotation<hit.rotation,'hostile rotation separates impact and recovery '+name);
+}
 assert.equal(entityContactPose('entity-apparition','stare',{wind:1,strike:1}).scale,1);
 console.log('20 standalone profiles, 68,000 motion samples, seven locomotion envelopes, six contact styles and deterministic stops passed.');
 

@@ -66,15 +66,18 @@ export function entityContactMotion(now,contact,nextHit,lastHit){
  const ramp=x=>{const t=clamp(x);return t*t*(3-2*t);};
  const strike=next>0&&next<85?ramp(1-next/85):age>=0&&age<280?1-ramp(age/280):0;
  const onset=clamp((now-contact)/120);
- return {wind:wind*(1-strike)*onset,strike:strike*onset};
+ const recoil=age>210&&age<860?Math.sin(Math.PI*(age-210)/650)*onset:0;
+ return {wind:wind*(1-strike)*onset,strike:strike*onset,...(recoil>0?{recoil}:{})};
 }
 export function entityContactPose(role,mode,beat,side=1){
  if(!ENTITY_BEHAVIOR[role]||!beat)return null;
- const {wind,strike}=beat,sign=side<0?-1:1;
+ const {wind,strike,recoil=0}=beat,sign=side<0?-1:1;
  const strengths={stare:[0,0],tap:[.025,.018],scratch:[.045,.035],punch:[.08,.05],ram:[.13,.11],headbang:[.16,.07]};
  const [lean,advance]=strengths[mode]??strengths.stare;
  // Attack energy is transmitted through the actual approved full-body atlas:
  // heavier entities briefly advance into laminated glass and recoil before retreat.
  const mass=role==='entity-heavy'||role==='entity-asymmetric'?2.15:role==='entity-jaw'||role==='entity-tall'?1.55:1.26;
- return {rotation:Math.max(-.21,Math.min(.21,sign*lean*mass*(strike-wind*.55))),scale:Math.max(.93,Math.min(1.18,1+advance*mass*(strike-wind*.45)))};
+ const recoilAngle=recoil*(mode==='headbang'?.18:mode==='ram'?.145:mode==='punch'?.08:.045);
+ const recoilScale=recoil*(mode==='ram'?.12:mode==='headbang'?.09:mode==='punch'?.065:.038);
+ return {rotation:Math.max(-.21,Math.min(.21,sign*(lean*mass*(strike-wind*.55)-recoilAngle))),scale:Math.max(.87,Math.min(1.18,1+advance*mass*(strike-wind*.45)-recoilScale))};
 }

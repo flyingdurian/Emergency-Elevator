@@ -24,7 +24,8 @@ export function composeCharacter(ctx,atlas,frame,rect,{parts=null,blood=true,mas
  const tagKey=(tags??[]).join(',');
  const d=quantize(detail,visibility?.enhanced?64:24),p=(mask||tagKey)?quantize(progress,24):1,overhead=quantize(visibility?.overhead??0,20);
  const flowAge=Math.min(3400,Math.max(0,Math.floor(materialAge/200)*200));
- const key=[atlas.role,atlas.reviewVariant??'',frame,mask,tagKey,p,d,dim,rear,overhead,mask&1048576?chestArtwork:'',mask&(2097152|1048576)?flowAge:0,visibility?.enhanced??false,visibility?.legsFirst??false,(mask&(1|32|64|512|1024|2048|65536|1048576|2097152|4194304)||tagKey)?pose:0,mask&1?contactPose:null,atlas.role==='entity-chorus'?Math.floor(chorusTime/50):0,atlas.role==='entity-heavy'&&blood&&!!parts?.['blood-streaks'],peekScare?1:0,tagKey?catalogPlacementEpoch():0].join(':');
+ const fluidNeck=chorusTime>0&&((mask&8)||tagKey.includes('dislocated-long-neck')||tagKey.includes('crooked-spine-nape'))&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ const key=[atlas.role,atlas.reviewVariant??'',frame,mask,tagKey,p,d,dim,rear,overhead,mask&1048576?chestArtwork:'',mask&(2097152|1048576)?flowAge:0,visibility?.enhanced??false,visibility?.legsFirst??false,(mask&(1|32|64|512|1024|2048|65536|1048576|2097152|4194304)||tagKey)?pose:0,mask&1?contactPose:null,atlas.role==='entity-chorus'?Math.floor(chorusTime/50):0,fluidNeck?Math.floor(chorusTime/34):0,atlas.role==='entity-heavy'&&blood&&!!parts?.['blood-streaks'],peekScare?1:0,tagKey?catalogPlacementEpoch():0].join(':');
  let entry=cache.get(key);
  if(entry){cache.delete(key);cache.set(key,entry);}
  else{
@@ -39,11 +40,18 @@ export function composeCharacter(ctx,atlas,frame,rect,{parts=null,blood=true,mas
   const a=atlas.anchors[frame],cut=a.neckCut,px=r.x+a.head.x,py=r.y+cut;
   const lift=neckLift(atlas,frame,mask,p,parts,tags);
   const rig=catalogNeckRig(tags);
-  const bent=!!(mask&32)||rig==='snap',droop=!!(mask&64),headAsset=mask&4096?'waist-hair-front':mask&16384?'back-head':mask&2?'face-hair':null, hair=!!headAsset&&!!parts?.[headAsset];
+  const bent=!!(mask&32)||rig==='snap'||rig==='nape',droop=!!(mask&64),headAsset=mask&4096?'waist-hair-front':mask&16384?'back-head':mask&2?'face-hair':null, hair=!!headAsset&&!!parts?.[headAsset];
   const wave=Math.sin(pose*Math.PI/4),sign=atlas.role.length%2?1:-1;
-  const dx=droop?sign*a.h*(.24+.035*wave)*p:bent?sign*a.h*(rig==='snap'?.07:.004)*p:lift?sign*a.h*.035*wave*p:0;
-  const dy=droop?a.h*(.12+.025*wave)*p:-lift;
-  const rot=(bent?sign*((rig==='snap'?1.12:.93)+.18*wave):droop?sign*(1.55+.28*wave):lift?sign*.08*wave:0)*p;
+  // Stretched-neck mutation is an unstable dislocation, not a tidy upright extension.
+  // Counterphase head sway + uneven jaw roll travel on the authored approved neck
+  // connector, while limiting vertical rise so the head remains in frame.
+  const loll=rig==='stretch',legacyLong=!!(mask&8)&&!loll;
+  // Paint every game frame between the approved eight authored source poses.
+  // Slider-driven Studio still evaluates all eight discrete poses for inspection.
+  const phase=(loll||legacyLong||rig==='nape')&&chorusTime>0&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches?chorusTime*Math.PI/520:pose*Math.PI/4;
+  const dx=loll?sign*a.h*(.045+.105*Math.sin(phase+.4))*p:legacyLong?sign*a.h*(.032+.082*Math.sin(phase+.5))*p:droop?sign*a.h*(.24+.035*wave)*p:bent?sign*a.h*(rig==='snap'?.07:rig==='nape'?.034+.018*Math.sin(phase):.004)*p:lift?sign*a.h*.035*wave*p:0;
+  const dy=loll?-lift+a.h*.022*Math.sin(phase*1.5+.8)*p:droop?a.h*(.12+.025*wave)*p:-lift;
+  const rot=loll?sign*(.26+.42*Math.sin(phase-.45)+.14*Math.sin(phase*2+.8))*p:legacyLong?sign*(.13+.24*Math.sin(phase-.55))*p:rig==='nape'?sign*(.24+.22*Math.sin(phase+.5))*p:(bent?sign*((rig==='snap'?1.12:.93)+.18*wave):droop?sign*(1.55+.28*wave):lift?sign*.08*wave:0)*p;
   function connector(){
    if((!droop&&!lift)||p<.03)return;
    const n=parts?.[rig==='stretch'?'dislocated-long-neck':'long-neck']??parts?.['long-neck'];if(!n)return;
@@ -52,7 +60,7 @@ export function composeCharacter(ctx,atlas,frame,rect,{parts=null,blood=true,mas
    // and shoulder skirt. Crop those from the moving connector so they never
    // appear as a floating white bib on small-faced, wide-haired characters.
    const sourceTop=rig==='stretch'?n.height*.18:0,sourceHeight=n.height*(rig==='stretch'?.63:1);
-   const curve=t=>({x:px+dx*t+Math.sin(Math.PI*t)*a.h*(lift?.07:.05)*wave*p,y:py+dy*t-a.h*(lift?.06:.095)*p*Math.sin(Math.PI*t)});
+   const curve=t=>({x:px+dx*t+Math.sin(Math.PI*t)*a.h*(loll?.045:legacyLong?.05:lift?.07:.05)*Math.sin(phase+.7)*p,y:py+dy*t-a.h*(loll?.018:lift?.06:.095)*p*Math.sin(Math.PI*t)});
    for(let i=0;i<steps;i++){
     const u=curve(i/steps),v=curve((i+1)/steps),len=Math.hypot(v.x-u.x,v.y-u.y),taper=1-.18*(i/steps);
     g.save();g.translate(u.x,u.y);g.rotate(Math.atan2(v.y-u.y,v.x-u.x)-Math.PI/2);

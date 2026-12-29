@@ -87,12 +87,12 @@ const PLACE=Object.freeze({
  'ofuda-flesh-seal':{align:'brow',w:.42,h:.48,crop:{x:.30,y:.10,w:.40,h:.82}},
  'noppera-faceless':{align:'face',w:1.02,h:.98},
  'dislocated-long-neck':{align:'long-neck',w:.70,h:.28},
- 'extended-preta-tongue':{align:'tongue',w:.40,h:.34,crop:{x:.16,y:.30,w:.68,h:.68}},
+ 'extended-preta-tongue':{align:'tongue',w:.59,h:1.24,crop:{x:.33,y:.32,w:.34,h:.64}},
  'jiangshi-fangs':{align:'mouth',w:.92,h:.32,crop:{x:.16,y:.34,w:.68,h:.48}},
  'shaman-blindfold':{align:'eyes',w:1.16,h:.38,crop:{x:.04,y:.06,w:.92,h:.40}},
  'cheek-parasite-mouth':{align:'cheek',w:.58,h:.22,crop:{x:.38,y:.28,w:.60,h:.48}},
  'weeping-ink-tears':{align:'eyes',w:1.12,h:.42},
- 'crooked-spine-nape':{align:'neck',w:1.08,h:.24,crop:{x:.12,y:.08,w:.76,h:.88}},
+ 'crooked-spine-nape':{align:'neck',w:.77,h:.20},
  'porcelain-crack-mask':{align:'face',w:1.04,h:.96,crop:{x:.10,y:.02,w:.80,h:.96}},
  'pin-cluster-eyes':{align:'eyes',w:1.12,h:.28},
  'black-sclera':{align:'eyes',w:1.10,h:.28},
@@ -180,7 +180,7 @@ export function catalogPlacement(atlas,frame,rect,id,part,progress=1){
  else if(spec.align==='cheek'){x=faceX+faceW*.16;y=rect.y+(a.face.y+a.face.h*.46)*scaleY-h*.4;}
  else if(spec.align==='mouth'){x=rect.x+mouth.x*scaleX-w/2;y=rect.y+mouth.y*scaleY-h*.50;}
  else if(spec.align==='tongue'){x=rect.x+mouth.x*scaleX-w/2;y=rect.y+mouth.y*scaleY;}
- else if(spec.align==='neck'){x=rect.x+a.head.x*scaleX-w/2;y=rect.y+a.neckCut*scaleY-h*.22;}
+ else if(spec.align==='neck'){x=rect.x+a.head.x*scaleX-w/2+(spec.offsetX??0)*faceW;y=rect.y+a.neckCut*scaleY-h*.22+(spec.offsetY??0)*body;}
  else if(spec.align==='chest'){x=rect.x+(a.sternum?.x??a.torso.x)*scaleX-w/2;y=rect.y+(a.sternum?.y??a.torso.y)*scaleY-h*.15;}
  const scale=Number.isFinite(over.scale)?over.scale:1;
  const dw=w*scale,dh=h*scale;
@@ -188,7 +188,7 @@ export function catalogPlacement(atlas,frame,rect,id,part,progress=1){
  if(m.anim==='droop')dy+=faceH*.08*t;
  if(m.anim==='grow'){/* height grows in draw */}
  if(m.anim==='drip')dy+=faceH*.08*t;
- return {sx:content.x,sy:content.y,sw:content.w,sh:content.h,dx,dy,dw,dh:m.anim==='grow'?dh*(.45+.55*t):dh,rot:over.rot??0,clip:over.clip??CLIP_CATALOG.has(id),layer:catalogLayerName(over.layer??m.layer),socket:over.socket??m.socket,opacity:over.opacity??1,anim:m.anim??null,split:!!(over.split??m.split)};
+ return {sx:content.x,sy:content.y,sw:content.w,sh:content.h,dx,dy,dw,dh:m.anim==='grow'?dh*(.45+.55*t):dh,rot:over.rot??0,clip:over.clip??spec.clip??CLIP_CATALOG.has(id),layer:catalogLayerName(over.layer??spec.layer??m.layer),socket:over.socket??m.socket,opacity:over.opacity??1,anim:m.anim??null,split:!!(over.split??m.split)};
 }
 export async function loadMutationArt(root='/art/mutations/'){
  try{const placed=await fetch(root+'placement.json');if(placed.ok)setCatalogPlacement(await placed.json());}catch{}
@@ -197,7 +197,8 @@ export async function loadMutationArt(root='/art/mutations/'){
  await Promise.all(Object.entries(manifest.parts).map(async ([id,m])=>{
   const source=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('Missing mutation '+id));im.src=root+m.file;});
   if(source.naturalWidth!==m.width||source.naturalHeight!==m.height)throw Error('Mutation dimensions differ');
-  const image=document.createElement('canvas');image.width=m.width;image.height=m.height;const cleaned=image.getContext('2d');cleaned.drawImage(source,0,0);const matte=cleaned.getImageData(0,0,m.width,m.height);if(!m.nativeAlpha)repairSpriteMatte(matte.data,m.width,m.height,{solid:false});cleaned.putImageData(matte,0,0);
+  const image=document.createElement('canvas');image.width=m.width;image.height=m.height;const cleaned=image.getContext('2d');cleaned.drawImage(source,0,0);const matte=cleaned.getImageData(0,0,m.width,m.height);if(!m.nativeAlpha)repairSpriteMatte(matte.data,m.width,m.height,{solid:false});
+  cleaned.putImageData(matte,0,0);
   const content=opaqueBounds(matte.data,m.width,m.height);
   const variants={};
   if(id==='extra-arm'||id==='open-mouth-depth'||id==='opened-crown')for(const [role,palette] of Object.entries(ROLE_PALETTES)){
@@ -215,14 +216,14 @@ export async function loadMutationArt(root='/art/mutations/'){
 }
 export function neckLift(atlas,frame,mask,progress,parts,tags=[]){
  if(!parts?.['long-neck'])return 0;
- const catalog=tags?.includes('dislocated-long-neck');
- if(!(mask&8)&&!catalog)return 0;
+ const catalog=tags?.includes('dislocated-long-neck'),nape=tags?.includes('crooked-spine-nape');
+ if(!(mask&8)&&!catalog&&!nape)return 0;
  const t=catalog&&!(mask&8)?Math.max(0,Math.min(1,progress??1)):moduleProgress(8,mask,progress);
  const anchor=atlas.anchors[frame],height=anchor.h;
  const lift=Math.round(height*(.04+.18*t));
  // Catalog long neck keeps the full original face within its authored frame.
  // The connector still elongates visibly; no head gets cut off above the canvas.
- return catalog?Math.min(lift,Math.max(0,Math.round(anchor.top-3))):lift;
+ return nape?Math.min(Math.round(height*.034),Math.max(0,Math.round(anchor.top-3))):(catalog||mask&8)?Math.min(lift,Math.max(0,Math.round(anchor.top-3))):lift;
 }
 export function drawMutationLayer(ctx,atlas,frame,rect,mask,progress,parts,layer,lift=0,pose=0,contactPose=null){
  const a=atlas.anchors?.[frame];if(!a||!mask||!parts)return [];
@@ -232,13 +233,13 @@ export function drawMutationLayer(ctx,atlas,frame,rect,mask,progress,parts,layer
   const t=moduleProgress(m.bit,mask,progress);if(t<=0)continue;
   const grow=.24+.76*Math.min(1,t*1.5);
   if(m.socket==='shoulder-right'){
-   const h=body*.46*grow,w=h*part.width/part.height;
+   const h=body*.34*grow,w=h*part.width/part.height;
    const x=rect.x+a.shoulder.x*scaleX,y=rect.y+a.shoulder.y*scaleY;
    const role=atlas.role.split('-')[0],image=part.variants?.[role]??part.image;
    // Bury the cuff under the existing shoulder and angle it down, as an intentional third limb.
    ctx.save();ctx.translate(x,y);const reach=contactPose===null?0:[0,.4,.85,.55,1,.35,.25,.9][contactPose%8];
-   ctx.rotate(.27+.13*(1-t)+Math.sin(pose*Math.PI/4)*.22+reach*.95);
-   ctx.globalAlpha*=Math.min(1,t*4);ctx.drawImage(image,-w*.17,-h*.10,w*(1+reach*.12),h*(1+reach*.14));ctx.restore();
+   ctx.rotate(.28+.10*reach+Math.sin(pose*Math.PI/4)*.07);
+   ctx.globalAlpha*=Math.min(1,t*4);ctx.drawImage(image,-w*.11,-h*.065,w*(1+reach*.085),h*(.88+reach*.10));ctx.restore();
   }else{
    if([2,4096,16384,32768,4194304].includes(m.bit))continue; // Full head replacement is handled by the assembled head pass.
    const f=a.face,eye=m.bit===16||m.bit===128;
@@ -297,6 +298,7 @@ export function drawCatalogLayer(ctx,atlas,frame,rect,tags,progress,parts,layer,
  const applied=[],a=atlas.anchors?.[frame];
  for(const id of tags){
   const meta=MUTATION_BY_ID[id];if(!meta||meta.kind==='neck-rig')continue;
+  if(id==='crooked-spine-nape'){if(layer==='front'&&group==='body')applied.push(id);continue;} // Rear-only skin plate; front view is performed by the neck rig.
   if(meta.kind==='procedural'){
    const body=id==='chest-eye'||id==='mannequin-joints';
    if(layer!=='front'||(body?group!=='body':group!=='head'))continue;

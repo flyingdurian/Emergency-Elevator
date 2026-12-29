@@ -143,6 +143,14 @@ export function createExteriorSound({volume=.48,beds=true,audition=false,context
   if(['tap','scratch','punch','headbang','ram'].includes(e.kind))playFoley(e.kind,{gain:.19*a,pan:q.pan,cutoff:q.rear?1100:3800,variant:(e.index??0)%3});
   if(e.kind==='tap'){cue([q.rear?850:2450,3],.12,.11*a,q.pan,0,'noise');cue([[1800,1300]],.15,.045*a,q.pan);}
   else if(e.kind==='scratch'){cue([q.rear?650:1750,2.4],.34,.062*a,q.pan,0,'noise');cue([[890,460]],.24,.016*a,q.pan);}
+  else if(e.kind==='ram'){
+   // Existing heavy-body Foley and a delayed steel-frame rebound remain on
+   // the same public impact beat; preserve stereo wall occlusion and budgets.
+   cue([[58,27],[108,47],[238,97]],.42,.29*a,q.pan);
+   cue([q.rear?260:770,1.1],.30,.13*a,q.pan,0,'noise');
+   cue([[305,105],[610,230]],.40,.062*a,q.pan,.11);
+   playFoley('hinge',{gain:.075*a,pan:q.pan,cutoff:q.rear?670:1700,rate:.73,variant:(e.index??0)%3});
+  }
   else if(e.kind==='punch'){cue([[102,43],[230,115]],.25,.20*a,q.pan);cue([q.rear?480:1100,1.8],.14,.14*a,q.pan,0,'noise');}
   else if(e.kind==='headbang'){cue([[92,35],[185,77]],.29,.23*a,q.pan);cue([q.rear?420:980,1.4],.19,.13*a,q.pan,0,'noise');}
   else if(e.kind==='sparks'){cue([2800,3.4],.58,.14*a,q.pan,0,'noise');cue([4200,2.2],.42,.09*a,q.pan,.03,'noise');cue([[2100,700]],.36,.07*a,q.pan);cue([900,1.6],.5,.05*a,q.pan,.08,'noise');}

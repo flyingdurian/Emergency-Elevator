@@ -38,6 +38,7 @@
   <div class="row">
    <label>Role <select id="role"></select></label>
    <a href="/?cast=supernatural&amp;candidate=02&amp;scenario=cd001-retreat&amp;play=1" title="Runs the original game encounter on this same server/port">Play Heavy glass encounter in game</a>
+   <a id="mutation-game-preview" href="/" title="Open this selected role and mutation as a real hostile encounter on the same game server">Play selected mutation in game</a>
    <label>Frame <input id="frame" type="range" min="0" max="7" value="0"/></label>
    <label>Lighting <select id="light"><option value="steady">Steady</option><option value="low-light">Low light</option><option value="blackout">Blackout</option></select></label>
    <label><input id="anchors" type="checkbox" checked/> Show anchors</label>
@@ -118,6 +119,7 @@ function drawAnchors(atlas,frame,rect){
  ctx.restore();
 }
 function render(){
+ const preview=document.querySelector('#mutation-game-preview');if(preview)preview.href='/?'+new URLSearchParams({cast:'supernatural',candidate:'02',scenario:'door-test',role:state.role,hostile:'1',mutation:state.id,play:'1'});
  ctx.fillStyle='#0c0b09';ctx.fillRect(0,0,view.width,view.height);
  const roles=ROLES.filter(role=>atlases[role]);
  const focus=atlases[state.role]?state.role:roles[0];

@@ -95,7 +95,7 @@ assert.equal(boardingLight(0),.46);assert(boardingLight(.3)>.6);assert.equal(boa
 const plateRgb=[80,85,89],wallRgb=[74,51,35];assert.deepEqual(patinaPixel(plateRgb,wallRgb,100,500,265,762),plateRgb);const graded=patinaPixel(plateRgb,wallRgb,100,350,265,762);assert(graded[0]>graded[2]);assert(graded.reduce((a,b)=>a+b)<plateRgb.reduce((a,b)=>a+b));
 
 import {boardingTurn} from '../src/core/continuous-presentation.mjs';
-assert.equal(boardingTurn(.45),0);assert(boardingTurn(.64)<.4);assert.equal(boardingTurn(1),1);const nearBd=boardingProjection(baseBd,ap,.64,-.42,true);assert(nearBd.cx>0);assert(nearBd.feet-nearBd.body<baseBd.feet-baseBd.body+1);
+assert.equal(boardingTurn(.55),0);assert(boardingTurn(.60)>0&&boardingTurn(.60)<.05);assert(boardingTurn(.73)>.3&&boardingTurn(.73)<.5);assert.equal(boardingTurn(1),1);const stillVisible=boardingProjection(baseBd,ap,.733,-.42,true),sideExit=boardingProjection(baseBd,ap,.866,-.42,true);assert(stillVisible.cx>=ap[0]-10,'passenger stays in doorway through late boarding');assert(sideExit.cx<ap[0],'passenger passes behind doorway wall instead of over control plate');const nearBd=boardingProjection(baseBd,ap,.64,-.42,true);assert(nearBd.cx>0);assert(nearBd.feet-nearBd.body<baseBd.feet-baseBd.body+1);
 
 import {safeStageCapacity,seededStageCapacity,MAX_CABIN_CAPACITY,LEGACY_CABIN_CAPACITY} from '../src/core/variable-cabin-capacity.mjs';
 assert.equal(MAX_CABIN_CAPACITY,27);assert.equal(LEGACY_CABIN_CAPACITY,26);const stageCaps=new Set();for(let seed=1;seed<=6;seed++)for(let stage=1;stage<=10;stage++){const c=seededStageCapacity(seed,stage);assert(c>=10&&c<=27);stageCaps.add(c);}assert(stageCaps.size>=10);
