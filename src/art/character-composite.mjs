@@ -189,7 +189,10 @@ export function composeCharacter(ctx,atlas,frame,rect,{parts=null,blood=true,mas
   if(cache.size>limit)cache.delete(cache.keys().next().value);
  }
  ctx.save();ctx.globalAlpha*=alpha;ctx.filter=visibility?.light!=null?'brightness('+visibility.light+') saturate('+(visibility.saturation??1)+')':'none';ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
- if((atlas.nativeAlpha&&atlas.role.endsWith('-impact'))||!drawContactDeform(ctx,entry.image,rect,atlas,frame,contact))ctx.drawImage(entry.image,rect.x-rect.w,rect.y-rect.h*.5,rect.w*3,rect.h*2);ctx.restore();
+ // Authored reaction frames already have intentional limb articulation. Keep
+ // their source anatomy intact; use pixel shear only for non-authored rigs.
+ const authoredReaction=(atlas.nativeAlpha||atlas.poseSource==='authored')&&(/-(impact|scratch)$/.test(atlas.role));
+ if(authoredReaction||!drawContactDeform(ctx,entry.image,rect,atlas,frame,contact))ctx.drawImage(entry.image,rect.x-rect.w,rect.y-rect.h*.5,rect.w*3,rect.h*2);ctx.restore();
  if(onComposite)onComposite(entry.image);
  return entry.modules;
 }

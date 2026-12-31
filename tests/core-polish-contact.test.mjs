@@ -5,6 +5,8 @@ import {contactEvent,contactPose,contactVibration,distressEvent,distressVibratio
 import {civilianGlassImpulse,audibleCivilianContact} from '../src/art/civilian-contact-feedback.mjs';
 import {boardingProjection,contactApproach,disengagePose} from '../src/core/continuous-presentation.mjs';
 import {ENTITY_BEHAVIOR,entityApproach,entityContactMotion,entityContactPose} from '../src/core/entity-behavior.mjs';
+import {contactRow,drawContactDeform} from '../src/art/contact-deform.mjs';
+import {nearGlassCreatureFit} from '../src/art/character-atlas.mjs';
 
 // Real registered role schedules, no invented panic body poses.
 assert.equal(CIVILIAN_ROLES.length,27);
@@ -99,3 +101,46 @@ for(const marker of ["id=\"sheet\"","id=\"anchors\"","updateSheetOptions()","sta
  assert(board.includes(marker),'native asset review element missing: '+marker);
 }
 console.log('Core polish: 27 identity-neutral glass reactions, original boarding continuity, 20 grounded entity arrivals/retreats and native art board passed.');
+
+
+// Core Polish B5: preserve the complete approved sprite while making
+// near-glass punches and scratches articulate above the planted hips.
+const strike={strike:.94,wind:0,recoil:0},wind={strike:0,wind:.8,recoil:0},recover={strike:0,wind:0,recoil:.8};
+for(const mode of ['headbang','ram','punch','scratch']){
+ const head=contactRow(mode,strike,.12),hips=contactRow(mode,strike,.94);
+ assert(Number.isFinite(head.y)&&Number.isFinite(head.scale)&&Number.isFinite(head.x??0));
+ assert(Math.abs(head.scale-1)>.012,'striking '+mode+' must visibly deform the upper anatomy');
+ assert(Math.abs(hips.scale-1)<.001,'striking '+mode+' must leave feet/hips rooted');
+ for(const phase of [wind,recover])for(let i=0;i<=80;i++){
+  const q=contactRow(mode,phase,i/80);
+  assert(Number.isFinite(q.y)&&Number.isFinite(q.scale)&&Number.isFinite(q.x??0));
+  assert(q.scale>.7&&q.scale<1.3,'contact deformation exceeds safe limits');
+ }
+ for(let i=1;i<=100;i++){
+  const prev=contactRow(mode,strike,(i-1)/100),next=contactRow(mode,strike,i/100);
+  assert(next.y>prev.y,'contact source rows must not fold/tear');
+ }
+}
+assert(Math.abs(contactRow('punch',strike,.1).x)>.05,'punch shoulder travels before head catches up');
+assert(Math.abs(contactRow('scratch',strike,.1).x)>.05,'scratch shoulder is animated');
+assert(contactRow('punch',recover,.1).x<0,'head/shoulder recoil travels opposite strike');
+const fakeAtlas={role:'entity-heavy',cellWidth:112,cellHeight:280,anchors:[{top:24,h:234,head:{x:55}}]};
+const fakeImage={width:336,height:560},fakeRect={x:200,y:270,w:135,h:322},composed=[];
+const fakeCtx={drawImage:(...args)=>composed.push(args)};
+assert(drawContactDeform(fakeCtx,fakeImage,fakeRect,fakeAtlas,0,{mode:'punch',beat:strike,side:1}));
+assert(composed.length>20,'contact must bend image strips, not move entire rectangular sprite');
+assert(composed.every(c=>c.slice(1).every(Number.isFinite)),'no invalid crop or alpha coordinates');
+assert.equal(drawContactDeform(fakeCtx,fakeImage,fakeRect,fakeAtlas,0,{mode:'punch',beat:{strike:0,wind:0,recoil:0}}),false);
+assert.equal(drawContactDeform(fakeCtx,fakeImage,fakeRect,fakeAtlas,0,{mode:'stare',beat:strike}),false);
+assert.equal(nearGlassCreatureFit('entity-heavy',2),1);
+assert.equal(nearGlassCreatureFit('entity-heavy',0),.84);
+assert.equal(nearGlassCreatureFit('entity-asymmetric',0),.91);
+assert.equal(nearGlassCreatureFit('entity-heavy',0,true),1,'lunge view remains cinematic');
+for(const role of CIVILIAN_ROLES)assert.equal(nearGlassCreatureFit(role,0),1,'no civilian scale regression');
+let fit=nearGlassCreatureFit('entity-heavy',0);
+for(let d=.05;d<=2;d+=.05){
+ const next=nearGlassCreatureFit('entity-heavy',d);
+ assert(next>=fit-.00001&&next<=1,'near-glass face framing must ease smoothly into approach');
+ fit=next;
+}
+console.log('B5 approved sprite shear and face-visible near-glass contact smoothness verified.');

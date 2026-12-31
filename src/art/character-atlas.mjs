@@ -116,8 +116,18 @@ export function waitingBodyLanguage(r,atlas,now,reduced=false){
  const side=r.lane<0?-1:1;
  return {frame:(chart[pose]??0)%Math.max(1,atlas.frames),lean:side*push*motion,scale:1+(calm?0:Math.min(.04,beat*.022+Math.abs(motion)*.12))};
 }
+// Oversized upper-body entities previously lost their entire faces above
+// the photographic door windows at near-zero distance. Gradually ease their
+// artwork into the visible glass without touching simulation geometry or
+// shrinking cinematic lunge/boarding shots.
+export function nearGlassCreatureFit(role,distance,cinematic=false){
+ if(cinematic||!['entity-heavy','entity-asymmetric'].includes(role))return 1;
+ const near=Math.max(0,Math.min(1,(1.55-(Number.isFinite(distance)?distance:1.55))/1.55));
+ const weight=near*near*(3-2*near);
+ return 1-(role==='entity-heavy'?.16:.09)*weight;
+}
 export function drawRunner(ctx,atlas,r,aperture,portalY,now,{parts=null,mask=0,dim=false,lighting="steady",enhanced=false,chestArtwork='director',onModules=null,shadow=1,format=null}={}){
- const projection=runnerProjection(r,aperture,portalY),{cx,feet,body}=projection;
+ const projection=runnerProjection(r,aperture,portalY),{cx,feet}=projection,body=projection.body*nearGlassCreatureFit(atlas.role,r.distance,r.enhancedBoarding||r.peekFace||r.id==='lunge-face');
  const contact=entityContactPose(r.appearance??atlas.role,r.contactMode,r.contactMotion,r.lane);
  const authoredWait=r.waiting&&(atlas.role.endsWith('-distress')||atlas.role==='nurse-scratch'&&r.appearance==='nurse');
  const wait=waitingBodyLanguage(r,atlas,now,!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
@@ -142,7 +152,7 @@ export function drawRunner(ctx,atlas,r,aperture,portalY,now,{parts=null,mask=0,d
    ctx.beginPath();ctx.ellipse(cx,feet+rect.h*.01,rect.w*.28,Math.max(3,rect.h*.028),0,0,Math.PI*2);ctx.fill();
    ctx.restore();
   }
-  const modules=composeCharacter(ctx,atlas,frame,rect,{parts,blood:r.bloodEffects!==false,mask:mask|(atlas.intrinsicMask??0),tags:r.motion?.mutationTags??r.mutationTags??[],progress:atlas.intrinsicMask?1:progress,dim,visibility,chorusTime:now,materialAge:r.motion?.cueAgeMs??2600,chestArtwork,pose:Math.floor(now/130)%8,contactPose:r.contactPose??null,contact:{mode:r.contactMode,beat:r.contactMotion},peekScare:!!r.peekScare});
+  const modules=composeCharacter(ctx,atlas,frame,rect,{parts,blood:r.bloodEffects!==false,mask:mask|(atlas.intrinsicMask??0),tags:r.motion?.mutationTags??r.mutationTags??[],progress:atlas.intrinsicMask?1:progress,dim,visibility,chorusTime:now,materialAge:r.motion?.cueAgeMs??2600,chestArtwork,pose:Math.floor(now/130)%8,contactPose:r.contactPose??null,contact:{mode:r.contactMode,beat:r.contactMotion,side:r.lane},peekScare:!!r.peekScare});
   onModules?.(modules);
  }finally{ctx.restore();}
  return frame;
